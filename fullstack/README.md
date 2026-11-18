@@ -1,19 +1,13 @@
 # Full-Stack — POS Toko Rina 2
 
-<div align="center" style="margin: 20px 0;">
-  <iframe 
-    src="https://cheerful-longma-0f7792.netlify.app" 
-    width="100%" 
-    height="550px" 
-    style="border: 2px solid #0b1329; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" 
-    title="Live Preview POS Toko Rina 2"
-    loading="lazy">
-  </iframe>
-  <p>
-    <a href="https://cheerful-longma-0f7792.netlify.app" target="_blank">
-      🔗 <b>Buka Aplikasi dalam Layar Penuh (Netlify)</b>
-    </a>
-  </p>
+<div align="center">
+  <a href="https://cheerful-longma-0f7792.netlify.app" target="_blank">
+    <img src="./preview.png" alt="Live Demo POS Toko Rina 2" width="100%" />
+  </a>
+  <br />
+  <a href="https://cheerful-longma-0f7792.netlify.app" target="_blank">
+    <img src="https://img.shields.io/badge/▶_KLIK_UNTUK_COBA_LIVE_DEMO-0b1329?style=for-the-badge&logo=netlify&logoColor=white" alt="Coba Live Demo" />
+  </a>
 </div>
 
 ---
