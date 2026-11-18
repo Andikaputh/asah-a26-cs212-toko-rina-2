@@ -1,4 +1,22 @@
-# Full-Stack
+# Full-Stack — POS Toko Rina 2
+
+<div align="center" style="margin: 20px 0;">
+  <iframe 
+    src="https://cheerful-longma-0f7792.netlify.app" 
+    width="100%" 
+    height="550px" 
+    style="border: 2px solid #0b1329; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" 
+    title="Live Preview POS Toko Rina 2"
+    loading="lazy">
+  </iframe>
+  <p>
+    <a href="https://cheerful-longma-0f7792.netlify.app" target="_blank">
+      🔗 <b>Buka Aplikasi dalam Layar Penuh (Netlify)</b>
+    </a>
+  </p>
+</div>
+
+---
 
 - [frontend](frontend/README.md): antarmuka yang dipakai petugas dan kasir.
 - [backend](backend/README.md): API dan aturan yang menentukan apakah pesanan dapat disimpan atau diproses.
@@ -46,51 +64,51 @@ Aplikasi dirancang responsif mengikuti faktor bentuk perangkat (*form factor*) d
       ┌─────────────┴─────────────────────────────┐
       ▼                                           ▼
 [ TABLET KASIR 10" (LANDSCAPE) ]         [ HP SMARTPHONE (PORTRAIT) ]
- • Role 1: ADMIN TOKO (7 Tab Ribbon)      • Role 3: PENCATAT / SALES (2 Fitur)
- • Role 2: KASIR POS (Tab 1-6 Aktif,       - 1. Master Item (Harga Beli Di-hide)
+- Role 1: ADMIN TOKO (7 Tab Ribbon)      • Role 3: PENCATAT / SALES (2 Fitur)
+- Role 2: KASIR POS (Tab 1-6 Aktif,       - 1. Master Item (Harga Beli Di-hide)
            Tab 7 Pengaturan Tersembunyi)   - 2. Form Kasir Portrait + Tombol Sync
 ```
 
 ### Rincian 3 Role Pengguna:
 1. **Admin Toko (Tablet Landscape):**
-   * Memiliki akses penuh ke seluruh **7 Tab Ribbon iPOS 5**:
-     * `Tab 1: Master Data` (Item, Barcode, Satuan Multi-UOM, Pelanggan, Supplier).
-     * `Tab 2: Pembelian` (Faktur barang masuk supplier, buku hutang jatuh tempo, retur).
-     * `Tab 3: Penjualan` (Layar transaksi kasir POS, antrean nota sales, riwayat faktur).
-     * `Tab 4: Persediaan` (Pecah satuan Dus ➔ Renceng, audit fisik stok opname).
-     * `Tab 5: Dashboard Laba Rugi` (Omset, modal HPP, margin laba bersih, grafik tren).
-     * `Tab 6: Laporan` (Pusat laporan 4 kategori dropdown: 19 laporan formal siap cetak).
-     * `Tab 7: Pengaturan & Sistem` (Persetujuan karyawan baru, matriks hak akses, profil toko, backup database OTG).
-   * Akun superuser default: `admin` / `admin`.
+  - Memiliki akses penuh ke seluruh **7 Tab Ribbon iPOS 5**:
+    - `Tab 1: Master Data` (Item, Barcode, Satuan Multi-UOM, Pelanggan, Supplier).
+    - `Tab 2: Pembelian` (Faktur barang masuk supplier, buku hutang jatuh tempo, retur).
+    - `Tab 3: Penjualan` (Layar transaksi kasir POS, antrean nota sales, riwayat faktur).
+    - `Tab 4: Persediaan` (Pecah satuan Dus ➔ Renceng, audit fisik stok opname).
+    - `Tab 5: Dashboard Laba Rugi` (Omset, modal HPP, margin laba bersih, grafik tren).
+    - `Tab 6: Laporan` (Pusat laporan 4 kategori dropdown: 19 laporan formal siap cetak).
+    - `Tab 7: Pengaturan & Sistem` (Persetujuan karyawan baru, matriks hak akses, profil toko, backup database OTG).
+  - Akun superuser default: `admin` / `admin`.
 2. **Kasir POS (Tablet Landscape):**
-   * Dioptimalkan untuk kecepatan pelayanan meja kasir.
-   * Mengakses Tab 1 s/d Tab 6. **Tab 7 (Pengaturan & Sistem) otomatis disembunyikan secara default.**
-   * Fitur kasir: Scan barcode cepat, live search autocomplete dropdown, shortcut keyboard (F1 s/d F12), buka laci kas (F12), dan cetak struk printer Bluetooth thermal ESC/POS.
+  - Dioptimalkan untuk kecepatan pelayanan meja kasir.
+  - Mengakses Tab 1 s/d Tab 6. **Tab 7 (Pengaturan & Sistem) otomatis disembunyikan secara default.**
+  - Fitur kasir: Scan barcode cepat, live search autocomplete dropdown, shortcut keyboard (F1 s/d F12), buka laci kas (F12), dan cetak struk printer Bluetooth thermal ESC/POS.
 3. **Pencatat / Salesman (HP Smartphone Portrait):**
-   * Dibatasi hanya pada **2 Fitur Operasional**:
-     1. **Katalog Master Item (Read-Only):** Melihat stok barang dan harga jual riil (harga modal beli disembunyikan).
-     2. **Input Penjualan Kasir (Portrait):** Input pesanan kasir vertikal dengan multi-satuan, potongan harga, hitung subtotal otomatis, dan tombol kirim Wi-Fi Direct.
+  - Dibatasi hanya pada **2 Fitur Operasional**:
+    1. **Katalog Master Item (Read-Only):** Melihat stok barang dan harga jual riil (harga modal beli disembunyikan).
+    2. **Input Penjualan Kasir (Portrait):** Input pesanan kasir vertikal dengan multi-satuan, potongan harga, hitung subtotal otomatis, dan tombol kirim Wi-Fi Direct.
 
 ---
 
 ## 3. Fitur Utama Sistem (iPOS 5 Standard UMKM)
 
 1. **Multi-Satuan Kemasan Bertingkat (Multi-UOM):**
-   * Satu barang dapat dijual dalam berbagai level kemasan (contoh: 1 DUS = 12 RENCENG = 120 PCS).
-   * Penjualan eceran otomatis memotong persediaan induk melalui konversi rasio satuan.
+  - Satu barang dapat dijual dalam berbagai level kemasan (contoh: 1 DUS = 12 RENCENG = 120 PCS).
+  - Penjualan eceran otomatis memotong persediaan induk melalui konversi rasio satuan.
 2. **Live Search Autocomplete Dropdown:**
-   * Mengetik nama barang atau barcode memunculkan daftar dropdown instan dengan harga dinamis.
+  - Mengetik nama barang atau barcode memunculkan daftar dropdown instan dengan harga dinamis.
 3. **Stock Opname & Pemecahan Satuan Fisik:**
-   * Form audit stok fisik harian untuk menghitung selisih stok komputer vs stok riil rak toko.
-   * Fitur konversi manual pecah kemasan besar (Dus) menjadi kemasan siap pajang (Renceng/Pcs).
+  - Form audit stok fisik harian untuk menghitung selisih stok komputer vs stok riil rak toko.
+  - Fitur konversi manual pecah kemasan besar (Dus) menjadi kemasan siap pajang (Renceng/Pcs).
 4. **Pusat Laporan Lengkap (19 Laporan):**
-   * Terdiri dari 4 kategori dropdown terstruktur:
-     * 🛒 **Laporan Penjualan (5 Laporan):** Harian, Bulanan, Tahunan, Per Item Barang, Piutang Pelanggan & Jatuh Tempo.
-     * 🚚 **Laporan Pembelian (5 Laporan):** Harian, Bulanan, Tahunan, Rekap Faktur Supplier, Hutang Supplier Jatuh Tempo.
-     * 🔄 **Laporan Persediaan (4 Laporan):** Stok Opname Fisik (Audit), Stok Awal Hari, Kartu Stok Barang, Nilai Aset Fisik Toko.
-     * 🏦 **Kas & Bank (5 Akun):** Ringkasan Kas, Kas Tunai Laci Kasir, Rekening BCA, QRIS & Digital, Mutasi Setor Antar Kas.
+  - Terdiri dari 4 kategori dropdown terstruktur:
+    - 🛒 **Laporan Penjualan (5 Laporan):** Harian, Bulanan, Tahunan, Per Item Barang, Piutang Pelanggan & Jatuh Tempo.
+    - 🚚 **Laporan Pembelian (5 Laporan):** Harian, Bulanan, Tahunan, Rekap Faktur Supplier, Hutang Supplier Jatuh Tempo.
+    - 🔄 **Laporan Persediaan (4 Laporan):** Stok Opname Fisik (Audit), Stok Awal Hari, Kartu Stok Barang, Nilai Aset Fisik Toko.
+    - 🏦 **Kas & Bank (5 Akun):** Ringkasan Kas, Kas Tunai Laci Kasir, Rekening BCA, QRIS & Digital, Mutasi Setor Antar Kas.
 5. **Gerbang Persetujuan Karyawan (*Approval Gateway*):**
-   * Karyawan baru yang mendaftar dari layar login berstatus `pending`. Karyawan belum bisa login sampai disetujui Admin pada Tab Pengaturan.
+  - Karyawan baru yang mendaftar dari layar login berstatus `pending`. Karyawan belum bisa login sampai disetujui Admin pada Tab Pengaturan.
 
 ---
 
@@ -107,15 +125,15 @@ VITE_LOCAL_DB_NAME="pos_toko_offline.db"
 VITE_LOCAL_SYNC_PORT=8080
 
 # Mode Online Demo (Simulasi Jarak Jauh)
-VITE_ONLINE_API_URL="https://demo-api.tokorina.com"
+VITE_ONLINE_API_URL="[https://demo-api.tokorina.com](https://demo-api.tokorina.com)"
 ```
 
-* **Mode `OFFLINE` (Toko Fisik Nyata):**
-  * Seluruh data disimpan di database SQLite lokal perangkat.
-  * Berjalan 100% tanpa internet. Komunikasi HP ke Tablet Kasir menggunakan jaringan LAN / Wi-Fi Direct port 8080.
-  * Aplikasi frontend dibungkus menjadi file installer **`pos-toko.apk`** via Capacitor.
-* **Mode `ONLINE_DEMO` (Presentasi Capstone / Evaluasi Juri):**
-  * Menghubungkan frontend ke backend online untuk keperluan simulasi transaksi real-time jarak jauh antar-anggota tim tanpa harus berada di satu jaringan Wi-Fi lokal yang sama.
+- **Mode `OFFLINE` (Toko Fisik Nyata):**
+  - Seluruh data disimpan di database SQLite lokal perangkat.
+  - Berjalan 100% tanpa internet. Komunikasi HP ke Tablet Kasir menggunakan jaringan LAN / Wi-Fi Direct port 8080.
+  - Aplikasi frontend dibungkus menjadi file installer **`pos-toko.apk`** via Capacitor.
+- **Mode `ONLINE_DEMO` (Presentasi Capstone / Evaluasi Juri):**
+  - Menghubungkan frontend ke backend online untuk keperluan simulasi transaksi real-time jarak jauh antar-anggota tim tanpa harus berada di satu jaringan Wi-Fi lokal yang sama.
 
 ---
 
@@ -195,13 +213,13 @@ pos-ipos5/
 
 ## 6. Kolaborasi Lintas Divisi
 
-* **Dengan Data Science (Raddya & Ray):**
-  * Penyusunan rumus agregasi HPP (*Weighted Average Cost*), margin laba bersih, dan analisis produk *Fast vs Slow Moving* di Tab 5 Dashboard.
-  * Penyediaan dan penataan data 19 format laporan di Tab 6 Pusat Laporan.
-* **Dengan AI Engineering (Andika & Boni):**
-  * Integrasi pencarian pintar barang pada komponen `AutocompleteSearch.jsx`.
-  * Integrasi scan faktur supplier (OCR) pada `FormFakturBeli.jsx`.
-  * Widget rekomendasi restok cerdas pada Tab 5 Dashboard.
+- **Dengan Data Science (Raddya & Ray):**
+  - Penyusunan rumus agregasi HPP (*Weighted Average Cost*), margin laba bersih, dan analisis produk *Fast vs Slow Moving* di Tab 5 Dashboard.
+  - Penyediaan dan penataan data 19 format laporan di Tab 6 Pusat Laporan.
+- **Dengan AI Engineering (Andika & Boni):**
+  - Integrasi pencarian pintar barang pada komponen `AutocompleteSearch.jsx`.
+  - Integrasi scan faktur supplier (OCR) pada `FormFakturBeli.jsx`.
+  - Widget rekomendasi restok cerdas pada Tab 5 Dashboard.
 
 ---
 
