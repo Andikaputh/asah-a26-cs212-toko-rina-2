@@ -5,11 +5,11 @@
 
 import React, { useState } from 'react';
 import { Store, Printer, Save, CheckCircle2 } from 'lucide-react';
-import { APP_CONSTANTS } from '../../../../config/appConstants';
+import { APP_CONFIG } from '../../../../config/appConstants';
 
 export const ProfilTokoStruk = () => {
   const [profile, setProfile] = useState({
-    storeName: APP_CONSTANTS.STORE_NAME || 'TOKO RINA 2',
+    storeName: APP_CONFIG.STORE_NAME || 'TOKO RINA 2',
     address: 'Jl. Raya Perdagangan No. 45, Pasar Sentral',
     phone: '0812-3456-7890',
     receiptHeader: 'Selamat Datang di Toko Rina 2\nSedia Kebutuhan Pokok & Grosir',

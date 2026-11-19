@@ -4,8 +4,8 @@
  */
 
 import React from 'react';
-import { formatRupiah } from '../../../../utils/currencyFormatter';
-import { APP_CONFIG } from '../../../../config/appConstants';
+import { formatRupiah } from '@/utils/currencyFormatter';
+import { APP_CONFIG } from '@/config/appConstants';
 
 export const LaporanKasBank = () => {
   const cashRows = [

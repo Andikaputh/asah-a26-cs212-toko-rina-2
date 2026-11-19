@@ -8,6 +8,7 @@ const express = require('express');
 const http = require('http');
 const cors = require('cors');
 const path = require('path');
+const fs = require('fs');
 const db = require('./database/dbConnection');
 const { initWebSocket } = require('./services/localSocketSync');
 
@@ -32,6 +33,20 @@ app.get('/api/health', (req, res) => {
     mode: process.env.VITE_APP_MODE || 'OFFLINE',
     time: new Date().toISOString(),
   });
+});
+
+// Endpoint untuk download file APK fisik langsung dari browser HP
+app.get('/download-apk', (req, res) => {
+  const apkPath = path.resolve(__dirname, '../frontend/android/app/build/outputs/apk/debug/app-debug.apk');
+  const customApkPath = path.resolve(__dirname, '../frontend/TokoRina2-Pencatat.apk');
+  
+  if (fs.existsSync(customApkPath)) {
+    return res.download(customApkPath, 'TokoRina2-Pencatat.apk');
+  }
+  if (fs.existsSync(apkPath)) {
+    return res.download(apkPath, 'TokoRina2-Pencatat.apk');
+  }
+  res.status(404).send('File APK belum di-generate. Gunakan fitur Install Web-APK dari Chrome HP atau jalankan build APK Android.');
 });
 
 // Mount REST API Routes

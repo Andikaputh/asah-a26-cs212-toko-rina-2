@@ -15,6 +15,8 @@ export const APP_CONFIG = {
   FOOTER_RECEIPT: 'Terima Kasih Atas Kunjungan Anda!\nBarang yang sudah dibeli tidak dapat ditukar/dikembalikan.',
 };
 
+export const APP_CONSTANTS = APP_CONFIG;
+
 export const ROLES = {
   ADMIN: 'admin',       // Akses penuh 7 Tab Ribbon (Tablet Landscape)
   KASIR: 'kasir',       // Akses Tab 1-6 (Kasir POS, Master non-edit modal, tanpa Tab 7 Pengaturan)
