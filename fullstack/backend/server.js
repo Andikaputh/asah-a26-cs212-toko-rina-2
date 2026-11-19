@@ -1,0 +1,51 @@
+/**
+ * server.js
+ * Entry point server backend Express + SQLite + WebSocket Toko Rina 2 POS.
+ */
+
+require('dotenv').config({ path: '../.env' });
+const express = require('express');
+const http = require('http');
+const cors = require('cors');
+const path = require('path');
+const db = require('./database/dbConnection');
+const { initWebSocket } = require('./services/localSocketSync');
+
+const app = express();
+const server = http.createServer(app);
+
+const PORT = process.env.PORT || 8080;
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+
+// Inisialisasi WebSocket Sync Server (Port 8080 bersamaan dengan HTTP)
+initWebSocket(server);
+
+// Health Check & Info Sistem
+app.get('/api/health', (req, res) => {
+  res.json({
+    status: 'ONLINE_OFFLINE_READY',
+    store: 'Toko Rina 2 POS',
+    team: 'A26-CS212',
+    mode: process.env.VITE_APP_MODE || 'OFFLINE',
+    time: new Date().toISOString(),
+  });
+});
+
+// Mount REST API Routes
+app.use('/api/users', require('./routes/userRoutes'));
+app.use('/api/items', require('./routes/itemRoutes'));
+app.use('/api/transactions', require('./routes/transactionRoutes'));
+app.use('/api/reports', require('./routes/reportRoutes'));
+
+// Start Server
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`======================================================`);
+  console.log(`🚀 Toko Rina 2 POS Server berjalan aktif!`);
+  console.log(`📍 HTTP REST API : http://localhost:${PORT}`);
+  console.log(`📍 Wi-Fi Sync   : ws://localhost:${PORT}`);
+  console.log(`💾 Database      : SQLite3 Offline (pos_tokorina2.sqlite)`);
+  console.log(`======================================================`);
+});
