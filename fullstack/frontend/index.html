@@ -39,105 +39,194 @@
       background-color: rgba(2, 132, 199, 0.25) !important;
       border-left: 3px solid #38bdf8;
     }
+    /* LEFT RAIL NAVIGATION (INSPIRASI PREVIEW) */
+    .rail {
+      width: 72px;
+      flex: none;
+      border-radius: 26px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 0;
+      gap: 10px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+      z-index: 20;
+    }
+    .rail-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      background: #0284c7;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 8px;
+      flex: none;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
+      cursor: pointer;
+    }
+    .rail-btn {
+      width: 46px;
+      height: 46px;
+      flex: none;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 20px;
+      cursor: pointer;
+      color: #94a3b8;
+      position: relative;
+      display: grid;
+      place-items: center;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .rail-btn:hover:not(.rail-btn-active) {
+      background: #1e293b;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+    .rail-btn-active {
+      background: #0284c7 !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.45);
+      transform: scale(1.05);
+    }
+    .rail-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 2px solid #0f172a;
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    .main-canvas {
+      flex: 1;
+      min-width: 0;
+      border-radius: 26px;
+      background: #0b1324;
+      border: 1px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.6);
+    }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans select-none text-xs">
+<body class="bg-slate-950 text-slate-100 h-screen overflow-hidden flex flex-col font-sans select-none text-xs">
 
   <!-- ========================================== -->
-  <!-- 1. TOP BAR ROLE SWITCHER & STATUS SISTEM   -->
+  <!-- 2. ROLE VIEW 1: ADMIN & KASIR WORKSPACE    -->
   <!-- ========================================== -->
-  <header class="bg-slate-900 border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-md">
-    <div class="flex items-center gap-3">
-      <div class="bg-sky-600 text-white font-black px-2.5 py-1 rounded text-sm tracking-wider shadow">
-        iP5
-      </div>
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="font-extrabold text-white text-sm tracking-wide">iPOS 5 STANDARD ANDROID</span>
-          <span class="bg-sky-500/20 text-sky-300 text-[10px] px-2 py-0.5 rounded border border-sky-500/30 font-bold">EDISI KHUSUS UMKM TOKO</span>
+  <main id="role-view-admin" class="flex-1 flex gap-3 p-3 h-screen overflow-hidden">
+
+    <!-- SISI KIRI: ASIDE RAIL NAVIGATION (7 TAB ICON BULAT) -->
+    <aside class="rail">
+      <!-- LOGO TOKO RINA 2 -->
+      <div class="rail-logo" title="Toko Rina 2 POS">R2</div>
+
+      <!-- 7 TAB ICON VERTIKAL (iPOS 5 STANDARD) -->
+      <button onclick="switchRibbonTab('master')" id="rtab-master" class="rail-btn" title="1. Master Data">
+        <span>📦</span>
+      </button>
+      <button onclick="switchRibbonTab('pembelian')" id="rtab-pembelian" class="rail-btn" title="2. Pembelian">
+        <span>🚚</span>
+      </button>
+      <button onclick="switchRibbonTab('penjualan')" id="rtab-penjualan" class="rail-btn rail-btn-active" title="3. Penjualan">
+        <span>🛒</span>
+        <!-- Dot Notifikasi Pesanan Masuk dari HP Salesman -->
+        <span id="rail-dot-penjualan" class="rail-dot hidden"></span>
+      </button>
+      <button onclick="switchRibbonTab('persediaan')" id="rtab-persediaan" class="rail-btn" title="4. Persediaan">
+        <span>🔄</span>
+      </button>
+      <button onclick="switchRibbonTab('dashboard')" id="rtab-dashboard" class="rail-btn" title="5. Dashboard Laba">
+        <span>📊</span>
+      </button>
+      <button onclick="switchRibbonTab('laporan')" id="rtab-laporan" class="rail-btn" title="6. Pusat Laporan">
+        <span>📑</span>
+      </button>
+      <button onclick="switchRibbonTab('admin-sys')" id="rtab-admin-sys" class="rail-btn" title="7. Pengaturan & Sistem">
+        <span>⚙️</span>
+        <!-- Dot Notifikasi User Registrasi Pending -->
+        <span id="rail-dot-pengaturan" class="rail-dot hidden" style="background:#f59e0b"></span>
+      </button>
+
+      <!-- SPACER MENU BAWAH -->
+      <span class="flex-1"></span>
+
+      <!-- TOMBOL KELUAR / KUNCI PIN -->
+      <button onclick="setMainRole('login')" class="rail-btn hover:text-rose-400 hover:bg-rose-950/60" title="Kunci PIN / Keluar">
+        <span class="text-rose-400 font-bold">⏻</span>
+      </button>
+    </aside>
+
+    <!-- SISI KANAN: MAIN CANVAS DENGAN TOP BAR, HEADLINE, SUBHEADER LAMA, & WORKSPACE -->
+    <div class="main-canvas">
+      
+      <!-- TOP BAR CANVAS KANAN (TANGGAL, WI-FI DIRECT, USER CHIP, TUTUP SHIFT) -->
+      <div class="px-6 pt-4 pb-3 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 flex-none bg-slate-900/50">
+        <!-- Tanggal Lengkap & Role Mode -->
+        <div class="flex items-center gap-2.5 text-xs text-slate-400">
+          <span class="text-slate-500">📅</span>
+          <span id="canvas-date-today" class="font-medium text-slate-300">Jumat, 20 November 2026</span>
+          <span class="text-slate-700">•</span>
+          <span id="role-indicator-badge" class="font-bold text-emerald-300 bg-slate-950 px-2 py-0.5 rounded border border-emerald-500/30">👑 Mode: Administrator</span>
         </div>
-        <p class="text-[11px] text-slate-400 flex flex-wrap items-center gap-2">
-          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span>Wi-Fi Direct: Terhubung (192.168.49.1)</span>
-          <span>•</span>
-          <span>Database: SQLite Lokal Tablet (100% Offline)</span>
-          <span>•</span>
-          <span id="role-indicator-badge" class="font-bold text-emerald-300 bg-slate-950 px-2 py-0.5 rounded border border-emerald-500/30">👑 Mode: Administrator (Lengkap Semua Tab)</span>
-        </p>
-      </div>
-    </div>
 
-    <!-- USER SESSION PROFILE & LOGOUT -->
-    <div class="flex items-center gap-2.5">
-      <!-- Info Karyawan yang Sedang Login -->
-      <div class="flex items-center gap-2 bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 shadow-inner">
-        <div id="header-user-avatar" class="w-6 h-6 rounded-lg bg-sky-600 text-white font-bold flex items-center justify-center text-xs shadow">
-          👑
+        <!-- Sisi Kanan: Chip Status Wi-Fi, Chip User, & Tutup Shift -->
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <!-- Chip Wi-Fi Direct -->
+          <div id="status-wifi-badge" class="px-3 py-1 rounded-full bg-slate-950 border border-emerald-500/30 text-emerald-300 font-semibold text-xs flex items-center gap-1.5 shadow-inner">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Wi-Fi Direct: Terhubung</span>
+          </div>
+
+          <!-- Chip Profil Karyawan -->
+          <div class="flex items-center gap-2 bg-slate-950 px-3 py-1 rounded-full border border-slate-800 text-xs shadow-inner">
+            <span id="header-user-avatar">👑</span>
+            <span id="header-user-name" class="font-bold text-white">Ibu Rina (Owner)</span>
+            <span class="text-slate-600">·</span>
+            <span id="header-user-role" class="text-sky-400 font-semibold text-[10px]">ADMINISTRATOR</span>
+          </div>
+
+          <!-- Tombol Tutup Shift (Khusus Kasir) -->
+          <button type="button" onclick="tutupShiftKasirModal()" id="header-btn-shift" class="hidden px-3.5 py-1 rounded-full font-bold bg-amber-600 hover:bg-amber-500 text-white flex items-center gap-1.5 transition shadow cursor-pointer text-xs">
+            <span>💰</span> Tutup Shift
+          </button>
         </div>
-        <div>
-          <div id="header-user-name" class="text-xs font-bold text-white leading-tight">Ibu Rina (Owner)</div>
-          <div id="header-user-role" class="text-[10px] text-sky-400 font-semibold leading-tight">ADMINISTRATOR</div>
-        </div>
       </div>
 
-      <!-- Tombol Tutup Shift (Khusus Kasir) -->
-      <button type="button" onclick="tutupShiftKasirModal()" id="header-btn-shift" class="hidden px-3 py-1.5 rounded-lg font-bold bg-amber-600 hover:bg-amber-500 text-white flex items-center gap-1.5 transition shadow cursor-pointer text-xs">
-        <span>💰</span> Tutup Shift
-      </button>
+      <!-- HEADLINE SLOGAN TAB (INSPIRASI PREVIEW H1) -->
+      <div class="px-6 pt-3.5 pb-2.5 flex-none bg-slate-900/20">
+        <div id="tab-headline-tag" class="text-[10px] font-bold text-sky-400 uppercase tracking-widest">3. PENJUALAN</div>
+        <h1 id="tab-headline-title" class="text-2xl font-bold text-white tracking-tight leading-tight mt-0.5">
+          Layani pembeli lebih cepat
+        </h1>
+      </div>
 
-      <!-- Tombol Kunci PIN / Keluar -->
-      <button type="button" onclick="setMainRole('login')" class="px-3 py-1.5 rounded-lg font-bold text-rose-300 bg-rose-950/40 border border-rose-800 hover:bg-rose-900/60 flex items-center gap-1.5 transition cursor-pointer text-xs shadow">
-        <span>🔒</span> Kunci PIN / Keluar
-      </button>
-    </div>
-  </header>
+      <!-- SUB-TOOLBAR CONTAINER DINAMIS (SUB-HEADER YANG LAMA - PERSIS SEPERTI SEKARANG) -->
+      <div id="subtoolbar-container" class="bg-slate-900 border-y border-slate-800 px-6 py-2 flex items-center gap-2 overflow-x-auto text-xs flex-none shadow-inner">
+        <!-- Sub-menu diisi otomatis via JavaScript sesuai tab yang aktif -->
+      </div>
 
-  <!-- ========================================== -->
-  <!-- 2. ROLE VIEW 1: ADMIN (FULL 7 TAB iPOS 5)  -->
-  <!-- ========================================== -->
-  <main id="role-view-admin" class="flex-1 flex flex-col">
-    
-    <!-- RIBBON MENU BAR 7 TAB RESMI iPOS 5 -->
-    <nav class="bg-slate-900 border-b border-slate-800 px-3 flex items-center gap-1 overflow-x-auto text-xs font-medium">
-      <button onclick="switchRibbonTab('master')" id="rtab-master" class="px-4 py-2.5 ribbon-tab-active flex items-center gap-1.5 whitespace-nowrap">
-        <span>📦</span> 1. Master Data
-      </button>
-      <button onclick="switchRibbonTab('pembelian')" id="rtab-pembelian" class="px-4 py-2.5 text-slate-400 hover:text-white flex items-center gap-1.5 whitespace-nowrap">
-        <span>🚚</span> 2. Pembelian
-      </button>
-      <button onclick="switchRibbonTab('penjualan')" id="rtab-penjualan" class="px-4 py-2.5 text-slate-400 hover:text-white flex items-center gap-1.5 whitespace-nowrap">
-        <span>🛒</span> 3. Penjualan
-      </button>
-      <button onclick="switchRibbonTab('persediaan')" id="rtab-persediaan" class="px-4 py-2.5 text-slate-400 hover:text-white flex items-center gap-1.5 whitespace-nowrap">
-        <span>🔄</span> 4. Persediaan
-      </button>
-      <button onclick="switchRibbonTab('dashboard')" id="rtab-dashboard" class="px-4 py-2.5 text-sky-400 hover:text-white flex items-center gap-1.5 whitespace-nowrap font-bold">
-        <span>📊</span> 5. Dashboard Laba Rugi
-      </button>
-      <button onclick="switchRibbonTab('laporan')" id="rtab-laporan" class="px-4 py-2.5 text-slate-400 hover:text-white flex items-center gap-1.5 whitespace-nowrap">
-        <span>📑</span> 6. Laporan
-      </button>
-      <button onclick="switchRibbonTab('admin-sys')" id="rtab-admin-sys" class="px-4 py-2.5 text-amber-400 hover:text-white flex items-center gap-1.5 whitespace-nowrap font-semibold">
-        <span>⚙️</span> 7. Pengaturan & Sistem
-      </button>
-    </nav>
+      <!-- AREA WORKSPACE KONTEN TAB UTAMA (SCROLLABLE) -->
+      <div class="flex-1 p-5 overflow-y-auto space-y-4">
 
-    <!-- SUB-TOOLBAR CONTAINER DINAMIS -->
-    <div id="subtoolbar-container" class="bg-slate-900/80 border-b border-slate-800 px-4 py-2 flex items-center gap-2 overflow-x-auto text-xs">
-      <!-- Sub-menu diisi otomatis via JavaScript -->
-    </div>
-
-    <!-- AREA WORKSPACE KONTEN TAB UTAMA -->
-    <div class="flex-1 p-4 max-w-7xl w-full mx-auto space-y-4">
-
-      <!-- ======================================================== -->
-      <!-- TAB 1: MASTER DATA                                       -->
-      <!-- ======================================================== -->
-      <section id="content-tab-master" class="space-y-4">
-        
-        <!-- SUB-VIEW 1.1: DAFTAR ITEM / BARANG -->
-        <div id="subview-master-item" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- ======================================================== -->
+        <!-- TAB 1: MASTER DATA                                       -->
+        <!-- ======================================================== -->
+        <section id="content-tab-master" class="hidden space-y-4">
+          
+          <!-- SUB-VIEW 1.1: DAFTAR ITEM / BARANG -->
+          <div id="subview-master-item" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-bold text-white flex items-center gap-2">
                 <span>📦</span> Daftar Item / Produk Toko (Master Data)
@@ -4282,6 +4371,7 @@ Terima kasih atas kunjungan Anda!</textarea>
         </table>
       </div>
     </div>
+    </div> <!-- /main-canvas -->
   </main>
 
 
@@ -4885,6 +4975,16 @@ Terima kasih atas kunjungan Anda!</textarea>
       `
     };
 
+    const tabMetaInfo = {
+      master: { tag: '1. MASTER DATA', title: 'Atur barang, satuan, dan relasi toko' },
+      pembelian: { tag: '2. PEMBELIAN', title: 'Catat barang masuk dan hutang usaha' },
+      penjualan: { tag: '3. PENJUALAN', title: 'Layani pembeli lebih cepat' },
+      persediaan: { tag: '4. PERSEDIAAN', title: 'Jaga stok tetap sama dengan rak' },
+      dashboard: { tag: '5. DASHBOARD LABA', title: 'Pantau laba toko dari hari ke hari' },
+      laporan: { tag: '6. PUSAT LAPORAN', title: 'Laporan siap cetak untuk pembukuan' },
+      'admin-sys': { tag: '7. PENGATURAN & SISTEM', title: 'Kelola akun dan akses karyawan' }
+    };
+
     function switchRibbonTab(tabKey) {
       appState.activeRibbon = tabKey;
       const allTabs = ['master', 'pembelian', 'penjualan', 'persediaan', 'dashboard', 'laporan', 'admin-sys'];
@@ -4906,13 +5006,29 @@ Terima kasih atas kunjungan Anda!</textarea>
         }
 
         if (t === tabKey) {
-          btn.className = "px-4 py-2.5 ribbon-tab-active flex items-center gap-1.5 whitespace-nowrap";
+          btn.className = "rail-btn rail-btn-active";
           if (content) content.classList.remove('hidden');
         } else {
-          btn.className = "px-4 py-2.5 text-slate-400 hover:text-white flex items-center gap-1.5 whitespace-nowrap";
+          btn.className = "rail-btn";
           if (content) content.classList.add('hidden');
         }
       });
+
+      // Update Headline Tab Canvas Kanan
+      const meta = tabMetaInfo[tabKey];
+      if (meta) {
+        const tagEl = document.getElementById('tab-headline-tag');
+        const titleEl = document.getElementById('tab-headline-title');
+        if (tagEl) tagEl.innerText = meta.tag;
+        if (titleEl) titleEl.innerText = meta.title;
+      }
+
+      // Update Tanggal Hari Ini jika belum terisi
+      const dateEl = document.getElementById('canvas-date-today');
+      if (dateEl) {
+        dateEl.innerText = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      }
+
       document.getElementById('subtoolbar-container').innerHTML = subtoolbarData[tabKey];
       if (tabKey === 'laporan') {
         bukaLaporanFormal(appState.currentReportType || 'jual-kasir');
