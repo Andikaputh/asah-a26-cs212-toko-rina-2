@@ -1,13 +1,14 @@
 # Full-Stack — POS Toko Rina 2
 
 <div align="center">
-  <a href="https://cheerful-longma-0f7792.netlify.app" target="_blank">
-    <img src="./preview.png" alt="Live Demo POS Toko Rina 2" width="100%" />
+  <a href="https://claude.ai/artifact/RhwAoS32AEFcbtieUYCHsd" target="_blank">
+    <img src="./preview-terang.png" alt="Live Demo POS Toko Rina 2 (Tema Terang)" width="100%" />
   </a>
   <br />
-  <a href="https://cheerful-longma-0f7792.netlify.app" target="_blank">
-    <img src="https://img.shields.io/badge/▶_KLIK_UNTUK_COBA_LIVE_DEMO-0b1329?style=for-the-badge&logo=netlify&logoColor=white" alt="Coba Live Demo" />
+  <a href="https://claude.ai/artifact/RhwAoS32AEFcbtieUYCHsd" target="_blank">
+    <img src="https://img.shields.io/badge/▶_COBA_LIVE_DEMO-30d5c8?style=for-the-badge&logoColor=161512&labelColor=161512" alt="Coba Live Demo" />
   </a>
+>
 </div>
 
 ---
@@ -20,6 +21,48 @@ Keduanya terhubung melalui HTTP API dan Local Socket. Frontend tidak mengimpor k
 Kontrak yang melintasi batas aplikasi disimpan di [contracts/api](../contracts/api/README.md). Dependensi, environment, tes, dan cara menjalankan tiap aplikasi dikelola pada folder aplikasi masing-masing.
 
 Pilihan teknologi dari Project Plan adalah **React / Vite / Tailwind CSS / Capacitor** untuk frontend serta **Node.js Express / Joi / Knex / SQLite3** untuk backend.
+
+---
+
+## Tampilan Terang (Bento) & Live Demo
+
+Antarmuka kini memiliki tema **terang bergaya editorial bento**: latar mint, kanvas krem, kartu putih bersudut membulat, tombol dan tab berbentuk pill, serta aksen turquoise. Tema ini menggantikan tema gelap navy pada versi awal. Seluruh logika, alur kerja, dan API tidak berubah.
+
+| | |
+| --- | --- |
+| **Live demo (terang)** | [Buka demo](https://claude.ai/artifact/Gjo2vXWeQAat2WSt6yMF7N) |
+| **Demo tema gelap (versi awal)** | [cheerful-longma-0f7792.netlify.app](https://cheerful-longma-0f7792.netlify.app) |
+| **Font** | DM Sans (antarmuka) dan JetBrains Mono (angka nota) |
+| **Berkas tema** | `frontend/src/styles/ipos-theme.css`, `components.css`, `index.css` |
+
+### Cara mencoba live demo
+Demo berjalan penuh di browser tanpa backend (data disimpan di `localStorage` browser Anda). Aplikasi dimulai dari **layar login**: klik salah satu kartu **akun cepat** untuk mengisi username dan PIN, lalu tekan **Masuk ke sistem POS**. Sesi tetap tersimpan saat halaman dimuat ulang; tekan ikon **keluar** di sidebar untuk kembali ke layar login. Pengguna baru juga bisa mendaftar lewat **Daftar sebagai karyawan baru** (berstatus *pending* sampai disetujui Admin).
+
+| Role | Username | PIN | Catatan |
+| --- | --- | --- | --- |
+| Admin (Ibu Rina) | `admin` | `1234` | Akses penuh 7 tab |
+| Kasir (Budi Santoso) | `budi` | `1111` | Tablet kasir, Tab 7 tersembunyi |
+| Pencatat (Doni Saputra) | `doni` | `2222` | Berstatus *pending*, setujui dulu lewat Admin di Tab Pengaturan |
+
+Tampilan terbaik pada layar tablet landscape (≥ 1024 px). Tampilan Pencatat dirancang untuk HP portrait.
+
+### Palet warna tema terang
+| Token | Warna | Pemakaian |
+| --- | --- | --- |
+| `--ipos-bg-main` | `#c3ece0` | Latar luar aplikasi (mint) |
+| `--ipos-bg-panel` | `#efe7dc` | Sidebar (beige) |
+| `--ipos-bg-canvas` | `#fbf7f0` | Kanvas konten (krem) |
+| `--ipos-bg-card` | `#ffffff` | Kartu |
+| `--ipos-text` | `#161512` | Teks utama |
+| `--ipos-accent` / `--ipos-accent-deep` | `#30d5c8` / `#0a7d73` | Highlight dan teks aksen |
+| `--pastel-peach` / `lavender` / `mint` / `rose` | `#f8d9b4` / `#d4cdf6` / `#bfe6d3` / `#f2c4c0` | Penanda Admin / Kasir / Pencatat / Menunggu |
+
+### Perubahan tampilan utama
+- **Admin:** header dan sidebar baru di `AdminRibbonLayout` (tombol tutup shift, pengaturan, logout, peer Wi-Fi Direct, ringkasan jumlah user per role, dan persetujuan user langsung dari panel).
+- **Login:** dua kolom dengan blok *akun cepat untuk demo*. Aplikasi kini selalu dimulai dari layar login (sebelumnya otomatis masuk sebagai Admin saat pertama dibuka, lewat `AuthContext.jsx`).
+- **Antrean Nota Sales:** gaya chat (bubble pesan masuk, jam, centang ganda).
+- **Pencatat (HP):** chip kategori, ikon produk berwarna pastel, dan penghitung jumlah per item.
+- **Pengaturan > User:** daftar kartu dengan filter role serta tombol Setujui/Tolak.
 
 ---
 
@@ -73,7 +116,7 @@ Aplikasi dirancang responsif mengikuti faktor bentuk perangkat (*form factor*) d
     - `Tab 5: Dashboard Laba Rugi` (Omset, modal HPP, margin laba bersih, grafik tren).
     - `Tab 6: Laporan` (Pusat laporan 4 kategori dropdown: 19 laporan formal siap cetak).
     - `Tab 7: Pengaturan & Sistem` (Persetujuan karyawan baru, matriks hak akses, profil toko, backup database OTG).
-  - Akun superuser default: `admin` / `admin`.
+  - Akun superuser default: `admin` / `1234`.
 2. **Kasir POS (Tablet Landscape):**
   - Dioptimalkan untuk kecepatan pelayanan meja kasir.
   - Mengakses Tab 1 s/d Tab 6. **Tab 7 (Pengaturan & Sistem) otomatis disembunyikan secara default.**
@@ -145,7 +188,7 @@ pos-ipos5/
 │   │   ├── main.jsx                             # Entry point render React DOM
 │   │   ├── App.jsx                              # Routing & Role Guard (Admin / Kasir / Pencatat)
 │   │   ├── assets/                              # Gambar logo toko & ikon SVG
-│   │   ├── styles/                              # ipos-theme.css (Navy #0b1329), components.css, index.css
+│   │   ├── styles/                              # ipos-theme.css (tema terang bento), components.css, index.css
 │   │   ├── config/                              # appConstants.js, keyboardShortcuts.js (F1 s/d F12)
 │   │   ├── contexts/                            # AuthContext.jsx, CartContext.jsx, SyncContext.jsx
 │   │   ├── utils/                               # currencyFormatter.js, dateFormatter.js, invoiceGenerator.js
