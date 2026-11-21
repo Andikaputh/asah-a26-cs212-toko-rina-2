@@ -1,5 +1,7 @@
 # Kontrak data
 
+Bahan awal anotasi: [panduan label intent v01](panduan-label-intent-v01.md). Definisi masih perlu review bersama AE dan DS.
+
 Raddya, Ray, dan penerima data menyepakati format sebelum pipeline atau model menggunakannya.
 
 Katalog memerlukan identitas barang yang stabil, nama, satuan, harga referensi yang diizinkan, serta versi sumber. Rincian dan aturan pembulatannya belum final.

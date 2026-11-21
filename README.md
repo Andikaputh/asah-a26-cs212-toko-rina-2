@@ -6,7 +6,7 @@ Proyek ini berfokus pada satu masalah: petugas mencatat pesanan sekali, kasir me
 
 ## Status repository
 
-Commit awal hanya berisi struktur kerja dan dokumentasi. Aplikasi, API, model, dataset, serta deployment belum diimplementasikan. Pemisahan online dan lokal masih perlu diselaraskan dengan PIC serta mentor.
+Commit awal hanya berisi struktur kerja dan dokumentasi. Aplikasi, API, model, serta deployment belum diimplementasikan. Contoh synthetic hanya untuk review rancangan, bukan dataset usaha atau model yang siap digunakan. Pemisahan online dan lokal masih perlu diselaraskan dengan PIC serta mentor.
 
 ## Mulai dari mana?
 

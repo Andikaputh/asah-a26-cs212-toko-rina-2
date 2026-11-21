@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Usulan keluaran generator draf v01, bukan pesanan sah",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "items",
+    "clarifications"
+  ],
+  "properties": {
+    "items": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "product_id",
+          "quantity",
+          "unit"
+        ],
+        "properties": {
+          "product_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "quantity": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "exclusiveMinimum": 0
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 32
+          }
+        }
+      }
+    },
+    "clarifications": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item_index",
+          "field",
+          "reason_code"
+        ],
+        "properties": {
+          "item_index": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "field": {
+            "type": "string",
+            "enum": [
+              "product_id",
+              "quantity",
+              "unit",
+              "request"
+            ]
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "unknown_product",
+              "ambiguous_product",
+              "missing_quantity",
+              "missing_unit",
+              "ambiguous_unit",
+              "empty_request"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

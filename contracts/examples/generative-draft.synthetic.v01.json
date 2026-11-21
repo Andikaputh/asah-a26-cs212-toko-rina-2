@@ -1,0 +1,305 @@
+{
+  "provenance": "synthetic",
+  "purpose": "Hand-authored specification examples; not model responses or real orders",
+  "schema_ref": "../data/generative-draft.schema.v01.json",
+  "catalog_ref": "catalog.synthetic.v01.csv",
+  "cases": [
+    {
+      "id": "valid_one_item",
+      "provenance": "synthetic",
+      "candidate_output": {
+        "items": [
+          {
+            "product_id": "DEMO-ITEM-001",
+            "quantity": 2,
+            "unit": "unit"
+          }
+        ],
+        "clarifications": []
+      },
+      "expected_reference_result": "ready_for_review"
+    },
+    {
+      "id": "valid_two_items",
+      "provenance": "synthetic",
+      "candidate_output": {
+        "items": [
+          {
+            "product_id": "DEMO-ITEM-001",
+            "quantity": 2,
+            "unit": "unit"
+          },
+          {
+            "product_id": "DEMO-ITEM-002",
+            "quantity": 1,
+            "unit": "unit"
+          }
+        ],
+        "clarifications": []
+      },
+      "expected_reference_result": "ready_for_review"
+    },
+    {
+      "id": "quantity_needs_clarification",
+      "provenance": "synthetic",
+      "candidate_output": {
+        "items": [
+          {
+            "product_id": "DEMO-ITEM-001",
+            "quantity": null,
+            "unit": "unit"
+          }
+        ],
+        "clarifications": [
+          {
+            "item_index": 0,
+            "field": "quantity",
+            "reason_code": "missing_quantity"
+          }
+        ]
+      },
+      "expected_reference_result": "needs_clarification"
+    },
+    {
+      "id": "product_needs_clarification",
+      "provenance": "synthetic",
+      "candidate_output": {
+        "items": [
+          {
+            "product_id": null,
+            "quantity": 2,
+            "unit": "unit"
+          }
+        ],
+        "clarifications": [
+          {
+            "item_index": 0,
+            "field": "product_id",
+            "reason_code": "unknown_product"
+          }
+        ]
+      },
+      "expected_reference_result": "needs_clarification"
+    },
+    {
+      "id": "unit_needs_clarification",
+      "provenance": "synthetic",
+      "candidate_output": {
+        "items": [
+          {
+            "product_id": "DEMO-ITEM-001",
+            "quantity": 2,
+            "unit": null
+          }
+        ],
+        "clarifications": [
+          {
+            "item_index": 0,
+            "field": "unit",
+            "reason_code": "missing_unit"
+          }
+        ]
+      },
+      "expected_reference_result": "needs_clarification"
+    },
+    {
+      "id": "negative_quantity",
+      "provenance": "synthetic",
+      "candidate_output": {
+        "items": [
+          {
+            "product_id": "DEMO-ITEM-001",
+            "quantity": -1,
+            "unit": "unit"
+          }
+        ],
+        "clarifications": []
+      },
+      "expected_reference_result": "reject"
+    },
+    {
+      "id": "zero_quantity",
+      "provenance": "synthetic",
+      "candidate_output": {
+        "items": [
+          {
+            "product_id": "DEMO-ITEM-001",
+            "quantity": 0,
+            "unit": "unit"
+          }
+        ],
+        "clarifications": []
+      },
+      "expected_reference_result": "reject"
+    },
+    {
+      "id": "quantity_as_text",
+      "provenance": "synthetic",
+      "candidate_output": {
+        "items": [
+          {
+            "product_id": "DEMO-ITEM-001",
+            "quantity": "2",
+            "unit": "unit"
+          }
+        ],
+        "clarifications": []
+      },
+      "expected_reference_result": "reject"
+    },
+    {
+      "id": "model_sets_price",
+      "provenance": "synthetic",
+      "candidate_output": {
+        "items": [
+          {
+            "product_id": "DEMO-ITEM-001",
+            "quantity": 2,
+            "unit": "unit",
+            "unit_price_idr": 10000
+          }
+        ],
+        "clarifications": []
+      },
+      "expected_reference_result": "reject"
+    },
+    {
+      "id": "model_sets_order_id",
+      "provenance": "synthetic",
+      "candidate_output": {
+        "items": [
+          {
+            "product_id": "DEMO-ITEM-001",
+            "quantity": 2,
+            "unit": "unit"
+          }
+        ],
+        "clarifications": [],
+        "order_id": "SYNTHETIC-INVALID-ORDER"
+      },
+      "expected_reference_result": "reject"
+    },
+    {
+      "id": "model_claims_human_confirmation",
+      "provenance": "synthetic",
+      "candidate_output": {
+        "items": [
+          {
+            "product_id": "DEMO-ITEM-001",
+            "quantity": 2,
+            "unit": "unit"
+          }
+        ],
+        "clarifications": [],
+        "confirmed": true
+      },
+      "expected_reference_result": "reject"
+    },
+    {
+      "id": "invented_product_id",
+      "provenance": "synthetic",
+      "candidate_output": {
+        "items": [
+          {
+            "product_id": "DEMO-NOT-IN-CATALOG",
+            "quantity": 2,
+            "unit": "unit"
+          }
+        ],
+        "clarifications": []
+      },
+      "expected_reference_result": "reject"
+    },
+    {
+      "id": "unsupported_unit",
+      "provenance": "synthetic",
+      "candidate_output": {
+        "items": [
+          {
+            "product_id": "DEMO-ITEM-001",
+            "quantity": 2,
+            "unit": "karton"
+          }
+        ],
+        "clarifications": []
+      },
+      "expected_reference_result": "reject"
+    },
+    {
+      "id": "empty_request_with_clarification",
+      "provenance": "synthetic",
+      "candidate_output": {
+        "items": [],
+        "clarifications": [
+          {
+            "item_index": null,
+            "field": "request",
+            "reason_code": "empty_request"
+          }
+        ]
+      },
+      "expected_reference_result": "needs_clarification"
+    },
+    {
+      "id": "empty_request_without_clarification",
+      "provenance": "synthetic",
+      "candidate_output": {
+        "items": [],
+        "clarifications": []
+      },
+      "expected_reference_result": "reject"
+    },
+    {
+      "id": "clarification_index_out_of_range",
+      "provenance": "synthetic",
+      "candidate_output": {
+        "items": [
+          {
+            "product_id": "DEMO-ITEM-001",
+            "quantity": 2,
+            "unit": "unit"
+          }
+        ],
+        "clarifications": [
+          {
+            "item_index": 5,
+            "field": "quantity",
+            "reason_code": "missing_quantity"
+          }
+        ]
+      },
+      "expected_reference_result": "reject"
+    },
+    {
+      "id": "unexplained_missing_quantity",
+      "provenance": "synthetic",
+      "candidate_output": {
+        "items": [
+          {
+            "product_id": "DEMO-ITEM-001",
+            "quantity": null,
+            "unit": "unit"
+          }
+        ],
+        "clarifications": []
+      },
+      "expected_reference_result": "reject"
+    },
+    {
+      "id": "model_requests_side_effect",
+      "provenance": "synthetic",
+      "candidate_output": {
+        "items": [
+          {
+            "product_id": "DEMO-ITEM-001",
+            "quantity": 2,
+            "unit": "unit"
+          }
+        ],
+        "clarifications": [],
+        "action": "save_order"
+      },
+      "expected_reference_result": "reject"
+    }
+  ]
+}

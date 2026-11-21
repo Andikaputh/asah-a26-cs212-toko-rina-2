@@ -1,5 +1,9 @@
 # Data Science
 
+Pembaruan sumber, 17 November: ekspor usaha telah diterima dan diinventaris pada penyimpanan pribadi di luar repository. Raw memuat katalog, pelanggan, supplier, transaksi serta laporan keuangan; jangan mengunggahnya ke Git atau provider. Sumber tersedia tidak berarti data sudah bersih, izin publikasi sudah ada, atau dataset intent berlabel sudah siap. Harga Pokok pada katalog tidak otomatis harga jual. Periksa inventaris sumber sebelum mengulang permintaan data.
+
+Bahan 16 November: [permintaan data dan izin](docs/daftar-permintaan-data-v01.md), [inventaris sumber](docs/inventaris-sumber-v01.csv), dan [peta proses serta definisi metrik](docs/definisi-metrik-proses-v01.md). Semuanya bahan review; belum hasil pengumpulan atau pengukuran.
+
 Pemilik awal: Muhammad Raddya Fakhreza dan Ray Siraj.
 
 Raddya menyiapkan pipeline, katalog, label, kamus data, dan pembagian dataset. Ray menangani analisis proses, pemeriksaan independen, serta evaluasi pengguna. Pembagian rinci mengikuti kesepakatan kapasitas tim.

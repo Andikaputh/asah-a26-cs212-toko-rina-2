@@ -1,5 +1,7 @@
 # Panduan tim
 
+Bahan terbaru: [checkpoint 16 November](coordination/checkpoint-2026-11-16.md), dengan draf per divisi serta keputusan yang masih perlu konfirmasi.
+
 - [architecture.md](architecture.md): batas aplikasi dan arah ketergantungan.
 - [data-flow.md](data-flow.md): perpindahan pesanan, data, dan artefak.
 - [development.md](development.md): cara mengambil tugas, melakukan review, dan menambahkan kode.

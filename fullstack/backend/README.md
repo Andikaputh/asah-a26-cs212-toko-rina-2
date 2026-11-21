@@ -1,5 +1,7 @@
 # Backend
 
+Bahan 16 November: [draf ERD dan matriks peran](docs/erd-dan-peran-v01.md), belum schema atau aturan akses final.
+
 Pemilik awal: Fajral Huda Gustaray. Pemeriksa awal: Moh. Azriel Alfaridzin.
 
 Backend menjadi pintu masuk untuk katalog, pesanan, status, dan nota. Backend memvalidasi data, memeriksa hak akses, menyimpan pesanan, dan memanggil layanan AI jika pengguna memilih bantuan tersebut.

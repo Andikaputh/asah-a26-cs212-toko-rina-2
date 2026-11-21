@@ -1,5 +1,7 @@
 # Frontend
 
+Bahan 16 November: [draf alur petugas dan kasir](docs/alur-petugas-kasir-v01.md), belum implementasi UI.
+
 Pemilik awal: Moh. Azriel Alfaridzin. Pemeriksa awal: Fajral Huda Gustaray.
 
 Area ini memuat tampilan pencatatan pesanan, daftar kasir, pemeriksaan rincian, dan nota. Keputusan menyimpan pesanan tetap berada di backend.

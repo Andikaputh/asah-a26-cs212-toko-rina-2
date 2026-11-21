@@ -1,0 +1,6 @@
+source_id,material,provenance,availability,permission_internal,permission_public,next_action
+SRC-CATALOG,katalog dan satuan usaha,actual_export_received,tersedia_mentah_lokal,batas_pemakaian_perlu_dikonfirmasi,belum_dikonfirmasi,profilkan DAFTAR ITEM; bedakan harga pokok dan harga jual; susun kamus serta quality checks
+SRC-ORDER,struktur contoh nota atau pesanan,actual_export_received,rekap_dan_item_per_pelanggan_diterima_detail_per_nota_belum_terverifikasi,batas_pemakaian_perlu_dikonfirmasi,belum_dikonfirmasi,gunakan rincian untuk referensi field; bedakan subtotal dan total akhir; jangan join item ke nomor transaksi tanpa bukti
+SRC-INTENT,teks permintaan pengguna,actual_unverified,belum_terverifikasi,belum_dikonfirmasi,belum_dikonfirmasi,sepakati sumber label dan pemeriksaan identitas
+SRC-PROCESS,walkthrough dan pengukuran proses,actual_unverified,belum_terverifikasi,belum_dikonfirmasi,belum_dikonfirmasi,konfirmasi aktor protokol dan izin pengukuran
+SYN-CATALOG-V01,catalog.synthetic.v01.csv,synthetic,tersedia_untuk_review,contoh_buatan_tanpa_data_usaha,bukan_data_usaha_atau_izin_pic,review bentuk kolom dan satuan; jangan klaim katalog resmi

@@ -1,0 +1,4 @@
+product_id,name,unit,unit_price_idr,provenance,source,version
+DEMO-ITEM-001,barang simulasi a,unit,10000,synthetic,dibuat untuk ilustrasi bukan data usaha,v01
+DEMO-ITEM-002,barang simulasi b,unit,25000,synthetic,dibuat untuk ilustrasi bukan data usaha,v01
+DEMO-ITEM-003,barang simulasi c,unit,15000,synthetic,dibuat untuk ilustrasi bukan data usaha,v01

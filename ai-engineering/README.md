@@ -1,5 +1,9 @@
 # Next-Gen AI Engineering
 
+Bahan 16 November: [batas bantuan AI dan data](docs/batas-bantuan-ai-v01.md), serta [panduan label bersama DS](../contracts/data/panduan-label-intent-v01.md). Keduanya draf review, bukan implementasi atau persetujuan anggota.
+
+Bahan Andika 17 November: [kesiapan provider, akses dan biaya](docs/kesiapan-provider-dan-biaya-v01.md). Persiapan awal misi 18 November: [skema draf dan konfirmasi](docs/skema-draf-dan-konfirmasi-v01.md), [JSON Schema internal](../contracts/data/generative-draft.schema.v01.json) dan [contoh synthetic](../contracts/examples/generative-draft.synthetic.v01.json). Dokumen siap review bukan bukti akses provider, persetujuan biaya, atau fitur sudah berjalan.
+
 Pemilik awal: Andika Putra Perdana dan Boni Steven.
 
 Andika memimpin bantuan generatif dan koordinasi integrasi. Boni menangani model intent serta serving. Keduanya memeriksa hasil satu sama lain dan memakai data yang diserahkan DS.

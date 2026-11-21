@@ -1,6 +1,6 @@
 # Contoh untuk integrasi
 
-Belum ada contoh data yang ditambahkan.
+Contoh awal: [katalog synthetic v01](catalog.synthetic.v01.csv). Semua ID, nama, satuan, dan harga dibuat untuk ilustrasi; bukan katalog resmi atau harga toko. Kolomnya belum kontrak final. Sumber serta provenance dicatat pada setiap baris.
 
 Gunakan area ini untuk fixture kecil yang disamarkan atau dibuat khusus untuk pengujian. Beri label bahwa data itu contoh, tulis sumber/cara pembuatannya, dan hubungkan ke versi kontrak yang sesuai.
 
