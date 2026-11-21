@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Manifest split v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "dataset_version",
+    "label_guideline_version",
+    "purpose",
+    "status",
+    "corpus_sha256",
+    "seed",
+    "target_ratios",
+    "algorithm_version",
+    "grouping_rule_version",
+    "frozen_at",
+    "grouping_review",
+    "deviations",
+    "actual_counts",
+    "assignments"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "dataset_version": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "label_guideline_version": {
+      "const": "1.0.0"
+    },
+    "purpose": {
+      "enum": [
+        "documentation_test_fixture",
+        "dataset_release"
+      ]
+    },
+    "status": {
+      "enum": [
+        "documentation_test_fixture",
+        "frozen"
+      ]
+    },
+    "corpus_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "seed": {
+      "const": 42
+    },
+    "target_ratios": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "train",
+        "validation",
+        "test"
+      ],
+      "properties": {
+        "train": {
+          "const": 0.6
+        },
+        "validation": {
+          "const": 0.2
+        },
+        "test": {
+          "const": 0.2
+        }
+      }
+    },
+    "algorithm_version": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "grouping_rule_version": {
+      "const": "1.0.0"
+    },
+    "frozen_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "grouping_review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reviewer_ref",
+        "evidence_ref"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pending_review",
+            "verified",
+            "fixture_only"
+          ]
+        },
+        "reviewer_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "deviations": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "actual_counts": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "train",
+            "validation",
+            "test"
+          ],
+          "properties": {
+            "train": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "validation": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "test": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "assignments": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sample_id",
+          "group_id",
+          "split"
+        ],
+        "properties": {
+          "sample_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "group_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "split": {
+            "enum": [
+              "train",
+              "validation",
+              "test"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

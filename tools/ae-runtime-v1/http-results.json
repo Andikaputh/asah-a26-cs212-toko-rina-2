@@ -1,0 +1,416 @@
+{
+  "observed_at": "2026-11-21T15:02:03.163557+00:00",
+  "transport": "real HTTP over IPv4 loopback, child Uvicorn process",
+  "provider_calls": 0,
+  "lan_other_device_verified": false,
+  "public_deployment_verified": false,
+  "all_children_stopped": true,
+  "passed": 31,
+  "results": [
+    {
+      "name": "public_health",
+      "path": "/health",
+      "http_status": 200,
+      "duration_ms": 3.248,
+      "response": {
+        "data": {
+          "status": "ok",
+          "service": "ai",
+          "version": "1.0.0"
+        },
+        "request_id": "6f30282c-cbe4-4997-976c-6056ff154e08"
+      }
+    },
+    {
+      "name": "auth_unconfigured_intent",
+      "path": "/predict-intent",
+      "http_status": 503,
+      "duration_ms": 3.179,
+      "response": {
+        "request_id": "06fa3eaa-0fe4-424d-877b-d12c5f24fb28",
+        "error": {
+          "code": "service_unavailable",
+          "message": "AI service authentication is not configured"
+        }
+      }
+    },
+    {
+      "name": "auth_unconfigured_draft",
+      "path": "/generate-draft",
+      "http_status": 503,
+      "duration_ms": 2.626,
+      "response": {
+        "request_id": "fe2dcb7b-b5e6-4da1-95a5-3185da287798",
+        "error": {
+          "code": "service_unavailable",
+          "message": "AI service authentication is not configured"
+        }
+      }
+    },
+    {
+      "name": "missing_bearer_/predict-intent",
+      "path": "/predict-intent",
+      "http_status": 401,
+      "duration_ms": 13.176,
+      "response": {
+        "request_id": "f5330680-d1dd-4ef0-bc7c-be11eff71c41",
+        "error": {
+          "code": "unauthorized",
+          "message": "Valid service bearer required"
+        }
+      }
+    },
+    {
+      "name": "wrong_bearer_/predict-intent",
+      "path": "/predict-intent",
+      "http_status": 401,
+      "duration_ms": 14.921,
+      "response": {
+        "request_id": "5f1bfd0e-f757-42d9-8386-43054f25bcfd",
+        "error": {
+          "code": "unauthorized",
+          "message": "Valid service bearer required"
+        }
+      }
+    },
+    {
+      "name": "missing_bearer_/generate-draft",
+      "path": "/generate-draft",
+      "http_status": 401,
+      "duration_ms": 15.674,
+      "response": {
+        "request_id": "a1001144-1765-4077-a525-eb645d905478",
+        "error": {
+          "code": "unauthorized",
+          "message": "Valid service bearer required"
+        }
+      }
+    },
+    {
+      "name": "wrong_bearer_/generate-draft",
+      "path": "/generate-draft",
+      "http_status": 401,
+      "duration_ms": 15.812,
+      "response": {
+        "request_id": "54de4dc7-f5bd-41b5-ab21-d484991d5c4e",
+        "error": {
+          "code": "unauthorized",
+          "message": "Valid service bearer required"
+        }
+      }
+    },
+    {
+      "name": "model_not_trained",
+      "path": "/predict-intent",
+      "http_status": 503,
+      "duration_ms": 16.123,
+      "response": {
+        "request_id": "2554423a-bdfc-4226-b02b-93c6f6333118",
+        "error": {
+          "code": "service_unavailable",
+          "message": "Trained intent model is not available"
+        }
+      }
+    },
+    {
+      "name": "provider_disabled",
+      "path": "/generate-draft",
+      "http_status": 503,
+      "duration_ms": 3.231,
+      "response": {
+        "request_id": "fb4d4661-6414-4956-af41-52465f06e71a",
+        "error": {
+          "code": "service_unavailable",
+          "message": "Generator provider is disabled"
+        }
+      }
+    },
+    {
+      "name": "unknown_query",
+      "path": "/health?debug=true",
+      "http_status": 400,
+      "duration_ms": 11.766,
+      "response": {
+        "request_id": "8ea5a35f-5012-47d5-970b-b0bd18247847",
+        "error": {
+          "code": "invalid_request",
+          "message": "Query parameters are not accepted"
+        }
+      }
+    },
+    {
+      "name": "health_rejects_body",
+      "path": "/health",
+      "http_status": 400,
+      "duration_ms": 1.925,
+      "response": {
+        "request_id": "2854daa3-8b53-4211-bca0-37d6d7d7bd20",
+        "error": {
+          "code": "invalid_request",
+          "message": "Health does not accept a request body"
+        }
+      }
+    },
+    {
+      "name": "missing_route",
+      "path": "/not-a-route",
+      "http_status": 404,
+      "duration_ms": 14.113,
+      "response": {
+        "request_id": "e6960238-bf85-4646-8ca5-524ad291195f",
+        "error": {
+          "code": "not_found",
+          "message": "Route not found"
+        }
+      }
+    },
+    {
+      "name": "malformed_json",
+      "path": "/predict-intent",
+      "http_status": 400,
+      "duration_ms": 2.915,
+      "response": {
+        "request_id": "57b17333-bcee-4ce6-8d18-c380f15ee655",
+        "error": {
+          "code": "invalid_request",
+          "message": "Malformed JSON UTF-8"
+        }
+      }
+    },
+    {
+      "name": "invalid_utf8",
+      "path": "/predict-intent",
+      "http_status": 400,
+      "duration_ms": 27.532,
+      "response": {
+        "request_id": "e720965b-2713-4dec-bf0e-f6e0790f70ba",
+        "error": {
+          "code": "invalid_request",
+          "message": "Malformed JSON UTF-8"
+        }
+      }
+    },
+    {
+      "name": "nonfinite_json",
+      "path": "/predict-intent",
+      "http_status": 400,
+      "duration_ms": 14.388,
+      "response": {
+        "request_id": "423ea20e-cf3a-4a53-91fb-5e472c3fa66d",
+        "error": {
+          "code": "invalid_request",
+          "message": "Malformed JSON UTF-8"
+        }
+      }
+    },
+    {
+      "name": "duplicate_json_key",
+      "path": "/predict-intent",
+      "http_status": 400,
+      "duration_ms": 15.854,
+      "response": {
+        "request_id": "8616789a-e4c8-4809-8be8-addbeef77cd9",
+        "error": {
+          "code": "invalid_request",
+          "message": "Malformed JSON UTF-8"
+        }
+      }
+    },
+    {
+      "name": "wrong_content_type",
+      "path": "/predict-intent",
+      "http_status": 400,
+      "duration_ms": 2.899,
+      "response": {
+        "request_id": "e2b8e76a-fe3d-4ffb-83c6-cf160a47a18b",
+        "error": {
+          "code": "invalid_request",
+          "message": "Expected application/json UTF-8"
+        }
+      }
+    },
+    {
+      "name": "empty_text",
+      "path": "/predict-intent",
+      "http_status": 422,
+      "duration_ms": 2.393,
+      "response": {
+        "request_id": "83763385-bf46-4778-9e1d-d51f554fd5f6",
+        "error": {
+          "code": "validation_error",
+          "message": "Request does not match the canonical AI schema"
+        }
+      }
+    },
+    {
+      "name": "too_long",
+      "path": "/predict-intent",
+      "http_status": 422,
+      "duration_ms": 26.622,
+      "response": {
+        "request_id": "e9da6881-068b-47ea-835e-5ebe143dc136",
+        "error": {
+          "code": "validation_error",
+          "message": "Request does not match the canonical AI schema"
+        }
+      }
+    },
+    {
+      "name": "unknown_field",
+      "path": "/predict-intent",
+      "http_status": 422,
+      "duration_ms": 16.756,
+      "response": {
+        "request_id": "5f43cc1d-2949-48aa-bcf2-aea923616028",
+        "error": {
+          "code": "validation_error",
+          "message": "Request does not match the canonical AI schema"
+        }
+      }
+    },
+    {
+      "name": "wrong_text_type",
+      "path": "/predict-intent",
+      "http_status": 422,
+      "duration_ms": 3.648,
+      "response": {
+        "request_id": "deb3ec5d-eebf-47b9-8bc5-6a5c19d20c01",
+        "error": {
+          "code": "validation_error",
+          "message": "Request does not match the canonical AI schema"
+        }
+      }
+    },
+    {
+      "name": "missing_text",
+      "path": "/predict-intent",
+      "http_status": 422,
+      "duration_ms": 2.915,
+      "response": {
+        "request_id": "f2bf76a6-e299-464b-8052-4973d29f0964",
+        "error": {
+          "code": "validation_error",
+          "message": "Request does not match the canonical AI schema"
+        }
+      }
+    },
+    {
+      "name": "body_cap",
+      "path": "/predict-intent",
+      "http_status": 413,
+      "duration_ms": 24.954,
+      "response": {
+        "request_id": "ead1f3ec-ad8f-4cbf-bf4b-959de7face57",
+        "error": {
+          "code": "payload_too_large",
+          "message": "Request body exceeds 65536 bytes"
+        }
+      }
+    },
+    {
+      "name": "catalog_price_forbidden",
+      "path": "/generate-draft",
+      "http_status": 422,
+      "duration_ms": 14.179,
+      "response": {
+        "request_id": "3dff513e-5f2f-43ac-8e89-74dd48c6587d",
+        "error": {
+          "code": "validation_error",
+          "message": "Request does not match the canonical AI schema"
+        }
+      }
+    },
+    {
+      "name": "catalog_empty",
+      "path": "/generate-draft",
+      "http_status": 422,
+      "duration_ms": 16.288,
+      "response": {
+        "request_id": "20c8b706-8fec-4ad8-90b1-d74d7064e52b",
+        "error": {
+          "code": "validation_error",
+          "message": "Request does not match the canonical AI schema"
+        }
+      }
+    },
+    {
+      "name": "public_config_loopback_only_not_deployed",
+      "path": "/health",
+      "http_status": 200,
+      "duration_ms": 3.205,
+      "response": {
+        "data": {
+          "status": "ok",
+          "service": "ai",
+          "version": "1.0.0"
+        },
+        "request_id": "712a65c4-dd60-4115-adc0-e23843f7811c"
+      }
+    },
+    {
+      "name": "provider_key_missing",
+      "path": "/generate-draft",
+      "http_status": 503,
+      "duration_ms": 26.874,
+      "response": {
+        "request_id": "59963ecf-07f5-457e-a0fe-d957deb02cdb",
+        "error": {
+          "code": "service_unavailable",
+          "message": "Generator provider credential is not configured"
+        }
+      }
+    },
+    {
+      "name": "provider_budget_zero",
+      "path": "/generate-draft",
+      "http_status": 503,
+      "duration_ms": 27.544,
+      "response": {
+        "request_id": "5b383692-58d8-4982-86c9-eb1b96dc96ec",
+        "error": {
+          "code": "service_unavailable",
+          "message": "Generator provider request budget is zero"
+        }
+      }
+    },
+    {
+      "name": "provider_budget_zero_provider_key_is_not_service_bearer",
+      "path": "/predict-intent",
+      "http_status": 401,
+      "duration_ms": 3.344,
+      "response": {
+        "request_id": "8d4faee3-03a6-4965-bd64-9ebb186b59b0",
+        "error": {
+          "code": "unauthorized",
+          "message": "Valid service bearer required"
+        }
+      }
+    },
+    {
+      "name": "provider_adapter_unimplemented",
+      "path": "/generate-draft",
+      "http_status": 503,
+      "duration_ms": 14.377,
+      "response": {
+        "request_id": "f239960a-c096-4ec3-bb57-df8c7620417e",
+        "error": {
+          "code": "service_unavailable",
+          "message": "Generator adapter is not implemented; no provider request was made"
+        }
+      }
+    },
+    {
+      "name": "provider_adapter_unimplemented_provider_key_is_not_service_bearer",
+      "path": "/predict-intent",
+      "http_status": 401,
+      "duration_ms": 13.982,
+      "response": {
+        "request_id": "fa8ba47d-f44a-4a75-ae79-1a2cba79aa5a",
+        "error": {
+          "code": "unauthorized",
+          "message": "Valid service bearer required"
+        }
+      }
+    }
+  ]
+}

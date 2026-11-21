@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "documentation_test_fixture",
+  "dataset_version": "fixture-v1",
+  "sources": [
+    {
+      "source_ref": "fixture:staging",
+      "source_type": "illustrative",
+      "source_version": "fixture-v1",
+      "origin_ref": "documentation_test_fixture",
+      "creation_method": "Contoh uji format saja",
+      "parent_refs": [],
+      "group_ids": [
+        "FIXTURE-G-STAGING"
+      ],
+      "status": "fixture_only",
+      "permissions": {
+        "internal_processing": null,
+        "training": null,
+        "evaluation": null
+      },
+      "permission_evidence_ref": null,
+      "allowed_splits": []
+    }
+  ],
+  "reviews": []
+}

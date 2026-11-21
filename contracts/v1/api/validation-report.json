@@ -1,0 +1,1475 @@
+{
+  "scope": "offline_structure_and_reference_semantics_only",
+  "generated_at": "2026-11-19T16:03:35.915661+00:00",
+  "decision_sha256": "0f36d860097a3f21a068922349ba946e4f8cd13b6f5d9d9c45fba46ef5e0b6cc",
+  "artifact_sha256": {
+    "app.openapi.yaml": "8655feb3af6aa8048882ea7717d4d56526976ed9dd4b17acaf8fcc015f821315",
+    "ai.openapi.yaml": "e1a9e9424bd33afdbfcde7d5bedeb857f20280e5607459427592a5a8fd2d47b6",
+    "examples.json": "e73bf9ec8d3dd7d8debef94fb7aa0a40e1255ffca1ca53aa8ca548309e8327cd",
+    "semantic-fixtures.json": "7c63ee3cf7a2f846941da1bc5669285e97ce549bae53c23cddf5748311c20a18"
+  },
+  "versions": {
+    "openapi-spec-validator": "0.9.0",
+    "jsonschema": "4.26.0",
+    "PyYAML": "6.0.3"
+  },
+  "counts": {
+    "documents": 2,
+    "operations": 14,
+    "examples": 161,
+    "semantic_cases": 54,
+    "semantic_by_kind": {
+      "schema": 34,
+      "catalog": 3,
+      "legacy": 2,
+      "idempotency": 8,
+      "money": 3,
+      "snapshot": 4
+    },
+    "unit_tests": 2,
+    "unit_failures": 0,
+    "unit_errors": 0,
+    "checks": 325,
+    "passed": 325,
+    "failed": 0
+  },
+  "not_tested": [
+    "HTTP handlers",
+    "actual server authentication/authorization",
+    "DB persistence/concurrency",
+    "runtime idempotency",
+    "model training/inference metrics",
+    "provider/account/key/model access",
+    "LAN or deployment",
+    "actual analytics or UMKM UAT"
+  ],
+  "checks": [
+    {
+      "name": "openapi_3_1_app",
+      "passed": true
+    },
+    {
+      "name": "openapi_3_1_ai",
+      "passed": true
+    },
+    {
+      "name": "exact_routes_app",
+      "passed": true
+    },
+    {
+      "name": "app_exact_fields_OrderCreate",
+      "passed": true
+    },
+    {
+      "name": "app_exact_fields_OrderItemInput",
+      "passed": true
+    },
+    {
+      "name": "app_exact_fields_IntentRequest",
+      "passed": true
+    },
+    {
+      "name": "app_exact_fields_Intent",
+      "passed": true
+    },
+    {
+      "name": "app_exact_fields_Draft",
+      "passed": true
+    },
+    {
+      "name": "app_exact_intents",
+      "passed": true
+    },
+    {
+      "name": "app_canonical_draft_statuses",
+      "passed": true
+    },
+    {
+      "name": "app_quantity_limits",
+      "passed": true
+    },
+    {
+      "name": "app_closed_inputs",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_OrderItemInput",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_OrderCreate",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_LoginRequest",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_User",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_Session",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_SessionDeleted",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_Health",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_Product",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_CatalogEntryForAI",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_OrderItemSnapshot",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_Order",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_Receipt",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_IntentRequest",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_DraftRequest",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_GenerateDraftRequest",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_Intent",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_Draft",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_ProcessMeasurement",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_ProcessAnalytics",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_ProductPage",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_OrderPage",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_OrderItemInputResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_OrderCreateResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_LoginRequestResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_UserResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_SessionResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_SessionDeletedResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_HealthResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_ProductResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_CatalogEntryForAIResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_OrderItemSnapshotResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_OrderResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_ReceiptResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_IntentRequestResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_DraftRequestResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_GenerateDraftRequestResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_IntentResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_DraftResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_ProcessMeasurementResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_ProcessAnalyticsResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_ProductPageResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_OrderPageResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_app_Error",
+      "passed": true
+    },
+    {
+      "name": "exact_routes_ai",
+      "passed": true
+    },
+    {
+      "name": "ai_exact_fields_OrderCreate",
+      "passed": true
+    },
+    {
+      "name": "ai_exact_fields_OrderItemInput",
+      "passed": true
+    },
+    {
+      "name": "ai_exact_fields_IntentRequest",
+      "passed": true
+    },
+    {
+      "name": "ai_exact_fields_Intent",
+      "passed": true
+    },
+    {
+      "name": "ai_exact_fields_Draft",
+      "passed": true
+    },
+    {
+      "name": "ai_exact_intents",
+      "passed": true
+    },
+    {
+      "name": "ai_canonical_draft_statuses",
+      "passed": true
+    },
+    {
+      "name": "ai_quantity_limits",
+      "passed": true
+    },
+    {
+      "name": "ai_closed_inputs",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_OrderItemInput",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_OrderCreate",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_LoginRequest",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_User",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_Session",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_SessionDeleted",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_Health",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_Product",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_CatalogEntryForAI",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_OrderItemSnapshot",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_Order",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_Receipt",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_IntentRequest",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_DraftRequest",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_GenerateDraftRequest",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_Intent",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_Draft",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_ProcessMeasurement",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_ProcessAnalytics",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_ProductPage",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_OrderPage",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_OrderItemInputResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_OrderCreateResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_LoginRequestResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_UserResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_SessionResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_SessionDeletedResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_HealthResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_ProductResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_CatalogEntryForAIResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_OrderItemSnapshotResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_OrderResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_ReceiptResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_IntentRequestResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_DraftRequestResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_GenerateDraftRequestResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_IntentResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_DraftResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_ProcessMeasurementResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_ProcessAnalyticsResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_ProductPageResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_OrderPageResponse",
+      "passed": true
+    },
+    {
+      "name": "json_schema_ai_Error",
+      "passed": true
+    },
+    {
+      "name": "embedded_examples_exactly_match_bundle",
+      "passed": true
+    },
+    {
+      "name": "example_0",
+      "passed": true
+    },
+    {
+      "name": "example_1",
+      "passed": true
+    },
+    {
+      "name": "example_2",
+      "passed": true
+    },
+    {
+      "name": "example_3",
+      "passed": true
+    },
+    {
+      "name": "example_4",
+      "passed": true
+    },
+    {
+      "name": "example_5",
+      "passed": true
+    },
+    {
+      "name": "example_6",
+      "passed": true
+    },
+    {
+      "name": "example_7",
+      "passed": true
+    },
+    {
+      "name": "example_8",
+      "passed": true
+    },
+    {
+      "name": "example_9",
+      "passed": true
+    },
+    {
+      "name": "example_10",
+      "passed": true
+    },
+    {
+      "name": "example_11",
+      "passed": true
+    },
+    {
+      "name": "example_12",
+      "passed": true
+    },
+    {
+      "name": "example_13",
+      "passed": true
+    },
+    {
+      "name": "example_14",
+      "passed": true
+    },
+    {
+      "name": "example_15",
+      "passed": true
+    },
+    {
+      "name": "example_16",
+      "passed": true
+    },
+    {
+      "name": "example_17",
+      "passed": true
+    },
+    {
+      "name": "example_18",
+      "passed": true
+    },
+    {
+      "name": "example_19",
+      "passed": true
+    },
+    {
+      "name": "example_20",
+      "passed": true
+    },
+    {
+      "name": "example_21",
+      "passed": true
+    },
+    {
+      "name": "example_22",
+      "passed": true
+    },
+    {
+      "name": "example_23",
+      "passed": true
+    },
+    {
+      "name": "example_24",
+      "passed": true
+    },
+    {
+      "name": "example_25",
+      "passed": true
+    },
+    {
+      "name": "example_26",
+      "passed": true
+    },
+    {
+      "name": "example_27",
+      "passed": true
+    },
+    {
+      "name": "example_28",
+      "passed": true
+    },
+    {
+      "name": "example_29",
+      "passed": true
+    },
+    {
+      "name": "example_30",
+      "passed": true
+    },
+    {
+      "name": "example_31",
+      "passed": true
+    },
+    {
+      "name": "example_32",
+      "passed": true
+    },
+    {
+      "name": "example_33",
+      "passed": true
+    },
+    {
+      "name": "example_34",
+      "passed": true
+    },
+    {
+      "name": "example_35",
+      "passed": true
+    },
+    {
+      "name": "example_36",
+      "passed": true
+    },
+    {
+      "name": "example_37",
+      "passed": true
+    },
+    {
+      "name": "example_38",
+      "passed": true
+    },
+    {
+      "name": "example_39",
+      "passed": true
+    },
+    {
+      "name": "example_40",
+      "passed": true
+    },
+    {
+      "name": "example_41",
+      "passed": true
+    },
+    {
+      "name": "example_42",
+      "passed": true
+    },
+    {
+      "name": "example_43",
+      "passed": true
+    },
+    {
+      "name": "example_44",
+      "passed": true
+    },
+    {
+      "name": "example_45",
+      "passed": true
+    },
+    {
+      "name": "example_46",
+      "passed": true
+    },
+    {
+      "name": "example_47",
+      "passed": true
+    },
+    {
+      "name": "example_48",
+      "passed": true
+    },
+    {
+      "name": "example_49",
+      "passed": true
+    },
+    {
+      "name": "example_50",
+      "passed": true
+    },
+    {
+      "name": "example_51",
+      "passed": true
+    },
+    {
+      "name": "example_52",
+      "passed": true
+    },
+    {
+      "name": "example_53",
+      "passed": true
+    },
+    {
+      "name": "example_54",
+      "passed": true
+    },
+    {
+      "name": "example_55",
+      "passed": true
+    },
+    {
+      "name": "example_56",
+      "passed": true
+    },
+    {
+      "name": "example_57",
+      "passed": true
+    },
+    {
+      "name": "example_58",
+      "passed": true
+    },
+    {
+      "name": "example_59",
+      "passed": true
+    },
+    {
+      "name": "example_60",
+      "passed": true
+    },
+    {
+      "name": "example_61",
+      "passed": true
+    },
+    {
+      "name": "example_62",
+      "passed": true
+    },
+    {
+      "name": "example_63",
+      "passed": true
+    },
+    {
+      "name": "example_64",
+      "passed": true
+    },
+    {
+      "name": "example_65",
+      "passed": true
+    },
+    {
+      "name": "example_66",
+      "passed": true
+    },
+    {
+      "name": "example_67",
+      "passed": true
+    },
+    {
+      "name": "example_68",
+      "passed": true
+    },
+    {
+      "name": "example_69",
+      "passed": true
+    },
+    {
+      "name": "example_70",
+      "passed": true
+    },
+    {
+      "name": "example_71",
+      "passed": true
+    },
+    {
+      "name": "example_72",
+      "passed": true
+    },
+    {
+      "name": "example_73",
+      "passed": true
+    },
+    {
+      "name": "example_74",
+      "passed": true
+    },
+    {
+      "name": "example_75",
+      "passed": true
+    },
+    {
+      "name": "example_76",
+      "passed": true
+    },
+    {
+      "name": "example_77",
+      "passed": true
+    },
+    {
+      "name": "example_78",
+      "passed": true
+    },
+    {
+      "name": "example_79",
+      "passed": true
+    },
+    {
+      "name": "example_80",
+      "passed": true
+    },
+    {
+      "name": "example_81",
+      "passed": true
+    },
+    {
+      "name": "example_82",
+      "passed": true
+    },
+    {
+      "name": "example_83",
+      "passed": true
+    },
+    {
+      "name": "example_84",
+      "passed": true
+    },
+    {
+      "name": "example_85",
+      "passed": true
+    },
+    {
+      "name": "example_86",
+      "passed": true
+    },
+    {
+      "name": "example_87",
+      "passed": true
+    },
+    {
+      "name": "example_88",
+      "passed": true
+    },
+    {
+      "name": "example_89",
+      "passed": true
+    },
+    {
+      "name": "example_90",
+      "passed": true
+    },
+    {
+      "name": "example_91",
+      "passed": true
+    },
+    {
+      "name": "example_92",
+      "passed": true
+    },
+    {
+      "name": "example_93",
+      "passed": true
+    },
+    {
+      "name": "example_94",
+      "passed": true
+    },
+    {
+      "name": "example_95",
+      "passed": true
+    },
+    {
+      "name": "example_96",
+      "passed": true
+    },
+    {
+      "name": "example_97",
+      "passed": true
+    },
+    {
+      "name": "example_98",
+      "passed": true
+    },
+    {
+      "name": "example_99",
+      "passed": true
+    },
+    {
+      "name": "example_100",
+      "passed": true
+    },
+    {
+      "name": "example_101",
+      "passed": true
+    },
+    {
+      "name": "example_102",
+      "passed": true
+    },
+    {
+      "name": "example_103",
+      "passed": true
+    },
+    {
+      "name": "example_104",
+      "passed": true
+    },
+    {
+      "name": "example_105",
+      "passed": true
+    },
+    {
+      "name": "example_106",
+      "passed": true
+    },
+    {
+      "name": "example_107",
+      "passed": true
+    },
+    {
+      "name": "example_108",
+      "passed": true
+    },
+    {
+      "name": "example_109",
+      "passed": true
+    },
+    {
+      "name": "example_110",
+      "passed": true
+    },
+    {
+      "name": "example_111",
+      "passed": true
+    },
+    {
+      "name": "example_112",
+      "passed": true
+    },
+    {
+      "name": "example_113",
+      "passed": true
+    },
+    {
+      "name": "example_114",
+      "passed": true
+    },
+    {
+      "name": "example_115",
+      "passed": true
+    },
+    {
+      "name": "example_116",
+      "passed": true
+    },
+    {
+      "name": "example_117",
+      "passed": true
+    },
+    {
+      "name": "example_118",
+      "passed": true
+    },
+    {
+      "name": "example_119",
+      "passed": true
+    },
+    {
+      "name": "example_120",
+      "passed": true
+    },
+    {
+      "name": "example_121",
+      "passed": true
+    },
+    {
+      "name": "example_122",
+      "passed": true
+    },
+    {
+      "name": "example_123",
+      "passed": true
+    },
+    {
+      "name": "example_124",
+      "passed": true
+    },
+    {
+      "name": "example_125",
+      "passed": true
+    },
+    {
+      "name": "example_126",
+      "passed": true
+    },
+    {
+      "name": "example_127",
+      "passed": true
+    },
+    {
+      "name": "example_128",
+      "passed": true
+    },
+    {
+      "name": "example_129",
+      "passed": true
+    },
+    {
+      "name": "example_130",
+      "passed": true
+    },
+    {
+      "name": "example_131",
+      "passed": true
+    },
+    {
+      "name": "example_132",
+      "passed": true
+    },
+    {
+      "name": "example_133",
+      "passed": true
+    },
+    {
+      "name": "example_134",
+      "passed": true
+    },
+    {
+      "name": "example_135",
+      "passed": true
+    },
+    {
+      "name": "example_136",
+      "passed": true
+    },
+    {
+      "name": "example_137",
+      "passed": true
+    },
+    {
+      "name": "example_138",
+      "passed": true
+    },
+    {
+      "name": "example_139",
+      "passed": true
+    },
+    {
+      "name": "example_140",
+      "passed": true
+    },
+    {
+      "name": "example_141",
+      "passed": true
+    },
+    {
+      "name": "example_142",
+      "passed": true
+    },
+    {
+      "name": "example_143",
+      "passed": true
+    },
+    {
+      "name": "example_144",
+      "passed": true
+    },
+    {
+      "name": "example_145",
+      "passed": true
+    },
+    {
+      "name": "example_146",
+      "passed": true
+    },
+    {
+      "name": "example_147",
+      "passed": true
+    },
+    {
+      "name": "example_148",
+      "passed": true
+    },
+    {
+      "name": "example_149",
+      "passed": true
+    },
+    {
+      "name": "example_150",
+      "passed": true
+    },
+    {
+      "name": "example_151",
+      "passed": true
+    },
+    {
+      "name": "example_152",
+      "passed": true
+    },
+    {
+      "name": "example_153",
+      "passed": true
+    },
+    {
+      "name": "example_154",
+      "passed": true
+    },
+    {
+      "name": "example_155",
+      "passed": true
+    },
+    {
+      "name": "example_156",
+      "passed": true
+    },
+    {
+      "name": "example_157",
+      "passed": true
+    },
+    {
+      "name": "example_158",
+      "passed": true
+    },
+    {
+      "name": "example_159",
+      "passed": true
+    },
+    {
+      "name": "example_160",
+      "passed": true
+    },
+    {
+      "name": "semantic_pickup_without_address",
+      "passed": true,
+      "actual": "valid",
+      "expected": "valid"
+    },
+    {
+      "name": "semantic_delivery_address_required",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_delivery_address_valid",
+      "passed": true,
+      "actual": "valid",
+      "expected": "valid"
+    },
+    {
+      "name": "semantic_blank_address_invalid",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_reject_client_order_id",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_reject_client_total",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_reject_client_unit_price",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_reject_client_creator_user_id",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_reject_client_role",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_reject_item_price",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_reject_item_id",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_invalid_qty_0",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_invalid_qty_-1",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_invalid_qty_1.0001",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_invalid_qty_1000000.001",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_invalid_qty_1.2",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_quantity_1001_valid",
+      "passed": true,
+      "actual": "valid",
+      "expected": "valid"
+    },
+    {
+      "name": "semantic_unknown_unit",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_unknown_product",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_explicit_unit_valid",
+      "passed": true,
+      "actual": "valid",
+      "expected": "valid"
+    },
+    {
+      "name": "semantic_margin_is_not_probability",
+      "passed": true,
+      "actual": "valid",
+      "expected": "valid"
+    },
+    {
+      "name": "semantic_negative_margin_valid",
+      "passed": true,
+      "actual": "valid",
+      "expected": "valid"
+    },
+    {
+      "name": "semantic_probability_over_one",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_probability_valid",
+      "passed": true,
+      "actual": "valid",
+      "expected": "valid"
+    },
+    {
+      "name": "semantic_unavailable_null",
+      "passed": true,
+      "actual": "valid",
+      "expected": "valid"
+    },
+    {
+      "name": "semantic_unavailable_non_null",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_unknown_intent",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_legacy_rejected_on_wire",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_legacy_adapter_explicit",
+      "passed": true,
+      "actual": "needs_review",
+      "expected": "needs_review"
+    },
+    {
+      "name": "semantic_canonical_adapter_identity",
+      "passed": true,
+      "actual": "needs_review",
+      "expected": "needs_review"
+    },
+    {
+      "name": "semantic_draft_no_price",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_ai_reject_address",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_intent_reject_customer_name",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_same_payload_replay",
+      "passed": true,
+      "actual": "replay_expected",
+      "expected": "replay_expected"
+    },
+    {
+      "name": "semantic_different_payload_conflict",
+      "passed": true,
+      "actual": "idempotency_conflict",
+      "expected": "idempotency_conflict"
+    },
+    {
+      "name": "semantic_header_mismatch",
+      "passed": true,
+      "actual": "invalid_request",
+      "expected": "invalid_request"
+    },
+    {
+      "name": "semantic_different_creator_new_scope",
+      "passed": true,
+      "actual": "new_scope_expected",
+      "expected": "new_scope_expected"
+    },
+    {
+      "name": "semantic_decimal_equivalent_replay",
+      "passed": true,
+      "actual": "replay_expected",
+      "expected": "replay_expected"
+    },
+    {
+      "name": "semantic_money_half_up",
+      "passed": true,
+      "actual": [
+        1,
+        1
+      ],
+      "expected": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "semantic_money_round_down",
+      "passed": true,
+      "actual": [
+        1,
+        0
+      ],
+      "expected": [
+        1,
+        0
+      ]
+    },
+    {
+      "name": "semantic_money_milli_exact",
+      "passed": true,
+      "actual": [
+        1235,
+        1235
+      ],
+      "expected": [
+        1235,
+        1235
+      ]
+    },
+    {
+      "name": "semantic_snapshot_stays_valid_after_catalog_price_change",
+      "passed": true,
+      "actual": "valid",
+      "expected": "valid"
+    },
+    {
+      "name": "semantic_snapshot_reject_wrong_quantity_milli",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_snapshot_reject_wrong_line_total",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_snapshot_reject_wrong_order_total",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_idempotency_header_optional",
+      "passed": true,
+      "actual": "replay_expected",
+      "expected": "replay_expected"
+    },
+    {
+      "name": "semantic_idempotency_object_key_order_irrelevant",
+      "passed": true,
+      "actual": "replay_expected",
+      "expected": "replay_expected"
+    },
+    {
+      "name": "semantic_new_uuid_new_scope",
+      "passed": true,
+      "actual": "new_scope_expected",
+      "expected": "new_scope_expected"
+    },
+    {
+      "name": "semantic_needs_review_requires_items",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_clarification_requires_question",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_rejected_requires_empty_items",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_reject_21_order_items",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_invalid_client_request_uuid",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "semantic_intent_text_too_long",
+      "passed": true,
+      "actual": "invalid",
+      "expected": "invalid"
+    },
+    {
+      "name": "reference_unit_tests",
+      "passed": true,
+      "output": "test_quantity_milli_and_integer_money (test_reference.ReferenceTests.test_quantity_milli_and_integer_money) ... ok\ntest_semantic_fixtures (test_reference.ReferenceTests.test_semantic_fixtures) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 9.028s\n\nOK\n"
+    }
+  ]
+}

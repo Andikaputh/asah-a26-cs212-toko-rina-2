@@ -1,0 +1,13 @@
+{
+  "observed_at": "2026-11-21T15:02:03.227168+00:00",
+  "python": "3.14.9",
+  "configuration_tests_passed": 20,
+  "http_checks_passed": 31,
+  "failures": 0,
+  "example_secret_values_empty": true,
+  "canonical_provider_model_defaults_verified": true,
+  "all_children_stopped": true,
+  "lan_other_device_verified": false,
+  "public_deployment_verified": false,
+  "provider_calls": 0
+}

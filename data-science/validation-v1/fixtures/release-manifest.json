@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_version": "fixture-v1",
+  "label_guideline_version": "1.0.0",
+  "purpose": "documentation_test_fixture",
+  "status": "documentation_test_fixture",
+  "corpus_sha256": "cbc2096aac8fa38ac241044ec25c59a9ca1fff9242764441c7868364eefc0184",
+  "seed": 42,
+  "target_ratios": {
+    "train": 0.6,
+    "validation": 0.2,
+    "test": 0.2
+  },
+  "algorithm_version": "fixture-handwritten-not-a-split-run",
+  "grouping_rule_version": "1.0.0",
+  "frozen_at": null,
+  "grouping_review": {
+    "status": "fixture_only",
+    "reviewer_ref": null,
+    "evidence_ref": null
+  },
+  "deviations": "Contoh struktur tiga baris, bukan assignment dataset atau bukti rasio tercapai.",
+  "actual_counts": null,
+  "assignments": [
+    {
+      "sample_id": "FIXTURE-001",
+      "group_id": "FIXTURE-G-1",
+      "split": "train"
+    },
+    {
+      "sample_id": "FIXTURE-002",
+      "group_id": "FIXTURE-G-2",
+      "split": "validation"
+    },
+    {
+      "sample_id": "FIXTURE-003",
+      "group_id": "FIXTURE-G-3",
+      "split": "test"
+    }
+  ]
+}

@@ -1,4 +1,8 @@
-# Full-Stack — POS Toko Rina 2
+# Arsip rancangan eksperimen POS Toko Rina 2
+
+> **Acuan aktif: [README_SESUAI_PROJECT_PLAN.md](README_SESUAI_PROJECT_PLAN.md).**
+> Isi di bawah adalah dokumentasi eksperimen sebelum penyelarasan 19 November 2026, bukan daftar fitur wajib atau bukti integrasi berjalan. Kapabilitas POS lengkap, APK, hardware dan tugas DS/AE di sini tidak otomatis sesuai Project Plan. Salinan identik sebelum perubahan disimpan di `docs/arsip/README_POS_9ea1443_SEBELUM_PENYELARASAN.md`.
+
 
 <div align="center">
   <a href="https://cheerful-longma-0f7792.netlify.app" target="_blank">

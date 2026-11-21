@@ -1,0 +1,72 @@
+{
+  "purpose": "hasil_uji_tool_bukan_evaluasi_model",
+  "execution": {
+    "executed_at": "2026-11-19T22:48:20.361478+07:00",
+    "tests_run": 19,
+    "subtests_executed": 37,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "successful": true,
+    "duration_seconds": 24.084
+  },
+  "audit": {
+    "schema_count": 6,
+    "schema_draft202012_valid": true,
+    "source_hashes_unchanged": {
+      "01-intent-dataset-contract-draft.md": true,
+      "02-split-and-leakage-prevention.md": true,
+      "03-ds-review-and-handoff.md": true,
+      "04-daily-mission-report.md": true
+    },
+    "fixed_decision_fields_labels_catalog_match": true,
+    "new_docs_without_emdash": true,
+    "python": "3.14.9",
+    "jsonschema": "4.26.0"
+  },
+  "tdd_observed": [
+    {
+      "phase": "RED",
+      "slice": "CLI staging fixture",
+      "observed_result": "1 uji gagal karena validate.py belum tersedia"
+    },
+    {
+      "phase": "GREEN",
+      "slice": "CLI staging fixture",
+      "observed_result": "1 uji lulus"
+    },
+    {
+      "phase": "RED",
+      "slice": "Gerbang rilis dan manifest",
+      "observed_result": "5 metode uji, 35 kegagalan termasuk subtest; CLI belum mendukung --manifest"
+    },
+    {
+      "phase": "RED",
+      "slice": "Katalog dan template proses",
+      "observed_result": "6 kegagalan dari 7 metode uji; pilihan katalog/proses belum tersedia"
+    },
+    {
+      "phase": "GREEN",
+      "slice": "Integrasi intent/katalog/proses",
+      "observed_result": "13 metode uji lulus"
+    },
+    {
+      "phase": "RED",
+      "slice": "Surrogate Unicode tunggal",
+      "observed_result": "1 dari 6 metode regresi gagal karena surrogate belum ditolak"
+    },
+    {
+      "phase": "GREEN",
+      "slice": "Suite akhir",
+      "observed_result": "19 metode uji lulus dengan 37 subtest"
+    }
+  ],
+  "limitations": [
+    "Tidak ada data aktual atau korpus rilis berizin yang divalidasi.",
+    "Tidak ada pengukuran observed positif, hanya 30 sel rencana pending dengan ukuran null.",
+    "Tidak ada model, training, provider call, atau assignment split dataset aktual.",
+    "Referensi bukti izin/review tidak dapat membuktikan keaslian persetujuan manusia.",
+    "Fingerprint tidak mendeteksi semua near-duplicate.",
+    "Sumber Boni tetap draf dan penerimaan DS belum terbukti."
+  ]
+}

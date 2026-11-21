@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Intent v1 profil rilis",
+  "allOf": [
+    {
+      "$ref": "intent-staging.schema.json"
+    },
+    {
+      "properties": {
+        "review_status": {
+          "const": "approved"
+        },
+        "label": {
+          "enum": [
+            "buat_pesanan",
+            "tanya_barang",
+            "panduan_penggunaan",
+            "cek_status_pesanan",
+            "di_luar_scope"
+          ]
+        },
+        "group_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "source_type": {
+          "enum": [
+            "real",
+            "synthetic"
+          ]
+        },
+        "split": {
+          "enum": [
+            "train",
+            "validation",
+            "test"
+          ]
+        }
+      }
+    }
+  ]
+}

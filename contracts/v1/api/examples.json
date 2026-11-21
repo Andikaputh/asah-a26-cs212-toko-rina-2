@@ -1,0 +1,4817 @@
+{
+  "tag": "SYNTHETIC ONLY",
+  "notice": "Bukan hasil service, DB, model atau provider nyata.",
+  "examples": [
+    {
+      "service": "app",
+      "operation": "POST /auth/sessions",
+      "direction": "request",
+      "schema": {
+        "$ref": "#/components/schemas/LoginRequest"
+      },
+      "value": {
+        "username": "synthetic-user",
+        "password": "SYNTHETIC ONLY not a credential"
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /auth/sessions",
+      "direction": "response",
+      "http_status": 201,
+      "schema": {
+        "$ref": "#/components/schemas/SessionResponse"
+      },
+      "value": {
+        "data": {
+          "access_token": "SYNTHETIC_ONLY_NOT_VALID_SESSION_TOKEN_0000000000",
+          "token_type": "Bearer",
+          "expires_in": 28800,
+          "user": {
+            "user_id": "synthetic-user-1",
+            "role": "petugas"
+          }
+        },
+        "request_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /auth/sessions",
+      "direction": "response",
+      "http_status": 400,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "invalid_request",
+          "message": "SYNTHETIC ONLY contoh invalid_request"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /auth/sessions",
+      "direction": "response",
+      "http_status": 401,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "unauthorized"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "unauthorized",
+          "message": "SYNTHETIC ONLY contoh unauthorized"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /auth/sessions",
+      "direction": "response",
+      "http_status": 403,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "forbidden"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "forbidden",
+          "message": "SYNTHETIC ONLY contoh forbidden"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /auth/sessions",
+      "direction": "response",
+      "http_status": 404,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "not_found"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "not_found",
+          "message": "SYNTHETIC ONLY contoh not_found"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /auth/sessions",
+      "direction": "response",
+      "http_status": 409,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "idempotency_conflict"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "SYNTHETIC ONLY contoh idempotency_conflict"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /auth/sessions",
+      "direction": "response",
+      "http_status": 413,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "payload_too_large"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "payload_too_large",
+          "message": "SYNTHETIC ONLY contoh payload_too_large"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /auth/sessions",
+      "direction": "response",
+      "http_status": 422,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "validation_error"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "validation_error",
+          "message": "SYNTHETIC ONLY contoh validation_error"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /auth/sessions",
+      "direction": "response",
+      "http_status": 429,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "rate_limited"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "rate_limited",
+          "message": "SYNTHETIC ONLY contoh rate_limited"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /auth/sessions",
+      "direction": "response",
+      "http_status": 503,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "service_unavailable"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "service_unavailable",
+          "message": "SYNTHETIC ONLY contoh service_unavailable"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /auth/sessions",
+      "direction": "response",
+      "http_status": 504,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "upstream_timeout"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "upstream_timeout",
+          "message": "SYNTHETIC ONLY contoh upstream_timeout"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "DELETE /auth/sessions/current",
+      "direction": "response",
+      "http_status": 200,
+      "schema": {
+        "$ref": "#/components/schemas/SessionDeletedResponse"
+      },
+      "value": {
+        "data": {
+          "revoked": true
+        },
+        "request_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "service": "app",
+      "operation": "DELETE /auth/sessions/current",
+      "direction": "response",
+      "http_status": 400,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "invalid_request",
+          "message": "SYNTHETIC ONLY contoh invalid_request"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "DELETE /auth/sessions/current",
+      "direction": "response",
+      "http_status": 401,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "unauthorized"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "unauthorized",
+          "message": "SYNTHETIC ONLY contoh unauthorized"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "DELETE /auth/sessions/current",
+      "direction": "response",
+      "http_status": 403,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "forbidden"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "forbidden",
+          "message": "SYNTHETIC ONLY contoh forbidden"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "DELETE /auth/sessions/current",
+      "direction": "response",
+      "http_status": 404,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "not_found"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "not_found",
+          "message": "SYNTHETIC ONLY contoh not_found"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "DELETE /auth/sessions/current",
+      "direction": "response",
+      "http_status": 409,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "idempotency_conflict"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "SYNTHETIC ONLY contoh idempotency_conflict"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "DELETE /auth/sessions/current",
+      "direction": "response",
+      "http_status": 413,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "payload_too_large"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "payload_too_large",
+          "message": "SYNTHETIC ONLY contoh payload_too_large"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "DELETE /auth/sessions/current",
+      "direction": "response",
+      "http_status": 422,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "validation_error"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "validation_error",
+          "message": "SYNTHETIC ONLY contoh validation_error"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "DELETE /auth/sessions/current",
+      "direction": "response",
+      "http_status": 429,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "rate_limited"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "rate_limited",
+          "message": "SYNTHETIC ONLY contoh rate_limited"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "DELETE /auth/sessions/current",
+      "direction": "response",
+      "http_status": 503,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "service_unavailable"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "service_unavailable",
+          "message": "SYNTHETIC ONLY contoh service_unavailable"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "DELETE /auth/sessions/current",
+      "direction": "response",
+      "http_status": 504,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "upstream_timeout"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "upstream_timeout",
+          "message": "SYNTHETIC ONLY contoh upstream_timeout"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /health",
+      "direction": "response",
+      "http_status": 200,
+      "schema": {
+        "$ref": "#/components/schemas/HealthResponse"
+      },
+      "value": {
+        "data": {
+          "status": "ok",
+          "service": "fs",
+          "version": "1.0.0"
+        },
+        "request_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /health",
+      "direction": "response",
+      "http_status": 400,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "invalid_request",
+          "message": "SYNTHETIC ONLY contoh invalid_request"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /health",
+      "direction": "response",
+      "http_status": 401,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "unauthorized"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "unauthorized",
+          "message": "SYNTHETIC ONLY contoh unauthorized"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /health",
+      "direction": "response",
+      "http_status": 403,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "forbidden"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "forbidden",
+          "message": "SYNTHETIC ONLY contoh forbidden"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /health",
+      "direction": "response",
+      "http_status": 404,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "not_found"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "not_found",
+          "message": "SYNTHETIC ONLY contoh not_found"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /health",
+      "direction": "response",
+      "http_status": 409,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "idempotency_conflict"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "SYNTHETIC ONLY contoh idempotency_conflict"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /health",
+      "direction": "response",
+      "http_status": 413,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "payload_too_large"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "payload_too_large",
+          "message": "SYNTHETIC ONLY contoh payload_too_large"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /health",
+      "direction": "response",
+      "http_status": 422,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "validation_error"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "validation_error",
+          "message": "SYNTHETIC ONLY contoh validation_error"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /health",
+      "direction": "response",
+      "http_status": 429,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "rate_limited"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "rate_limited",
+          "message": "SYNTHETIC ONLY contoh rate_limited"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /health",
+      "direction": "response",
+      "http_status": 503,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "service_unavailable"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "service_unavailable",
+          "message": "SYNTHETIC ONLY contoh service_unavailable"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /health",
+      "direction": "response",
+      "http_status": 504,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "upstream_timeout"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "upstream_timeout",
+          "message": "SYNTHETIC ONLY contoh upstream_timeout"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /products",
+      "direction": "response",
+      "http_status": 200,
+      "schema": {
+        "$ref": "#/components/schemas/ProductPageResponse"
+      },
+      "value": {
+        "data": {
+          "products": [
+            {
+              "product_id": "synthetic-semen",
+              "name": "SYNTHETIC ONLY semen contoh",
+              "unit": "sak",
+              "unit_price": 1000,
+              "source_version": "synthetic-v1",
+              "provenance": "SYNTHETIC ONLY, bukan harga jual nyata"
+            }
+          ],
+          "next_cursor": null
+        },
+        "request_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /products",
+      "direction": "response",
+      "http_status": 400,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "invalid_request",
+          "message": "SYNTHETIC ONLY contoh invalid_request"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /products",
+      "direction": "response",
+      "http_status": 401,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "unauthorized"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "unauthorized",
+          "message": "SYNTHETIC ONLY contoh unauthorized"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /products",
+      "direction": "response",
+      "http_status": 403,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "forbidden"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "forbidden",
+          "message": "SYNTHETIC ONLY contoh forbidden"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /products",
+      "direction": "response",
+      "http_status": 404,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "not_found"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "not_found",
+          "message": "SYNTHETIC ONLY contoh not_found"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /products",
+      "direction": "response",
+      "http_status": 409,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "idempotency_conflict"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "SYNTHETIC ONLY contoh idempotency_conflict"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /products",
+      "direction": "response",
+      "http_status": 413,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "payload_too_large"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "payload_too_large",
+          "message": "SYNTHETIC ONLY contoh payload_too_large"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /products",
+      "direction": "response",
+      "http_status": 422,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "validation_error"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "validation_error",
+          "message": "SYNTHETIC ONLY contoh validation_error"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /products",
+      "direction": "response",
+      "http_status": 429,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "rate_limited"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "rate_limited",
+          "message": "SYNTHETIC ONLY contoh rate_limited"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /products",
+      "direction": "response",
+      "http_status": 503,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "service_unavailable"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "service_unavailable",
+          "message": "SYNTHETIC ONLY contoh service_unavailable"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /products",
+      "direction": "response",
+      "http_status": 504,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "upstream_timeout"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "upstream_timeout",
+          "message": "SYNTHETIC ONLY contoh upstream_timeout"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders",
+      "direction": "request",
+      "schema": {
+        "$ref": "#/components/schemas/OrderCreate"
+      },
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ]
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders",
+      "direction": "response",
+      "http_status": 201,
+      "schema": {
+        "$ref": "#/components/schemas/OrderResponse"
+      },
+      "value": {
+        "data": {
+          "client_request_id": "00000000-0000-4000-8000-000000000002",
+          "customer_alias": "SYNTHETIC ONLY pelanggan A",
+          "delivery_required": false,
+          "items": [
+            {
+              "product_id": "synthetic-semen",
+              "name": "SYNTHETIC ONLY semen contoh",
+              "unit": "sak",
+              "unit_price": 1000,
+              "source_version": "synthetic-v1",
+              "provenance": "SYNTHETIC ONLY, bukan harga jual nyata",
+              "quantity": 1.235,
+              "quantity_milli": 1235,
+              "line_total": 1235
+            }
+          ],
+          "order_id": "synthetic-order-1",
+          "creator_user_id": "synthetic-user-1",
+          "address": null,
+          "total": 1235,
+          "status": "submitted",
+          "created_at": "2026-11-19T15:30:00Z"
+        },
+        "request_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders",
+      "direction": "response",
+      "http_status": 400,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "invalid_request",
+          "message": "SYNTHETIC ONLY contoh invalid_request"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders",
+      "direction": "response",
+      "http_status": 401,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "unauthorized"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "unauthorized",
+          "message": "SYNTHETIC ONLY contoh unauthorized"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders",
+      "direction": "response",
+      "http_status": 403,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "forbidden"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "forbidden",
+          "message": "SYNTHETIC ONLY contoh forbidden"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders",
+      "direction": "response",
+      "http_status": 404,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "not_found"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "not_found",
+          "message": "SYNTHETIC ONLY contoh not_found"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders",
+      "direction": "response",
+      "http_status": 409,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "idempotency_conflict"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "SYNTHETIC ONLY contoh idempotency_conflict"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders",
+      "direction": "response",
+      "http_status": 413,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "payload_too_large"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "payload_too_large",
+          "message": "SYNTHETIC ONLY contoh payload_too_large"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders",
+      "direction": "response",
+      "http_status": 422,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "validation_error"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "validation_error",
+          "message": "SYNTHETIC ONLY contoh validation_error"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders",
+      "direction": "response",
+      "http_status": 429,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "rate_limited"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "rate_limited",
+          "message": "SYNTHETIC ONLY contoh rate_limited"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders",
+      "direction": "response",
+      "http_status": 503,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "service_unavailable"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "service_unavailable",
+          "message": "SYNTHETIC ONLY contoh service_unavailable"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders",
+      "direction": "response",
+      "http_status": 504,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "upstream_timeout"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "upstream_timeout",
+          "message": "SYNTHETIC ONLY contoh upstream_timeout"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders",
+      "direction": "response",
+      "http_status": 200,
+      "schema": {
+        "$ref": "#/components/schemas/OrderResponse"
+      },
+      "value": {
+        "data": {
+          "client_request_id": "00000000-0000-4000-8000-000000000002",
+          "customer_alias": "SYNTHETIC ONLY pelanggan A",
+          "delivery_required": false,
+          "items": [
+            {
+              "product_id": "synthetic-semen",
+              "name": "SYNTHETIC ONLY semen contoh",
+              "unit": "sak",
+              "unit_price": 1000,
+              "source_version": "synthetic-v1",
+              "provenance": "SYNTHETIC ONLY, bukan harga jual nyata",
+              "quantity": 1.235,
+              "quantity_milli": 1235,
+              "line_total": 1235
+            }
+          ],
+          "order_id": "synthetic-order-1",
+          "creator_user_id": "synthetic-user-1",
+          "address": null,
+          "total": 1235,
+          "status": "submitted",
+          "created_at": "2026-11-19T15:30:00Z"
+        },
+        "request_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /orders",
+      "direction": "response",
+      "http_status": 200,
+      "schema": {
+        "$ref": "#/components/schemas/OrderPageResponse"
+      },
+      "value": {
+        "data": {
+          "orders": [
+            {
+              "client_request_id": "00000000-0000-4000-8000-000000000002",
+              "customer_alias": "SYNTHETIC ONLY pelanggan A",
+              "delivery_required": false,
+              "items": [
+                {
+                  "product_id": "synthetic-semen",
+                  "name": "SYNTHETIC ONLY semen contoh",
+                  "unit": "sak",
+                  "unit_price": 1000,
+                  "source_version": "synthetic-v1",
+                  "provenance": "SYNTHETIC ONLY, bukan harga jual nyata",
+                  "quantity": 1.235,
+                  "quantity_milli": 1235,
+                  "line_total": 1235
+                }
+              ],
+              "order_id": "synthetic-order-1",
+              "creator_user_id": "synthetic-user-1",
+              "address": null,
+              "total": 1235,
+              "status": "submitted",
+              "created_at": "2026-11-19T15:30:00Z"
+            }
+          ],
+          "next_cursor": null
+        },
+        "request_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /orders",
+      "direction": "response",
+      "http_status": 400,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "invalid_request",
+          "message": "SYNTHETIC ONLY contoh invalid_request"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /orders",
+      "direction": "response",
+      "http_status": 401,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "unauthorized"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "unauthorized",
+          "message": "SYNTHETIC ONLY contoh unauthorized"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /orders",
+      "direction": "response",
+      "http_status": 403,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "forbidden"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "forbidden",
+          "message": "SYNTHETIC ONLY contoh forbidden"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /orders",
+      "direction": "response",
+      "http_status": 404,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "not_found"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "not_found",
+          "message": "SYNTHETIC ONLY contoh not_found"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /orders",
+      "direction": "response",
+      "http_status": 409,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "idempotency_conflict"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "SYNTHETIC ONLY contoh idempotency_conflict"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /orders",
+      "direction": "response",
+      "http_status": 413,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "payload_too_large"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "payload_too_large",
+          "message": "SYNTHETIC ONLY contoh payload_too_large"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /orders",
+      "direction": "response",
+      "http_status": 422,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "validation_error"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "validation_error",
+          "message": "SYNTHETIC ONLY contoh validation_error"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /orders",
+      "direction": "response",
+      "http_status": 429,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "rate_limited"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "rate_limited",
+          "message": "SYNTHETIC ONLY contoh rate_limited"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /orders",
+      "direction": "response",
+      "http_status": 503,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "service_unavailable"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "service_unavailable",
+          "message": "SYNTHETIC ONLY contoh service_unavailable"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /orders",
+      "direction": "response",
+      "http_status": 504,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "upstream_timeout"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "upstream_timeout",
+          "message": "SYNTHETIC ONLY contoh upstream_timeout"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /orders/{order_id}",
+      "direction": "response",
+      "http_status": 200,
+      "schema": {
+        "$ref": "#/components/schemas/OrderResponse"
+      },
+      "value": {
+        "data": {
+          "client_request_id": "00000000-0000-4000-8000-000000000002",
+          "customer_alias": "SYNTHETIC ONLY pelanggan A",
+          "delivery_required": false,
+          "items": [
+            {
+              "product_id": "synthetic-semen",
+              "name": "SYNTHETIC ONLY semen contoh",
+              "unit": "sak",
+              "unit_price": 1000,
+              "source_version": "synthetic-v1",
+              "provenance": "SYNTHETIC ONLY, bukan harga jual nyata",
+              "quantity": 1.235,
+              "quantity_milli": 1235,
+              "line_total": 1235
+            }
+          ],
+          "order_id": "synthetic-order-1",
+          "creator_user_id": "synthetic-user-1",
+          "address": null,
+          "total": 1235,
+          "status": "submitted",
+          "created_at": "2026-11-19T15:30:00Z"
+        },
+        "request_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /orders/{order_id}",
+      "direction": "response",
+      "http_status": 400,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "invalid_request",
+          "message": "SYNTHETIC ONLY contoh invalid_request"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /orders/{order_id}",
+      "direction": "response",
+      "http_status": 401,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "unauthorized"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "unauthorized",
+          "message": "SYNTHETIC ONLY contoh unauthorized"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /orders/{order_id}",
+      "direction": "response",
+      "http_status": 403,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "forbidden"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "forbidden",
+          "message": "SYNTHETIC ONLY contoh forbidden"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /orders/{order_id}",
+      "direction": "response",
+      "http_status": 404,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "not_found"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "not_found",
+          "message": "SYNTHETIC ONLY contoh not_found"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /orders/{order_id}",
+      "direction": "response",
+      "http_status": 409,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "idempotency_conflict"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "SYNTHETIC ONLY contoh idempotency_conflict"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /orders/{order_id}",
+      "direction": "response",
+      "http_status": 413,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "payload_too_large"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "payload_too_large",
+          "message": "SYNTHETIC ONLY contoh payload_too_large"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /orders/{order_id}",
+      "direction": "response",
+      "http_status": 422,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "validation_error"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "validation_error",
+          "message": "SYNTHETIC ONLY contoh validation_error"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /orders/{order_id}",
+      "direction": "response",
+      "http_status": 429,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "rate_limited"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "rate_limited",
+          "message": "SYNTHETIC ONLY contoh rate_limited"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /orders/{order_id}",
+      "direction": "response",
+      "http_status": 503,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "service_unavailable"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "service_unavailable",
+          "message": "SYNTHETIC ONLY contoh service_unavailable"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /orders/{order_id}",
+      "direction": "response",
+      "http_status": 504,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "upstream_timeout"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "upstream_timeout",
+          "message": "SYNTHETIC ONLY contoh upstream_timeout"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders/{order_id}/receipt",
+      "direction": "response",
+      "http_status": 200,
+      "schema": {
+        "$ref": "#/components/schemas/ReceiptResponse"
+      },
+      "value": {
+        "data": {
+          "receipt_id": "synthetic-receipt-1",
+          "order_id": "synthetic-order-1",
+          "issued_at": "2026-11-19T15:35:00Z",
+          "order": {
+            "client_request_id": "00000000-0000-4000-8000-000000000002",
+            "customer_alias": "SYNTHETIC ONLY pelanggan A",
+            "delivery_required": false,
+            "items": [
+              {
+                "product_id": "synthetic-semen",
+                "name": "SYNTHETIC ONLY semen contoh",
+                "unit": "sak",
+                "unit_price": 1000,
+                "source_version": "synthetic-v1",
+                "provenance": "SYNTHETIC ONLY, bukan harga jual nyata",
+                "quantity": 1.235,
+                "quantity_milli": 1235,
+                "line_total": 1235
+              }
+            ],
+            "order_id": "synthetic-order-1",
+            "creator_user_id": "synthetic-user-1",
+            "address": null,
+            "total": 1235,
+            "status": "processed",
+            "created_at": "2026-11-19T15:30:00Z"
+          }
+        },
+        "request_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders/{order_id}/receipt",
+      "direction": "response",
+      "http_status": 400,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "invalid_request",
+          "message": "SYNTHETIC ONLY contoh invalid_request"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders/{order_id}/receipt",
+      "direction": "response",
+      "http_status": 401,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "unauthorized"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "unauthorized",
+          "message": "SYNTHETIC ONLY contoh unauthorized"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders/{order_id}/receipt",
+      "direction": "response",
+      "http_status": 403,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "forbidden"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "forbidden",
+          "message": "SYNTHETIC ONLY contoh forbidden"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders/{order_id}/receipt",
+      "direction": "response",
+      "http_status": 404,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "not_found"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "not_found",
+          "message": "SYNTHETIC ONLY contoh not_found"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders/{order_id}/receipt",
+      "direction": "response",
+      "http_status": 409,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "idempotency_conflict"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "SYNTHETIC ONLY contoh idempotency_conflict"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders/{order_id}/receipt",
+      "direction": "response",
+      "http_status": 413,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "payload_too_large"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "payload_too_large",
+          "message": "SYNTHETIC ONLY contoh payload_too_large"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders/{order_id}/receipt",
+      "direction": "response",
+      "http_status": 422,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "validation_error"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "validation_error",
+          "message": "SYNTHETIC ONLY contoh validation_error"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders/{order_id}/receipt",
+      "direction": "response",
+      "http_status": 429,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "rate_limited"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "rate_limited",
+          "message": "SYNTHETIC ONLY contoh rate_limited"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders/{order_id}/receipt",
+      "direction": "response",
+      "http_status": 503,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "service_unavailable"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "service_unavailable",
+          "message": "SYNTHETIC ONLY contoh service_unavailable"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /orders/{order_id}/receipt",
+      "direction": "response",
+      "http_status": 504,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "upstream_timeout"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "upstream_timeout",
+          "message": "SYNTHETIC ONLY contoh upstream_timeout"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/intent",
+      "direction": "request",
+      "schema": {
+        "$ref": "#/components/schemas/IntentRequest"
+      },
+      "value": {
+        "text": "SYNTHETIC ONLY saya ingin pesan semen"
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/intent",
+      "direction": "response",
+      "http_status": 200,
+      "schema": {
+        "$ref": "#/components/schemas/IntentResponse"
+      },
+      "value": {
+        "data": {
+          "intent": "buat_pesanan",
+          "score_type": "margin",
+          "score": 2.4,
+          "requires_review": true,
+          "model_version": "SYNTHETIC ONLY not measured"
+        },
+        "request_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/intent",
+      "direction": "response",
+      "http_status": 400,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "invalid_request",
+          "message": "SYNTHETIC ONLY contoh invalid_request"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/intent",
+      "direction": "response",
+      "http_status": 401,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "unauthorized"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "unauthorized",
+          "message": "SYNTHETIC ONLY contoh unauthorized"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/intent",
+      "direction": "response",
+      "http_status": 403,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "forbidden"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "forbidden",
+          "message": "SYNTHETIC ONLY contoh forbidden"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/intent",
+      "direction": "response",
+      "http_status": 404,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "not_found"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "not_found",
+          "message": "SYNTHETIC ONLY contoh not_found"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/intent",
+      "direction": "response",
+      "http_status": 409,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "idempotency_conflict"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "SYNTHETIC ONLY contoh idempotency_conflict"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/intent",
+      "direction": "response",
+      "http_status": 413,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "payload_too_large"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "payload_too_large",
+          "message": "SYNTHETIC ONLY contoh payload_too_large"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/intent",
+      "direction": "response",
+      "http_status": 422,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "validation_error"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "validation_error",
+          "message": "SYNTHETIC ONLY contoh validation_error"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/intent",
+      "direction": "response",
+      "http_status": 429,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "rate_limited"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "rate_limited",
+          "message": "SYNTHETIC ONLY contoh rate_limited"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/intent",
+      "direction": "response",
+      "http_status": 503,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "service_unavailable"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "service_unavailable",
+          "message": "SYNTHETIC ONLY contoh service_unavailable"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/intent",
+      "direction": "response",
+      "http_status": 504,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "upstream_timeout"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "upstream_timeout",
+          "message": "SYNTHETIC ONLY contoh upstream_timeout"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/draft",
+      "direction": "request",
+      "schema": {
+        "$ref": "#/components/schemas/DraftRequest"
+      },
+      "value": {
+        "text": "SYNTHETIC ONLY semen 1.235 sak"
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/draft",
+      "direction": "response",
+      "http_status": 200,
+      "schema": {
+        "$ref": "#/components/schemas/DraftResponse"
+      },
+      "value": {
+        "data": {
+          "items": [
+            {
+              "product_id": "synthetic-semen",
+              "quantity": 1.235,
+              "unit": "sak"
+            }
+          ],
+          "clarifications": [],
+          "draft_status": "needs_review",
+          "model_version": "SYNTHETIC ONLY not provider output"
+        },
+        "request_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/draft",
+      "direction": "response",
+      "http_status": 400,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "invalid_request",
+          "message": "SYNTHETIC ONLY contoh invalid_request"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/draft",
+      "direction": "response",
+      "http_status": 401,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "unauthorized"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "unauthorized",
+          "message": "SYNTHETIC ONLY contoh unauthorized"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/draft",
+      "direction": "response",
+      "http_status": 403,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "forbidden"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "forbidden",
+          "message": "SYNTHETIC ONLY contoh forbidden"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/draft",
+      "direction": "response",
+      "http_status": 404,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "not_found"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "not_found",
+          "message": "SYNTHETIC ONLY contoh not_found"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/draft",
+      "direction": "response",
+      "http_status": 409,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "idempotency_conflict"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "SYNTHETIC ONLY contoh idempotency_conflict"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/draft",
+      "direction": "response",
+      "http_status": 413,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "payload_too_large"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "payload_too_large",
+          "message": "SYNTHETIC ONLY contoh payload_too_large"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/draft",
+      "direction": "response",
+      "http_status": 422,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "validation_error"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "validation_error",
+          "message": "SYNTHETIC ONLY contoh validation_error"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/draft",
+      "direction": "response",
+      "http_status": 429,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "rate_limited"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "rate_limited",
+          "message": "SYNTHETIC ONLY contoh rate_limited"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/draft",
+      "direction": "response",
+      "http_status": 503,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "service_unavailable"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "service_unavailable",
+          "message": "SYNTHETIC ONLY contoh service_unavailable"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "POST /assistant/draft",
+      "direction": "response",
+      "http_status": 504,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "upstream_timeout"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "upstream_timeout",
+          "message": "SYNTHETIC ONLY contoh upstream_timeout"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /analytics/process",
+      "direction": "response",
+      "http_status": 200,
+      "schema": {
+        "$ref": "#/components/schemas/ProcessAnalyticsResponse"
+      },
+      "value": {
+        "data": {
+          "measurements": [],
+          "measurement_scope": "synthetic_controlled_self_test",
+          "limitations": "SYNTHETIC ONLY contoh struktur kosong, bukan hasil ukur"
+        },
+        "request_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /analytics/process",
+      "direction": "response",
+      "http_status": 400,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "invalid_request",
+          "message": "SYNTHETIC ONLY contoh invalid_request"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /analytics/process",
+      "direction": "response",
+      "http_status": 401,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "unauthorized"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "unauthorized",
+          "message": "SYNTHETIC ONLY contoh unauthorized"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /analytics/process",
+      "direction": "response",
+      "http_status": 403,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "forbidden"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "forbidden",
+          "message": "SYNTHETIC ONLY contoh forbidden"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /analytics/process",
+      "direction": "response",
+      "http_status": 404,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "not_found"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "not_found",
+          "message": "SYNTHETIC ONLY contoh not_found"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /analytics/process",
+      "direction": "response",
+      "http_status": 409,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "idempotency_conflict"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "SYNTHETIC ONLY contoh idempotency_conflict"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /analytics/process",
+      "direction": "response",
+      "http_status": 413,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "payload_too_large"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "payload_too_large",
+          "message": "SYNTHETIC ONLY contoh payload_too_large"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /analytics/process",
+      "direction": "response",
+      "http_status": 422,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "validation_error"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "validation_error",
+          "message": "SYNTHETIC ONLY contoh validation_error"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /analytics/process",
+      "direction": "response",
+      "http_status": 429,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "rate_limited"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "rate_limited",
+          "message": "SYNTHETIC ONLY contoh rate_limited"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /analytics/process",
+      "direction": "response",
+      "http_status": 503,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "service_unavailable"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "service_unavailable",
+          "message": "SYNTHETIC ONLY contoh service_unavailable"
+        }
+      }
+    },
+    {
+      "service": "app",
+      "operation": "GET /analytics/process",
+      "direction": "response",
+      "http_status": 504,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "upstream_timeout"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "upstream_timeout",
+          "message": "SYNTHETIC ONLY contoh upstream_timeout"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "GET /health",
+      "direction": "response",
+      "http_status": 200,
+      "schema": {
+        "$ref": "#/components/schemas/HealthResponse"
+      },
+      "value": {
+        "data": {
+          "status": "ok",
+          "service": "ai",
+          "version": "1.0.0"
+        },
+        "request_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "GET /health",
+      "direction": "response",
+      "http_status": 400,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "invalid_request",
+          "message": "SYNTHETIC ONLY contoh invalid_request"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "GET /health",
+      "direction": "response",
+      "http_status": 401,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "unauthorized"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "unauthorized",
+          "message": "SYNTHETIC ONLY contoh unauthorized"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "GET /health",
+      "direction": "response",
+      "http_status": 403,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "forbidden"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "forbidden",
+          "message": "SYNTHETIC ONLY contoh forbidden"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "GET /health",
+      "direction": "response",
+      "http_status": 404,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "not_found"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "not_found",
+          "message": "SYNTHETIC ONLY contoh not_found"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "GET /health",
+      "direction": "response",
+      "http_status": 409,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "idempotency_conflict"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "SYNTHETIC ONLY contoh idempotency_conflict"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "GET /health",
+      "direction": "response",
+      "http_status": 413,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "payload_too_large"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "payload_too_large",
+          "message": "SYNTHETIC ONLY contoh payload_too_large"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "GET /health",
+      "direction": "response",
+      "http_status": 422,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "validation_error"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "validation_error",
+          "message": "SYNTHETIC ONLY contoh validation_error"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "GET /health",
+      "direction": "response",
+      "http_status": 429,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "rate_limited"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "rate_limited",
+          "message": "SYNTHETIC ONLY contoh rate_limited"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "GET /health",
+      "direction": "response",
+      "http_status": 503,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "service_unavailable"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "service_unavailable",
+          "message": "SYNTHETIC ONLY contoh service_unavailable"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "GET /health",
+      "direction": "response",
+      "http_status": 504,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "upstream_timeout"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "upstream_timeout",
+          "message": "SYNTHETIC ONLY contoh upstream_timeout"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /predict-intent",
+      "direction": "request",
+      "schema": {
+        "$ref": "#/components/schemas/IntentRequest"
+      },
+      "value": {
+        "text": "SYNTHETIC ONLY saya ingin pesan semen"
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /predict-intent",
+      "direction": "response",
+      "http_status": 200,
+      "schema": {
+        "$ref": "#/components/schemas/IntentResponse"
+      },
+      "value": {
+        "data": {
+          "intent": "buat_pesanan",
+          "score_type": "margin",
+          "score": 2.4,
+          "requires_review": true,
+          "model_version": "SYNTHETIC ONLY not measured"
+        },
+        "request_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /predict-intent",
+      "direction": "response",
+      "http_status": 400,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "invalid_request",
+          "message": "SYNTHETIC ONLY contoh invalid_request"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /predict-intent",
+      "direction": "response",
+      "http_status": 401,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "unauthorized"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "unauthorized",
+          "message": "SYNTHETIC ONLY contoh unauthorized"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /predict-intent",
+      "direction": "response",
+      "http_status": 403,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "forbidden"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "forbidden",
+          "message": "SYNTHETIC ONLY contoh forbidden"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /predict-intent",
+      "direction": "response",
+      "http_status": 404,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "not_found"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "not_found",
+          "message": "SYNTHETIC ONLY contoh not_found"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /predict-intent",
+      "direction": "response",
+      "http_status": 409,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "idempotency_conflict"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "SYNTHETIC ONLY contoh idempotency_conflict"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /predict-intent",
+      "direction": "response",
+      "http_status": 413,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "payload_too_large"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "payload_too_large",
+          "message": "SYNTHETIC ONLY contoh payload_too_large"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /predict-intent",
+      "direction": "response",
+      "http_status": 422,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "validation_error"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "validation_error",
+          "message": "SYNTHETIC ONLY contoh validation_error"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /predict-intent",
+      "direction": "response",
+      "http_status": 429,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "rate_limited"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "rate_limited",
+          "message": "SYNTHETIC ONLY contoh rate_limited"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /predict-intent",
+      "direction": "response",
+      "http_status": 503,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "service_unavailable"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "service_unavailable",
+          "message": "SYNTHETIC ONLY contoh service_unavailable"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /predict-intent",
+      "direction": "response",
+      "http_status": 504,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "upstream_timeout"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "upstream_timeout",
+          "message": "SYNTHETIC ONLY contoh upstream_timeout"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /generate-draft",
+      "direction": "request",
+      "schema": {
+        "$ref": "#/components/schemas/GenerateDraftRequest"
+      },
+      "value": {
+        "text": "SYNTHETIC ONLY semen 1.235 sak",
+        "catalog": [
+          {
+            "product_id": "synthetic-semen",
+            "name": "SYNTHETIC ONLY semen contoh",
+            "unit": "sak"
+          }
+        ]
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /generate-draft",
+      "direction": "response",
+      "http_status": 200,
+      "schema": {
+        "$ref": "#/components/schemas/DraftResponse"
+      },
+      "value": {
+        "data": {
+          "items": [
+            {
+              "product_id": "synthetic-semen",
+              "quantity": 1.235,
+              "unit": "sak"
+            }
+          ],
+          "clarifications": [],
+          "draft_status": "needs_review",
+          "model_version": "SYNTHETIC ONLY not provider output"
+        },
+        "request_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /generate-draft",
+      "direction": "response",
+      "http_status": 400,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "invalid_request",
+          "message": "SYNTHETIC ONLY contoh invalid_request"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /generate-draft",
+      "direction": "response",
+      "http_status": 401,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "unauthorized"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "unauthorized",
+          "message": "SYNTHETIC ONLY contoh unauthorized"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /generate-draft",
+      "direction": "response",
+      "http_status": 403,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "forbidden"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "forbidden",
+          "message": "SYNTHETIC ONLY contoh forbidden"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /generate-draft",
+      "direction": "response",
+      "http_status": 404,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "not_found"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "not_found",
+          "message": "SYNTHETIC ONLY contoh not_found"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /generate-draft",
+      "direction": "response",
+      "http_status": 409,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "idempotency_conflict"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "SYNTHETIC ONLY contoh idempotency_conflict"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /generate-draft",
+      "direction": "response",
+      "http_status": 413,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "payload_too_large"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "payload_too_large",
+          "message": "SYNTHETIC ONLY contoh payload_too_large"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /generate-draft",
+      "direction": "response",
+      "http_status": 422,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "validation_error"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "validation_error",
+          "message": "SYNTHETIC ONLY contoh validation_error"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /generate-draft",
+      "direction": "response",
+      "http_status": 429,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "rate_limited"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "rate_limited",
+          "message": "SYNTHETIC ONLY contoh rate_limited"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /generate-draft",
+      "direction": "response",
+      "http_status": 503,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "service_unavailable"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "service_unavailable",
+          "message": "SYNTHETIC ONLY contoh service_unavailable"
+        }
+      }
+    },
+    {
+      "service": "ai",
+      "operation": "POST /generate-draft",
+      "direction": "response",
+      "http_status": 504,
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "properties": {
+              "error": {
+                "properties": {
+                  "code": {
+                    "const": "upstream_timeout"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "value": {
+        "request_id": "00000000-0000-4000-8000-000000000001",
+        "error": {
+          "code": "upstream_timeout",
+          "message": "SYNTHETIC ONLY contoh upstream_timeout"
+        }
+      }
+    }
+  ]
+}

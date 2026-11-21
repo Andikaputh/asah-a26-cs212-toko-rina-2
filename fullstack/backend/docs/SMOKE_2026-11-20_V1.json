@@ -1,0 +1,125 @@
+{
+  "command": "V1_DB_PATH=\"$(pwd -W)/database/v1-synthetic-daily-20261120.sqlite\" V1_SYNTHETIC_PASSWORD='SYNTHETIC-ONLY-local-2026!' node tests/smoke-v1.cjs",
+  "exit_code": 0,
+  "actual_http_results": {
+    "notice": "Actual synthetic localhost HTTP smoke; not browser/LAN/UAT/provider/deployment",
+    "base_url": "http://127.0.0.1:58470/api/v1",
+    "health": {
+      "status": 200,
+      "body": {
+        "data": {
+          "status": "ok",
+          "service": "fs",
+          "version": "1.0.0"
+        },
+        "request_id": "0f6a4423-d020-4e72-b4a1-48dc77e30303"
+      }
+    },
+    "login_roles": {
+      "petugas": {
+        "user_id": "synthetic-petugas",
+        "role": "petugas"
+      },
+      "kasir": {
+        "user_id": "synthetic-kasir",
+        "role": "kasir"
+      }
+    },
+    "products": {
+      "status": 200,
+      "body": {
+        "data": {
+          "products": [
+            {
+              "product_id": "synthetic-pasir",
+              "unit": "m3",
+              "name": "SYNTHETIC ONLY pasir fixture",
+              "unit_price": 2000,
+              "source_version": "synthetic-v1",
+              "provenance": "SYNTHETIC ONLY invented test price; not live selling price"
+            },
+            {
+              "product_id": "synthetic-semen",
+              "unit": "sak",
+              "name": "SYNTHETIC ONLY semen fixture",
+              "unit_price": 1001,
+              "source_version": "synthetic-v1",
+              "provenance": "SYNTHETIC ONLY invented test price; not live selling price"
+            }
+          ],
+          "next_cursor": null
+        },
+        "request_id": "3189e8c8-a167-4f6a-803c-b58b7c687371"
+      }
+    },
+    "created": {
+      "status": 201,
+      "body": {
+        "data": {
+          "order_id": "f6b93f24-6366-4e43-96d1-96915c4a6b3f",
+          "creator_user_id": "synthetic-petugas",
+          "client_request_id": "7c72b83c-cf98-47d0-96b8-cf6f93a423eb",
+          "customer_alias": "SYNTHETIC ONLY local smoke",
+          "delivery_required": false,
+          "address": null,
+          "total": 1236,
+          "status": "submitted",
+          "created_at": "2026-11-20T04:52:48.100Z",
+          "items": [
+            {
+              "product_id": "synthetic-semen",
+              "unit": "sak",
+              "name": "SYNTHETIC ONLY semen fixture",
+              "unit_price": 1001,
+              "source_version": "synthetic-v1",
+              "provenance": "SYNTHETIC ONLY invented test price; not live selling price",
+              "quantity": 1.235,
+              "quantity_milli": 1235,
+              "line_total": 1236
+            }
+          ]
+        },
+        "request_id": "e4c5bed1-fe37-44a3-8793-26d8eda85959"
+      }
+    },
+    "replay_status": 200,
+    "cashier_list_status": 200,
+    "receipt": {
+      "status": 200,
+      "body": {
+        "data": {
+          "receipt_id": "c966ee9a-b072-47a6-b9d6-5d2870ce42a8",
+          "order_id": "f6b93f24-6366-4e43-96d1-96915c4a6b3f",
+          "issued_at": "2026-11-20T04:52:48.159Z",
+          "order": {
+            "order_id": "f6b93f24-6366-4e43-96d1-96915c4a6b3f",
+            "creator_user_id": "synthetic-petugas",
+            "client_request_id": "7c72b83c-cf98-47d0-96b8-cf6f93a423eb",
+            "customer_alias": "SYNTHETIC ONLY local smoke",
+            "delivery_required": false,
+            "address": null,
+            "total": 1236,
+            "status": "processed",
+            "created_at": "2026-11-20T04:52:48.100Z",
+            "items": [
+              {
+                "product_id": "synthetic-semen",
+                "unit": "sak",
+                "name": "SYNTHETIC ONLY semen fixture",
+                "unit_price": 1001,
+                "source_version": "synthetic-v1",
+                "provenance": "SYNTHETIC ONLY invented test price; not live selling price",
+                "quantity": 1.235,
+                "quantity_milli": 1235,
+                "line_total": 1236
+              }
+            ]
+          }
+        },
+        "request_id": "e5e0b76c-d3ca-407f-b038-cb0af170f9dd"
+      }
+    },
+    "petugas_receipt_status": 403,
+    "smoke_sessions_revoked": true
+  }
+}

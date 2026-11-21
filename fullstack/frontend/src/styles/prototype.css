@@ -1,0 +1,23 @@
+.prototype { max-width: 1080px; margin: auto; padding: 24px; color: #f8fafc; font-family: Inter, sans-serif; line-height: 1.6; }
+.prototype * { box-sizing: border-box; }
+.prototype-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.prototype h1 { font-size: 26px; margin: 0; }
+.prototype h2 { margin: 0 0 16px; font-size: 22px; }
+.prototype p { margin: 8px 0; max-width: 80ch; }
+.prototype label { display: grid; gap: 6px; }
+.prototype input, .prototype select { width: 100%; padding: 12px; border: 1px solid #64748b; border-radius: 6px; color: #f8fafc; background: var(--ipos-bg-input); font: inherit; }
+.prototype-notice { margin: 24px 0; border-left: 4px solid var(--ipos-warning); padding: 16px; background: var(--ipos-bg-card); }
+.prototype nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.prototype button { cursor: pointer; min-height: 44px; padding: 10px 16px; background: var(--ipos-bg-card); color: #f8fafc; border: 1px solid #64748b; border-radius: 6px; font: inherit; }
+.prototype button[aria-current="page"], .prototype button.primary { background: #075985; border-color: var(--ipos-accent); }
+.prototype button:disabled { cursor: not-allowed; opacity: .6; }
+.prototype :focus-visible { outline: 3px solid var(--ipos-border-focus); outline-offset: 3px; }
+.prototype-panel { background: var(--ipos-bg-card); border: 1px solid var(--ipos-border); padding: 24px; border-radius: 8px; }
+.prototype-guide { padding-left: 24px; }
+.prototype-guide li { padding: 8px 0; }
+.prototype-form { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 16px; }
+.prototype-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
+.prototype-order { padding: 20px 0; border-bottom: 1px solid #64748b; overflow-wrap: anywhere; }
+.prototype-error { color: #fda4af; }
+.prototype-receipt { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--ipos-bg-input); padding: 20px; border: 1px dashed #94a3b8; font: inherit; }
+@media (max-width: 600px) { .prototype { padding: 16px; } .prototype-header { align-items: stretch; flex-direction: column; gap: 12px; } .prototype-panel { padding: 16px; } .prototype-form { grid-template-columns: 1fr 1fr; } .prototype-form label:first-child { grid-column: 1 / -1; } .prototype nav button { flex: 1 1 40%; } }

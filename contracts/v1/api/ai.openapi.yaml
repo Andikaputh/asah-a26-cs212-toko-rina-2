@@ -1,0 +1,1574 @@
+openapi: 3.1.0
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+info:
+  title: AE FastAPI v1 implementation contract
+  version: 1.0.0
+  description: Keputusan ketua v1 untuk mulai implementasi 20 November 2026. Bukan
+    server aktif atau persetujuan anggota. Semua examples SYNTHETIC ONLY, bukan respons
+    nyata.
+servers:
+- url: /
+  description: Internal AI service root, bukan bukti layanan hidup
+tags:
+- name: implementation_contract
+  description: Dokumen implementasi, bukan handler
+paths:
+  /health:
+    get:
+      operationId: ai_health
+      summary: ai_health
+      description: Liveness internal, tidak mengklaim model terlatih/provider siap.
+      tags:
+      - implementation_contract
+      security: []
+      responses:
+        '200':
+          description: Berhasil sesuai kontrak
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    data:
+                      status: ok
+                      service: ai
+                      version: 1.0.0
+                    request_id: 00000000-0000-4000-8000-000000000001
+        '400':
+          description: invalid_request
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: invalid_request
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: invalid_request
+                      message: SYNTHETIC ONLY contoh invalid_request
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: unauthorized
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: unauthorized
+                      message: SYNTHETIC ONLY contoh unauthorized
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: forbidden
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: forbidden
+                      message: SYNTHETIC ONLY contoh forbidden
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: not_found
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: not_found
+                      message: SYNTHETIC ONLY contoh not_found
+        '409':
+          description: idempotency_conflict
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: idempotency_conflict
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: idempotency_conflict
+                      message: SYNTHETIC ONLY contoh idempotency_conflict
+        '413':
+          description: payload_too_large
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: payload_too_large
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: payload_too_large
+                      message: SYNTHETIC ONLY contoh payload_too_large
+        '422':
+          description: validation_error
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: validation_error
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: validation_error
+                      message: SYNTHETIC ONLY contoh validation_error
+        '429':
+          description: rate_limited
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: rate_limited
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: rate_limited
+                      message: SYNTHETIC ONLY contoh rate_limited
+        '503':
+          description: service_unavailable
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: service_unavailable
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: service_unavailable
+                      message: SYNTHETIC ONLY contoh service_unavailable
+        '504':
+          description: upstream_timeout
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: upstream_timeout
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: upstream_timeout
+                      message: SYNTHETIC ONLY contoh upstream_timeout
+  /predict-intent:
+    post:
+      operationId: predict_intent
+      summary: predict_intent
+      description: Tepat 5 label frozen. Probability 0..1 hanya jika model menyediakan
+        estimasi predict_proba yang valid; bukan jaminan kalibrasi empiris dan tidak
+        mewajibkan proyek kalibrasi tambahan. Margin SVC real finite tidak perlu 0..1,
+        unavailable harus null. model_version artefak terlatih nyata, jika tidak ada
+        model 503, bukan prediksi palsu. requires_review boolean wajib, kebijakan
+        threshold dikonfigurasi dan diverifikasi saat training; sementara default
+        konservatif true.
+      tags:
+      - implementation_contract
+      security:
+      - service_bearer: []
+      responses:
+        '200':
+          description: Berhasil sesuai kontrak
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntentResponse'
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    data:
+                      intent: buat_pesanan
+                      score_type: margin
+                      score: 2.4
+                      requires_review: true
+                      model_version: SYNTHETIC ONLY not measured
+                    request_id: 00000000-0000-4000-8000-000000000001
+        '400':
+          description: invalid_request
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: invalid_request
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: invalid_request
+                      message: SYNTHETIC ONLY contoh invalid_request
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: unauthorized
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: unauthorized
+                      message: SYNTHETIC ONLY contoh unauthorized
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: forbidden
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: forbidden
+                      message: SYNTHETIC ONLY contoh forbidden
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: not_found
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: not_found
+                      message: SYNTHETIC ONLY contoh not_found
+        '409':
+          description: idempotency_conflict
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: idempotency_conflict
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: idempotency_conflict
+                      message: SYNTHETIC ONLY contoh idempotency_conflict
+        '413':
+          description: payload_too_large
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: payload_too_large
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: payload_too_large
+                      message: SYNTHETIC ONLY contoh payload_too_large
+        '422':
+          description: validation_error
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: validation_error
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: validation_error
+                      message: SYNTHETIC ONLY contoh validation_error
+        '429':
+          description: rate_limited
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: rate_limited
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: rate_limited
+                      message: SYNTHETIC ONLY contoh rate_limited
+        '503':
+          description: service_unavailable
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: service_unavailable
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: service_unavailable
+                      message: SYNTHETIC ONLY contoh service_unavailable
+        '504':
+          description: upstream_timeout
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: upstream_timeout
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: upstream_timeout
+                      message: SYNTHETIC ONLY contoh upstream_timeout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntentRequest'
+            examples:
+              synthetic_only:
+                summary: SYNTHETIC ONLY
+                description: Contoh kontrak buatan. Bukan respons layanan hidup, model,
+                  provider, atau database.
+                value:
+                  text: SYNTHETIC ONLY saya ingin pesan semen
+  /generate-draft:
+    post:
+      operationId: generate_draft
+      summary: generate_draft
+      description: Input hanya teks synthetic/redacted nonpersonal dan katalog sanitized.
+        Server memverifikasi output pasangan product+unit/quantity. Tidak boleh harga,total,nama,alamat,write
+        order atau auto-confirm. needs_review bukan legacy ready_for_review. Model
+        Gemini gemini-3.8-flash sesuai keputusan, akses akun/key belum diverifikasi.
+        Disabled default, daily budget0, timeout15s,retries0; disabled/unconfigured/budget
+        exhausted 503, timeout504. Penolakan safety/model di_luar_scope menghasilkan
+        rejected dengan items kosong. Tidak ada external call dari validator.
+      tags:
+      - implementation_contract
+      security:
+      - service_bearer: []
+      responses:
+        '200':
+          description: Berhasil sesuai kontrak
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DraftResponse'
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    data:
+                      items:
+                      - product_id: synthetic-semen
+                        quantity: 1.235
+                        unit: sak
+                      clarifications: []
+                      draft_status: needs_review
+                      model_version: SYNTHETIC ONLY not provider output
+                    request_id: 00000000-0000-4000-8000-000000000001
+        '400':
+          description: invalid_request
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: invalid_request
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: invalid_request
+                      message: SYNTHETIC ONLY contoh invalid_request
+        '401':
+          description: unauthorized
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: unauthorized
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: unauthorized
+                      message: SYNTHETIC ONLY contoh unauthorized
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: forbidden
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: forbidden
+                      message: SYNTHETIC ONLY contoh forbidden
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: not_found
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: not_found
+                      message: SYNTHETIC ONLY contoh not_found
+        '409':
+          description: idempotency_conflict
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: idempotency_conflict
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: idempotency_conflict
+                      message: SYNTHETIC ONLY contoh idempotency_conflict
+        '413':
+          description: payload_too_large
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: payload_too_large
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: payload_too_large
+                      message: SYNTHETIC ONLY contoh payload_too_large
+        '422':
+          description: validation_error
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: validation_error
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: validation_error
+                      message: SYNTHETIC ONLY contoh validation_error
+        '429':
+          description: rate_limited
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: rate_limited
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: rate_limited
+                      message: SYNTHETIC ONLY contoh rate_limited
+        '503':
+          description: service_unavailable
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: service_unavailable
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: service_unavailable
+                      message: SYNTHETIC ONLY contoh service_unavailable
+        '504':
+          description: upstream_timeout
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          const: upstream_timeout
+              examples:
+                synthetic_only:
+                  summary: SYNTHETIC ONLY
+                  description: Contoh kontrak buatan. Bukan respons layanan hidup,
+                    model, provider, atau database.
+                  value:
+                    request_id: 00000000-0000-4000-8000-000000000001
+                    error:
+                      code: upstream_timeout
+                      message: SYNTHETIC ONLY contoh upstream_timeout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateDraftRequest'
+            examples:
+              synthetic_only:
+                summary: SYNTHETIC ONLY
+                description: Contoh kontrak buatan. Bukan respons layanan hidup, model,
+                  provider, atau database.
+                value:
+                  text: SYNTHETIC ONLY semen 1.235 sak
+                  catalog:
+                  - product_id: synthetic-semen
+                    name: SYNTHETIC ONLY semen contoh
+                    unit: sak
+components:
+  securitySchemes:
+    opaque_bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque-256-bit
+      description: Server session role lookup, tidak menerima role dari client. Bukan
+        JWT atau role picker.
+    service_bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: service-opaque-256-bit
+      description: AI_SERVICE_TOKEN terpisah dari sesi pengguna dan key provider.
+        Server menolak inference jika token tidak dikonfigurasi; token tidak valid
+        401. Jangan taruh token di frontend.
+  schemas:
+    OrderItemInput:
+      type: object
+      additionalProperties: false
+      properties:
+        product_id: &id001
+          type: string
+          minLength: 1
+          maxLength: 128
+        quantity: &id003
+          type: number
+          exclusiveMinimum: 0
+          maximum: 1000000
+          multipleOf: 0.001
+          description: Desimal eksak maksimum 3 tempat. Server mengonversi ke quantity_milli
+            integer, tidak menghitung uang dengan float.
+        unit: *id001
+      required:
+      - product_id
+      - quantity
+      - unit
+    OrderCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        client_request_id: &id005
+          type: string
+          format: uuid
+        customer_alias: &id002
+          type: string
+          minLength: 1
+          maxLength: 1000
+          pattern: \S
+        delivery_required:
+          type: boolean
+        address: *id002
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItemInput'
+          maxItems: 20
+          minItems: 1
+      required:
+      - client_request_id
+      - customer_alias
+      - delivery_required
+      - items
+      allOf:
+      - if:
+          properties:
+            delivery_required:
+              const: true
+          required:
+          - delivery_required
+        then:
+          required:
+          - address
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 128
+        password:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          writeOnly: true
+      required:
+      - username
+      - password
+    User:
+      type: object
+      additionalProperties: false
+      properties:
+        user_id: *id001
+        role:
+          type: string
+          enum:
+          - petugas
+          - kasir
+          - admin
+      required:
+      - user_id
+      - role
+    Session:
+      type: object
+      additionalProperties: false
+      properties:
+        access_token:
+          type: string
+          minLength: 43
+          description: Opaque random 256-bit token, bukan JWT. Server hanya menyimpan
+            SHA-256 hash.
+        token_type:
+          const: Bearer
+        expires_in:
+          const: 28800
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+      - access_token
+      - token_type
+      - expires_in
+      - user
+    SessionDeleted:
+      type: object
+      additionalProperties: false
+      properties:
+        revoked:
+          const: true
+      required:
+      - revoked
+    Health:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+          - degraded
+        service:
+          type: string
+          enum:
+          - fs
+          - ai
+        version:
+          const: 1.0.0
+      required:
+      - status
+      - service
+      - version
+    Product:
+      type: object
+      additionalProperties: false
+      properties:
+        product_id: *id001
+        name: *id002
+        unit: *id001
+        unit_price: &id004
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          description: Integer IDR <= Number.MAX_SAFE_INTEGER untuk wire JSON, dipilih
+            server dari katalog. Perhitungan antara memakai BigInt; tolak hasil akhir
+            melampaui batas, jangan dibulatkan.
+        source_version: *id001
+        provenance: *id002
+      required:
+      - product_id
+      - name
+      - unit
+      - unit_price
+      - source_version
+      - provenance
+    CatalogEntryForAI:
+      type: object
+      additionalProperties: false
+      properties:
+        product_id: *id001
+        name: *id002
+        unit: *id001
+      required:
+      - product_id
+      - name
+      - unit
+    OrderItemSnapshot:
+      type: object
+      additionalProperties: false
+      properties:
+        product_id: *id001
+        name: *id002
+        unit: *id001
+        quantity: *id003
+        quantity_milli:
+          type: integer
+          minimum: 1
+          maximum: 1000000000
+        unit_price: *id004
+        line_total: *id004
+        source_version: *id001
+        provenance: *id002
+      required:
+      - product_id
+      - name
+      - unit
+      - quantity
+      - quantity_milli
+      - unit_price
+      - line_total
+      - source_version
+      - provenance
+    Order:
+      type: object
+      additionalProperties: false
+      properties:
+        order_id: *id001
+        client_request_id: *id005
+        creator_user_id: *id001
+        customer_alias: *id002
+        delivery_required:
+          type: boolean
+        address:
+          type:
+          - string
+          - 'null'
+          maxLength: 1000
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItemSnapshot'
+          maxItems: 20
+          minItems: 1
+        total: *id004
+        status:
+          type: string
+          enum:
+          - submitted
+          - processed
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - order_id
+      - client_request_id
+      - creator_user_id
+      - customer_alias
+      - delivery_required
+      - address
+      - items
+      - total
+      - status
+      - created_at
+      allOf:
+      - if:
+          properties:
+            delivery_required:
+              const: true
+        then:
+          properties:
+            address: *id002
+    Receipt:
+      type: object
+      additionalProperties: false
+      properties:
+        receipt_id: *id001
+        order_id: *id001
+        issued_at:
+          type: string
+          format: date-time
+        order:
+          $ref: '#/components/schemas/Order'
+      required:
+      - receipt_id
+      - order_id
+      - issued_at
+      - order
+    IntentRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        text: *id002
+      required:
+      - text
+    DraftRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        text: *id002
+      required:
+      - text
+    GenerateDraftRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        text: *id002
+        catalog:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogEntryForAI'
+          maxItems: 1000
+          minItems: 1
+      required:
+      - text
+      - catalog
+    Intent:
+      type: object
+      additionalProperties: false
+      properties:
+        intent:
+          type: string
+          enum:
+          - buat_pesanan
+          - tanya_barang
+          - panduan_penggunaan
+          - cek_status_pesanan
+          - di_luar_scope
+        score_type:
+          type: string
+          enum:
+          - probability
+          - margin
+          - unavailable
+        score:
+          type:
+          - number
+          - 'null'
+        requires_review:
+          type: boolean
+        model_version: *id001
+      required:
+      - intent
+      - score_type
+      - score
+      - requires_review
+      - model_version
+      oneOf:
+      - properties:
+          score_type:
+            const: probability
+          score:
+            type: number
+            minimum: 0
+            maximum: 1
+      - properties:
+          score_type:
+            const: margin
+          score:
+            type: number
+      - properties:
+          score_type:
+            const: unavailable
+          score:
+            type: 'null'
+    Draft:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItemInput'
+          maxItems: 20
+        clarifications:
+          type: array
+          items: *id002
+          maxItems: 20
+        draft_status:
+          type: string
+          enum:
+          - needs_review
+          - needs_clarification
+          - rejected
+        model_version: *id001
+      required:
+      - items
+      - clarifications
+      - draft_status
+      - model_version
+      allOf:
+      - if:
+          properties:
+            draft_status:
+              const: needs_review
+        then:
+          properties:
+            items:
+              minItems: 1
+      - if:
+          properties:
+            draft_status:
+              const: needs_clarification
+        then:
+          properties:
+            clarifications:
+              minItems: 1
+      - if:
+          properties:
+            draft_status:
+              const: rejected
+        then:
+          properties:
+            items:
+              maxItems: 0
+    ProcessMeasurement:
+      type: object
+      additionalProperties: false
+      properties:
+        scenario_id: *id001
+        repetition:
+          type: integer
+          minimum: 1
+        method:
+          enum:
+          - old
+          - new
+        duration_ms:
+          type: integer
+          minimum: 0
+        reentry_count:
+          type: integer
+          minimum: 0
+        field_match:
+          type: boolean
+        errors:
+          type: array
+          items: *id002
+        provenance: *id002
+        measured_at:
+          type: string
+          format: date-time
+      required:
+      - scenario_id
+      - repetition
+      - method
+      - duration_ms
+      - reentry_count
+      - field_match
+      - errors
+      - provenance
+      - measured_at
+    ProcessAnalytics:
+      type: object
+      additionalProperties: false
+      properties:
+        measurements:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProcessMeasurement'
+        measurement_scope:
+          enum:
+          - synthetic_controlled_self_test
+          - permitted_actual_measurement
+        limitations: *id002
+      required:
+      - measurements
+      - measurement_scope
+      - limitations
+    ProductPage:
+      type: object
+      additionalProperties: false
+      properties:
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+          maxItems: 100
+        next_cursor:
+          type:
+          - string
+          - 'null'
+      required:
+      - products
+      - next_cursor
+    OrderPage:
+      type: object
+      additionalProperties: false
+      properties:
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+          maxItems: 100
+        next_cursor:
+          type:
+          - string
+          - 'null'
+      required:
+      - orders
+      - next_cursor
+    OrderItemInputResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/OrderItemInput'
+        request_id: *id005
+      required:
+      - data
+      - request_id
+    OrderCreateResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/OrderCreate'
+        request_id: *id005
+      required:
+      - data
+      - request_id
+    LoginRequestResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/LoginRequest'
+        request_id: *id005
+      required:
+      - data
+      - request_id
+    UserResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/User'
+        request_id: *id005
+      required:
+      - data
+      - request_id
+    SessionResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/Session'
+        request_id: *id005
+      required:
+      - data
+      - request_id
+    SessionDeletedResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/SessionDeleted'
+        request_id: *id005
+      required:
+      - data
+      - request_id
+    HealthResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/Health'
+        request_id: *id005
+      required:
+      - data
+      - request_id
+    ProductResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/Product'
+        request_id: *id005
+      required:
+      - data
+      - request_id
+    CatalogEntryForAIResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/CatalogEntryForAI'
+        request_id: *id005
+      required:
+      - data
+      - request_id
+    OrderItemSnapshotResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/OrderItemSnapshot'
+        request_id: *id005
+      required:
+      - data
+      - request_id
+    OrderResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/Order'
+        request_id: *id005
+      required:
+      - data
+      - request_id
+    ReceiptResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/Receipt'
+        request_id: *id005
+      required:
+      - data
+      - request_id
+    IntentRequestResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/IntentRequest'
+        request_id: *id005
+      required:
+      - data
+      - request_id
+    DraftRequestResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/DraftRequest'
+        request_id: *id005
+      required:
+      - data
+      - request_id
+    GenerateDraftRequestResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/GenerateDraftRequest'
+        request_id: *id005
+      required:
+      - data
+      - request_id
+    IntentResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/Intent'
+        request_id: *id005
+      required:
+      - data
+      - request_id
+    DraftResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/Draft'
+        request_id: *id005
+      required:
+      - data
+      - request_id
+    ProcessMeasurementResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/ProcessMeasurement'
+        request_id: *id005
+      required:
+      - data
+      - request_id
+    ProcessAnalyticsResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/ProcessAnalytics'
+        request_id: *id005
+      required:
+      - data
+      - request_id
+    ProductPageResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/ProductPage'
+        request_id: *id005
+      required:
+      - data
+      - request_id
+    OrderPageResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/OrderPage'
+        request_id: *id005
+      required:
+      - data
+      - request_id
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        request_id: *id005
+        error:
+          type: object
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+              enum:
+              - invalid_request
+              - unauthorized
+              - forbidden
+              - not_found
+              - idempotency_conflict
+              - payload_too_large
+              - validation_error
+              - rate_limited
+              - service_unavailable
+              - upstream_timeout
+            message: *id002
+          required:
+          - code
+          - message
+      required:
+      - request_id
+      - error
+x-decision-source: ../Keputusan_Teknis_v1.json
+x-not-implemented:
+- handlers
+- authentication
+- database
+- idempotency runtime
+- model inference
+- provider call
+x-no-body-policy: Endpoint tanpa requestBody menolak body nonempty dengan 400 invalid_request.
+x-query-policy: Query tidak dikenal ditolak dengan 400 invalid_request. Cursor invalid
+  400.
+x-content-policy: JSON UTF-8, application/json pada request body; field tak dikenal
+  422. Body cap 65536 byte, lebih besar 413. JSON malformed 400. FastAPI default detail
+  envelope harus diadaptasi ke Error.
+x-server-number-policy: Uang dihitung integer eksak, quantity dari lexical decimal
+  ke milli, bukan pembulatan IEEE float.
+x-idempotency-canonicalization: Setelah validasi, serialisasi object dengan key tersortir,
+  UTF-8 tanpa whitespace; quantity dinormalisasi ke quantity_milli. Urutan items dipertahankan,
+  tanpa penggabungan item. address absent dan null berbeda, null request tidak valid;
+  absent tetap absent. String dipertahankan tanpa trim/case folding. Harga/status/role
+  bukan input. Scope creator+client_request_id, fingerprint seluruh payload valid
+  (termasuk key). Duplicate line product+unit boleh, dihitung per baris. Record key
+  dipertahankan selama order disimpan. Replay memakai snapshot lama, tidak repricing
+  katalog.
+x-authorization-defaults: Pembuatan order dan assistant untuk semua role termasuk
+  kasir/admin, creator tetap server. Health/login publik, analytics admin. Default
+  ini melengkapi rincian yang belum ditetapkan tanpa mengubah keputusan frozen.
+x-internal-access: 'Finalisasi ketua 19 November sebelum implementasi: inference wajib
+  Authorization Bearer AI_SERVICE_TOKEN, nilai acak256-bit disimpan hanya di backend/AE.
+  Health publik tidak memuat rahasia. Konfigurasi token kosong harus gagal tertutup503,
+  invalid401; tidak memakai sesi pengguna/key Gemini sebagai token service. Implementasi
+  dan pengujian HTTP auth belum ada.'
+x-legacy-adapter:
+  input_legacy_status: ready_for_review
+  canonical_status: needs_review
+  rule: Mapping hanya di boundary adapter sumber legacy. Wire response v1 wajib canonical,
+    ready_for_review ditolak schema. Jangan mapping unavailable/error menjadi sukses.
+x-provider-policy:
+  provider_timeout_seconds: 15
+  provider_automatic_retries: 0
+  provider_enabled_default: false
+  provider_daily_request_budget_default: 0
+  data_rule: synthetic/redacted non-personal only until specific permission; server-only
+    key, no Hermes credentials

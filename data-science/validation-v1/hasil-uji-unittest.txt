@@ -1,0 +1,24 @@
+test_catalog_fixture_staging (test_catalog_process.CatalogProcessTests.test_catalog_fixture_staging) ... ok
+test_catalog_rejects_cost_price_field (test_catalog_process.CatalogProcessTests.test_catalog_rejects_cost_price_field) ... ok
+test_catalog_release_rejects_fixture (test_catalog_process.CatalogProcessTests.test_catalog_release_rejects_fixture) ... ok
+test_fingerprint_preserves_negation_numbers (test_catalog_process.CatalogProcessTests.test_fingerprint_preserves_negation_numbers) ... ok
+test_process_observed_without_measurements_rejected (test_catalog_process.CatalogProcessTests.test_process_observed_without_measurements_rejected) ... ok
+test_process_pending_is_not_release_observation (test_catalog_process.CatalogProcessTests.test_process_pending_is_not_release_observation) ... ok
+test_process_planned_template_passes_staging (test_catalog_process.CatalogProcessTests.test_process_planned_template_passes_staging) ... ok
+test_catalog_typed_price_rejects_string_bool_negative (test_fail_closed.FailClosedTests.test_catalog_typed_price_rejects_string_bool_negative) ... ok
+test_fixture_forged_review_evidence_rejected (test_fail_closed.FailClosedTests.test_fixture_forged_review_evidence_rejected) ... ok
+test_manifest_missing_rejected (test_fail_closed.FailClosedTests.test_manifest_missing_rejected) ... ok
+test_registry_missing_rejected (test_fail_closed.FailClosedTests.test_registry_missing_rejected) ... ok
+test_staging_approved_needs_label_and_group (test_fail_closed.FailClosedTests.test_staging_approved_needs_label_and_group) ... ok
+test_unicode_surrogate_escaped_rejected (test_fail_closed.FailClosedTests.test_unicode_surrogate_escaped_rejected) ... ok
+test_checked_in_negative_fixtures_rejected (test_release.ReleaseTests.test_checked_in_negative_fixtures_rejected) ... ok
+test_denied_permission_normal_release (test_release.ReleaseTests.test_denied_permission_normal_release) ... ok
+test_fixture_cannot_pass_normal_release (test_release.ReleaseTests.test_fixture_cannot_pass_normal_release) ... ok
+test_negative_integrity_cases (test_release.ReleaseTests.test_negative_integrity_cases) ... ok
+test_positive_documentation_fixture (test_release.ReleaseTests.test_positive_documentation_fixture) ... ok
+test_staging_fixture_positive (test_validation.ValidationTests.test_staging_fixture_positive) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 24.084s
+
+OK

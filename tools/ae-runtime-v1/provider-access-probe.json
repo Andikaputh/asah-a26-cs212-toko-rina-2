@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-11-21T22:01:39+07:00",
+  "endpoint": "https://generativelanguage.googleapis.com/v1beta/models",
+  "customer_data_used": false,
+  "real_credential_used": false,
+  "billable_generate_calls": 0,
+  "results": [
+    {
+      "category": "access_denied_no_credential",
+      "status": 403,
+      "endpoint_reachable": true,
+      "access_granted": false,
+      "credential_used": false,
+      "latency_ms": 390,
+      "body_chars": 552,
+      "detail": "{\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"Permission denied on the service.\",\n    \"status\": \"PERMISSION_DENIED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorIn",
+      "model_response_text": null,
+      "next_action": "Butuh keputusan pemilik: sediakan API key provider di secret store server, bukan di frontend/Git.",
+      "synthetic_result_claimed": false,
+      "scenario": "tanpa_credential"
+    },
+    {
+      "category": "credential_rejected",
+      "status": 400,
+      "endpoint_reachable": true,
+      "access_granted": false,
+      "credential_used": true,
+      "latency_ms": 81,
+      "body_chars": 581,
+      "detail": "{\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/googl",
+      "model_response_text": null,
+      "next_action": "Key ada tetapi ditolak. Periksa key aktif, project/billing, dan nama model canonical.",
+      "synthetic_result_claimed": false,
+      "scenario": "key_sintetis_salah"
+    }
+  ],
+  "conclusion": "Akses akun BELUM terbukti. Endpoint provider dapat dijangkau dari host ini; permintaan tanpa credential dan dengan key tidak sah ditolak layanan."
+}

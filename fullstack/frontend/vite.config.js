@@ -13,7 +13,8 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    // host: true membuka akses jaringan lokal Wi-Fi agar bisa langsung dites dari browser HP / Tablet Anda
-    host: true,
+    // Local-only default. A LAN bind must be an explicit test command.
+    host: '127.0.0.1',
+    proxy: { '/api': { target: process.env.V1_API_TARGET || 'http://127.0.0.1:8080', changeOrigin: true } },
   },
 });

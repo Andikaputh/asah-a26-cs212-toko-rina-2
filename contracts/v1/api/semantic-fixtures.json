@@ -1,0 +1,1165 @@
+{
+  "tag": "SYNTHETIC ONLY",
+  "notice": "Reference expectation, bukan auth/DB/provider atau idempotency runtime.",
+  "cases": [
+    {
+      "name": "pickup_without_address",
+      "kind": "schema",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ]
+      },
+      "expected": "valid",
+      "schema": "OrderCreate"
+    },
+    {
+      "name": "delivery_address_required",
+      "kind": "schema",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": true,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ]
+      },
+      "expected": "invalid",
+      "schema": "OrderCreate"
+    },
+    {
+      "name": "delivery_address_valid",
+      "kind": "schema",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": true,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ],
+        "address": "SYNTHETIC ONLY alamat A"
+      },
+      "expected": "valid",
+      "schema": "OrderCreate"
+    },
+    {
+      "name": "blank_address_invalid",
+      "kind": "schema",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": true,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ],
+        "address": "   "
+      },
+      "expected": "invalid",
+      "schema": "OrderCreate"
+    },
+    {
+      "name": "reject_client_order_id",
+      "kind": "schema",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ],
+        "order_id": "client-id"
+      },
+      "expected": "invalid",
+      "schema": "OrderCreate"
+    },
+    {
+      "name": "reject_client_total",
+      "kind": "schema",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ],
+        "total": 1
+      },
+      "expected": "invalid",
+      "schema": "OrderCreate"
+    },
+    {
+      "name": "reject_client_unit_price",
+      "kind": "schema",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ],
+        "unit_price": 1
+      },
+      "expected": "invalid",
+      "schema": "OrderCreate"
+    },
+    {
+      "name": "reject_client_creator_user_id",
+      "kind": "schema",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ],
+        "creator_user_id": "other"
+      },
+      "expected": "invalid",
+      "schema": "OrderCreate"
+    },
+    {
+      "name": "reject_client_role",
+      "kind": "schema",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ],
+        "role": "admin"
+      },
+      "expected": "invalid",
+      "schema": "OrderCreate"
+    },
+    {
+      "name": "reject_item_price",
+      "kind": "schema",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak",
+            "unit_price": 1
+          }
+        ]
+      },
+      "expected": "invalid",
+      "schema": "OrderCreate"
+    },
+    {
+      "name": "reject_item_id",
+      "kind": "schema",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak",
+            "order_item_id": "client-id"
+          }
+        ]
+      },
+      "expected": "invalid",
+      "schema": "OrderCreate"
+    },
+    {
+      "name": "invalid_qty_0",
+      "kind": "schema",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 0,
+            "unit": "sak"
+          }
+        ]
+      },
+      "expected": "invalid",
+      "schema": "OrderCreate"
+    },
+    {
+      "name": "invalid_qty_-1",
+      "kind": "schema",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": -1,
+            "unit": "sak"
+          }
+        ]
+      },
+      "expected": "invalid",
+      "schema": "OrderCreate"
+    },
+    {
+      "name": "invalid_qty_1.0001",
+      "kind": "schema",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.0001,
+            "unit": "sak"
+          }
+        ]
+      },
+      "expected": "invalid",
+      "schema": "OrderCreate"
+    },
+    {
+      "name": "invalid_qty_1000000.001",
+      "kind": "schema",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1000000.001,
+            "unit": "sak"
+          }
+        ]
+      },
+      "expected": "invalid",
+      "schema": "OrderCreate"
+    },
+    {
+      "name": "invalid_qty_1.2",
+      "kind": "schema",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": "1.2",
+            "unit": "sak"
+          }
+        ]
+      },
+      "expected": "invalid",
+      "schema": "OrderCreate"
+    },
+    {
+      "name": "quantity_1001_valid",
+      "kind": "schema",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.001,
+            "unit": "sak"
+          }
+        ]
+      },
+      "expected": "valid",
+      "schema": "OrderCreate"
+    },
+    {
+      "name": "unknown_unit",
+      "kind": "catalog",
+      "value": [
+        {
+          "product_id": "synthetic-semen",
+          "quantity": 1.235,
+          "unit": "kg"
+        }
+      ],
+      "expected": "invalid",
+      "catalog": [
+        {
+          "product_id": "synthetic-semen",
+          "name": "SYNTHETIC ONLY semen contoh",
+          "unit": "sak",
+          "unit_price": 1000,
+          "source_version": "synthetic-v1",
+          "provenance": "SYNTHETIC ONLY, bukan harga jual nyata"
+        }
+      ]
+    },
+    {
+      "name": "unknown_product",
+      "kind": "catalog",
+      "value": [
+        {
+          "product_id": "unknown",
+          "quantity": 1.235,
+          "unit": "sak"
+        }
+      ],
+      "expected": "invalid",
+      "catalog": [
+        {
+          "product_id": "synthetic-semen",
+          "name": "SYNTHETIC ONLY semen contoh",
+          "unit": "sak",
+          "unit_price": 1000,
+          "source_version": "synthetic-v1",
+          "provenance": "SYNTHETIC ONLY, bukan harga jual nyata"
+        }
+      ]
+    },
+    {
+      "name": "explicit_unit_valid",
+      "kind": "catalog",
+      "value": [
+        {
+          "product_id": "synthetic-semen",
+          "quantity": 1.235,
+          "unit": "sak"
+        }
+      ],
+      "expected": "valid",
+      "catalog": [
+        {
+          "product_id": "synthetic-semen",
+          "name": "SYNTHETIC ONLY semen contoh",
+          "unit": "sak",
+          "unit_price": 1000,
+          "source_version": "synthetic-v1",
+          "provenance": "SYNTHETIC ONLY, bukan harga jual nyata"
+        }
+      ]
+    },
+    {
+      "name": "margin_is_not_probability",
+      "kind": "schema",
+      "value": {
+        "intent": "buat_pesanan",
+        "score_type": "margin",
+        "score": 2.4,
+        "requires_review": true,
+        "model_version": "SYNTHETIC ONLY not measured"
+      },
+      "expected": "valid",
+      "schema": "Intent"
+    },
+    {
+      "name": "negative_margin_valid",
+      "kind": "schema",
+      "value": {
+        "intent": "buat_pesanan",
+        "score_type": "margin",
+        "score": -2.4,
+        "requires_review": true,
+        "model_version": "SYNTHETIC ONLY not measured"
+      },
+      "expected": "valid",
+      "schema": "Intent"
+    },
+    {
+      "name": "probability_over_one",
+      "kind": "schema",
+      "value": {
+        "intent": "buat_pesanan",
+        "score_type": "probability",
+        "score": 2.4,
+        "requires_review": true,
+        "model_version": "SYNTHETIC ONLY not measured"
+      },
+      "expected": "invalid",
+      "schema": "Intent"
+    },
+    {
+      "name": "probability_valid",
+      "kind": "schema",
+      "value": {
+        "intent": "buat_pesanan",
+        "score_type": "probability",
+        "score": 0.5,
+        "requires_review": true,
+        "model_version": "SYNTHETIC ONLY not measured"
+      },
+      "expected": "valid",
+      "schema": "Intent"
+    },
+    {
+      "name": "unavailable_null",
+      "kind": "schema",
+      "value": {
+        "intent": "buat_pesanan",
+        "score_type": "unavailable",
+        "score": null,
+        "requires_review": true,
+        "model_version": "SYNTHETIC ONLY not measured"
+      },
+      "expected": "valid",
+      "schema": "Intent"
+    },
+    {
+      "name": "unavailable_non_null",
+      "kind": "schema",
+      "value": {
+        "intent": "buat_pesanan",
+        "score_type": "unavailable",
+        "score": 2.4,
+        "requires_review": true,
+        "model_version": "SYNTHETIC ONLY not measured"
+      },
+      "expected": "invalid",
+      "schema": "Intent"
+    },
+    {
+      "name": "unknown_intent",
+      "kind": "schema",
+      "value": {
+        "intent": "cek_stok",
+        "score_type": "margin",
+        "score": 2.4,
+        "requires_review": true,
+        "model_version": "SYNTHETIC ONLY not measured"
+      },
+      "expected": "invalid",
+      "schema": "Intent"
+    },
+    {
+      "name": "legacy_rejected_on_wire",
+      "kind": "schema",
+      "value": {
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ],
+        "clarifications": [],
+        "draft_status": "ready_for_review",
+        "model_version": "SYNTHETIC ONLY not provider output"
+      },
+      "expected": "invalid",
+      "schema": "Draft"
+    },
+    {
+      "name": "legacy_adapter_explicit",
+      "kind": "legacy",
+      "value": "ready_for_review",
+      "expected": "needs_review"
+    },
+    {
+      "name": "canonical_adapter_identity",
+      "kind": "legacy",
+      "value": "needs_review",
+      "expected": "needs_review"
+    },
+    {
+      "name": "draft_no_price",
+      "kind": "schema",
+      "value": {
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak",
+            "unit_price": 1
+          }
+        ],
+        "clarifications": [],
+        "draft_status": "needs_review",
+        "model_version": "SYNTHETIC ONLY not provider output"
+      },
+      "expected": "invalid",
+      "schema": "Draft"
+    },
+    {
+      "name": "ai_reject_address",
+      "kind": "schema",
+      "value": {
+        "text": "SYNTHETIC ONLY semen 1.235 sak",
+        "catalog": [
+          {
+            "product_id": "synthetic-semen",
+            "name": "SYNTHETIC ONLY semen contoh",
+            "unit": "sak"
+          }
+        ],
+        "address": "personal"
+      },
+      "expected": "invalid",
+      "schema": "GenerateDraftRequest"
+    },
+    {
+      "name": "intent_reject_customer_name",
+      "kind": "schema",
+      "value": {
+        "text": "SYNTHETIC ONLY saya ingin pesan semen",
+        "customer_alias": "personal"
+      },
+      "expected": "invalid",
+      "schema": "IntentRequest"
+    },
+    {
+      "name": "same_payload_replay",
+      "kind": "idempotency",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ]
+      },
+      "expected": "replay_expected",
+      "previous": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ]
+      },
+      "stored_creator": "creator-a",
+      "creator": "creator-a",
+      "header": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "name": "different_payload_conflict",
+      "kind": "idempotency",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY changed",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ]
+      },
+      "expected": "idempotency_conflict",
+      "previous": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ]
+      },
+      "stored_creator": "creator-a",
+      "creator": "creator-a",
+      "header": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "name": "header_mismatch",
+      "kind": "idempotency",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ]
+      },
+      "expected": "invalid_request",
+      "previous": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ]
+      },
+      "stored_creator": "creator-a",
+      "creator": "creator-a",
+      "header": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "name": "different_creator_new_scope",
+      "kind": "idempotency",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ]
+      },
+      "expected": "new_scope_expected",
+      "previous": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ]
+      },
+      "stored_creator": "creator-a",
+      "creator": "creator-b",
+      "header": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "name": "decimal_equivalent_replay",
+      "kind": "idempotency",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.0,
+            "unit": "sak"
+          }
+        ]
+      },
+      "expected": "replay_expected",
+      "previous": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1,
+            "unit": "sak"
+          }
+        ]
+      },
+      "stored_creator": "creator-a",
+      "creator": "creator-a",
+      "header": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "name": "money_half_up",
+      "kind": "money",
+      "value": {
+        "quantity": "0.001",
+        "unit_price": 500
+      },
+      "expected": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "money_round_down",
+      "kind": "money",
+      "value": {
+        "quantity": "0.001",
+        "unit_price": 499
+      },
+      "expected": [
+        1,
+        0
+      ]
+    },
+    {
+      "name": "money_milli_exact",
+      "kind": "money",
+      "value": {
+        "quantity": "1.235",
+        "unit_price": 1000
+      },
+      "expected": [
+        1235,
+        1235
+      ]
+    },
+    {
+      "name": "snapshot_stays_valid_after_catalog_price_change",
+      "kind": "snapshot",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "name": "SYNTHETIC ONLY semen contoh",
+            "unit": "sak",
+            "unit_price": 1000,
+            "source_version": "synthetic-v1",
+            "provenance": "SYNTHETIC ONLY, bukan harga jual nyata",
+            "quantity": 1.235,
+            "quantity_milli": 1235,
+            "line_total": 1235
+          }
+        ],
+        "order_id": "synthetic-order-1",
+        "creator_user_id": "synthetic-user-1",
+        "address": null,
+        "total": 1235,
+        "status": "submitted",
+        "created_at": "2026-11-19T15:30:00Z"
+      },
+      "expected": "valid",
+      "current_catalog": [
+        {
+          "product_id": "synthetic-semen",
+          "name": "SYNTHETIC ONLY semen contoh",
+          "unit": "sak",
+          "unit_price": 9999,
+          "source_version": "synthetic-v1",
+          "provenance": "SYNTHETIC ONLY, bukan harga jual nyata"
+        }
+      ]
+    },
+    {
+      "name": "snapshot_reject_wrong_quantity_milli",
+      "kind": "snapshot",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "name": "SYNTHETIC ONLY semen contoh",
+            "unit": "sak",
+            "unit_price": 1000,
+            "source_version": "synthetic-v1",
+            "provenance": "SYNTHETIC ONLY, bukan harga jual nyata",
+            "quantity": 1.235,
+            "quantity_milli": 1234,
+            "line_total": 1235
+          }
+        ],
+        "order_id": "synthetic-order-1",
+        "creator_user_id": "synthetic-user-1",
+        "address": null,
+        "total": 1235,
+        "status": "submitted",
+        "created_at": "2026-11-19T15:30:00Z"
+      },
+      "expected": "invalid"
+    },
+    {
+      "name": "snapshot_reject_wrong_line_total",
+      "kind": "snapshot",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "name": "SYNTHETIC ONLY semen contoh",
+            "unit": "sak",
+            "unit_price": 1000,
+            "source_version": "synthetic-v1",
+            "provenance": "SYNTHETIC ONLY, bukan harga jual nyata",
+            "quantity": 1.235,
+            "quantity_milli": 1235,
+            "line_total": 1
+          }
+        ],
+        "order_id": "synthetic-order-1",
+        "creator_user_id": "synthetic-user-1",
+        "address": null,
+        "total": 1235,
+        "status": "submitted",
+        "created_at": "2026-11-19T15:30:00Z"
+      },
+      "expected": "invalid"
+    },
+    {
+      "name": "snapshot_reject_wrong_order_total",
+      "kind": "snapshot",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "name": "SYNTHETIC ONLY semen contoh",
+            "unit": "sak",
+            "unit_price": 1000,
+            "source_version": "synthetic-v1",
+            "provenance": "SYNTHETIC ONLY, bukan harga jual nyata",
+            "quantity": 1.235,
+            "quantity_milli": 1235,
+            "line_total": 1235
+          }
+        ],
+        "order_id": "synthetic-order-1",
+        "creator_user_id": "synthetic-user-1",
+        "address": null,
+        "total": 1,
+        "status": "submitted",
+        "created_at": "2026-11-19T15:30:00Z"
+      },
+      "expected": "invalid"
+    },
+    {
+      "name": "idempotency_header_optional",
+      "kind": "idempotency",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ]
+      },
+      "expected": "replay_expected",
+      "previous": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ]
+      },
+      "stored_creator": "creator-a",
+      "creator": "creator-a",
+      "header": null
+    },
+    {
+      "name": "idempotency_object_key_order_irrelevant",
+      "kind": "idempotency",
+      "value": {
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ],
+        "delivery_required": false,
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "client_request_id": "00000000-0000-4000-8000-000000000002"
+      },
+      "expected": "replay_expected",
+      "previous": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ]
+      },
+      "stored_creator": "creator-a",
+      "creator": "creator-a",
+      "header": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "name": "new_uuid_new_scope",
+      "kind": "idempotency",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000001",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ]
+      },
+      "expected": "new_scope_expected",
+      "previous": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ]
+      },
+      "stored_creator": "creator-a",
+      "creator": "creator-a",
+      "header": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "name": "needs_review_requires_items",
+      "kind": "schema",
+      "value": {
+        "items": [],
+        "clarifications": [],
+        "draft_status": "needs_review",
+        "model_version": "SYNTHETIC ONLY not provider output"
+      },
+      "expected": "invalid",
+      "schema": "Draft"
+    },
+    {
+      "name": "clarification_requires_question",
+      "kind": "schema",
+      "value": {
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ],
+        "clarifications": [],
+        "draft_status": "needs_clarification",
+        "model_version": "SYNTHETIC ONLY not provider output"
+      },
+      "expected": "invalid",
+      "schema": "Draft"
+    },
+    {
+      "name": "rejected_requires_empty_items",
+      "kind": "schema",
+      "value": {
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ],
+        "clarifications": [],
+        "draft_status": "rejected",
+        "model_version": "SYNTHETIC ONLY not provider output"
+      },
+      "expected": "invalid",
+      "schema": "Draft"
+    },
+    {
+      "name": "reject_21_order_items",
+      "kind": "schema",
+      "value": {
+        "client_request_id": "00000000-0000-4000-8000-000000000002",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          },
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          },
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          },
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          },
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          },
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          },
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          },
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          },
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          },
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          },
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          },
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          },
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          },
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          },
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          },
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          },
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          },
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          },
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          },
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          },
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ]
+      },
+      "expected": "invalid",
+      "schema": "OrderCreate"
+    },
+    {
+      "name": "invalid_client_request_uuid",
+      "kind": "schema",
+      "value": {
+        "client_request_id": "not-uuid",
+        "customer_alias": "SYNTHETIC ONLY pelanggan A",
+        "delivery_required": false,
+        "items": [
+          {
+            "product_id": "synthetic-semen",
+            "quantity": 1.235,
+            "unit": "sak"
+          }
+        ]
+      },
+      "expected": "invalid",
+      "schema": "OrderCreate"
+    },
+    {
+      "name": "intent_text_too_long",
+      "kind": "schema",
+      "value": {
+        "text": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS"
+      },
+      "expected": "invalid",
+      "schema": "IntentRequest"
+    }
+  ]
+}

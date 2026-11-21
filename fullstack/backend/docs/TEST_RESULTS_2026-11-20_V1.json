@@ -1,0 +1,122 @@
+{
+  "notice": "Actual local synthetic execution; not UAT, physical LAN/device, provider or deployment proof",
+  "date": "2026-11-20",
+  "executor": "Andika with agent assistance; inherited legacy backend Fajral and frontend Azriel preserved, no completion credit reassignment",
+  "clean_lockfile_install": {"command": "npm ci && node -e \"require('sqlite3'); console.log('sqlite3 native binding OK after clean lockfile install')\" && npm run test:v1", "exit_code": 0, "native_binding": "OK after clean lockfile install", "tests": 14, "passed": 14, "failed": 0, "canonical_response_checks": 171, "note": "npm deprecated/allow-scripts/audit warnings remain; no forced major upgrade or host changes"},
+  "counts": {
+    "tests": 14,
+    "pass": 14,
+    "fail": 0,
+    "skipped": 0
+  },
+  "canonical_http_response_checks": 171,
+  "commands": {
+    "tests": {
+      "command": "npm run test:v1",
+      "output": "> tokorina2-pos-backend@1.0.0 test:v1\n> node --test tests/v1.test.cjs\n\n\u2714 explicit migrated synthetic SQLite setup supports real HTTP login without exposing password or token hash (1587.9364ms)\n\u2714 catalog requires persisted session, rejects forged roles, supports cursor and safe logout/expiry (250.2463ms)\n\u2714 manual order persists server-authoritative rounded snapshots and is readable by owner and cashier (124.8032ms)\n\u2714 strict input rejects duplicate items, forged prices, coercion, address omissions and malformed quantities atomically (319.7474ms)\n\u2714 safe integer money rejects line and summed overflow with rollback while accepting the exact maximum (74.3339ms)\n\u2714 creator-scoped durable idempotency returns the same order across retries, sessions and concurrent requests (247.0324ms)\n\u2714 only cashier/admin can issue one atomic receipt from persisted snapshots, including concurrent reissue and rollback (139.1908ms)\n\u2714 unconfigured AI/DS fail closed with envelopes; malformed and oversized JSON never expose internals (135.3614ms)\n\u2714 separate v1 entry survives process restart with existing sessions, orders, receipt and idempotency intact (2514.4284ms)\n\u2714 concurrent HTTP requests through independent SQLite connections converge on one durable key (85.6427ms)\n\u2714 setup CLI is explicit, rejects production/default/legacy DB, migrates and seeds only an empty synthetic database (4920.5384ms)\n\u2714 browser origins are exact allowlisted and login attempts are bounded without trusting forwarded headers (965.7299ms)\n\u2714 late item insert failure rolls back order, earlier item and idempotency key then permits safe retry (50.4716ms)\nCONTRACT_HTTP_RESPONSES_CHECKED=171\n\u2714 order keyset pages exhaust persisted rows exactly once, with schema validation on actual HTTP responses (73.2628ms)\n\u2139 tests 14\n\u2139 suites 0\n\u2139 pass 14\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 12086.3343",
+      "exit_code": 0,
+      "error": null
+    },
+    "audit": {
+      "command": "npm audit --json",
+      "output": "{\n  \"auditReportVersion\": 2,\n  \"vulnerabilities\": {\n    \"@tootallnate/once\": {\n      \"name\": \"@tootallnate/once\",\n      \"severity\": \"low\",\n      \"isDirect\": false,\n      \"via\": [\n        {\n          \"source\": 1119438,\n          \"name\": \"@tootallnate/once\",\n          \"dependency\": \"@tootallnate/once\",\n          \"title\": \"@tootallnate/once vulnerable to Incorrect Control Flow Scoping\",\n          \"url\": \"https://github.com/advisories/GHSA-vpq2-c234-7xj6\",\n          \"severity\": \"low\",\n          \"cwe\": [\n            \"CWE-705\"\n          ],\n          \"cvss\": {\n            \"score\": 3.3,\n            \"vectorString\": \"CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L\"\n          },\n          \"range\": \"<2.0.1\"\n        }\n      ],\n      \"effects\": [\n        \"http-proxy-agent\"\n      ],\n      \"range\": \"<2.0.1\",\n      \"nodes\": [\n        \"node_modules/@tootallnate/once\"\n      ],\n      \"fixAvailable\": {\n        \"name\": \"sqlite3\",\n        \"version\": \"6.0.1\",\n        \"isSemVerMajor\": true\n      }\n    },\n    \"cacache\": {\n      \"name\": \"cacache\",\n      \"severity\": \"high\",\n      \"isDirect\": false,\n      \"via\": [\n        \"tar\"\n      ],\n      \"effects\": [\n        \"make-fetch-happen\"\n      ],\n      \"range\": \"14.0.0 - 18.0.4\",\n      \"nodes\": [\n        \"node_modules/cacache\"\n      ],\n      \"fixAvailable\": {\n        \"name\": \"sqlite3\",\n        \"version\": \"6.0.1\",\n        \"isSemVerMajor\": true\n      }\n    },\n    \"http-proxy-agent\": {\n      \"name\": \"http-proxy-agent\",\n      \"severity\": \"low\",\n      \"isDirect\": false,\n      \"via\": [\n        \"@tootallnate/once\"\n      ],\n      \"effects\": [\n        \"make-fetch-happen\"\n      ],\n      \"range\": \"4.0.1\",\n      \"nodes\": [\n        \"node_modules/http-proxy-agent\"\n      ],\n      \"fixAvailable\": {\n        \"name\": \"sqlite3\",\n        \"version\": \"6.0.1\",\n        \"isSemVerMajor\": true\n      }\n    },\n    \"make-fetch-happen\": {\n      \"name\": \"make-fetch-happen\",\n      \"severity\": \"high\",\n      \"isDirect\": false,\n      \"via\": [\n        \"cacache\",\n        \"http-proxy-agent\"\n      ],\n      \"effects\": [\n        \"node-gyp\"\n      ],\n      \"range\": \"7.1.1 - 14.0.0\",\n      \"nodes\": [\n        \"node_modules/make-fetch-happen\"\n      ],\n      \"fixAvailable\": {\n        \"name\": \"sqlite3\",\n        \"version\": \"6.0.1\",\n        \"isSemVerMajor\": true\n      }\n    },\n    \"node-gyp\": {\n      \"name\": \"node-gyp\",\n      \"severity\": \"high\",\n      \"isDirect\": false,\n      \"via\": [\n        \"make-fetch-happen\",\n        \"tar\"\n      ],\n      \"effects\": [\n        \"sqlite3\"\n      ],\n      \"range\": \"<=10.3.1\",\n      \"nodes\": [\n        \"node_modules/node-gyp\"\n      ],\n      \"fixAvailable\": {\n        \"name\": \"sqlite3\",\n        \"version\": \"6.0.1\",\n        \"isSemVerMajor\": true\n      }\n    },\n    \"sqlite3\": {\n      \"name\": \"sqlite3\",\n      \"severity\": \"high\",\n      \"isDirect\": true,\n      \"via\": [\n        \"node-gyp\",\n        \"tar\"\n      ],\n      \"effects\": [],\n      \"range\": \"5.0.0 - 5.1.7\",\n      \"nodes\": [\n        \"node_modules/sqlite3\"\n      ],\n      \"fixAvailable\": {\n        \"name\": \"sqlite3\",\n        \"version\": \"6.0.1\",\n        \"isSemVerMajor\": true\n      }\n    },\n    \"tar\": {\n      \"name\": \"tar\",\n      \"severity\": \"critical\",\n      \"isDirect\": false,\n      \"via\": [\n        {\n          \"source\": 1112659,\n          \"name\": \"tar\",\n          \"dependency\": \"tar\",\n          \"title\": \"node-tar Vulnerable to Arbitrary File Creation/Overwrite via Hardlink Path Traversal\",\n          \"url\": \"https://github.com/advisories/GHSA-34x7-hfp2-rc4v\",\n          \"severity\": \"high\",\n          \"cwe\": [\n            \"CWE-22\",\n            \"CWE-59\"\n          ],\n          \"cvss\": {\n            \"score\": 8.2,\n            \"vectorString\": \"CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:L/A:N\"\n          },\n          \"range\": \"<7.5.7\"\n        },\n        {\n          \"source\": 1113300,\n          \"name\": \"tar\",\n          \"dependency\": \"tar\",\n          \"title\": \"node-tar is Vulnerable to Arbitrary File Overwrite and Symlink Poisoning via Insufficient Path Sanitization\",\n          \"url\": \"https://github.com/advisories/GHSA-8qq5-rm4j-mr97\",\n          \"severity\": \"high\",\n          \"cwe\": [\n            \"CWE-22\"\n          ],\n          \"cvss\": {\n            \"score\": 0,\n            \"vectorString\": null\n          },\n          \"range\": \"<=7.5.2\"\n        },\n        {\n          \"source\": 1113375,\n          \"name\": \"tar\",\n          \"dependency\": \"tar\",\n          \"title\": \"Arbitrary File Read/Write via Hardlink Target Escape Through Symlink Chain in node-tar Extraction\",\n          \"url\": \"https://github.com/advisories/GHSA-83g3-92jg-28cx\",\n          \"severity\": \"high\",\n          \"cwe\": [\n            \"CWE-22\"\n          ],\n          \"cvss\": {\n            \"score\": 7.1,\n            \"vectorString\": \"CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:N\"\n          },\n          \"range\": \"<7.5.8\"\n        },\n        {\n          \"source\": 1114200,\n          \"name\": \"tar\",\n          \"dependency\": \"tar\",\n          \"title\": \"tar has Hardlink Path Traversal via Drive-Relative Linkpath\",\n          \"url\": \"https://github.com/advisories/GHSA-qffp-2rhf-9h96\",\n          \"severity\": \"high\",\n          \"cwe\": [\n            \"CWE-22\",\n            \"CWE-59\"\n          ],\n          \"cvss\": {\n            \"score\": 0,\n            \"vectorString\": null\n          },\n          \"range\": \"<=7.5.9\"\n        },\n        {\n          \"source\": 1114302,\n          \"name\": \"tar\",\n          \"dependency\": \"tar\",\n          \"title\": \"node-tar Symlink Path Traversal via Drive-Relative Linkpath\",\n          \"url\": \"https://github.com/advisories/GHSA-9ppj-qmqm-q256\",\n          \"severity\": \"high\",\n          \"cwe\": [\n            \"CWE-22\"\n          ],\n          \"cvss\": {\n            \"score\": 0,\n            \"vectorString\": null\n          },\n          \"range\": \"<=7.5.10\"\n        },\n        {\n          \"source\": 1114680,\n          \"name\": \"tar\",\n          \"dependency\": \"tar\",\n          \"title\": \"Race Condition in node-tar Path Reservations via Unicode Ligature Collisions on macOS APFS\",\n          \"url\": \"https://github.com/advisories/GHSA-r6q2-hw4h-h46w\",\n          \"severity\": \"high\",\n          \"cwe\": [\n            \"CWE-176\",\n            \"CWE-367\"\n          ],\n          \"cvss\": {\n            \"score\": 8.8,\n            \"vectorString\": \"CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:H/A:L\"\n          },\n          \"range\": \"<=7.5.3\"\n        },\n        {\n          \"source\": 1120782,\n          \"name\": \"tar\",\n          \"dependency\": \"tar\",\n          \"title\": \"node-tar applies PAX size override to intermediary GNU long-name/long-link headers, causing tar parser interpretation differential (file smuggling)\",\n          \"url\": \"https://github.com/advisories/GHSA-vmf3-w455-68vh\",\n          \"severity\": \"moderate\",\n          \"cwe\": [\n            \"CWE-436\"\n          ],\n          \"cvss\": {\n            \"score\": 0,\n            \"vectorString\": null\n          },\n          \"range\": \"<=7.5.15\"\n        },\n        {\n          \"source\": 1123939,\n          \"name\": \"tar\",\n          \"dependency\": \"tar\",\n          \"title\": \"node-tar: Process crash via PAX numeric path type confusion\",\n          \"url\": \"https://github.com/advisories/GHSA-w8wr-v893-vjvp\",\n          \"severity\": \"moderate\",\n          \"cwe\": [\n            \"CWE-704\"\n          ],\n          \"cvss\": {\n            \"score\": 5.3,\n            \"vectorString\": \"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L\"\n          },\n          \"range\": \"<=7.5.17\"\n        },\n        {\n          \"source\": 1123940,\n          \"name\": \"tar\",\n          \"dependency\": \"tar\",\n          \"title\": \"node-tar: Decompression/parse DoS via unlimited input\",\n          \"url\": \"https://github.com/advisories/GHSA-23hp-3jrh-7fpw\",\n          \"severity\": \"critical\",\n          \"cwe\": [\n            \"CWE-770\"\n          ],\n          \"cvss\": {\n            \"score\": 7.5,\n            \"vectorString\": \"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H\"\n          },\n          \"range\": \"<=7.5.18\"\n        },\n        {\n          \"source\": 1123941,\n          \"name\": \"tar\",\n          \"dependency\": \"tar\",\n          \"title\": \"node-tar: Negative tar entry size causes infinite loop in archive replace\",\n          \"url\": \"https://github.com/advisories/GHSA-8x88-c5mf-7j5w\",\n          \"severity\": \"high\",\n          \"cwe\": [\n            \"CWE-835\"\n          ],\n          \"cvss\": {\n            \"score\": 7.5,\n            \"vectorString\": \"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H\"\n          },\n          \"range\": \"<=7.5.17\"\n        },\n        {\n          \"source\": 1123942,\n          \"name\": \"tar\",\n          \"dependency\": \"tar\",\n          \"title\": \"node-tar: Uncaught Exception DoS via NUL byte in PAX path/linkpath records\",\n          \"url\": \"https://github.com/advisories/GHSA-gvwx-54wh-qm9j\",\n          \"severity\": \"moderate\",\n          \"cwe\": [\n            \"CWE-248\"\n          ],\n          \"cvss\": {\n            \"score\": 5.3,\n            \"vectorString\": \"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L\"\n          },\n          \"range\": \"<=7.5.16\"\n        },\n        {\n          \"source\": 1145647,\n          \"name\": \"tar\",\n          \"dependency\": \"tar\",\n          \"title\": \"node-tar: Uncontrolled recursion in mapHas/filesFilter allows uncatchable stack-overflow DoS via crafted long-path tar with member selection\",\n          \"url\": \"https://github.com/advisories/GHSA-r292-9mhp-454m\",\n          \"severity\": \"high\",\n          \"cwe\": [\n            \"CWE-400\",\n            \"CWE-674\"\n          ],\n          \"cvss\": {\n            \"score\": 7.5,\n            \"vectorString\": \"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H\"\n          },\n          \"range\": \"<=7.5.20\"\n        }\n      ],\n      \"effects\": [\n        \"cacache\",\n        \"node-gyp\",\n        \"sqlite3\"\n      ],\n      \"range\": \"<=7.5.20\",\n      \"nodes\": [\n        \"node_modules/tar\"\n      ],\n      \"fixAvailable\": {\n        \"name\": \"sqlite3\",\n        \"version\": \"6.0.1\",\n        \"isSemVerMajor\": true\n      }\n    }\n  },\n  \"metadata\": {\n    \"vulnerabilities\": {\n      \"info\": 0,\n      \"low\": 2,\n      \"moderate\": 0,\n      \"high\": 4,\n      \"critical\": 1,\n      \"total\": 7\n    },\n    \"dependencies\": {\n      \"prod\": 146,\n      \"dev\": 7,\n      \"optional\": 78,\n      \"peer\": 0,\n      \"peerOptional\": 0,\n      \"total\": 230\n    }\n  }\n}",
+      "exit_code": 1,
+      "error": null
+    },
+    "diff_check": {
+      "command": "git diff --check -- .",
+      "output": "",
+      "exit_code": 0,
+      "error": null
+    },
+    "version": {
+      "command": "node --version && npm --version",
+      "output": "v24.19.0\r\n11.17.0",
+      "exit_code": 0,
+      "error": null
+    }
+  },
+  "audit_totals": {
+    "info": 0,
+    "low": 2,
+    "moderate": 0,
+    "high": 4,
+    "critical": 1,
+    "total": 7
+  },
+  "red_green_history": [
+    {
+      "cycle": "identity + real SQLite",
+      "red_exit": 1,
+      "red_reason": "v1 persistence service is not implemented",
+      "green_exit": 0
+    },
+    {
+      "cycle": "sessions/catalog/roles",
+      "red_exit": 1,
+      "red_reason": "catalog 404 instead of 401",
+      "green_exit": 0
+    },
+    {
+      "cycle": "manual persisted order read",
+      "red_exit": 1,
+      "red_reason": "POST orders 404 instead of 201",
+      "green_exit": 0
+    },
+    {
+      "cycle": "duplicate and decimal validation",
+      "red_exit": 1,
+      "red_reason": "duplicate pair accepted 201 instead of 422",
+      "green_exit": 0
+    },
+    {
+      "cycle": "money boundaries",
+      "red_exit": 1,
+      "red_reason": "overflow accepted 201 instead of 422",
+      "green_exit": 0
+    },
+    {
+      "cycle": "durable idempotency",
+      "red_exit": 1,
+      "red_reason": "replay created new order 201 instead of 200",
+      "green_exit": 0
+    },
+    {
+      "cycle": "receipt transaction/role",
+      "red_exit": 1,
+      "red_reason": "receipt route 404 instead of 403",
+      "green_exit": 0
+    },
+    {
+      "cycle": "unconfigured AI/DS",
+      "red_exit": 1,
+      "red_reason": "assistant 404 instead of 503",
+      "green_exit": 0
+    },
+    {
+      "cycle": "process persistence",
+      "red_exit": 1,
+      "red_reason": "separate v1 server entry missing",
+      "green_exit": 0
+    },
+    {
+      "cycle": "independent SQLite concurrency",
+      "red_exit": 1,
+      "red_reason": "flaky real HTTP 503; isolated actual SQLITE_BUSY errno5 in deferred read-to-write upgrade; finite rolled-back transaction retry implemented; three consecutive 10/10 green runs",
+      "green_exit": 0
+    },
+    {
+      "cycle": "explicit setup CLI",
+      "red_exit": 1,
+      "red_reason": "setup CLI missing",
+      "green_exit": 0
+    },
+    {
+      "cycle": "CORS + bounded login attempts",
+      "red_exit": 1,
+      "red_reason": "allowed origin CORS response header missing",
+      "green_exit": 0
+    }
+  ],
+  "verifier_issue": "Ajv default binary floating multipleOf rejected mathematically valid 1.001; schema verifier now uses multipleOfPrecision=12, while production validates exact decimal-to-milli strings; contracts unchanged."
+}

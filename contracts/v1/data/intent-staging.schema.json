@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Intent v1 profil staging",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sample_id",
+    "text",
+    "label",
+    "source_type",
+    "source_ref",
+    "group_id",
+    "review_status",
+    "split"
+  ],
+  "properties": {
+    "sample_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "label": {
+      "enum": [
+        null,
+        "buat_pesanan",
+        "tanya_barang",
+        "panduan_penggunaan",
+        "cek_status_pesanan",
+        "di_luar_scope"
+      ]
+    },
+    "source_type": {
+      "enum": [
+        "real",
+        "synthetic",
+        "illustrative"
+      ]
+    },
+    "source_ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "group_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "review_status": {
+      "enum": [
+        "pending_review",
+        "in_review",
+        "needs_adjudication",
+        "approved",
+        "rejected"
+      ]
+    },
+    "split": {
+      "enum": [
+        "unassigned",
+        "train",
+        "validation",
+        "test"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "review_status": {
+            "const": "approved"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "label": {
+            "enum": [
+              "buat_pesanan",
+              "tanya_barang",
+              "panduan_penggunaan",
+              "cek_status_pesanan",
+              "di_luar_scope"
+            ]
+          },
+          "group_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "label": {
+            "type": "null"
+          },
+          "split": {
+            "const": "unassigned"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_type": {
+            "const": "illustrative"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "split": {
+            "const": "unassigned"
+          }
+        }
+      }
+    }
+  ]
+}

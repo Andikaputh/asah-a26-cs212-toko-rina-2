@@ -1,0 +1,319 @@
+{
+  "decision_version": "1.0.0",
+  "status": "ketua_delegated_implementation_baseline",
+  "created_at": "2026-11-19T22:28:59.825012+07:00",
+  "implementation_start_date": "2026-11-20",
+  "authority": "Arahan Dika dalam chat 19 November 2026 untuk menetapkan keputusan teknis tanpa menunggu balasan anggota. Bukan klaim semua anggota/PIC/asesor menyetujui atau kontribusi mereka selesai.",
+  "workspace": "D:\\Kuliah\\Semester 7\\Asah\\Capstone Project\\03_Pengembangan\\Revisi_FS_Sesuai_Plan",
+  "source_main": "a3a9123834a003524666b0229643810d932de82f",
+  "source_fullstack": "9ea1443c8aba80fa8222f66b184722be53211190",
+  "workflow": {
+    "F1": "petugas input/review sekali lalu backend validasi dan simpan order",
+    "F2": "kasir baca ID/rincian yang sama dan terbitkan nota digital tanpa input ulang",
+    "F3": "LAN tanpa internet untuk core; demo web publik synthetic terpisah tanpa sync database"
+  },
+  "out_of_scope": [
+    "POS replacement",
+    "production POS database integration",
+    "payments",
+    "purchases/debts/accounting",
+    "stock mutation/opname/history",
+    "forecasting/restock",
+    "OCR invoices",
+    "native APK required",
+    "mandatory printer/OTG",
+    "automatic LAN-cloud sync"
+  ],
+  "stack": {
+    "frontend": [
+      "React",
+      "Vite",
+      "Tailwind CSS",
+      "Axios"
+    ],
+    "backend": [
+      "Node.js",
+      "Express",
+      "Joi",
+      "Knex"
+    ],
+    "local_database": "SQLite",
+    "online_database": "PostgreSQL on Neon free tier (access/quota unverified)",
+    "ai": [
+      "Python",
+      "scikit-learn",
+      "FastAPI",
+      "Uvicorn"
+    ],
+    "intent_models": [
+      "TF-IDF + Logistic Regression",
+      "TF-IDF + LinearSVC"
+    ],
+    "genai_provider": "Gemini",
+    "genai_model": "gemini-3.8-flash",
+    "frontend_host": "Netlify static",
+    "api_and_ai_host": "Render free web services",
+    "hosting_account_status": "unverified; no signup/billing/deploy authorized by design freeze alone"
+  },
+  "roles": [
+    "petugas",
+    "kasir",
+    "admin"
+  ],
+  "auth": {
+    "mechanism": "server-side opaque Bearer sessions, random 256-bit token, store SHA-256 token hash, 8-hour expiry",
+    "password_hash": "Node crypto.scrypt with per-user random salt; no plaintext PIN/password",
+    "seed": "explicit opt-in synthetic demo only; never seed production or call local role picker authentication"
+  },
+  "catalog": {
+    "product_fields": [
+      "product_id",
+      "name",
+      "unit",
+      "unit_price",
+      "source_version",
+      "provenance"
+    ],
+    "price": "nonnegative integer IDR, chosen by backend, snapshotted at order creation",
+    "unit_conversion": "none implicit; only explicit product+unit pair in catalog",
+    "stock": "not available; never infer stock from catalog or historical transactions",
+    "live_selling_price_status": "not verified; raw cost price is not selling price"
+  },
+  "order": {
+    "request_fields": [
+      "client_request_id",
+      "customer_alias",
+      "delivery_required",
+      "address",
+      "items"
+    ],
+    "item_fields": [
+      "product_id",
+      "quantity",
+      "unit"
+    ],
+    "client_request_id": "UUID, canonical idempotency key per authenticated creator; optional Idempotency-Key header must match",
+    "limits": {
+      "items_max": 20,
+      "text_max": 1000,
+      "quantity_max": 1000000,
+      "quantity_decimal_places_max": 3
+    },
+    "quantity": "positive, at most 3 decimal places; internally quantity_milli integer",
+    "money": "integer IDR; line_total=(unit_price*quantity_milli+500)//1000 using integer arithmetic; sum lines, no client price/total accepted",
+    "delivery": "address required only if delivery_required=true; not forwarded to AI",
+    "statuses": [
+      "submitted",
+      "processed"
+    ],
+    "ui_states": [
+      "draft",
+      "submitting",
+      "submitted",
+      "unconfirmed",
+      "failed"
+    ],
+    "receipt": "one receipt per persisted order; reissuing is idempotent, no payment/stock effect",
+    "authorization": "petugas accesses own orders, kasir/admin reads operational orders; only kasir/admin issues receipt"
+  },
+  "fs_api": {
+    "prefix": "/api/v1",
+    "routes": [
+      "POST /auth/sessions",
+      "DELETE /auth/sessions/current",
+      "GET /health",
+      "GET /products",
+      "POST /orders",
+      "GET /orders",
+      "GET /orders/{order_id}",
+      "POST /orders/{order_id}/receipt",
+      "POST /assistant/intent",
+      "POST /assistant/draft",
+      "GET /analytics/process"
+    ],
+    "pagination": "cursor string optional + limit 1..100 default20 on list",
+    "success_envelope": [
+      "data",
+      "request_id"
+    ],
+    "error_envelope": {
+      "request_id": "UUID",
+      "error": {
+        "code": "snake_case enum",
+        "message": "safe human-readable text"
+      }
+    },
+    "error_codes": {
+      "400": "invalid_request",
+      "401": "unauthorized",
+      "403": "forbidden",
+      "404": "not_found",
+      "409": "idempotency_conflict",
+      "413": "payload_too_large",
+      "422": "validation_error",
+      "429": "rate_limited",
+      "503": "service_unavailable",
+      "504": "upstream_timeout"
+    },
+    "polling": "GET /orders every 5s while cashier visible; stop while hidden; bounded retries with same key; no websocket dependency for v1",
+    "unconfigured_ai_or_ds": "503 with clear code/message; never fake model/analytics success"
+  },
+  "ai_contract": {
+    "service_auth": {
+      "scheme": "service_bearer",
+      "token_environment_variable": "AI_SERVICE_TOKEN",
+      "token_format": "random 256-bit, server-only, distinct from user sessions and provider key",
+      "inference_required": true,
+      "health_public": true,
+      "unconfigured_status": 503,
+      "invalid_token_status": 401,
+      "finalized_before_implementation": "2026-11-19"
+    },
+    "routes": [
+      "GET /health",
+      "POST /predict-intent",
+      "POST /generate-draft"
+    ],
+    "intent_labels": [
+      "buat_pesanan",
+      "tanya_barang",
+      "panduan_penggunaan",
+      "cek_status_pesanan",
+      "di_luar_scope"
+    ],
+    "intent_request_fields": [
+      "text"
+    ],
+    "intent_response_fields": [
+      "intent",
+      "score_type",
+      "score",
+      "requires_review",
+      "model_version"
+    ],
+    "score_types": [
+      "probability",
+      "margin",
+      "unavailable"
+    ],
+    "probability": "0..1 only for probability; SVC margin never shown as percentage; score nullable with unavailable",
+    "generator_output_fields": [
+      "items",
+      "clarifications",
+      "draft_status",
+      "model_version"
+    ],
+    "generator_item_fields": [
+      "product_id",
+      "quantity",
+      "unit"
+    ],
+    "generator_draft_statuses": [
+      "needs_review",
+      "needs_clarification",
+      "rejected"
+    ],
+    "legacy_status_mapping": {
+      "ready_for_review": "needs_review"
+    },
+    "generator_does_not": [
+      "set prices/totals",
+      "write orders",
+      "confirm on behalf of user",
+      "receive customer name/address",
+      "replace mandatory trained model"
+    ],
+    "provider_timeout_seconds": 15,
+    "provider_automatic_retries": 0,
+    "provider_enabled_default": false,
+    "provider_daily_request_budget_default": 0,
+    "data_rule": "synthetic/redacted non-personal only until specific permission; server-only key, no Hermes credentials"
+  },
+  "dataset": {
+    "format": "JSONL UTF-8",
+    "fields": [
+      "sample_id",
+      "text",
+      "label",
+      "source_type",
+      "source_ref",
+      "group_id",
+      "review_status",
+      "split"
+    ],
+    "source_types": [
+      "real",
+      "synthetic",
+      "illustrative"
+    ],
+    "review_statuses": [
+      "pending_review",
+      "in_review",
+      "needs_adjudication",
+      "approved",
+      "rejected"
+    ],
+    "splits": [
+      "unassigned",
+      "train",
+      "validation",
+      "test"
+    ],
+    "staging": "pending/in_review/needs_adjudication -> label null and split unassigned; rejected null/unassigned",
+    "release": "approved, one valid label, nonnull group, permitted traceable source, not illustrative, manifest consistent",
+    "splitting": "target60/20/20 only if whole groups permit; never force via breaking lineage; seed42 for deterministic attempt, record deviations; no selecting split by best model score",
+    "target_examples": 250,
+    "target_is_not_actual_data": true,
+    "model_features": [
+      "text"
+    ],
+    "model_target": "label",
+    "fitting": "fit preprocessing/train only; choose validation; frozen test final; refit policy change requires explicit version before final test",
+    "main_metric": "macro-F1",
+    "other_metrics": [
+      "precision/recall/F1/support per class",
+      "confusion matrix",
+      "accuracy",
+      "latency"
+    ],
+    "target_macro_f1": 0.8,
+    "target_not_measured_result": true,
+    "low_result_policy": "report true results/limits and improve development data before final test, no fabricated pass"
+  },
+  "ds_outputs": {
+    "one": "catalog/data quality and dataset intent for AE",
+    "two": "process evaluation duration_ms/reentry_count/field_match/errors with provenance; do not derive entry-time or causal business gains from transaction exports",
+    "initial_measurement_design": "5 matched synthetic scenarios x 3 repetitions for each old/new method, actual timed runs by available operator; controlled self-test is not UMKM UAT or production impact"
+  },
+  "priority_policy": {
+    "P0": "20 Main plus 11 supporting Side selected by original plan; Side remains optional assessment category",
+    "P1": "related remaining Side after Main safe; all mapped but not all promised",
+    "P2": "additional model, SLM local, external channel deferred, not added by takeover",
+    "cut_order": [
+      "P2",
+      "P1 before delaying Main"
+    ]
+  },
+  "operating_model": {
+    "technical_decisions": "Dika-led frozen v1, work can proceed without every member reply",
+    "original_responsibilities": "retained for handoff, not proof of availability",
+    "execution_fallback": "Andika with agent performs next ready work; no dependency on absent responses for internal technical choices",
+    "attribution": "record actual author/reviewer/tester and AI assistance; never credit agent/Andika work to absent member",
+    "external_gate_policy": "no automatic consent, signups, terms acceptance, billing, GitHub publication, production writes or fabricated reviews"
+  },
+  "milestones": {
+    "2026-11-20": "schema/migrations and contract-driven manual vertical slice groundwork; coding begins",
+    "2026-11-22": "one persisted order two browsers/LAN + deployment smoke where accounts available",
+    "2026-11-29": "F1/F2, two intent candidates and real proprietary GenAI connected",
+    "2026-12-06": "all Main integrated and actual evidence",
+    "2026-12-07/2026-12-13": "regression, fixes, documentation, UAT within consent",
+    "2026-12-14/2026-12-15": "proposed early demo/internal handover, confirm PIC date; official demo window14-20Dec unchanged"
+  },
+  "uncertain_external_gates": [
+    "legitimate selling-price/unit source and business-data permissions from UMKM",
+    "provider/project account, model access and explicit nonzero cost/call authorization",
+    "deployment accounts/access/free-tier capacity",
+    "UMKM UAT/demo consent and availability",
+    "program treatment of actual individual contribution/shared DS-AE artifacts if staffing changes"
+  ]
+}

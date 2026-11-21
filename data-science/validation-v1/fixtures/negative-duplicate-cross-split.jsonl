@@ -1,0 +1,3 @@
+{"sample_id": "FIXTURE-001", "text": "Buat draf pesanan semen 2 sak.", "label": "buat_pesanan", "source_type": "synthetic", "source_ref": "fixture:release:1", "group_id": "FIXTURE-G-1", "review_status": "approved", "split": "train"}
+{"sample_id": "FIXTURE-002", "text": "  BUAT   DRAF PESANAN SEMEN 2 SAK. ", "label": "panduan_penggunaan", "source_type": "synthetic", "source_ref": "fixture:release:2", "group_id": "FIXTURE-G-2", "review_status": "approved", "split": "validation"}
+{"sample_id": "FIXTURE-003", "text": "Cek status pesanan saya.", "label": "cek_status_pesanan", "source_type": "synthetic", "source_ref": "fixture:release:3", "group_id": "FIXTURE-G-3", "review_status": "approved", "split": "test"}

@@ -1,0 +1,38 @@
+{
+  "purpose": "design_source_trace_not_corpus_permission",
+  "authority_ref": "../Keputusan_Teknis_v1.json",
+  "decision_date": "2026-11-19",
+  "implementation_start_date": "2026-11-20",
+  "draft_author": "Boni Steven",
+  "draft_work_date": "2026-11-18",
+  "ds_receipt_status": "belum_terbukti_pada_sumber",
+  "internal_technical_work_status": "boleh_berjalan_dengan_arahan_Dika",
+  "artifact_author": "Agen atas delegasi Dika, bukan kontribusi yang diatribusikan ke Boni",
+  "source_location_private": "C:\\Users\\ANITZA FAHIRA Z\\Downloads\\rekap boni",
+  "sources": [
+    {
+      "filename": "01-intent-dataset-contract-draft.md",
+      "sha256": "e69f20bd323bb60bbacf139f21ad86cf6274cc49c5ad7ff23dcedaab35bda315",
+      "status": "draft_v0.1_bukan_approval",
+      "modified": false
+    },
+    {
+      "filename": "02-split-and-leakage-prevention.md",
+      "sha256": "ca2ce7a8758dee718b1c3e7cfee438f62552309fe2e4c967d6f346b04f8e1202",
+      "status": "draft_v0.1_bukan_approval",
+      "modified": false
+    },
+    {
+      "filename": "03-ds-review-and-handoff.md",
+      "sha256": "b141a57df935dd5b05e5581955577ff3efca049ec5337e51c5aa82986cd4782c",
+      "status": "draft_v0.1_bukan_approval",
+      "modified": false
+    },
+    {
+      "filename": "04-daily-mission-report.md",
+      "sha256": "7a1aac2a9c62e63646608a175cc2f26e4c40540fe84731b177dbfc3237a39240",
+      "status": "draft_v0.1_bukan_approval",
+      "modified": false
+    }
+  ]
+}

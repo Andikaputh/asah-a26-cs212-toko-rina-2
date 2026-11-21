@@ -1,0 +1,36 @@
+/* Bounded light-theme reuse: mint canvas, paper panels, dark actions.
+   Keep inherited prototype CSS untouched and scope overrides to HTTP entry. */
+body:has(.http-app) { background: #c4ebe1; color: #191813; }
+.http-app { color: #191813; font-family: Inter, sans-serif; max-width: 1120px; min-width: 0; }
+.http-app h1 { font-size: clamp(26px, 4vw, 36px); font-weight: 700; }
+.http-app h2, .http-app h3 { font-weight: 650; }
+.http-app h3 { margin: 12px 0; }
+.http-app .prototype-panel { background: #faf7f1; border-color: #d7d3cb; border-radius: 18px; margin-bottom: 20px; }
+.http-app .prototype-notice { background: #eaf7f3; border-color: #19715c; color: #26493e; }
+.http-app input, .http-app select, .http-app textarea { width: 100%; max-width: 100%; min-width: 0; padding: 12px; border: 1px solid #827d72; border-radius: 8px; color: #191813; background: #fff; font: inherit; }
+.http-app textarea { resize: vertical; min-height: 88px; }
+.http-app button { background: #faf7f1; color: #191813; border-color: #787466; }
+.http-app button.primary, .http-app button[aria-current="page"] { color: #fff; background: #191813; border-color: #191813; }
+.http-app :focus-visible { outline: 3px solid #056b58; }
+.http-app .prototype-error { color: #a22331; }
+.http-app .prototype-receipt { background: #fff; border-color: #787466; }
+.http-app small { display: block; font-size: .85rem; line-height: 1.5; }
+.http-app fieldset { min-width: 0; border: 0; padding: 0; margin: 16px 0; }
+.http-app legend { font-weight: 650; padding-bottom: 12px; }
+.http-app label { min-width: 0; }
+.http-app p, .http-app li, .http-app h3 { overflow-wrap: anywhere; }
+.http-app ul { padding-left: 22px; }
+.http-app li { padding: 6px 0; }
+.http-login, .http-customer { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.http-customer label:last-child { grid-column: 1 / -1; }
+.http-checkbox { align-content: center; grid-template-columns: auto 1fr; align-items: center; justify-content: start; }
+.http-app .http-checkbox input { width: 22px; height: 22px; }
+.http-line { display: grid; grid-template-columns: minmax(0, 2fr) minmax(100px, 1fr) auto; align-items: start; gap: 16px; margin: 20px 0; padding-bottom: 20px; border-bottom: 1px solid #d7d3cb; }
+.http-line button { align-self: end; }
+.http-summary { background: #e4f3ed; border: 1px solid #669c89; padding: 18px; border-radius: 10px; margin-top: 20px; }
+@media (max-width: 650px) {
+  .http-login, .http-customer, .http-line { grid-template-columns: minmax(0, 1fr); }
+  .http-app .prototype-actions { align-items: stretch; }
+  .http-app .prototype-actions button { width: 100%; }
+  .http-app .prototype-panel { border-radius: 12px; }
+}
