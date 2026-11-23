@@ -10821,7 +10821,10 @@ Menampilkan kembali Daftar Riwayat Stok Opname.`);
     // ========================================================
     async function bukaModalPengelolaDatabase() {
       const modal = document.getElementById('modal-pengelola-db');
-      if (modal) modal.classList.remove('hidden');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+      }
 
       if (typeof logUserActivity === 'function') {
         logUserActivity('Pengelola Database', 'Membuka dialog Pengelola Database iPOS 5');
@@ -10841,7 +10844,10 @@ Menampilkan kembali Daftar Riwayat Stok Opname.`);
 
     function tutupModalPengelolaDatabase() {
       const modal = document.getElementById('modal-pengelola-db');
-      if (modal) modal.classList.add('hidden');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+      }
     }
 
     function eksporDatabaseSQLite() {
@@ -10849,20 +10855,15 @@ Menampilkan kembali Daftar Riwayat Stok Opname.`);
         logUserActivity('Ekspor Database', 'Mengunduh cadangan berkas SQLite ke Flashdisk/Laptop');
       }
       window.location.href = `${API_BASE}/api/database/export`;
-      alert('📥 Mengunduh berkas database SQLite!
-
-Simpan berkas ini di Flashdisk USB atau cloud drive Anda. Berkas ini siap dipindahkan dan dipulihkan di laptop lain kapan saja.');
+      alert('📥 Mengunduh berkas database SQLite!\n\nSimpan berkas ini di Flashdisk USB atau cloud drive Anda. Berkas ini siap dipindahkan dan dipulihkan di laptop lain kapan saja.');
     }
 
     async function prosesRestoreDatabaseFile(inputEl) {
       const file = inputEl.files[0];
       if (!file) return;
 
-      if (!confirm(`⚠️ PERINGATAN RESTORE DATABASE:
-
-Apakah Anda yakin ingin memulihkan database dari berkas "${file.name}"?
-
-Seluruh data barang, transaksi, dan pelanggan saat ini akan diperbarui sesuai isi berkas ini. (Database lama akan otomatis diamankan terlebih dahulu sebagai arsip cadangan).`)) {
+      const confirmMsg = '⚠️ PERINGATAN RESTORE DATABASE:\n\nApakah Anda yakin ingin memulihkan database dari berkas "' + file.name + '"?\n\nSeluruh data barang, transaksi, dan pelanggan saat ini akan diperbarui sesuai isi berkas ini. (Database lama akan otomatis diamankan terlebih dahulu sebagai arsip cadangan).';
+      if (!confirm(confirmMsg)) {
         inputEl.value = '';
         return;
       }
@@ -10880,11 +10881,7 @@ Seluruh data barang, transaksi, dan pelanggan saat ini akan diperbarui sesuai is
 
         const json = await res.json();
         if (json.success) {
-          alert(`🎉 RESTORE BERHASIL!
-
-${json.message}
-
-Aplikasi akan dimuat ulang untuk menampilkan seluruh data dari database yang baru dipulihkan.`);
+          alert('🎉 RESTORE BERHASIL!\n\n' + json.message + '\n\nAplikasi akan dimuat ulang untuk menampilkan seluruh data dari database yang baru dipulihkan.');
           window.location.reload();
         } else {
           alert('❌ Gagal memulihkan database: ' + (json.error || json.message));
@@ -10900,9 +10897,8 @@ Aplikasi akan dimuat ulang untuk menampilkan seluruh data dari database yang bar
       const storeName = prompt('Masukkan Nama Toko untuk Database Baru:', 'Toko Rina 2');
       if (!storeName || !storeName.trim()) return;
 
-      if (!confirm(`⚠️ Buat Database Baru untuk "${storeName.trim()}"?
-
-Database saat ini akan otomatis diamankan terlebih dahulu sebagai arsip. Seluruh tabel akan disiapkan bersih untuk pembukuan baru.`)) {
+      const confirmMsg = '⚠️ Buat Database Baru untuk "' + storeName.trim() + '"?\n\nDatabase saat ini akan otomatis diamankan terlebih dahulu sebagai arsip. Seluruh tabel akan disiapkan bersih untuk pembukuan baru.';
+      if (!confirm(confirmMsg)) {
         return;
       }
 
@@ -10916,9 +10912,7 @@ Database saat ini akan otomatis diamankan terlebih dahulu sebagai arsip. Seluruh
       });
 
       if (res && res.success) {
-        alert(`✅ ${res.message}
-
-Aplikasi akan dimuat ulang dengan database baru!`);
+        alert('✅ ' + res.message + '\n\nAplikasi akan dimuat ulang dengan database baru!');
         window.location.reload();
       }
     }
@@ -10934,7 +10928,7 @@ Aplikasi akan dimuat ulang dengan database baru!`);
   <!-- ======================================================== -->
   <!-- MODAL PENGELOLA DATABASE & MIGRASI DATA (iPOS 5 STANDARD) -->
   <!-- ======================================================== -->
-  <div id="modal-pengelola-db" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-3 z-50 overflow-y-auto">
+  <div id="modal-pengelola-db" class="hidden fixed inset-0 bg-black/85 items-center justify-center p-3 z-50 overflow-y-auto" style="display: none;">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl text-xs text-slate-200 my-8">
       
       <!-- HEADER MODAL -->
