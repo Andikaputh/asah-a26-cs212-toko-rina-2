@@ -65,6 +65,15 @@ function parseClientAction(req) {
         color: C.brightYellow,
       };
     }
+    if (path.endsWith('/wipe')) {
+      return {
+        icon: '🗑️',
+        tag: 'HAPUS DATABASE',
+        title: 'Kosongkan Data Toko',
+        details: `${C.brightRed}${C.bold}MENGOSONGKAN SELURUH DATA BARANG, PELANGGAN, SUPPLIER & TRANSAKSI${C.reset} (Uji coba restore)`,
+        color: C.brightRed,
+      };
+    }
     if (path.endsWith('/create-new')) {
       return {
         icon: '✨',

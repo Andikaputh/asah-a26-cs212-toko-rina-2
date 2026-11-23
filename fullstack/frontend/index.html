@@ -3991,9 +3991,28 @@ Terima kasih atas kunjungan Anda!</textarea>
               </h3>
               <p class="text-xs text-slate-400">Amankan seluruh data transaksi, stok, dan master data toko langsung ke Flashdisk USB Type-C tanpa butuh internet.</p>
             </div>
-            <button onclick="alert('✅ Berhasil mencadangkan berkas database ke Flashdisk OTG: D:\\Backup_iPOS5\\pos_toko_backup_20261118.db')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2 rounded-xl shadow-lg flex items-center gap-1.5 cursor-pointer">
-              <span>💾</span> Cadangkan Sekarang ke USB OTG
-            </button>
+            <!-- TOOLBAR PENGELOLA DATABASE & TESTING RESTORE (EKSPOR, RESTORE, HAPUS DB) -->
+            <div class="flex items-center gap-2 flex-wrap">
+              <!-- 1. Ekspor / Download Database -->
+              <button type="button" onclick="eksporDatabaseSQLite()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-lg flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Ekspor dan unduh berkas database SQLite ke Flashdisk/Laptop">
+                <span>📥</span> Ekspor Database (.sqlite)
+              </button>
+
+              <!-- 2. Pulihkan / Restore Database -->
+              <button type="button" onclick="document.getElementById('inp-restore-sqlite').click()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-lg flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Pulihkan / Restore database dari berkas backup yang ada">
+                <span>📤</span> Pulihkan (Restore)
+              </button>
+
+              <!-- 3. Hapus / Reset Database (Untuk Uji Coba Ekspor & Restore) -->
+              <button type="button" onclick="hapusKosongkanDatabaseAction()" id="btn-hapus-db" class="bg-rose-700 hover:bg-rose-600 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-lg flex items-center gap-1.5 cursor-pointer transition transform active:scale-95 border border-rose-500/50" title="Hapus / Kosongkan seluruh data toko untuk menguji coba pemulihan dari berkas ekspor">
+                <span>🗑️</span> Hapus / Reset DB
+              </button>
+
+              <!-- 4. Dialog Lengkap Pengelola Database -->
+              <button type="button" onclick="bukaModalPengelolaDatabase()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 font-bold text-xs px-3 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition" title="Buka dialog lengkap Pengelola Database iPOS 5">
+                <span>⚙️</span> Pengelola DB
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -10921,6 +10940,52 @@ Menampilkan kembali Daftar Riwayat Stok Opname.`);
     window.tutupModalPengelolaDatabase = tutupModalPengelolaDatabase;
     window.eksporDatabaseSQLite = eksporDatabaseSQLite;
     window.prosesRestoreDatabaseFile = prosesRestoreDatabaseFile;
+        async function hapusKosongkanDatabaseAction() {
+      const confirmText = prompt(
+        '⚠️ PERINGATAN HAPUS SELURUH DATABASE TOKO:\n\n' +
+        'Tindakan ini akan MENGOSONGKAN SELURUH DATA:\n' +
+        '• Seluruh Item Produk & Stok Fisik Toko\n' +
+        '• Seluruh Data Pelanggan & Catatan Piutang\n' +
+        '• Seluruh Data Supplier & Catatan Hutang\n' +
+        '• Seluruh Riwayat Transaksi Bon Penjualan\n\n' +
+        '(Gunakan ini untuk menguji coba memulihkan kembali dari berkas ekspor Anda).\n\n' +
+        'Ketik "HAPUS" (huruf besar) untuk mengonfirmasi penghapusan:'
+      );
+
+      if (confirmText !== 'HAPUS') {
+        if (confirmText !== null) alert('❌ Konfirmasi dibatalkan. Teks yang dimasukkan tidak sesuai.');
+        return;
+      }
+
+      if (typeof logUserActivity === 'function') {
+        logUserActivity('Hapus Database', 'Mengosongkan seluruh data toko untuk pengujian restore');
+      }
+
+      try {
+        const res = await apiFetch('/api/database/wipe', {
+          method: 'POST'
+        });
+
+        if (res && res.success) {
+          alert(
+            '🗑️ DATABASE TELAH BERHASIL DIHAPUS / DIKOSONGKAN!\n\n' +
+            'Sekarang seluruh data di Master Data kosong (0 Item, 0 Pelanggan, 0 Supplier).\n\n' +
+            '👉 Langkah Pengujian Selanjutnya:\n' +
+            '1. Periksa tab Master Data, pastikan data sudah kosong.\n' +
+            '2. Kembali ke menu ini dan klik tombol "Pulihkan (Restore)".\n' +
+            '3. Pilih berkas .sqlite yang tadi Anda ekspor.\n' +
+            '4. Seluruh data barang, harga, dan relasi Anda akan kembali utuh 100%!'
+          );
+          window.location.reload();
+        } else {
+          alert('❌ Gagal mengosongkan database: ' + (res?.error || 'Kesalahan server'));
+        }
+      } catch (err) {
+        alert('❌ Error saat mengosongkan database: ' + err.message);
+      }
+    }
+
+    window.hapusKosongkanDatabaseAction = hapusKosongkanDatabaseAction;
     window.bukaFormDatabaseBaru = bukaFormDatabaseBaru;
 
 </script>

@@ -130,4 +130,32 @@ router.post('/create-new', (req, res) => {
   }
 });
 
+// 5. POST: Kosongkan / Hapus Seluruh Data Toko (Wipe Database untuk Test Restore)
+router.post('/wipe', (req, res) => {
+  try {
+    // Safety Backup otomatis sebelum dikosongkan
+    if (fs.existsSync(DB_FILE)) {
+      const backupPath = path.resolve(__dirname, `../database/pos_tokorina2_backup_before_wipe_${Date.now()}.sqlite`);
+      fs.copyFileSync(DB_FILE, backupPath);
+    }
+
+    db.serialize(() => {
+      db.run('DELETE FROM items');
+      db.run('DELETE FROM item_uoms');
+      db.run('DELETE FROM customers');
+      db.run('DELETE FROM suppliers');
+      db.run('DELETE FROM transactions');
+      db.run('DELETE FROM transaction_items');
+      db.run('DELETE FROM stock_ledger');
+
+      res.json({
+        success: true,
+        message: 'Seluruh isi data barang, pelanggan, supplier, dan transaksi telah berhasil dikosongkan (Database Dihapus)! Silakan uji coba memulihkan data dengan fitur Restore.',
+      });
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 module.exports = router;
