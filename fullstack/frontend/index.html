@@ -5354,7 +5354,7 @@ Terima kasih atas kunjungan Anda!</textarea>
 // ========================================================
     // MASTER DATA SELECTION & ACTION CONTROLLER (iPOS 5 STYLE)
     // ========================================================
-    const API_BASE = (window.location.protocol.startsWith('http') && window.location.port === '5000') 
+    const API_BASE = (window.location.protocol.startsWith('http') && (window.location.port === '5000' || window.location.port === '5173')) 
       ? '' 
       : 'http://localhost:5000';
 
@@ -11101,6 +11101,13 @@ Menampilkan kembali Daftar Riwayat Stok Opname.`);
         if (itemsEl) itemsEl.innerText = `${data.stats.items} Produk`;
         const relEl = document.getElementById('db-stat-relations');
         if (relEl) relEl.innerText = `${data.stats.customers} Cust, ${data.stats.suppliers} Supp`;
+      } else {
+        const sizeEl = document.getElementById('db-stat-size');
+        if (sizeEl) sizeEl.innerText = 'Offline';
+        const itemsEl = document.getElementById('db-stat-items');
+        if (itemsEl) itemsEl.innerText = 'Backend Mati';
+        const relEl = document.getElementById('db-stat-relations');
+        if (relEl) relEl.innerText = 'Periksa Terminal';
       }
     }
 
@@ -11165,7 +11172,19 @@ Menampilkan kembali Daftar Riwayat Stok Opname.`);
           alert('❌ Gagal memulihkan database: ' + (json.error || json.message));
         }
       } catch (err) {
-        alert('❌ Error koneksi saat restore database: ' + err.message);
+        if (err.message && (err.message.includes('Failed to fetch') || err.message.includes('NetworkError'))) {
+          alert(
+            '❌ GAGAL TERHUBUNG KE SERVER BACKEND (PORT 5000)!\n\n' +
+            'Penyebab: Server backend Node.js di terminal VS Code tidak sedang berjalan.\n\n' +
+            '👉 Solusi Cepat:\n' +
+            '1. Buka terminal baru di VS Code\n' +
+            '2. Masuk ke folder backend: cd fullstack/backend\n' +
+            '3. Jalankan server: npm run dev\n' +
+            '4. Setelah muncul tulisan "🚀 Toko Rina 2 POS Server berjalan aktif", ulangi tombol restore!'
+          );
+        } else {
+          alert('❌ Error koneksi saat restore database: ' + err.message);
+        }
       } finally {
         inputEl.value = '';
       }

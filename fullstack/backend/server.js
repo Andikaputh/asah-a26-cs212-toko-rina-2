@@ -18,7 +18,12 @@ const server = http.createServer(app);
 const PORT = process.env.PORT || 8080;
 
 // Middleware
-app.use(cors());
+app.use(cors({
+  origin: '*',
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'Cache-Control', 'Pragma']
+}));
+app.options('*', cors());
 app.use(express.json());
 
 // Anti-Cache Middleware agar browser TIDAK PERNAH meng-cache respons API
