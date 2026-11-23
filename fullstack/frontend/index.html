@@ -5057,6 +5057,13 @@ Terima kasih atas kunjungan Anda!</textarea>
         // Check if editing existing row
         const existingRow = document.getElementById(`row-${kode.toLowerCase()}`);
         if (existingRow) {
+          existingRow.dataset.nama = nama;
+          existingRow.dataset.tipe = tipe;
+          existingRow.dataset.alamat = alamat;
+          existingRow.dataset.telp = telp;
+          existingRow.dataset.pic = pic;
+          existingRow.dataset.plafon = plafon;
+          existingRow.dataset.tempo = tempo;
           existingRow.innerHTML = `
             <td class="p-3 font-mono text-sky-400 font-bold">${kode}</td>
             <td class="p-3 font-bold text-white">${nama}</td>
@@ -5067,17 +5074,32 @@ Terima kasih atas kunjungan Anda!</textarea>
             <td class="p-3 font-bold text-emerald-400">Rp 0 (Lunas)</td>
             <td class="p-3 text-emerald-400 font-semibold">${status}</td>
             <td class="p-3 text-center">
-              <button onclick="editPelangganRow('${kode}', '${nama}', '${tipe}', '${alamat}', '${telp}', '${pic}', '${plafon}', '${tempo}')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
+              <button onclick="event.stopPropagation(); editPelangganRow('${kode}', '${nama}', '${tipe}', '${alamat}', '${telp}', '${pic}', '${plafon}', '${tempo}')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
                 ✏️ Edit
               </button>
             </td>
           `;
+          apiFetch(`/api/customers/${kode}`, {
+            method: 'PUT',
+            body: JSON.stringify({ name: nama, type: tipe, phone: telp, credit_limit: plafon, current_debt: 0 })
+          });
+          selectPelangganRow(kode, existingRow);
           alert(`✅ Data Pelanggan ${kode} (${nama}) berhasil diperbarui!`);
         } else {
           runningCustCounter++;
           const tr = document.createElement('tr');
           tr.id = `row-${kode.toLowerCase()}`;
-          tr.className = "hover:bg-slate-850/50 transition bg-sky-950/20";
+          tr.className = "hover:bg-slate-850/50 transition bg-sky-950/20 cursor-pointer";
+          tr.dataset.kode = kode;
+          tr.dataset.nama = nama;
+          tr.dataset.tipe = tipe;
+          tr.dataset.alamat = alamat;
+          tr.dataset.telp = telp;
+          tr.dataset.pic = pic;
+          tr.dataset.plafon = plafon;
+          tr.dataset.tempo = tempo;
+          tr.onclick = function() { selectPelangganRow(kode, this); };
+          tr.ondblclick = function() { editSelectedPelanggan(); };
           tr.innerHTML = `
             <td class="p-3 font-mono text-sky-400 font-bold">${kode}</td>
             <td class="p-3 font-bold text-white">${nama}</td>
@@ -5088,12 +5110,17 @@ Terima kasih atas kunjungan Anda!</textarea>
             <td class="p-3 font-bold text-emerald-400">Rp 0 (Lunas)</td>
             <td class="p-3 text-emerald-400 font-semibold">${status}</td>
             <td class="p-3 text-center">
-              <button onclick="editPelangganRow('${kode}', '${nama}', '${tipe}', '${alamat}', '${telp}', '${pic}', '${plafon}', '${tempo}')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
+              <button onclick="event.stopPropagation(); editPelangganRow('${kode}', '${nama}', '${tipe}', '${alamat}', '${telp}', '${pic}', '${plafon}', '${tempo}')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
                 ✏️ Edit
               </button>
             </td>
           `;
           tbody.prepend(tr);
+          apiFetch('/api/customers', {
+            method: 'POST',
+            body: JSON.stringify({ id: kode, name: nama, type: tipe, phone: telp, credit_limit: plafon, current_debt: 0 })
+          });
+          selectPelangganRow(kode, tr);
 
           // Update count
           const totalRows = tbody.querySelectorAll('tr').length;
@@ -5245,6 +5272,13 @@ Terima kasih atas kunjungan Anda!</textarea>
       if (tbody) {
         const existingRow = document.getElementById(`row-${kode.toLowerCase()}`);
         if (existingRow) {
+          existingRow.dataset.nama = nama;
+          existingRow.dataset.kategori = kategori;
+          existingRow.dataset.sales = sales;
+          existingRow.dataset.telp = telp;
+          existingRow.dataset.tempo = tempo;
+          existingRow.dataset.alamat = alamat;
+          existingRow.dataset.rek = rek;
           existingRow.innerHTML = `
             <td class="p-3 font-mono text-sky-400 font-bold">${kode}</td>
             <td class="p-3 font-bold text-white">${nama}</td>
@@ -5254,17 +5288,32 @@ Terima kasih atas kunjungan Anda!</textarea>
             <td class="p-3 font-bold text-slate-400">Rp 0 (Lunas)</td>
             <td class="p-3 text-emerald-400 font-semibold">${status}</td>
             <td class="p-3 text-center">
-              <button onclick="editSupplierRow('${kode}', '${nama}', '${kategori}', '${sales}', '${telp}', '${tempo}', '${rek}')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
+              <button onclick="event.stopPropagation(); editSupplierRow('${kode}', '${nama}', '${kategori}', '${sales}', '${telp}', '${tempo}', '${rek}')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
                 ✏️ Edit
               </button>
             </td>
           `;
+          apiFetch(`/api/suppliers/${kode}`, {
+            method: 'PUT',
+            body: JSON.stringify({ name: nama, contact_person: sales, phone: telp, term_days: tempo, current_debt: 0 })
+          });
+          selectSupplierRow(kode, existingRow);
           alert(`✅ Data Supplier ${kode} (${nama}) berhasil diperbarui!`);
         } else {
           runningSuppCounter++;
           const tr = document.createElement('tr');
           tr.id = `row-${kode.toLowerCase()}`;
-          tr.className = "hover:bg-slate-850/50 transition bg-sky-950/20";
+          tr.className = "hover:bg-slate-850/50 transition bg-sky-950/20 cursor-pointer";
+          tr.dataset.kode = kode;
+          tr.dataset.nama = nama;
+          tr.dataset.kategori = kategori;
+          tr.dataset.sales = sales;
+          tr.dataset.telp = telp;
+          tr.dataset.tempo = tempo;
+          tr.dataset.alamat = alamat;
+          tr.dataset.rek = rek;
+          tr.onclick = function() { selectSupplierRow(kode, this); };
+          tr.ondblclick = function() { editSelectedSupplier(); };
           tr.innerHTML = `
             <td class="p-3 font-mono text-sky-400 font-bold">${kode}</td>
             <td class="p-3 font-bold text-white">${nama}</td>
@@ -5274,12 +5323,17 @@ Terima kasih atas kunjungan Anda!</textarea>
             <td class="p-3 font-bold text-slate-400">Rp 0 (Lunas)</td>
             <td class="p-3 text-emerald-400 font-semibold">${status}</td>
             <td class="p-3 text-center">
-              <button onclick="editSupplierRow('${kode}', '${nama}', '${kategori}', '${sales}', '${telp}', '${tempo}', '${rek}')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
+              <button onclick="event.stopPropagation(); editSupplierRow('${kode}', '${nama}', '${kategori}', '${sales}', '${telp}', '${tempo}', '${rek}')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
                 ✏️ Edit
               </button>
             </td>
           `;
           tbody.prepend(tr);
+          apiFetch('/api/suppliers', {
+            method: 'POST',
+            body: JSON.stringify({ id: kode, name: nama, contact_person: sales, phone: telp, term_days: tempo, current_debt: 0 })
+          });
+          selectSupplierRow(kode, tr);
 
           // Update count
           const totalRows = tbody.querySelectorAll('tr').length;
@@ -5365,6 +5419,24 @@ Terima kasih atas kunjungan Anda!</textarea>
 // ========================================================
     // MASTER DATA SELECTION & ACTION CONTROLLER (iPOS 5 STYLE)
     // ========================================================
+    const API_BASE = (window.location.protocol.startsWith('http') && window.location.port === '5000') 
+      ? '' 
+      : 'http://localhost:5000';
+
+    async function apiFetch(endpoint, options = {}) {
+      try {
+        const res = await fetch(`${API_BASE}${endpoint}`, {
+          headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+          ...options
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (err) {
+        console.warn(`[Backend Sync] ${endpoint} request skipped or offline:`, err.message);
+        return null;
+      }
+    }
+
     let selectedMasterItemCode = null;
     let selectedPelangganKode = null;
     let selectedSupplierKode = null;
@@ -5444,6 +5516,12 @@ Terima kasih atas kunjungan Anda!</textarea>
         countEl.innerText = `${tbody.querySelectorAll('tr').length} Item Terdaftar`;
       }
 
+      // Sync ke backend SQLite
+      apiFetch(`/api/items/${selectedMasterItemCode}/duplicate`, {
+        method: 'POST',
+        body: JSON.stringify({ newBarcode: newCode, newName: newNama })
+      });
+
       selectMasterItemRow(newCode, newRow);
       alert(`✅ Berhasil! Item "${newNama}" berhasil diduplikasi dengan Barcode baru: ${newCode}`);
     }
@@ -5460,6 +5538,11 @@ Terima kasih atas kunjungan Anda!</textarea>
       if (!confirm(`Apakah Anda yakin ingin menghapus item "${nama}" (${selectedMasterItemCode}) dari master data?`)) {
         return;
       }
+
+      // Sync hapus ke backend SQLite
+      apiFetch(`/api/items/${selectedMasterItemCode}`, {
+        method: 'DELETE'
+      });
 
       row.remove();
       selectedMasterItemCode = null;
@@ -5578,6 +5661,12 @@ Terima kasih atas kunjungan Anda!</textarea>
         countEl.innerText = `${tbody.querySelectorAll('tr').length} Pelanggan Terdaftar`;
       }
 
+      // Sync duplikasi pelanggan ke backend SQLite
+      apiFetch(`/api/customers/${selectedPelangganKode}/duplicate`, {
+        method: 'POST',
+        body: JSON.stringify({ newId: newKode, newName: newNama })
+      });
+
       selectPelangganRow(newKode, newRow);
       alert(`✅ Data Pelanggan "${newNama}" (${newKode}) berhasil diduplikasi!`);
     }
@@ -5594,6 +5683,11 @@ Terima kasih atas kunjungan Anda!</textarea>
       if (!confirm(`Apakah Anda yakin ingin menghapus data pelanggan "${nama}" (${selectedPelangganKode})?`)) {
         return;
       }
+
+      // Sync hapus pelanggan ke backend SQLite
+      apiFetch(`/api/customers/${selectedPelangganKode}`, {
+        method: 'DELETE'
+      });
 
       row.remove();
       selectedPelangganKode = null;
@@ -5709,6 +5803,12 @@ Terima kasih atas kunjungan Anda!</textarea>
         countEl.innerText = `${tbody.querySelectorAll('tr').length} Distributor Terdaftar`;
       }
 
+      // Sync duplikasi supplier ke backend SQLite
+      apiFetch(`/api/suppliers/${selectedSupplierKode}/duplicate`, {
+        method: 'POST',
+        body: JSON.stringify({ newId: newKode, newName: newNama })
+      });
+
       selectSupplierRow(newKode, newRow);
       alert(`✅ Data Supplier "${newNama}" (${newKode}) berhasil diduplikasi!`);
     }
@@ -5725,6 +5825,11 @@ Terima kasih atas kunjungan Anda!</textarea>
       if (!confirm(`Apakah Anda yakin ingin menghapus data supplier "${nama}" (${selectedSupplierKode})?`)) {
         return;
       }
+
+      // Sync hapus supplier ke backend SQLite
+      apiFetch(`/api/suppliers/${selectedSupplierKode}`, {
+        method: 'DELETE'
+      });
 
       row.remove();
       selectedSupplierKode = null;
@@ -5932,6 +6037,11 @@ Terima kasih atas kunjungan Anda!</textarea>
         existingRow.cells[2].innerText = kat;
         existingRow.cells[4].innerText = `Rp ${hpp.toLocaleString('id-ID')}`;
         existingRow.cells[5].innerText = `Rp ${harga.toLocaleString('id-ID')} (Eceran)`;
+        apiFetch(`/api/items/${kode}`, {
+          method: 'PUT',
+          body: JSON.stringify({ name: nama, category: kat, base_uom: sat, buy_price: hpp, sell_price: harga, stock: parseInt(stokEcer) || 0 })
+        });
+        selectMasterItemRow(kode, existingRow);
         alert(`✅ Berhasil! Perubahan pada item "${nama}" (${kode}) telah disimpan!`);
       } else {
         const tbody = document.getElementById('tbody-master-item');
@@ -5962,6 +6072,10 @@ Terima kasih atas kunjungan Anda!</textarea>
           if (countEl) {
             countEl.innerText = `${tbody.querySelectorAll('tr').length} Item Terdaftar`;
           }
+          apiFetch('/api/items', {
+            method: 'POST',
+            body: JSON.stringify({ barcode: kode, name: nama, category: kat, base_uom: sat, buy_price: hpp, sell_price: harga, stock: parseInt(stokEcer) || 0 })
+          });
           selectMasterItemRow(kode, tr);
         }
         alert(`✅ Berhasil! Item baru "${nama}" (${kode}) telah disimpan ke SQLite lokal tablet!`);

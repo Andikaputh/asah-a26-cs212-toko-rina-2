@@ -52,6 +52,8 @@ app.get('/download-apk', (req, res) => {
 // Mount REST API Routes
 app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/items', require('./routes/itemRoutes'));
+app.use('/api/customers', require('./routes/customerRoutes'));
+app.use('/api/suppliers', require('./routes/supplierRoutes'));
 app.use('/api/transactions', require('./routes/transactionRoutes'));
 app.use('/api/reports', require('./routes/reportRoutes'));
 
