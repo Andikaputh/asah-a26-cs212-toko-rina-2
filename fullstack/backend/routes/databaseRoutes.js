@@ -76,19 +76,64 @@ router.post('/restore', express.raw({ type: '*/*', limit: '100mb' }), (req, res)
       return res.status(400).json({ success: false, message: 'Tidak ada berkas database yang diunggah.' });
     }
 
+    const tempUploadPath = path.resolve(__dirname, `../database/temp_restore_${Date.now()}.sqlite`);
+    fs.writeFileSync(tempUploadPath, req.body);
+
+    const escapedTemp = tempUploadPath.replace(/\\/g, '/');
+
     // Buat cadangan database saat ini sebelum ditimpa (Safety Backup)
     if (fs.existsSync(DB_FILE)) {
       const autoBackupPath = path.resolve(__dirname, `../database/pos_tokorina2_backup_before_restore.sqlite`);
-      fs.copyFileSync(DB_FILE, autoBackupPath);
+      try { fs.copyFileSync(DB_FILE, autoBackupPath); } catch (e) {}
     }
 
-    // Tulis berkas database baru
-    fs.writeFileSync(DB_FILE, req.body);
+    // Eksekusi pemulihan data via ATTACH DATABASE untuk menghindari EBUSY lock Windows
+    db.serialize(() => {
+      db.run(`ATTACH DATABASE '${escapedTemp}' AS backup_db`, (err) => {
+        if (err) {
+          try { fs.unlinkSync(tempUploadPath); } catch (e) {}
+          return res.status(500).json({ success: false, error: 'Gagal membaca berkas SQLite cadangan: ' + err.message });
+        }
 
-    res.json({
-      success: true,
-      message: 'Database berhasil dipulihkan (Restore Sukses)! Semua data barang, pelanggan, dan transaksi telah diperbarui.',
-      sizeBytes: req.body.length,
+        const tables = ['items', 'item_uoms', 'customers', 'suppliers', 'transactions', 'transaction_items'];
+        let completed = 0;
+        let hasError = null;
+
+        tables.forEach((t) => {
+          db.run(`DELETE FROM ${t}`, (delErr) => {
+            db.run(`INSERT INTO ${t} SELECT * FROM backup_db.${t}`, (insErr) => {
+              if (insErr && !insErr.message.includes('no such table')) {
+                hasError = insErr;
+              }
+              completed++;
+              if (completed === tables.length) {
+                db.run(`DETACH DATABASE backup_db`, () => {
+                  try { fs.unlinkSync(tempUploadPath); } catch (e) {}
+
+                  // Pastikan app_metadata tercatat seeded
+                  db.run(`CREATE TABLE IF NOT EXISTS app_metadata (key TEXT PRIMARY KEY, value TEXT)`);
+                  db.run(`INSERT OR REPLACE INTO app_metadata (key, value) VALUES ('seeded', '1')`);
+
+                  if (hasError) {
+                    return res.status(500).json({ success: false, error: hasError.message });
+                  }
+
+                  // Ambil jumlah item yang berhasil dipulihkan
+                  db.get('SELECT COUNT(*) as count FROM items', (err, row) => {
+                    const itemCount = row ? row.count : 0;
+                    res.json({
+                      success: true,
+                      message: `Database berhasil dipulihkan! ${itemCount} produk toko siap digunakan.`,
+                      itemCount: itemCount,
+                      sizeBytes: req.body.length,
+                    });
+                  });
+                });
+              }
+            });
+          });
+        });
+      });
     });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });

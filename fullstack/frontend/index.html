@@ -11121,7 +11121,7 @@ Menampilkan kembali Daftar Riwayat Stok Opname.`);
       const file = inputEl.files[0];
       if (!file) return;
 
-      const confirmMsg = '⚠️ PERINGATAN RESTORE DATABASE:\n\nApakah Anda yakin ingin memulihkan database dari berkas "' + file.name + '"?\n\nSeluruh data barang, transaksi, dan pelanggan saat ini akan diperbarui sesuai isi berkas ini. (Database lama akan otomatis diamankan terlebih dahulu sebagai arsip cadangan).';
+      const confirmMsg = '⚠️ PERINGATAN RESTORE DATABASE:\n\nApakah Anda yakin ingin memulihkan database dari berkas "' + file.name + '"?\n\nSeluruh data barang, transaksi, dan pelanggan saat ini akan diperbarui sesuai isi berkas cadangan ini.';
       if (!confirm(confirmMsg)) {
         inputEl.value = '';
         return;
@@ -11132,16 +11132,32 @@ Menampilkan kembali Daftar Riwayat Stok Opname.`);
           logUserActivity('Restore Database', `Memulihkan database dari berkas: ${file.name}`);
         }
 
+        // Baca file sebagai ArrayBuffer agar kompatibel dan memiliki Content-Length pasti
+        const arrayBuffer = await file.arrayBuffer();
+
         const res = await fetch(`${API_BASE}/api/database/restore`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/x-sqlite3' },
-          body: file
+          headers: { 'Content-Type': 'application/octet-stream' },
+          body: arrayBuffer
         });
 
         const json = await res.json();
         if (json.success) {
-          alert('🎉 RESTORE BERHASIL!\n\n' + json.message + '\n\nAplikasi akan dimuat ulang untuk menampilkan seluruh data dari database yang baru dipulihkan.');
-          window.location.reload();
+          // Tutup modal pengelola database
+          if (typeof tutupModalPengelolaDatabase === 'function') {
+            tutupModalPengelolaDatabase();
+          }
+
+          // Segera muat ulang data ke tabel di layar
+          if (typeof loadAllMasterDataFromBackend === 'function') {
+            await loadAllMasterDataFromBackend();
+          }
+
+          alert('🎉 RESTORE BERHASIL!\n\n' + json.message + '\n\nSeluruh data barang telah tampil kembali di layar Master Data.');
+
+          // Beralih ke tab Master Data
+          if (typeof switchRibbonTab === 'function') switchRibbonTab('master');
+          if (typeof switchMasterSubView === 'function') switchMasterSubView('item');
         } else {
           alert('❌ Gagal memulihkan database: ' + (json.error || json.message));
         }
@@ -11313,7 +11329,7 @@ Menampilkan kembali Daftar Riwayat Stok Opname.`);
             </p>
           </div>
           <div>
-            <input type="file" id="inp-restore-sqlite" accept=".sqlite,.db" class="hidden" onchange="prosesRestoreDatabaseFile(this)">
+            <input type="file" id="inp-restore-sqlite" accept=".sqlite,.db,*" class="hidden" onchange="prosesRestoreDatabaseFile(this)">
             <button type="button" onclick="document.getElementById('inp-restore-sqlite').click()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 shadow transition cursor-pointer">
               <span>📂</span> Pilih Berkas Backup
             </button>
