@@ -1,0 +1,261 @@
+/* ==============================================================
+   TEMA iPOS 5 STANDARD UMKM — DUAL THEME (Gelap & Terang)
+   Referensi Desain:
+   • Terang: Warm cream (#f5efe6) + Forest green (#2d4a3e) + Coral (#e8886e)
+   • Gelap:  Charcoal (#2c2a2e) + Muted purple (#7a6e8a) + Golden yellow (#e8b84b)
+   ============================================================== */
+
+/* ─── TEMA TERANG (default) ─────────────────────────────────── */
+:root,
+[data-theme="light"] {
+  --ipos-bg-main:     #f5efe6;       /* Latar luar (warm cream)                 */
+  --ipos-bg-panel:    #2d4a3e;       /* Sidebar / panel samping (forest green)  */
+  --ipos-bg-canvas:   #faf7f2;       /* Kanvas konten utama (off-white hangat)  */
+  --ipos-bg-card:     #ffffff;       /* Kartu putih                             */
+  --ipos-bg-input:    #f0ebe2;       /* Latar input field                       */
+  --ipos-border:      #ddd5c8;       /* Garis pemisah halus                     */
+  --ipos-text:        #2d4a3e;       /* Tinta utama (forest green)              */
+  --ipos-text-muted:  #7a8a7e;       /* Teks sekunder                           */
+  --ipos-text-on-panel: #d4e8d0;     /* Teks di atas panel gelap                */
+
+  --ipos-accent:      #e8886e;       /* Highlight utama (coral salmon)          */
+  --ipos-accent-deep: #c0624a;       /* Coral lebih gelap untuk teks            */
+  --ipos-accent-soft: #f5c4b5;       /* Coral muda untuk latar aksen            */
+
+  --ipos-btn-primary-bg:   #2d4a3e;  /* Tombol aksi utama                       */
+  --ipos-btn-primary-text: #ffffff;
+  --ipos-btn-primary-hover: #3d6050;
+
+  --ipos-logo-bg:    #2d4a3e;
+  --ipos-logo-text:  #e8886e;
+
+  --ipos-nav-active-bg:   #e8886e;
+  --ipos-nav-active-text: #ffffff;
+  --ipos-nav-idle-text:   #8aaa90;
+
+  --ipos-badge-bg:   #e8886e;
+  --ipos-badge-text: #ffffff;
+
+  --pastel-rose:     #f0c4b5;        /* Menunggu / warning                      */
+  --pastel-peach:    #ebd7a8;        /* Admin badge                             */
+  --pastel-lavender: #c6cbe8;        /* Kasir badge                             */
+  --pastel-mint:     #b8d9a5;        /* Pencatat / sukses                       */
+
+  --ipos-ring-panel: #2d4a3e;
+  --ipos-scrollbar:  #c8c0b2;
+  --ipos-scrollbar-hover: #b0a898;
+
+  color-scheme: light;
+}
+
+/* ─── TEMA GELAP ────────────────────────────────────────────── */
+[data-theme="dark"] {
+  --ipos-bg-main:     #201e22;       /* Latar luar (charcoal gelap)             */
+  --ipos-bg-panel:    #2e2c33;       /* Sidebar / panel (medium dark)           */
+  --ipos-bg-canvas:   #28262b;       /* Kanvas konten utama                     */
+  --ipos-bg-card:     #36333a;       /* Kartu kontainer                         */
+  --ipos-bg-input:    #423f47;       /* Latar input field                       */
+  --ipos-border:      #524e5a;       /* Garis pemisah                           */
+  --ipos-text:        #fcfaf6;       /* Tinta utama (putih terang sangat kontras) */
+  --ipos-text-muted:  #d8d4e2;       /* Teks sekunder (abu terang mudah dibaca) */
+  --ipos-text-on-panel: #eae6f5;     /* Teks di atas panel                      */
+
+  --ipos-accent:      #f0bc43;       /* Highlight utama (golden yellow terang)  */
+  --ipos-accent-deep: #f5c85a;       /* Kuning lebih terang untuk teks          */
+  --ipos-accent-soft: #4a422a;       /* Kuning redup untuk latar aksen          */
+
+  --ipos-btn-primary-bg:   #f0bc43;  /* Tombol aksi utama (kuning emas)         */
+  --ipos-btn-primary-text: #1a181d;  /* Teks tombol utama pekat kontras         */
+  --ipos-btn-primary-hover: #fcd36b;
+
+  --ipos-logo-bg:    #f0bc43;
+  --ipos-logo-text:  #1a181d;
+
+  --ipos-nav-active-bg:   #f0bc43;
+  --ipos-nav-active-text: #1a181d;
+  --ipos-nav-idle-text:   #c0b4d6;   /* Ikon sidebar terang jelas               */
+
+  --ipos-badge-bg:   #f0bc43;
+  --ipos-badge-text: #1a181d;
+
+  --pastel-rose:     #fca5a5;        /* Menunggu / warning (terang kontras)     */
+  --pastel-peach:    #fed7aa;        /* Admin badge (terang kontras)            */
+  --pastel-lavender: #c4b5fd;        /* Kasir badge (terang kontras)            */
+  --pastel-mint:     #86efac;        /* Pencatat / sukses (terang kontras)      */
+
+  --ipos-ring-panel: #2e2c33;
+  --ipos-scrollbar:  #524e5a;
+  --ipos-scrollbar-hover: #6a6674;
+
+  color-scheme: dark;
+}
+
+/* ─── Scrollbar ─────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--ipos-scrollbar); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--ipos-scrollbar-hover); }
+
+/* ─── Automatic Theme Adapters for Nested Components ─────────── */
+[data-theme="dark"] body {
+  background-color: var(--ipos-bg-main);
+  color: var(--ipos-text);
+}
+
+[data-theme="dark"] .bg-\[\#f5f8f2\],
+[data-theme="dark"] .bg-\[\#faf7f2\] {
+  background-color: var(--ipos-bg-canvas) !important;
+}
+
+[data-theme="dark"] .bg-\[\#ffffff\],
+[data-theme="dark"] .bg-white {
+  background-color: var(--ipos-bg-card) !important;
+}
+
+[data-theme="dark"] .odd\:bg-\[\#ffffff\]:nth-child(odd) {
+  background-color: var(--ipos-bg-card) !important;
+}
+
+[data-theme="dark"] .even\:bg-\[\#f5f8f2\]\/50:nth-child(even),
+[data-theme="dark"] .even\:bg-\[\#f5f8f2\]:nth-child(even) {
+  background-color: var(--ipos-bg-canvas) !important;
+}
+
+[data-theme="dark"] .bg-\[\#eaf1e4\],
+[data-theme="dark"] .bg-\[\#f0f4ec\] {
+  background-color: var(--ipos-bg-input) !important;
+}
+
+[data-theme="dark"] .text-\[\#1a2231\],
+[data-theme="dark"] .text-\[\#242c42\],
+[data-theme="dark"] .text-\[\#1f3314\] {
+  color: var(--ipos-text) !important;
+}
+
+[data-theme="dark"] .text-\[\#333f5a\],
+[data-theme="dark"] .text-\[\#2d4a3e\] {
+  color: var(--ipos-text) !important;
+}
+
+[data-theme="dark"] .text-\[\#627087\],
+[data-theme="dark"] .text-\[\#47546b\],
+[data-theme="dark"] .text-\[\#6b7b96\],
+[data-theme="dark"] .text-\[\#526078\],
+[data-theme="dark"] .text-\[\#3A3F5E\],
+[data-theme="dark"] .text-\[\#2e6093\],
+[data-theme="dark"] .text-\[\#5b8ed0\] {
+  color: var(--ipos-text-muted) !important;
+}
+
+[data-theme="dark"] .border-\[\#d2dcce\],
+[data-theme="dark"] .border-\[\#e2ebdd\],
+[data-theme="dark"] .border-\[\#c4d1bf\],
+[data-theme="dark"] .border-\[\#c5d8b7\],
+[data-theme="dark"] .border-\[\#cce3b5\],
+[data-theme="dark"] .border-\[\#cce3b5\]\/60 {
+  border-color: var(--ipos-border) !important;
+}
+
+[data-theme="dark"] .divide-\[\#e2ebdd\] > :not([hidden]) ~ :not([hidden]),
+[data-theme="dark"] .divide-\[\#d2dcce\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--ipos-border) !important;
+}
+
+[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background-color: var(--ipos-bg-card) !important;
+  color: var(--ipos-text) !important;
+  border-color: var(--ipos-border) !important;
+}
+
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+  color: var(--ipos-text-muted) !important;
+}
+
+/* ─── High Contrast Adapters for Badges, Pills & Alerts ──────── */
+[data-theme="dark"] .bg-\[\#F0ECDA\],
+[data-theme="dark"] .bg-\[\#f0ecda\] {
+  background-color: rgba(232, 184, 75, 0.18) !important;
+  color: #fde047 !important;
+  border-color: rgba(232, 184, 75, 0.4) !important;
+}
+
+[data-theme="dark"] .border-\[\#DDD8B0\],
+[data-theme="dark"] .border-\[\#ddd8b0\] {
+  border-color: rgba(232, 184, 75, 0.4) !important;
+}
+
+[data-theme="dark"] .bg-\[\#dbe8d1\] {
+  background-color: rgba(16, 185, 129, 0.2) !important;
+  color: #6ee7b7 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+}
+
+[data-theme="dark"] .bg-\[\#dae5f0\] {
+  background-color: rgba(56, 189, 248, 0.2) !important;
+  color: #7dd3fc !important;
+  border-color: rgba(56, 189, 248, 0.4) !important;
+}
+
+[data-theme="dark"] .bg-\[\#e8e8e8\] {
+  background-color: rgba(148, 163, 184, 0.2) !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(148, 163, 184, 0.4) !important;
+}
+
+[data-theme="dark"] .bg-\[\#f5ecd5\] {
+  background-color: rgba(232, 184, 75, 0.2) !important;
+  color: #fde047 !important;
+  border-color: rgba(232, 184, 75, 0.4) !important;
+}
+
+[data-theme="dark"] .bg-\[\#e1f8c8\],
+[data-theme="dark"] .bg-\[\#e1f8c8\]\/40,
+[data-theme="dark"] .bg-\[\#e1f8c8\]\/30,
+[data-theme="dark"] .bg-\[\#e1f8c8\]\/50 {
+  background-color: var(--ipos-bg-input) !important;
+  color: var(--ipos-text) !important;
+  border-color: var(--ipos-border) !important;
+}
+
+[data-theme="dark"] .bg-\[\#e8b8b8\],
+[data-theme="dark"] .bg-\[\#e8b8b8\]\/40 {
+  background-color: rgba(180, 50, 50, 0.25) !important;
+  color: #fca5a5 !important;
+  border-color: rgba(180, 50, 50, 0.4) !important;
+}
+
+[data-theme="dark"] .text-\[\#3d6c2a\],
+[data-theme="dark"] .text-\[\#3d5e28\],
+[data-theme="dark"] .text-\[\#4a7031\] {
+  color: var(--ipos-accent) !important;
+}
+
+[data-theme="dark"] .text-\[\#8F3B2A\],
+[data-theme="dark"] .text-\[\#6F2E22\],
+[data-theme="dark"] .text-\[\#9E3D25\],
+[data-theme="dark"] .text-\[\#BC4529\],
+[data-theme="dark"] .text-\[\#B04A33\] {
+  color: #f87171 !important;
+}
+
+[data-theme="dark"] .text-\[\#8A7A20\],
+[data-theme="dark"] .text-\[\#8c6d1f\],
+[data-theme="dark"] .text-\[\#8A7A28\],
+[data-theme="dark"] .text-\[\#9A8A30\],
+[data-theme="dark"] .text-\[\#A09027\],
+[data-theme="dark"] .text-\[\#d4a04c\] {
+  color: var(--ipos-accent) !important;
+}
+
+/* Primary buttons with hardcoded bg-[#1a2231] in Dark Mode */
+[data-theme="dark"] button.bg-\[\#1a2231\],
+[data-theme="dark"] .bg-\[\#1a2231\]:not([role="dialog"]):not([tabindex]) {
+  background-color: var(--ipos-btn-primary-bg) !important;
+  color: var(--ipos-btn-primary-text) !important;
+}
+[data-theme="dark"] button.bg-\[\#1a2231\] * {
+  color: var(--ipos-btn-primary-text) !important;
+}
