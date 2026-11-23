@@ -21,6 +21,14 @@ const PORT = process.env.PORT || 8080;
 app.use(cors());
 app.use(express.json());
 
+// Anti-Cache Middleware agar browser TIDAK PERNAH meng-cache respons API
+app.use((req, res, next) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.set('Pragma', 'no-cache');
+  res.set('Expires', '0');
+  next();
+});
+
 // Real-Time Activity Logger Middleware untuk Terminal Backend
 const { activityLoggerMiddleware } = require('./middleware/activityLogger');
 app.use(activityLoggerMiddleware);

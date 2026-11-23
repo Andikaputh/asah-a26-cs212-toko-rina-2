@@ -5360,7 +5360,10 @@ Terima kasih atas kunjungan Anda!</textarea>
 
     async function apiFetch(endpoint, options = {}) {
       try {
-        const res = await fetch(`${API_BASE}${endpoint}`, {
+        const sep = endpoint.includes('?') ? '&' : '?';
+        const url = `${API_BASE}${endpoint}${options.method && options.method !== 'GET' ? '' : sep + '_t=' + Date.now()}`;
+        const res = await fetch(url, {
+          cache: 'no-store',
           headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
           ...options
         });
@@ -11223,16 +11226,68 @@ Menampilkan kembali Daftar Riwayat Stok Opname.`);
         });
 
         if (res && res.success) {
-          // Segera bersihkan tabel dan perbarui UI di layar
+          // 1. Kosongkan langsung seluruh tabel di DOM saat ini juga
+          const tbody = document.getElementById('tbody-master-item');
+          if (tbody) {
+            tbody.innerHTML = `
+              <tr id="row-empty-master-item">
+                <td colspan="9" class="p-12 text-center text-slate-400">
+                  <div class="flex flex-col items-center justify-center gap-2">
+                    <span class="text-4xl text-slate-600">📦</span>
+                    <span class="text-base text-slate-300 font-bold">Belum Ada Item Produk (Database Kosong)</span>
+                    <span class="text-xs text-slate-500">Database saat ini kosong murni dari SQLite. Klik "+ Item Baru (F2)" untuk menambah barang atau "Pulihkan (Restore)" dari berkas cadangan .sqlite.</span>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }
+          const countEl = document.getElementById('total-master-item-count');
+          if (countEl) countEl.innerText = '0 Item';
+
+          const tbodyCust = document.getElementById('master-pelanggan-tbody');
+          if (tbodyCust) {
+            tbodyCust.innerHTML = `
+              <tr id="row-empty-master-pelanggan">
+                <td colspan="9" class="p-12 text-center text-slate-400">
+                  <div class="flex flex-col items-center justify-center gap-2">
+                    <span class="text-4xl text-slate-600">👥</span>
+                    <span class="text-base text-slate-300 font-bold">Belum Ada Data Pelanggan (Database Kosong)</span>
+                    <span class="text-xs text-slate-500">Database saat ini kosong. Klik "+ Tambah Pelanggan" untuk mendaftarkan pelanggan baru.</span>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }
+          const countCust = document.getElementById('count-master-pelanggan');
+          if (countCust) countCust.innerText = '0 Pelanggan Terdaftar';
+
+          const tbodySupp = document.getElementById('master-supplier-tbody');
+          if (tbodySupp) {
+            tbodySupp.innerHTML = `
+              <tr id="row-empty-master-supplier">
+                <td colspan="8" class="p-12 text-center text-slate-400">
+                  <div class="flex flex-col items-center justify-center gap-2">
+                    <span class="text-4xl text-slate-600">🏭</span>
+                    <span class="text-base text-slate-300 font-bold">Belum Ada Data Supplier / Distributor (Database Kosong)</span>
+                    <span class="text-xs text-slate-500">Database saat ini kosong. Klik "+ Tambah Supplier" untuk mendaftarkan distributor baru.</span>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }
+          const countSupp = document.getElementById('count-master-supplier');
+          if (countSupp) countSupp.innerText = '0 Distributor Terdaftar';
+
+          // 2. Sinkronisasi data ke backend
           if (typeof loadAllMasterDataFromBackend === 'function') {
             await loadAllMasterDataFromBackend();
           }
 
           alert(
             '🗑️ DATABASE TELAH BERHASIL DIKOSONGKAN!\n\n' +
-            'Sekarang seluruh tabel Master Data telah KOSONG BERSIH (0 Item, 0 Pelanggan, 0 Supplier).\n\n' +
+            'Sekarang seluruh tabel Master Data telah KOSONG MURNI (0 Item, 0 Pelanggan, 0 Supplier).\n\n' +
             '👉 Langkah Pengujian Restore:\n' +
-            '1. Periksa tab Master Data, seluruh data produk sudah kosong total.\n' +
+            '1. Periksa tab Master Data, seluruh data produk sudah kosong total (0 Item).\n' +
             '2. Klik tombol "Pulihkan (Restore)" di menu ini untuk menguji pengembalian data.\n' +
             '3. Pilih berkas .sqlite cadangan yang tadi Anda ekspor.\n' +
             '4. Seluruh data barang, harga, dan relasi Anda akan kembali utuh 100%!'
