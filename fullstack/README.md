@@ -17,6 +17,32 @@ Frontend telah diimplementasikan penuh berbasis **React 18 + Vite 5 + Tailwind C
 
 ---
 
+## 📸 Showcase Live Demo — Tampilan Gelap & Terang
+
+Aplikasi kini dilengkapi **Fitur Tombol Gelap / Terang (Dual Theme)** yang dapat dialihkan secara instan melalui tombol toggle di pojok kanan atas layar login maupun di sidebar dashboard:
+
+### 1. ☀️ Mode Terang (Monstera Club Theme)
+> *Nuansa botanical warm cream, deep forest green, dan aksen coral salmon yang hangat dan ramah di mata kasir.*
+
+#### Tampilan Login (Mode Terang):
+![Layar Login Mode Terang](./screenshots/login-light.png)
+
+#### Tampilan Tab 7 Pengaturan & Role Matrix (Mode Terang):
+![Role Matrix Mode Terang](./screenshots/role-matrix-light.png)
+
+---
+
+### 2. 🌙 Mode Gelap (Nocturne Records Theme)
+> *Nuansa retro vinyl charcoal black, golden yellow highlights, dan tipografi muted purple/lavender.*
+
+#### Tampilan Login (Mode Gelap):
+![Layar Login Mode Gelap](./screenshots/login-dark.png)
+
+#### Tampilan Tab 7 Pengaturan & Role Matrix (Mode Gelap):
+![Role Matrix Mode Gelap](./screenshots/role-matrix-dark.png)
+
+---
+
 ## 🎨 Palet Desain & Panduan Warna (Visual Tokens)
 
 | Token Warna | Nilai Hex | Fungsi / Elemen UI |
@@ -147,21 +173,27 @@ frontend-baru/
 ├── vite.config.js            # Konfigurasi bundler Vite
 ├── tailwind.config.js        # Konfigurasi tema & utilitas warna Tailwind
 ├── index.html                # Entry HTML dokumen
+├── screenshots/              # Screenshot Live Demo (Login & Role Matrix Gelap & Terang)
+│   ├── login-light.png
+│   ├── login-dark.png
+│   ├── role-matrix-light.png
+│   └── role-matrix-dark.png
 ├── public/
 │   ├── favicon.ico
 │   └── sounds/barcode_beep.mp3 # Efek audio scan barcode kasir
 └── src/
-    ├── App.jsx               # Router & wrapper autentikasi aplikasi
+    ├── App.jsx               # Router & wrapper ThemeProvider, Auth, Cart, Sync
     ├── main.jsx              # Titik masuk React DOM
     ├── components/
     │   ├── common/           # AutocompleteSearch, QuickCashPills, StepperQty, dll.
     │   └── modals/           # PaymentModal, ReceiptPreviewModal, ShiftCloseModal, UserApprovalModal
     ├── contexts/
+    │   ├── ThemeContext.jsx  # Toggle tema Gelap & Terang (Dual Theme + localStorage)
     │   ├── AuthContext.jsx   # State pengguna, wewenang role, dan approval gateway
     │   └── SyncContext.jsx   # Simulasi transmisi pesanan Wi-Fi Direct lokal
     ├── styles/
     │   ├── components.css    # Penataan tombol bento & utilitas
-    │   └── ipos-theme.css    # Variabel CSS tema Midnight Navy & Sage Green
+    │   └── ipos-theme.css    # Palet Nocturne Records (Gelap) & Monstera Club (Terang)
     └── views/
         ├── admin/
         │   ├── AdminRibbonLayout.jsx   # Layout ribbon tablet admin
