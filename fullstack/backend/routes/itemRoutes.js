@@ -13,6 +13,19 @@ router.get('/', async (req, res) => {
   }
 });
 
+// GET: Satu item berdasarkan barcode atau id
+router.get('/:id', async (req, res) => {
+  try {
+    const item = await itemRepo.findByBarcodeOrId(req.params.id);
+    if (!item) {
+      return res.status(404).json({ error: 'Item tidak ditemukan' });
+    }
+    res.json(item);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // POST: Tambah Item Baru (F2)
 router.post('/', async (req, res) => {
   try {
@@ -25,6 +38,8 @@ router.post('/', async (req, res) => {
       stock: req.body.stock,
       buy_price: req.body.buy_price,
       sell_price: req.body.sell_price,
+      min_stock: req.body.min_stock,
+      max_stock: req.body.max_stock,
       uomList: req.body.uomList || [],
     });
     res.json({ success: true, item: newItem });
@@ -62,6 +77,20 @@ router.post('/:id/duplicate', async (req, res) => {
       req.body.newName
     );
     res.json({ success: true, item: duplicated });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST: Batch Saldo Awal Item (iPOS 5)
+router.post('/saldo-awal', async (req, res) => {
+  try {
+    const { items } = req.body;
+    if (!Array.isArray(items)) {
+      return res.status(400).json({ error: 'Data items harus berupa array' });
+    }
+    const result = await itemRepo.batchUpdateSaldoAwal(items);
+    res.json({ success: true, count: result.count });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

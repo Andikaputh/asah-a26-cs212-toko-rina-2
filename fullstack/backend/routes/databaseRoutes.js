@@ -11,6 +11,11 @@ const db = require('../database/dbConnection');
 
 const DB_FILE = path.resolve(__dirname, '../database/pos_tokorina2.sqlite');
 const SCHEMA_FILE = path.resolve(__dirname, '../database/schema.sql');
+// Folder cadangan ditaruh di luar direktori backend agar tidak memicu auto-restart pada node --watch
+const BACKUPS_DIR = path.resolve(__dirname, '../../../backups');
+if (!fs.existsSync(BACKUPS_DIR)) {
+  try { fs.mkdirSync(BACKUPS_DIR, { recursive: true }); } catch (e) {}
+}
 
 // 1. GET: Status dan Info Database Aktif
 router.get('/info', (req, res) => {
@@ -76,14 +81,14 @@ router.post('/restore', express.raw({ type: '*/*', limit: '100mb' }), (req, res)
       return res.status(400).json({ success: false, message: 'Tidak ada berkas database yang diunggah.' });
     }
 
-    const tempUploadPath = path.resolve(__dirname, `../database/temp_restore_${Date.now()}.sqlite`);
+    const tempUploadPath = path.resolve(BACKUPS_DIR, `temp_restore_${Date.now()}.sqlite`);
     fs.writeFileSync(tempUploadPath, req.body);
 
     const escapedTemp = tempUploadPath.replace(/\\/g, '/');
 
     // Buat cadangan database saat ini sebelum ditimpa (Safety Backup)
     if (fs.existsSync(DB_FILE)) {
-      const autoBackupPath = path.resolve(__dirname, `../database/pos_tokorina2_backup_before_restore.sqlite`);
+      const autoBackupPath = path.resolve(BACKUPS_DIR, `pos_tokorina2_backup_before_restore_${Date.now()}.sqlite`);
       try { fs.copyFileSync(DB_FILE, autoBackupPath); } catch (e) {}
     }
 
@@ -143,12 +148,12 @@ router.post('/restore', express.raw({ type: '*/*', limit: '100mb' }), (req, res)
 // 4. POST: Buat Database Bersih Baru
 router.post('/create-new', (req, res) => {
   try {
-    const { storeName, initialCash } = req.body || {};
+    const { storeName } = req.body || {};
 
-    // Cadangkan berkas lama jika ada
+    // Cadangkan berkas lama jika ada ke BACKUPS_DIR
     if (fs.existsSync(DB_FILE)) {
-      const backupPath = path.resolve(__dirname, `../database/pos_tokorina2_backup_old_${Date.now()}.sqlite`);
-      fs.copyFileSync(DB_FILE, backupPath);
+      const backupPath = path.resolve(BACKUPS_DIR, `pos_tokorina2_backup_old_${Date.now()}.sqlite`);
+      try { fs.copyFileSync(DB_FILE, backupPath); } catch (e) {}
     }
 
     // Tulis ulang skema bersih
@@ -178,24 +183,51 @@ router.post('/create-new', (req, res) => {
 // 5. POST: Kosongkan / Hapus Seluruh Data Toko (Wipe Database untuk Test Restore)
 router.post('/wipe', (req, res) => {
   try {
-    // Safety Backup otomatis sebelum dikosongkan
+    // Safety Backup otomatis sebelum dikosongkan (disimpan di BACKUPS_DIR luar direktori backend)
     if (fs.existsSync(DB_FILE)) {
-      const backupPath = path.resolve(__dirname, `../database/pos_tokorina2_backup_before_wipe_${Date.now()}.sqlite`);
-      fs.copyFileSync(DB_FILE, backupPath);
+      const backupPath = path.resolve(BACKUPS_DIR, `pos_tokorina2_backup_before_wipe_${Date.now()}.sqlite`);
+      try { fs.copyFileSync(DB_FILE, backupPath); } catch (e) {
+        console.warn('Peringatan backup sebelum wipe:', e.message);
+      }
     }
 
-    db.serialize(() => {
-      db.run('DELETE FROM items');
-      db.run('DELETE FROM item_uoms');
-      db.run('DELETE FROM customers');
-      db.run('DELETE FROM suppliers');
-      db.run('DELETE FROM transactions');
-      db.run('DELETE FROM transaction_items');
-      db.run('DELETE FROM stock_ledger');
+    // Tabel yang benar-benar ada di skema (anak terlebih dahulu, baru induk)
+    const tablesToWipe = [
+      'transaction_items',
+      'transactions',
+      'item_uoms',
+      'items',
+      'customers',
+      'suppliers',
+      'sync_queue'
+    ];
 
-      res.json({
-        success: true,
-        message: 'Seluruh isi data barang, pelanggan, supplier, dan transaksi telah berhasil dikosongkan (Database Dihapus)! Silakan uji coba memulihkan data dengan fitur Restore.',
+    db.serialize(() => {
+      let completed = 0;
+      let hasError = null;
+
+      tablesToWipe.forEach((table) => {
+        db.run(`DELETE FROM ${table}`, (err) => {
+          if (err && !err.message.includes('no such table')) {
+            console.error(`Gagal menghapus tabel ${table}:`, err.message);
+            hasError = err;
+          }
+          completed++;
+          if (completed === tablesToWipe.length) {
+            // Tandai app_metadata agar seeded tetap '1', supaya backend TIDAK otomatis mengisi ulang data contoh
+            db.run(`CREATE TABLE IF NOT EXISTS app_metadata (key TEXT PRIMARY KEY, value TEXT)`, () => {
+              db.run(`INSERT OR REPLACE INTO app_metadata (key, value) VALUES ('seeded', '1')`, () => {
+                if (hasError) {
+                  return res.status(500).json({ success: false, error: hasError.message });
+                }
+                res.json({
+                  success: true,
+                  message: 'Seluruh isi data barang, pelanggan, supplier, dan transaksi telah berhasil dikosongkan (Database Dihapus)! Silakan uji coba memulihkan data dengan fitur Restore.',
+                });
+              });
+            });
+          }
+        });
       });
     });
   } catch (err) {

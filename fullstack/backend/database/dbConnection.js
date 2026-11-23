@@ -31,6 +31,89 @@ function initSchema() {
         console.error('❌ Gagal inisialisasi skema tabel:', err.message);
       } else {
         console.log('✅ Skema tabel SQLite siap & terverifikasi.');
+        // Migrasi kolom tambahan (aman jika sudah ada)
+        db.run('ALTER TABLE items ADD COLUMN min_stock INTEGER DEFAULT 2', () => {});
+        db.run('ALTER TABLE items ADD COLUMN max_stock INTEGER DEFAULT 100', () => {});
+        db.run('ALTER TABLE item_uoms ADD COLUMN barcode TEXT', () => {});
+        db.run('ALTER TABLE item_uoms ADD COLUMN buy_price INTEGER DEFAULT 0', () => {});
+        db.run('ALTER TABLE items ADD COLUMN warehouse_id TEXT DEFAULT "WH_01"', () => {});
+        db.run('ALTER TABLE warehouses ADD COLUMN address TEXT', () => {});
+        db.run('ALTER TABLE debt_payments ADD COLUMN ref_id TEXT', () => {});
+        db.run('ALTER TABLE debt_payments ADD COLUMN contact_name TEXT', () => {});
+
+        // Tabel Gudang & Lokasi Penyimpanan
+        db.run(`CREATE TABLE IF NOT EXISTS warehouses (
+          id TEXT PRIMARY KEY,
+          code TEXT UNIQUE NOT NULL,
+          name TEXT NOT NULL,
+          address TEXT,
+          description TEXT,
+          is_default INTEGER DEFAULT 0,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )`, () => {
+          db.get('SELECT COUNT(*) as count FROM warehouses', (wErr, row) => {
+            if (!wErr && row && row.count === 0) {
+              const stmt = db.prepare('INSERT INTO warehouses (id, code, name, address, description, is_default) VALUES (?, ?, ?, ?, ?, ?)');
+              stmt.run('WH_01', 'GD-01', 'Gudang Utama Toko', 'Area Belakang Toko Rina', 'Gudang penyimpanan stok dus & karton utama', 1);
+              stmt.run('WH_02', 'TK-01', 'Toko Depan / Rak Display', 'Area Depan Toko', 'Lokasi rak pajangan etalase kasir', 0);
+              stmt.run('WH_03', 'RAK-A', 'Rak A (Kopi & Minuman)', 'Lorong Kiri', 'Display eceran kopi renteng dan minuman', 0);
+              stmt.run('WH_04', 'RAK-B', 'Rak B (Sembako & Minyak)', 'Lorong Kanan', 'Display beras, pouch minyak, tepung', 0);
+              stmt.finalize();
+              console.log('🌱 Seed: Master gudang & lokasi bawaan berhasil dibuat.');
+            }
+          });
+        });
+
+        // Tabel Pemindahan / Transfer Stok Antar Gudang
+        db.run(`CREATE TABLE IF NOT EXISTS stock_transfers (
+          id TEXT PRIMARY KEY,
+          transfer_no TEXT UNIQUE NOT NULL,
+          item_id TEXT NOT NULL,
+          item_name TEXT,
+          from_warehouse_id TEXT,
+          to_warehouse_id TEXT,
+          qty INTEGER NOT NULL,
+          uom TEXT,
+          notes TEXT,
+          date DATETIME DEFAULT CURRENT_TIMESTAMP
+        )`);
+
+        // Tabel Pembayaran Hutang / Piutang (Cicilan)
+        db.run(`CREATE TABLE IF NOT EXISTS debt_payments (
+          id TEXT PRIMARY KEY,
+          type TEXT NOT NULL CHECK(type IN ('HUTANG_SUPPLIER', 'PIUTANG_PELANGGAN')),
+          ref_id TEXT,
+          contact_name TEXT,
+          amount INTEGER NOT NULL,
+          payment_method TEXT NOT NULL DEFAULT 'CASH',
+          notes TEXT,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )`);
+
+        // Tabel Retur Pembelian & Penjualan
+        db.run(`CREATE TABLE IF NOT EXISTS returns (
+          id TEXT PRIMARY KEY,
+          type TEXT NOT NULL CHECK(type IN ('RETUR_BELI', 'RETUR_JUAL')),
+          return_no TEXT UNIQUE NOT NULL,
+          invoice_no TEXT,
+          contact_name TEXT,
+          total_amount INTEGER NOT NULL,
+          reason TEXT,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )`);
+
+        db.run(`CREATE TABLE IF NOT EXISTS return_items (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          return_id TEXT NOT NULL,
+          item_id TEXT NOT NULL,
+          item_name TEXT,
+          qty INTEGER NOT NULL,
+          uom TEXT,
+          price INTEGER NOT NULL,
+          subtotal INTEGER NOT NULL,
+          FOREIGN KEY (return_id) REFERENCES returns(id) ON DELETE CASCADE
+        )`);
+
         seedInitialData();
       }
     });
@@ -83,7 +166,7 @@ function runOneTimeSeed() {
       stmt.run('ITM_001', '899275310001', 'Kopi Kapal Api Special Mix (Renceng)', 'Minuman / Kopi', 'RENCENG', 7, 10000, 13000);
       stmt.run('ITM_002', '899275312345', 'Kopi Kapal Api Special Mix (DUS / Karton)', 'Minuman / Kopi', 'DUS', 18, 120000, 126000);
       stmt.run('ITM_003', '899990912001', 'Minyak Goreng Sania 2 Liter (Pouch)', 'Sembako / Minyak', 'POUCH', 2, 31000, 34500);
-      stmt.run('ITM_004', '899990912002', 'Minyak Goreng Sania 2 Liter (KARTON)', 'Sembako / Minyak', 'KARTON', 25, 186000, 195000);
+      stmt.run('ITM_004', '899990912002', 'Minyak Goreng Sania 2 Liter (DUS)', 'Sembako / Minyak', 'DUS', 25, 186000, 195000);
       stmt.finalize();
       console.log('🌱 Seed: Data awal master item produk berhasil disimpan ke SQLite.');
     }

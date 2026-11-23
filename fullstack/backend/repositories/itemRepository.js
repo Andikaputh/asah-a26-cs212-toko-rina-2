@@ -33,22 +33,38 @@ const itemRepository = {
 
   findByBarcodeOrId: (query) => {
     return new Promise((resolve, reject) => {
-      const sql = 'SELECT * FROM items WHERE barcode = ? OR id = ? LIMIT 1';
+      const sql = `
+        SELECT i.*, 
+          json_group_array(
+            json_object('code', u.uom_code, 'conversion', u.conversion_rate, 'price', u.price)
+          ) as uoms_json
+        FROM items i
+        LEFT JOIN item_uoms u ON i.id = u.item_id
+        WHERE i.barcode = ? OR i.id = ?
+        GROUP BY i.id
+        LIMIT 1
+      `;
       db.get(sql, [query, query], (err, row) => {
         if (err) reject(err);
-        else resolve(row);
+        else if (!row) resolve(null);
+        else {
+          resolve({
+            ...row,
+            uomList: row.uoms_json ? JSON.parse(row.uoms_json).filter((u) => u.code !== null) : [],
+          });
+        }
       });
     });
   },
 
-  createItem: ({ id, barcode, name, category, base_uom, stock, buy_price, sell_price, uomList = [] }) => {
+  createItem: ({ id, barcode, name, category, base_uom, stock, buy_price, sell_price, min_stock, max_stock, warehouse_id, uomList = [] }) => {
     return new Promise((resolve, reject) => {
       db.serialize(() => {
         const itemSql = `
-          INSERT INTO items (id, barcode, name, category, base_uom, stock, buy_price, sell_price)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+          INSERT INTO items (id, barcode, name, category, base_uom, stock, buy_price, sell_price, min_stock, max_stock, warehouse_id)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `;
-        db.run(itemSql, [id, barcode, name, category || 'SEMBAKO', base_uom || 'PCS', stock || 0, buy_price || 0, sell_price || 0], function (err) {
+        db.run(itemSql, [id, barcode, name, category || 'SEMBAKO', base_uom || 'PCS', stock || 0, buy_price || 0, sell_price || 0, min_stock !== undefined ? min_stock : 2, max_stock !== undefined ? max_stock : 100, warehouse_id || 'WH_01'], function (err) {
           if (err) return reject(err);
 
           // Masukkan tingkatan Multi-UOM jika ada
@@ -59,29 +75,56 @@ const itemRepository = {
             });
             uomStmt.finalize();
           }
-          resolve({ id, name, barcode, stock, buy_price, sell_price });
+          resolve({ id, name, barcode, stock, buy_price, sell_price, min_stock, max_stock, warehouse_id: warehouse_id || 'WH_01' });
         });
       });
     });
   },
 
-  updateItem: (idOrBarcode, { barcode, name, category, base_uom, stock, buy_price, sell_price, uomList }) => {
+  updateItem: (idOrBarcode, { barcode, name, category, base_uom, stock, buy_price, sell_price, min_stock, max_stock, warehouse_id, uomList }) => {
     return new Promise((resolve, reject) => {
-      const sql = `
-        UPDATE items 
-        SET name = COALESCE(?, name),
-            category = COALESCE(?, category),
-            base_uom = COALESCE(?, base_uom),
-            stock = COALESCE(?, stock),
-            buy_price = COALESCE(?, buy_price),
-            sell_price = COALESCE(?, sell_price),
-            updated_at = CURRENT_TIMESTAMP
-        WHERE id = ? OR barcode = ?
-      `;
-      db.run(sql, [name, category, base_uom, stock, buy_price, sell_price, idOrBarcode, idOrBarcode], function (err) {
-        if (err) return reject(err);
-        if (this.changes === 0) return reject(new Error('Item tidak ditemukan'));
-        resolve({ success: true, updated: this.changes, idOrBarcode });
+      db.serialize(() => {
+        const sql = `
+          UPDATE items 
+          SET barcode = COALESCE(?, barcode),
+              name = COALESCE(?, name),
+              category = COALESCE(?, category),
+              base_uom = COALESCE(?, base_uom),
+              stock = COALESCE(?, stock),
+              buy_price = COALESCE(?, buy_price),
+              sell_price = COALESCE(?, sell_price),
+              min_stock = COALESCE(?, min_stock),
+              max_stock = COALESCE(?, max_stock),
+              warehouse_id = COALESCE(?, warehouse_id),
+              updated_at = CURRENT_TIMESTAMP
+          WHERE id = ? OR barcode = ?
+        `;
+        db.run(sql, [barcode, name, category, base_uom, stock, buy_price, sell_price, min_stock, max_stock, warehouse_id, idOrBarcode, idOrBarcode], function (err) {
+          if (err) return reject(err);
+          if (this.changes === 0) return reject(new Error('Item tidak ditemukan'));
+
+          if (Array.isArray(uomList)) {
+            db.get('SELECT id FROM items WHERE id = ? OR barcode = ?', [idOrBarcode, idOrBarcode], (idErr, itemRow) => {
+              if (idErr || !itemRow) return resolve({ success: true, updated: 1, idOrBarcode });
+              const realId = itemRow.id;
+              db.run('DELETE FROM item_uoms WHERE item_id = ?', [realId], () => {
+                if (uomList.length > 0) {
+                  const uomStmt = db.prepare('INSERT INTO item_uoms (item_id, uom_code, conversion_rate, price) VALUES (?, ?, ?, ?)');
+                  uomList.forEach((u) => {
+                    uomStmt.run(realId, u.code, u.conversion || 1, u.price || 0);
+                  });
+                  uomStmt.finalize(() => {
+                    resolve({ success: true, updated: 1, idOrBarcode });
+                  });
+                } else {
+                  resolve({ success: true, updated: 1, idOrBarcode });
+                }
+              });
+            });
+          } else {
+            resolve({ success: true, updated: this.changes, idOrBarcode });
+          }
+        });
       });
     });
   },
@@ -134,6 +177,29 @@ const itemRepository = {
       db.run('UPDATE items SET stock = stock + ? WHERE id = ? OR barcode = ?', [qtyDelta, itemId, itemId], function (err) {
         if (err) reject(err);
         else resolve({ changes: this.changes });
+      });
+    });
+  },
+
+  batchUpdateSaldoAwal: (items) => {
+    return new Promise((resolve, reject) => {
+      if (!Array.isArray(items) || items.length === 0) {
+        return resolve({ success: true, count: 0 });
+      }
+      db.serialize(() => {
+        const stmt = db.prepare('UPDATE items SET stock = ?, buy_price = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? OR barcode = ?');
+        let count = 0;
+        items.forEach((itm) => {
+          const s = parseInt(itm.stock) || 0;
+          const bp = parseInt(itm.buy_price) || 0;
+          stmt.run(s, bp, itm.id || itm.barcode, itm.barcode || itm.id, function (err) {
+            if (!err && this.changes > 0) count++;
+          });
+        });
+        stmt.finalize((err) => {
+          if (err) reject(err);
+          else resolve({ success: true, count });
+        });
       });
     });
   },

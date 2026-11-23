@@ -3,19 +3,33 @@
  * Entry point server backend Express + SQLite + WebSocket Toko Rina 2 POS.
  */
 
-require('dotenv').config({ path: '../.env' });
+const fs = require('fs');
+const path = require('path');
+
+// Tangkap unhandled error agar server backend TIDAK PERNAH mati / crash mendadak
+process.on('uncaughtException', (err) => {
+  console.error('⚠️ [Server Guard] Uncaught Exception terdeteksi (Server tetap aktif):', err.message);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('⚠️ [Server Guard] Unhandled Rejection terdeteksi (Server tetap aktif):', reason);
+});
+
+const envPath = fs.existsSync(path.resolve(__dirname, '../.env'))
+  ? path.resolve(__dirname, '../.env')
+  : path.resolve(__dirname, '../../.env');
+require('dotenv').config({ path: envPath });
+
 const express = require('express');
 const http = require('http');
 const cors = require('cors');
-const path = require('path');
-const fs = require('fs');
 const db = require('./database/dbConnection');
 const { initWebSocket } = require('./services/localSocketSync');
 
 const app = express();
 const server = http.createServer(app);
 
-const PORT = process.env.PORT || 8080;
+const PORT = process.env.PORT || 5001;
 
 // Middleware
 app.use(cors({
@@ -79,6 +93,8 @@ app.use('/api/suppliers', require('./routes/supplierRoutes'));
 app.use('/api/transactions', require('./routes/transactionRoutes'));
 app.use('/api/reports', require('./routes/reportRoutes'));
 app.use('/api/database', require('./routes/databaseRoutes'));
+app.use('/api/warehouses', require('./routes/warehouseRoutes'));
+app.use('/api/operations', require('./routes/operationRoutes'));
 
 // Start Server
 server.listen(PORT, '0.0.0.0', () => {

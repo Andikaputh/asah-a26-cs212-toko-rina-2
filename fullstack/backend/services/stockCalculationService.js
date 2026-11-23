@@ -10,16 +10,35 @@ const stockCalculationService = {
    * Pecah 1 Dus menjadi N Bungkus/Pcs eceran
    */
   breakBoxToPieces: async (boxItemId, pieceItemId, boxQty, conversionRatio) => {
+    const qty = parseInt(boxQty) || 1;
+    const ratio = parseInt(conversionRatio) || 1;
+
+    const boxItem = await itemRepository.findByBarcodeOrId(boxItemId);
+    if (!boxItem) throw new Error('Item kemasan asal (Dus) tidak ditemukan');
+    if (boxItem.stock < qty) {
+      throw new Error(`Stok kemasan asal (${boxItem.name}) tidak mencukupi! Sisa stok: ${boxItem.stock}, ingin dipecah: ${qty}`);
+    }
+
+    const pieceItem = await itemRepository.findByBarcodeOrId(pieceItemId);
+    if (!pieceItem) throw new Error('Item pecahan tujuan tidak ditemukan');
+
     // 1. Kurangi stok satuan dus
-    await itemRepository.adjustStock(boxItemId, -boxQty);
+    await itemRepository.adjustStock(boxItem.id, -qty);
     // 2. Tambah stok satuan eceran
-    const pieceAddition = boxQty * conversionRatio;
-    await itemRepository.adjustStock(pieceItemId, pieceAddition);
+    const pieceAddition = qty * ratio;
+    await itemRepository.adjustStock(pieceItem.id, pieceAddition);
+
+    const updatedBox = await itemRepository.findByBarcodeOrId(boxItem.id);
+    const updatedPiece = await itemRepository.findByBarcodeOrId(pieceItem.id);
 
     return {
       success: true,
-      deductedBox: boxQty,
+      deductedBox: qty,
       addedPieces: pieceAddition,
+      newBoxStock: updatedBox.stock,
+      newPieceStock: updatedPiece.stock,
+      boxItem: updatedBox,
+      pieceItem: updatedPiece,
     };
   },
 
