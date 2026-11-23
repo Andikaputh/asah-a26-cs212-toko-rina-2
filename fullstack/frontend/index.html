@@ -41,118 +41,131 @@
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 h-screen overflow-hidden flex flex-col font-sans select-none text-xs">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans select-none text-xs">
 
   <!-- ========================================== -->
-  <!-- 2. ROLE VIEW 1: ADMIN & KASIR WORKSPACE    -->
+  <!-- 1. TOP BAR ROLE SWITCHER & STATUS SISTEM   -->
   <!-- ========================================== -->
-  <main id="role-view-admin" class="flex-1 flex gap-3 p-3 h-screen overflow-hidden bg-slate-950 text-slate-100">
-
-    <!-- SISI KIRI: ASIDE RAIL NAVIGATION (BENTUK VERTICAL RAIL DARI MOCKUP) -->
-    <aside class="w-[72px] flex-none bg-slate-900 border border-slate-800 rounded-3xl flex flex-col items-center py-4 px-2 gap-2.5 shadow-xl select-none z-20">
-      <!-- LOGO TOKO RINA 2 -->
-      <div class="w-11 h-11 rounded-2xl bg-sky-600 text-white font-black text-base flex items-center justify-center mb-1 shadow-lg shadow-sky-600/30 flex-none tracking-wider cursor-pointer" title="Toko Rina 2 POS">
-        R2
+  <header class="bg-slate-900 border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-md">
+    <div class="flex items-center gap-3">
+      <div class="bg-sky-600 text-white font-black px-2.5 py-1 rounded text-sm tracking-wider shadow">
+        iP5
       </div>
-
-      <!-- 7 TAB ICON VERTIKAL (iPOS 5 STANDARD) -->
-      <button onclick="switchRibbonTab('master')" id="rtab-master" class="w-12 h-12 flex-none rounded-2xl flex items-center justify-center text-xl text-slate-400 hover:text-white hover:bg-slate-800 transition relative cursor-pointer" title="1. Master Data">
-        <span>📦</span>
-      </button>
-      <button onclick="switchRibbonTab('pembelian')" id="rtab-pembelian" class="w-12 h-12 flex-none rounded-2xl flex items-center justify-center text-xl text-slate-400 hover:text-white hover:bg-slate-800 transition relative cursor-pointer" title="2. Pembelian">
-        <span>🚚</span>
-      </button>
-      <button onclick="switchRibbonTab('penjualan')" id="rtab-penjualan" class="w-12 h-12 flex-none rounded-2xl flex items-center justify-center text-xl bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-bold transition relative cursor-pointer scale-105" title="3. Penjualan">
-        <span>🛒</span>
-        <!-- Dot Notifikasi Pesanan Masuk dari HP Salesman -->
-        <span id="rail-dot-penjualan" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse border-2 border-slate-900"></span>
-      </button>
-      <button onclick="switchRibbonTab('persediaan')" id="rtab-persediaan" class="w-12 h-12 flex-none rounded-2xl flex items-center justify-center text-xl text-slate-400 hover:text-white hover:bg-slate-800 transition relative cursor-pointer" title="4. Persediaan">
-        <span>🔄</span>
-      </button>
-      <button onclick="switchRibbonTab('dashboard')" id="rtab-dashboard" class="w-12 h-12 flex-none rounded-2xl flex items-center justify-center text-xl text-slate-400 hover:text-white hover:bg-slate-800 transition relative cursor-pointer" title="5. Dashboard Laba">
-        <span>📊</span>
-      </button>
-      <button onclick="switchRibbonTab('laporan')" id="rtab-laporan" class="w-12 h-12 flex-none rounded-2xl flex items-center justify-center text-xl text-slate-400 hover:text-white hover:bg-slate-800 transition relative cursor-pointer" title="6. Pusat Laporan">
-        <span>📑</span>
-      </button>
-      <button onclick="switchRibbonTab('admin-sys')" id="rtab-admin-sys" class="w-12 h-12 flex-none rounded-2xl flex items-center justify-center text-xl text-slate-400 hover:text-white hover:bg-slate-800 transition relative cursor-pointer" title="7. Pengaturan & Sistem">
-        <span>⚙️</span>
-        <!-- Dot Notifikasi User Registrasi Pending -->
-        <span id="rail-dot-pengaturan" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse border-2 border-slate-900"></span>
-      </button>
-
-      <!-- SPACER MENU BAWAH -->
-      <span class="flex-1"></span>
-
-      <!-- TOMBOL KELUAR / KUNCI PIN -->
-      <button onclick="setMainRole('login')" class="w-11 h-11 rounded-2xl text-rose-400 hover:text-rose-200 hover:bg-rose-950/60 flex items-center justify-center text-lg transition cursor-pointer" title="Keluar / Kunci PIN">
-        <span class="font-bold text-base leading-none">↳</span>
-      </button>
-
-      <!-- AVATAR BULAT BAWAH KIRI (IR) -->
-      <div onclick="switchRibbonTab('admin-sys')" id="rail-bottom-avatar" class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 text-sky-400 font-bold text-xs flex items-center justify-center shadow cursor-pointer hover:border-sky-500 transition" title="Profil Akun Aktif">
-        IR
-      </div>
-    </aside>
-
-    <!-- SISI TENGAH: MAIN CANVAS DENGAN TOP BAR, HEADLINE, SUBHEADER LAMA, & WORKSPACE -->
-    <div class="flex-1 min-w-0 bg-slate-900/60 border border-slate-800 rounded-3xl flex flex-col overflow-hidden shadow-2xl">
-      
-      <!-- TOP BAR CANVAS TENGAH (TANGGAL, WI-FI DIRECT, TUTUP SHIFT) -->
-      <div class="px-6 pt-4 pb-3 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 flex-none bg-slate-900/50">
-        <!-- Tanggal Lengkap -->
-        <div class="flex items-center gap-2 text-xs text-slate-400 font-medium" id="canvas-date-today">
-          20 Nov 2026, 05:52 WIB
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-extrabold text-white text-sm tracking-wide">iPOS 5 STANDARD ANDROID</span>
+          <span class="bg-sky-500/20 text-sky-300 text-[10px] px-2 py-0.5 rounded border border-sky-500/30 font-bold">EDISI KHUSUS UMKM TOKO</span>
         </div>
+        <p class="text-[11px] text-slate-400 flex flex-wrap items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>Wi-Fi Direct: Terhubung (192.168.49.1)</span>
+          <span>•</span>
+          <span>Database: SQLite Lokal Tablet (100% Offline)</span>
+          <span>•</span>
+          <span id="role-indicator-badge" class="font-bold text-emerald-300 bg-slate-950 px-2 py-0.5 rounded border border-emerald-500/30">👑 Mode: Administrator (Lengkap Semua Tab)</span>
+        </p>
+      </div>
+    </div>
 
-        <!-- Sisi Kanan: Chip Status Wi-Fi & Tutup Shift -->
-        <div class="flex items-center gap-2.5 flex-wrap">
-          <!-- Chip Wi-Fi Direct -->
-          <div id="status-wifi-badge" class="px-3 py-1 rounded-full bg-slate-950 border border-emerald-500/30 text-xs font-semibold text-emerald-300 flex items-center gap-1.5 shadow-inner">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>Wi-Fi Direct aktif</span>
-          </div>
-
-          <!-- Tombol Tutup Shift (Khusus Kasir) -->
-          <button type="button" onclick="tutupShiftKasirModal()" id="header-btn-shift" class="hidden px-3.5 py-1 rounded-full font-bold bg-amber-600 hover:bg-amber-500 text-white text-xs transition shadow cursor-pointer">
-            💰 Tutup shift
-          </button>
+    <!-- USER SESSION PROFILE & LOGOUT -->
+    <div class="flex items-center gap-2.5">
+      <!-- Info Karyawan yang Sedang Login -->
+      <div class="flex items-center gap-2 bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 shadow-inner">
+        <div id="header-user-avatar" class="w-6 h-6 rounded-lg bg-sky-600 text-white font-bold flex items-center justify-center text-xs shadow">
+          👑
+        </div>
+        <div>
+          <div id="header-user-name" class="text-xs font-bold text-white leading-tight">Ibu Rina (Owner)</div>
+          <div id="header-user-role" class="text-[10px] text-sky-400 font-semibold leading-tight">ADMINISTRATOR</div>
         </div>
       </div>
 
-      <!-- HEADLINE SLOGAN TAB (PERSIS SEPERTI GAMBAR PREVIEW) -->
-      <div class="px-6 pt-3.5 pb-2 flex-none">
-        <h1 id="tab-headline-title" class="text-2xl font-bold text-white tracking-tight leading-tight">
-          Layani pembeli lebih cepat
-        </h1>
-      </div>
+      <!-- Tombol Tutup Shift (Khusus Kasir) -->
+      <button type="button" onclick="tutupShiftKasirModal()" id="header-btn-shift" class="hidden px-3 py-1.5 rounded-lg font-bold bg-amber-600 hover:bg-amber-500 text-white flex items-center gap-1.5 transition shadow cursor-pointer text-xs">
+        <span>💰</span> Tutup Shift
+      </button>
 
-      <!-- SUB-TOOLBAR CONTAINER DINAMIS (SUB-HEADER YANG LAMA - PERSIS SEPERTI SEKARANG) -->
-      <div id="subtoolbar-container" class="bg-slate-900 border-y border-slate-800 px-6 py-2 flex items-center gap-2 overflow-x-auto text-xs flex-none shadow-inner text-slate-100">
-        <!-- Sub-menu diisi otomatis via JavaScript sesuai tab yang aktif -->
-      </div>
+      <!-- Tombol Kunci PIN / Keluar -->
+      <button type="button" onclick="setMainRole('login')" class="px-3 py-1.5 rounded-lg font-bold text-rose-300 bg-rose-950/40 border border-rose-800 hover:bg-rose-900/60 flex items-center gap-1.5 transition cursor-pointer text-xs shadow">
+        <span>🔒</span> Kunci PIN / Keluar
+      </button>
+    </div>
+  </header>
 
-      <!-- AREA WORKSPACE KONTEN TAB UTAMA (SCROLLABLE) -->
-      <div class="flex-1 p-5 overflow-y-auto space-y-4 text-slate-100">
+  <!-- ========================================== -->
+  <!-- 2. ROLE VIEW 1: ADMIN (FULL 7 TAB iPOS 5)  -->
+  <!-- ========================================== -->
+  <main id="role-view-admin" class="flex-1 flex flex-col">
+    
+    <!-- RIBBON MENU BAR 7 TAB RESMI iPOS 5 -->
+    <nav class="bg-slate-900 border-b border-slate-800 px-3 flex items-center gap-1 overflow-x-auto text-xs font-medium">
+      <button onclick="switchRibbonTab('master')" id="rtab-master" class="px-4 py-2.5 ribbon-tab-active flex items-center gap-1.5 whitespace-nowrap">
+        <span>📦</span> 1. Master Data
+      </button>
+      <button onclick="switchRibbonTab('pembelian')" id="rtab-pembelian" class="px-4 py-2.5 text-slate-400 hover:text-white flex items-center gap-1.5 whitespace-nowrap">
+        <span>🚚</span> 2. Pembelian
+      </button>
+      <button onclick="switchRibbonTab('penjualan')" id="rtab-penjualan" class="px-4 py-2.5 text-slate-400 hover:text-white flex items-center gap-1.5 whitespace-nowrap">
+        <span>🛒</span> 3. Penjualan
+      </button>
+      <button onclick="switchRibbonTab('persediaan')" id="rtab-persediaan" class="px-4 py-2.5 text-slate-400 hover:text-white flex items-center gap-1.5 whitespace-nowrap">
+        <span>🔄</span> 4. Persediaan
+      </button>
+      <button onclick="switchRibbonTab('dashboard')" id="rtab-dashboard" class="px-4 py-2.5 text-sky-400 hover:text-white flex items-center gap-1.5 whitespace-nowrap font-bold">
+        <span>📊</span> 5. Dashboard Laba Rugi
+      </button>
+      <button onclick="switchRibbonTab('laporan')" id="rtab-laporan" class="px-4 py-2.5 text-slate-400 hover:text-white flex items-center gap-1.5 whitespace-nowrap">
+        <span>📑</span> 6. Laporan
+      </button>
+      <button onclick="switchRibbonTab('admin-sys')" id="rtab-admin-sys" class="px-4 py-2.5 text-amber-400 hover:text-white flex items-center gap-1.5 whitespace-nowrap font-semibold">
+        <span>⚙️</span> 7. Pengaturan & Sistem
+      </button>
+    </nav>
 
-        <!-- ======================================================== -->
-        <!-- TAB 1: MASTER DATA                                       -->
-        <!-- ======================================================== -->
-        <section id="content-tab-master" class="space-y-4">
-          
-          <!-- SUB-VIEW 1.1: DAFTAR ITEM / BARANG -->
-          <div id="subview-master-item" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
+    <!-- SUB-TOOLBAR CONTAINER DINAMIS -->
+    <div id="subtoolbar-container" class="bg-slate-900/80 border-b border-slate-800 px-4 py-2 flex items-center gap-2 overflow-x-auto text-xs">
+      <!-- Sub-menu diisi otomatis via JavaScript -->
+    </div>
+
+    <!-- AREA WORKSPACE KONTEN TAB UTAMA -->
+    <div class="flex-1 p-4 max-w-7xl w-full mx-auto space-y-4">
+
+      <!-- ======================================================== -->
+      <!-- TAB 1: MASTER DATA                                       -->
+      <!-- ======================================================== -->
+      <section id="content-tab-master" class="space-y-4">
+        
+        <!-- SUB-VIEW 1.1: DAFTAR ITEM / BARANG -->
+        <div id="subview-master-item" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-bold text-white flex items-center gap-2">
                 <span>📦</span> Daftar Item / Produk Toko (Master Data)
               </h3>
               <p class="text-xs text-slate-400">Kemasan Eceran (Renceng/Pcs) dan Grosir (Dus/Karton) berdiri sebagai baris item dengan stok, barcode, dan harga masing-masing.</p>
             </div>
-            <button onclick="bukaFormInputItemBaru()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5">
-              <span>➕</span> Input Item Baru (F2)
-            </button>
+            <!-- TOOLBAR AKSI ITEM (TAMBAH, EDIT, DUPLIKASI, HAPUS - SESUAI IPOS 5) -->
+            <div class="flex items-center gap-2 flex-wrap">
+              <!-- 1. Tambah Item Baru -->
+              <button type="button" onclick="bukaFormInputItemBaru()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Tambah item produk baru (F2)">
+                <span>➕</span> Item Baru (F2)
+              </button>
+              
+              <!-- 2. Edit Item Terpilih -->
+              <button type="button" onclick="editSelectedMasterItem()" id="btn-master-item-edit" class="bg-slate-800 hover:bg-slate-700 text-purple-300 hover:text-white border border-purple-500/30 font-bold text-xs px-3 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Edit item terpilih dari tabel">
+                <span>✏️</span> Edit Item
+              </button>
+              
+              <!-- 3. Duplikasi Item Terpilih -->
+              <button type="button" onclick="duplikatSelectedMasterItem()" id="btn-master-item-dup" class="bg-slate-800 hover:bg-slate-700 text-amber-300 hover:text-white border border-amber-500/30 font-bold text-xs px-3 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Duplikasi item terpilih">
+                <span>📑</span> Duplikasi
+              </button>
+              
+              <!-- 4. Hapus Item Terpilih -->
+              <button type="button" onclick="hapusSelectedMasterItem()" id="btn-master-item-del" class="bg-slate-800 hover:bg-rose-950/80 text-rose-400 hover:text-rose-200 border border-rose-500/30 font-bold text-xs px-3 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Hapus item terpilih">
+                <span>⛔</span> Hapus Item
+              </button>
+            </div>
           </div>
 
           <!-- PENCARIAN & FILTER DAFTAR ITEM -->
@@ -184,7 +197,7 @@
               </thead>
               <tbody class="divide-y divide-slate-800 text-slate-300" id="tbody-master-item">
                 <!-- Baris 1: Renceng -->
-                <tr class="hover:bg-slate-800/50">
+                <tr id="row-item-899275310001" onclick="selectMasterItemRow('899275310001', this)" ondblclick="editItemKeForm('899275310001')" class="hover:bg-slate-800/50 cursor-pointer transition" data-code="899275310001" data-nama="Kopi Kapal Api Special Mix (Renceng)" data-jenis="Minuman / Kopi">
                   <td class="p-3 font-mono text-sky-400 font-bold">899275310001</td>
                   <td class="p-3 font-bold text-white">Kopi Kapal Api Special Mix (Renceng)</td>
                   <td class="p-3 text-slate-400">Minuman / Kopi</td>
@@ -194,11 +207,11 @@
                   <td class="p-3 font-black text-amber-400 text-sm" id="stok-item-renceng-txt">7 Renceng</td>
                   <td class="p-3 text-emerald-400 font-semibold">Tersedia</td>
                   <td class="p-3 text-center">
-                    <button onclick="editItemKeForm('899275310001')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 px-2.5 py-1 rounded font-bold text-xs">✏️ Edit Item</button>
+                    <button onclick="event.stopPropagation(); editItemKeForm('899275310001')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 px-2.5 py-1 rounded font-bold text-xs">✏️ Edit Item</button>
                   </td>
                 </tr>
                 <!-- Baris 2: Dus -->
-                <tr class="hover:bg-slate-800/50 bg-slate-900/40">
+                <tr id="row-item-899275312345" onclick="selectMasterItemRow('899275312345', this)" ondblclick="editItemKeForm('899275312345')" class="hover:bg-slate-800/50 bg-slate-900/40 cursor-pointer transition" data-code="899275312345" data-nama="Kopi Kapal Api Special Mix (DUS / Karton)" data-jenis="Minuman / Kopi">
                   <td class="p-3 font-mono text-sky-400 font-bold">899275312345</td>
                   <td class="p-3 font-bold text-white">Kopi Kapal Api Special Mix (DUS / Karton)</td>
                   <td class="p-3 text-slate-400">Minuman / Kopi</td>
@@ -208,11 +221,11 @@
                   <td class="p-3 font-black text-emerald-400 text-sm" id="stok-item-dus-txt">18 Dus</td>
                   <td class="p-3 text-emerald-400 font-semibold">Tersedia</td>
                   <td class="p-3 text-center">
-                    <button onclick="editItemKeForm('899275312345')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 px-2.5 py-1 rounded font-bold text-xs">✏️ Edit Item</button>
+                    <button onclick="event.stopPropagation(); editItemKeForm('899275312345')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 px-2.5 py-1 rounded font-bold text-xs">✏️ Edit Item</button>
                   </td>
                 </tr>
                 <!-- Baris 3: Minyak Pouch -->
-                <tr class="hover:bg-slate-800/50">
+                <tr id="row-item-899990912001" onclick="selectMasterItemRow('899990912001', this)" ondblclick="editItemKeForm('899990912001')" class="hover:bg-slate-800/50 cursor-pointer transition" data-code="899990912001" data-nama="Minyak Goreng Sania 2 Liter (Pouch)" data-jenis="Sembako / Minyak">
                   <td class="p-3 font-mono text-sky-400 font-bold">899990912001</td>
                   <td class="p-3 font-bold text-white">Minyak Goreng Sania 2 Liter (Pouch)</td>
                   <td class="p-3 text-slate-400">Sembako / Minyak</td>
@@ -222,11 +235,11 @@
                   <td class="p-3 font-black text-amber-400 text-sm">2 Pouch</td>
                   <td class="p-3 text-emerald-400 font-semibold">Tersedia</td>
                   <td class="p-3 text-center">
-                    <button onclick="editItemKeForm('899990912001')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 px-2.5 py-1 rounded font-bold text-xs">✏️ Edit Item</button>
+                    <button onclick="event.stopPropagation(); editItemKeForm('899990912001')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 px-2.5 py-1 rounded font-bold text-xs">✏️ Edit Item</button>
                   </td>
                 </tr>
                 <!-- Baris 4: Minyak Karton -->
-                <tr class="hover:bg-slate-800/50 bg-slate-900/40">
+                <tr id="row-item-899990912002" onclick="selectMasterItemRow('899990912002', this)" ondblclick="editItemKeForm('899990912002')" class="hover:bg-slate-800/50 bg-slate-900/40 cursor-pointer transition" data-code="899990912002" data-nama="Minyak Goreng Sania 2 Liter (KARTON)" data-jenis="Sembako / Minyak">
                   <td class="p-3 font-mono text-sky-400 font-bold">899990912002</td>
                   <td class="p-3 font-bold text-white">Minyak Goreng Sania 2 Liter (KARTON)</td>
                   <td class="p-3 text-slate-400">Sembako / Minyak</td>
@@ -236,7 +249,7 @@
                   <td class="p-3 font-black text-emerald-400 text-sm">25 Karton</td>
                   <td class="p-3 text-emerald-400 font-semibold">Tersedia</td>
                   <td class="p-3 text-center">
-                    <button onclick="editItemKeForm('899990912002')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 px-2.5 py-1 rounded font-bold text-xs">✏️ Edit Item</button>
+                    <button onclick="event.stopPropagation(); editItemKeForm('899990912002')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 px-2.5 py-1 rounded font-bold text-xs">✏️ Edit Item</button>
                   </td>
                 </tr>
               </tbody>
@@ -553,9 +566,26 @@
                 </div>
                 <p class="text-xs text-slate-400 mt-0.5">Daftar pelanggan tetap, warung binaan grosir, plafon hutang piutang, dan batas tempo pembayaran kredit.</p>
               </div>
-              <div class="flex items-center gap-2">
-                <button onclick="togglePelangganMode('form')" class="bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 border border-sky-400/30 transition transform hover:scale-[1.02]">
-                  <span class="text-base font-bold">➕</span> Tambah Pelanggan Baru (F2)
+              <!-- TOOLBAR AKSI PELANGGAN (TAMBAH, EDIT, DUPLIKASI, HAPUS - SESUAI IPOS 5) -->
+              <div class="flex items-center gap-2 flex-wrap">
+                <!-- 1. Tambah Pelanggan Baru -->
+                <button type="button" onclick="tambahPelangganBaruAction()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Tambah pelanggan baru (F2)">
+                  <span>➕</span> Pelanggan Baru (F2)
+                </button>
+                
+                <!-- 2. Edit Pelanggan Terpilih -->
+                <button type="button" onclick="editSelectedPelanggan()" id="btn-pelanggan-edit" class="bg-slate-800 hover:bg-slate-700 text-purple-300 hover:text-white border border-purple-500/30 font-bold text-xs px-3 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Edit pelanggan yang dipilih dari tabel">
+                  <span>✏️</span> Edit Pelanggan
+                </button>
+                
+                <!-- 3. Duplikasi Pelanggan Terpilih -->
+                <button type="button" onclick="duplikatSelectedPelanggan()" id="btn-pelanggan-dup" class="bg-slate-800 hover:bg-slate-700 text-amber-300 hover:text-white border border-amber-500/30 font-bold text-xs px-3 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Duplikasi pelanggan yang dipilih">
+                  <span>📑</span> Duplikasi
+                </button>
+                
+                <!-- 4. Hapus Pelanggan Terpilih -->
+                <button type="button" onclick="hapusSelectedPelanggan()" id="btn-pelanggan-del" class="bg-slate-800 hover:bg-rose-950/80 text-rose-400 hover:text-rose-200 border border-rose-500/30 font-bold text-xs px-3 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Hapus pelanggan yang dipilih">
+                  <span>⛔</span> Hapus Pelanggan
                 </button>
               </div>
             </div>
@@ -588,7 +618,7 @@
                   </tr>
                 </thead>
                 <tbody id="master-pelanggan-tbody" class="divide-y divide-slate-800 text-slate-300">
-                  <tr id="row-cust-0001" class="hover:bg-slate-850/50 transition">
+                  <tr id="row-cust-0001" onclick="selectPelangganRow('CUST-0001', this)" ondblclick="editSelectedPelanggan()" class="hover:bg-slate-850/50 transition cursor-pointer" data-kode="CUST-0001" data-nama="Toko Berkah Pak Haji" data-tipe="grosir" data-alamat="Jl. Pasar Senen No. 45" data-telp="0812-8822-1100" data-pic="Pak Haji" data-plafon="5000000" data-tempo="14">
                     <td class="p-3 font-mono text-sky-400 font-bold">CUST-0001</td>
                     <td class="p-3 font-bold text-white">Toko Berkah Pak Haji</td>
                     <td class="p-3"><span class="bg-amber-950 text-amber-300 border border-amber-800 px-2 py-0.5 rounded text-[10px] font-bold">Grosir Warung</span></td>
@@ -598,12 +628,12 @@
                     <td class="p-3 font-bold text-emerald-400">Rp 0 (Lunas)</td>
                     <td class="p-3 text-emerald-400 font-semibold">Aktif</td>
                     <td class="p-3 text-center">
-                      <button onclick="editPelangganRow('CUST-0001', 'Toko Berkah Pak Haji', 'grosir', 'Jl. Pasar Senen No. 45', '0812-8822-1100', 'Pak Haji', '5000000', '14')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
+                      <button onclick="event.stopPropagation(); editPelangganRow('CUST-0001', 'Toko Berkah Pak Haji', 'grosir', 'Jl. Pasar Senen No. 45', '0812-8822-1100', 'Pak Haji', '5000000', '14')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
                         ✏️ Edit
                       </button>
                     </td>
                   </tr>
-                  <tr id="row-cust-0002" class="bg-amber-950/10 hover:bg-slate-850/50 transition">
+                  <tr id="row-cust-0002" onclick="selectPelangganRow('CUST-0002', this)" ondblclick="editSelectedPelanggan()" class="bg-amber-950/10 hover:bg-slate-850/50 transition cursor-pointer" data-kode="CUST-0002" data-nama="Toko Makmur" data-tipe="tempo" data-alamat="Jl. Raya Sukamaju No. 12" data-telp="0857-1122-3344" data-pic="Ko Makmur" data-plafon="3000000" data-tempo="14">
                     <td class="p-3 font-mono text-sky-400 font-bold">CUST-0002</td>
                     <td class="p-3 font-bold text-white">Toko Makmur</td>
                     <td class="p-3"><span class="bg-sky-950 text-sky-300 border border-sky-800 px-2 py-0.5 rounded text-[10px] font-bold">Langganan Tempo</span></td>
@@ -613,12 +643,12 @@
                     <td class="p-3 font-black text-amber-400">Rp 1.250.000</td>
                     <td class="p-3 text-amber-400 font-semibold">Ada Piutang</td>
                     <td class="p-3 text-center">
-                      <button onclick="editPelangganRow('CUST-0002', 'Toko Makmur', 'tempo', 'Jl. Raya Sukamaju No. 12', '0857-1122-3344', 'Ko Makmur', '3000000', '14')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
+                      <button onclick="event.stopPropagation(); editPelangganRow('CUST-0002', 'Toko Makmur', 'tempo', 'Jl. Raya Sukamaju No. 12', '0857-1122-3344', 'Ko Makmur', '3000000', '14')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
                         ✏️ Edit
                       </button>
                     </td>
                   </tr>
-                  <tr id="row-cust-0000" class="hover:bg-slate-850/50 transition">
+                  <tr id="row-cust-0000" onclick="selectPelangganRow('CUST-0000', this)" ondblclick="editSelectedPelanggan()" class="hover:bg-slate-850/50 transition cursor-pointer" data-kode="CUST-0000" data-nama="Pelanggan Umum (Cash)" data-tipe="eceran" data-alamat="Pembeli Langsung di Toko" data-telp="-" data-pic="-" data-plafon="0" data-tempo="0">
                     <td class="p-3 font-mono text-sky-400 font-bold">CUST-0000</td>
                     <td class="p-3 font-bold text-white">Pelanggan Umum (Cash)</td>
                     <td class="p-3"><span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded text-[10px] font-bold">Eceran Umum</span></td>
@@ -628,7 +658,7 @@
                     <td class="p-3 text-slate-500">Rp 0</td>
                     <td class="p-3 text-emerald-400 font-semibold">Aktif</td>
                     <td class="p-3 text-center">
-                      <button onclick="editPelangganRow('CUST-0000', 'Pelanggan Umum (Cash)', 'eceran', 'Pembeli Langsung di Toko', '-', '-', '0', '0')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
+                      <button onclick="event.stopPropagation(); editPelangganRow('CUST-0000', 'Pelanggan Umum (Cash)', 'eceran', 'Pembeli Langsung di Toko', '-', '-', '0', '0')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
                         ✏️ Edit
                       </button>
                     </td>
@@ -782,9 +812,26 @@
                 </div>
                 <p class="text-xs text-slate-400 mt-0.5">Daftar distributor penyalur barang toko, kontak sales/pengiriman, saldo hutang tempo toko, dan nomor rekening pembayaran.</p>
               </div>
-              <div class="flex items-center gap-2">
-                <button onclick="toggleSupplierMode('form')" class="bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 border border-sky-400/30 transition transform hover:scale-[1.02]">
-                  <span class="text-base font-bold">➕</span> Tambah Supplier Baru (F2)
+              <!-- TOOLBAR AKSI SUPPLIER (TAMBAH, EDIT, DUPLIKASI, HAPUS - SESUAI IPOS 5) -->
+              <div class="flex items-center gap-2 flex-wrap">
+                <!-- 1. Tambah Supplier Baru -->
+                <button type="button" onclick="tambahSupplierBaruAction()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Tambah supplier baru (F2)">
+                  <span>➕</span> Supplier Baru (F2)
+                </button>
+                
+                <!-- 2. Edit Supplier Terpilih -->
+                <button type="button" onclick="editSelectedSupplier()" id="btn-supplier-edit" class="bg-slate-800 hover:bg-slate-700 text-purple-300 hover:text-white border border-purple-500/30 font-bold text-xs px-3 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Edit supplier yang dipilih dari tabel">
+                  <span>✏️</span> Edit Supplier
+                </button>
+                
+                <!-- 3. Duplikasi Supplier Terpilih -->
+                <button type="button" onclick="duplikatSelectedSupplier()" id="btn-supplier-dup" class="bg-slate-800 hover:bg-slate-700 text-amber-300 hover:text-white border border-amber-500/30 font-bold text-xs px-3 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Duplikasi supplier yang dipilih">
+                  <span>📑</span> Duplikasi
+                </button>
+                
+                <!-- 4. Hapus Supplier Terpilih -->
+                <button type="button" onclick="hapusSelectedSupplier()" id="btn-supplier-del" class="bg-slate-800 hover:bg-rose-950/80 text-rose-400 hover:text-rose-200 border border-rose-500/30 font-bold text-xs px-3 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Hapus supplier yang dipilih">
+                  <span>⛔</span> Hapus Supplier
                 </button>
               </div>
             </div>
@@ -816,7 +863,7 @@
                   </tr>
                 </thead>
                 <tbody id="master-supplier-tbody" class="divide-y divide-slate-800 text-slate-300">
-                  <tr id="row-supp-0001" class="hover:bg-slate-850/50 transition">
+                  <tr id="row-supp-0001" onclick="selectSupplierRow('SUP-0001', this)" ondblclick="editSelectedSupplier()" class="hover:bg-slate-850/50 transition cursor-pointer" data-kode="SUP-0001" data-nama="PT Santos Jaya Abadi (Kapal Api)" data-kat="Kopi & Minuman Sachet" data-sales="Hendra Sales" data-telp="0811-3456-7890" data-tempo="14" data-rek="BCA 123-456-7890">
                     <td class="p-3 font-mono text-sky-400 font-bold">SUP-0001</td>
                     <td class="p-3 font-bold text-white">PT Santos Jaya Abadi (Kapal Api)</td>
                     <td class="p-3 text-slate-300">Kopi & Minuman Sachet</td>
@@ -825,12 +872,12 @@
                     <td class="p-3 font-bold text-slate-400">Rp 0 (Lunas)</td>
                     <td class="p-3 text-emerald-400 font-semibold">Aktif</td>
                     <td class="p-3 text-center">
-                      <button onclick="editSupplierRow('SUP-0001', 'PT Santos Jaya Abadi (Kapal Api)', 'Kopi & Minuman Sachet', 'Hendra Sales', '0811-3456-7890', '14', 'BCA 123-456-7890')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
+                      <button onclick="event.stopPropagation(); editSupplierRow('SUP-0001', 'PT Santos Jaya Abadi (Kapal Api)', 'Kopi & Minuman Sachet', 'Hendra Sales', '0811-3456-7890', '14', 'BCA 123-456-7890')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
                         ✏️ Edit
                       </button>
                     </td>
                   </tr>
-                  <tr id="row-supp-0002" class="bg-red-950/10 hover:bg-slate-850/50 transition">
+                  <tr id="row-supp-0002" onclick="selectSupplierRow('SUP-0002', this)" ondblclick="editSelectedSupplier()" class="bg-red-950/10 hover:bg-slate-850/50 transition cursor-pointer" data-kode="SUP-0002" data-nama="PT Indomarco Adi Prima" data-kat="Minyak Goreng & Sembako" data-sales="Rian Sales" data-telp="0812-9988-7766" data-tempo="14" data-rek="Mandiri 987-654-3210">
                     <td class="p-3 font-mono text-sky-400 font-bold">SUP-0002</td>
                     <td class="p-3 font-bold text-white">PT Indomarco Adi Prima</td>
                     <td class="p-3 text-slate-300">Minyak Goreng & Sembako</td>
@@ -839,7 +886,7 @@
                     <td class="p-3 font-black text-red-400">Rp 3.750.000</td>
                     <td class="p-3 text-amber-400 font-semibold">Ada Hutang Tempo</td>
                     <td class="p-3 text-center">
-                      <button onclick="editSupplierRow('SUP-0002', 'PT Indomarco Adi Prima', 'Minyak Goreng & Sembako', 'Rian Sales', '0812-9988-7766', '14', 'Mandiri 987-654-3210')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
+                      <button onclick="event.stopPropagation(); editSupplierRow('SUP-0002', 'PT Indomarco Adi Prima', 'Minyak Goreng & Sembako', 'Rian Sales', '0812-9988-7766', '14', 'Mandiri 987-654-3210')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
                         ✏️ Edit
                       </button>
                     </td>
@@ -4023,113 +4070,6 @@ Terima kasih atas kunjungan Anda!</textarea>
       </section>
 
     </div>
-    </div> <!-- /main-canvas -->
-
-    <!-- SISI KANAN: ASIDE PROFIL & STATUS SISTEM (LEBIH RAMPING / COMPACT) -->
-    <aside id="main-right-sidebar" class="w-[215px] flex-none bg-slate-900 border border-slate-800 rounded-3xl flex flex-col p-3 gap-3 overflow-y-auto shadow-xl select-none text-slate-100">
-      
-      <!-- TOP ICONS: LONCENG & SETTINGS -->
-      <div class="flex items-center justify-between text-slate-300 px-1">
-        <button type="button" class="relative text-sm cursor-pointer hover:text-white transition" title="Notifikasi Sistem">
-          <span class="text-base">🔔</span>
-          <span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-cyan-400 border border-slate-900"></span>
-        </button>
-        <button type="button" onclick="switchRibbonTab('admin-sys')" class="text-sm cursor-pointer hover:text-white transition text-slate-400" title="Pengaturan Toko & Akun">
-          <span class="text-base">⚙️</span>
-        </button>
-      </div>
-
-      <!-- KARTU PROFIL PENGGUNA (AVATAR IR COMPACT) -->
-      <div class="flex flex-col items-center text-center pt-0.5 pb-0.5">
-        <div id="rs-user-avatar" class="w-12 h-12 rounded-full bg-sky-600 text-white font-extrabold text-base flex items-center justify-center shadow-md shadow-sky-600/20 mb-1.5 select-none">
-          IR
-        </div>
-        <div id="rs-user-name" class="font-bold text-xs text-white leading-tight">Ibu Rina (Owner)</div>
-        <div id="rs-user-sub" class="text-[10px] text-slate-400 mt-0.5 font-medium">Admin · Toko Rina 2</div>
-      </div>
-
-      <!-- CARD 1: PERANGKAT TERHUBUNG (WI-FI DIRECT) -->
-      <div class="bg-slate-950 rounded-2xl p-2.5 px-3 border border-slate-800 flex items-center justify-between shadow-inner">
-        <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-200">
-          <span class="text-emerald-400 font-bold">📶</span>
-          <span id="rs-device-status">1 terhubung</span>
-        </div>
-        <div id="rs-device-badge" class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-black text-[10px] flex items-center justify-center shadow-xs" title="HP Salesman Terkoneksi">
-          D
-        </div>
-      </div>
-
-      <!-- CARD 2: KOMPOSISI AKUN -->
-      <div class="bg-slate-950 rounded-2xl p-2.5 px-3 border border-slate-800 space-y-2 shadow-inner">
-        <div class="flex items-center justify-between text-[11px]">
-          <span class="font-bold text-white">Komposisi akun</span>
-          <span id="rs-total-accounts" class="text-slate-400 font-medium text-[10px]">3 akun</span>
-        </div>
-
-        <!-- SEGMENTED PROGRESS BAR 4 WARNA -->
-        <div class="w-full h-1.5 rounded-full flex overflow-hidden bg-slate-900">
-          <div class="bg-amber-400 h-full" style="width: 35%" title="Admin"></div>
-          <div class="bg-purple-400 h-full" style="width: 35%" title="Kasir"></div>
-          <div class="bg-emerald-400 h-full" style="width: 10%" title="Pencatat"></div>
-          <div class="bg-rose-400 h-full" style="width: 20%" title="Menunggu"></div>
-        </div>
-
-        <!-- RINCIAN LIST WARNA -->
-        <div class="space-y-1 text-[10px] pt-0.5">
-          <div class="flex items-center justify-between text-slate-400">
-            <div class="flex items-center gap-1.5 font-medium">
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block"></span>
-              <span>Admin</span>
-            </div>
-            <span id="rs-count-admin" class="font-bold text-white">1</span>
-          </div>
-          <div class="flex items-center justify-between text-slate-400">
-            <div class="flex items-center gap-1.5 font-medium">
-              <span class="w-1.5 h-1.5 rounded-full bg-purple-400 inline-block"></span>
-              <span>Kasir</span>
-            </div>
-            <span id="rs-count-kasir" class="font-bold text-white">1</span>
-          </div>
-          <div class="flex items-center justify-between text-slate-400">
-            <div class="flex items-center gap-1.5 font-medium">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
-              <span>Pencatat</span>
-            </div>
-            <span id="rs-count-pencatat" class="font-bold text-white">0</span>
-          </div>
-          <div class="flex items-center justify-between text-slate-400">
-            <div class="flex items-center gap-1.5 font-medium">
-              <span class="w-1.5 h-1.5 rounded-full bg-rose-400 inline-block"></span>
-              <span>Menunggu</span>
-            </div>
-            <span id="rs-count-pending" class="font-bold text-white">1</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- CARD 3: MENUNGGU PERSETUJUAN (SALMON/ROSE CARD DENGAN TOMBOL TOLAK & SETUJUI) -->
-      <div id="rs-approval-section" class="space-y-1">
-        <div class="text-[10px] font-bold text-slate-300 px-1">Menunggu persetujuan</div>
-        
-        <div id="rs-approval-card" class="bg-rose-950/40 rounded-2xl p-2.5 flex items-center justify-between border border-rose-800/60 shadow-xs transition">
-          <div>
-            <div id="rs-approval-name" class="font-bold text-[11px] text-white">Doni Saputra</div>
-            <div id="rs-approval-sub" class="text-[9px] text-rose-300 font-medium">Pencatat · @doni</div>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <!-- Tombol Tolak (Silang) -->
-            <button type="button" onclick="tolakUserRegistrasiSide('doni')" class="w-6 h-6 rounded-full bg-slate-900 hover:bg-slate-800 text-rose-400 border border-rose-800/40 font-bold text-[11px] flex items-center justify-center shadow-xs cursor-pointer transition" title="Tolak">
-              ✕
-            </button>
-            <!-- Tombol Setujui (Centang) -->
-            <button type="button" onclick="setujuiUserRegistrasiSide('doni')" class="w-6 h-6 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] flex items-center justify-center shadow-xs cursor-pointer transition shadow" title="Setujui">
-              ✓
-            </button>
-          </div>
-        </div>
-      </div>
-
-    </aside>
   </main>
 
 
@@ -4998,16 +4938,6 @@ Terima kasih atas kunjungan Anda!</textarea>
       `
     };
 
-    const tabMetaInfo = {
-      master: { tag: '1. MASTER DATA', title: 'Atur barang, satuan, dan relasi toko' },
-      pembelian: { tag: '2. PEMBELIAN', title: 'Catat barang masuk dan hutang usaha' },
-      penjualan: { tag: '3. PENJUALAN', title: 'Layani pembeli lebih cepat' },
-      persediaan: { tag: '4. PERSEDIAAN', title: 'Jaga stok tetap sama dengan rak' },
-      dashboard: { tag: '5. DASHBOARD LABA', title: 'Pantau laba toko dari hari ke hari' },
-      laporan: { tag: '6. PUSAT LAPORAN', title: 'Laporan siap cetak untuk pembukuan' },
-      'admin-sys': { tag: '7. PENGATURAN & SISTEM', title: 'Kelola akun dan akses karyawan' }
-    };
-
     function switchRibbonTab(tabKey) {
       appState.activeRibbon = tabKey;
       const allTabs = ['master', 'pembelian', 'penjualan', 'persediaan', 'dashboard', 'laporan', 'admin-sys'];
@@ -5029,30 +4959,13 @@ Terima kasih atas kunjungan Anda!</textarea>
         }
 
         if (t === tabKey) {
-          btn.className = "w-12 h-12 flex-none rounded-2xl flex items-center justify-center text-xl bg-sky-600 text-white shadow-lg shadow-sky-600/30 font-bold transition relative cursor-pointer scale-105";
+          btn.className = "px-4 py-2.5 ribbon-tab-active flex items-center gap-1.5 whitespace-nowrap";
           if (content) content.classList.remove('hidden');
         } else {
-          btn.className = "w-12 h-12 flex-none rounded-2xl flex items-center justify-center text-xl text-slate-400 hover:text-white hover:bg-slate-800 transition relative cursor-pointer";
+          btn.className = "px-4 py-2.5 text-slate-400 hover:text-white flex items-center gap-1.5 whitespace-nowrap";
           if (content) content.classList.add('hidden');
         }
       });
-
-      // Update Headline Tab Canvas Kanan
-      const meta = tabMetaInfo[tabKey];
-      if (meta) {
-        const titleEl = document.getElementById('tab-headline-title');
-        if (titleEl) titleEl.innerText = meta.title;
-      }
-
-      // Update Tanggal & Jam WIB Hari Ini
-      const dateEl = document.getElementById('canvas-date-today');
-      if (dateEl) {
-        const now = new Date();
-        const dStr = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-        const tStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
-        dateEl.innerText = `${dStr}, ${tStr} WIB`;
-      }
-
       document.getElementById('subtoolbar-container').innerHTML = subtoolbarData[tabKey];
       if (tabKey === 'laporan') {
         bukaLaporanFormal(appState.currentReportType || 'jual-kasir');
@@ -5449,6 +5362,401 @@ Terima kasih atas kunjungan Anda!</textarea>
       if (countEl) countEl.innerText = `${visible} Distributor Ditemukan`;
     }
 
+// ========================================================
+    // MASTER DATA SELECTION & ACTION CONTROLLER (iPOS 5 STYLE)
+    // ========================================================
+    let selectedMasterItemCode = null;
+    let selectedPelangganKode = null;
+    let selectedSupplierKode = null;
+
+    // --- 1. MASTER ITEM CONTROLLER ---
+    function selectMasterItemRow(code, el) {
+      selectedMasterItemCode = code;
+      const tbody = document.getElementById('tbody-master-item');
+      if (tbody) {
+        tbody.querySelectorAll('tr').forEach(r => r.classList.remove('row-selected', 'bg-sky-950/40'));
+      }
+      if (el) {
+        el.classList.add('row-selected', 'bg-sky-950/40');
+      }
+    }
+
+    function editSelectedMasterItem() {
+      if (!selectedMasterItemCode) {
+        alert('⚠️ Silakan pilih item dari tabel terlebih dahulu untuk diedit!');
+        return;
+      }
+      editItemKeForm(selectedMasterItemCode);
+    }
+
+    function duplikatSelectedMasterItem() {
+      if (!selectedMasterItemCode) {
+        alert('⚠️ Silakan pilih item dari tabel terlebih dahulu untuk diduplikasi!');
+        return;
+      }
+      const row = document.getElementById(`row-item-${selectedMasterItemCode}`);
+      if (!row) {
+        alert('⚠️ Baris item tidak ditemukan!');
+        return;
+      }
+
+      const namaAsal = row.dataset.nama || row.cells[1]?.innerText || 'Item';
+      const jenisAsal = row.dataset.jenis || row.cells[2]?.innerText || 'Umum';
+      const satHtml = row.cells[3]?.innerHTML || '<span class="bg-sky-950 text-sky-300 border border-sky-800 px-2 py-0.5 rounded font-bold">PCS</span>';
+      const hpp = row.cells[4]?.innerText || 'Rp 0';
+      const harga = row.cells[5]?.innerText || 'Rp 0';
+      const stok = row.cells[6]?.innerText || '0';
+      const status = row.cells[7]?.innerText || 'Tersedia';
+
+      const newCode = "899" + Math.floor(100000000 + Math.random() * 900000000);
+      const newNama = namaAsal.includes('(Copy)') ? `${namaAsal} #` : `${namaAsal} (Copy)`;
+
+      const tbody = document.getElementById('tbody-master-item');
+      if (!tbody) return;
+
+      const newRow = document.createElement('tr');
+      newRow.id = `row-item-${newCode}`;
+      newRow.className = "hover:bg-slate-800/50 cursor-pointer transition";
+      newRow.dataset.code = newCode;
+      newRow.dataset.nama = newNama;
+      newRow.dataset.jenis = jenisAsal;
+      newRow.onclick = function() { selectMasterItemRow(newCode, this); };
+      newRow.ondblclick = function() { editItemKeForm(newCode); };
+
+      newRow.innerHTML = `
+        <td class="p-3 font-mono text-sky-400 font-bold">${newCode}</td>
+        <td class="p-3 font-bold text-white">${newNama}</td>
+        <td class="p-3 text-slate-400">${jenisAsal}</td>
+        <td class="p-3">${satHtml}</td>
+        <td class="p-3">${hpp}</td>
+        <td class="p-3 text-emerald-400 font-bold">${harga}</td>
+        <td class="p-3 font-black text-amber-400 text-sm">${stok}</td>
+        <td class="p-3 text-emerald-400 font-semibold">${status}</td>
+        <td class="p-3 text-center">
+          <button onclick="event.stopPropagation(); editItemKeForm('${newCode}')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 px-2.5 py-1 rounded font-bold text-xs">✏️ Edit Item</button>
+        </td>
+      `;
+
+      tbody.prepend(newRow);
+
+      const countEl = document.getElementById('total-master-item-count');
+      if (countEl) {
+        countEl.innerText = `${tbody.querySelectorAll('tr').length} Item Terdaftar`;
+      }
+
+      selectMasterItemRow(newCode, newRow);
+      alert(`✅ Berhasil! Item "${newNama}" berhasil diduplikasi dengan Barcode baru: ${newCode}`);
+    }
+
+    function hapusSelectedMasterItem() {
+      if (!selectedMasterItemCode) {
+        alert('⚠️ Silakan pilih item dari tabel terlebih dahulu untuk dihapus!');
+        return;
+      }
+      const row = document.getElementById(`row-item-${selectedMasterItemCode}`);
+      if (!row) return;
+
+      const nama = row.dataset.nama || row.cells[1]?.innerText || selectedMasterItemCode;
+      if (!confirm(`Apakah Anda yakin ingin menghapus item "${nama}" (${selectedMasterItemCode}) dari master data?`)) {
+        return;
+      }
+
+      row.remove();
+      selectedMasterItemCode = null;
+
+      const tbody = document.getElementById('tbody-master-item');
+      const countEl = document.getElementById('total-master-item-count');
+      if (countEl && tbody) {
+        countEl.innerText = `${tbody.querySelectorAll('tr').length} Item Terdaftar`;
+      }
+
+      alert(`🗑️ Item "${nama}" telah berhasil dihapus dari master data.`);
+    }
+
+    // --- 2. MASTER PELANGGAN CONTROLLER ---
+    function selectPelangganRow(kode, el) {
+      selectedPelangganKode = kode;
+      const tbody = document.getElementById('master-pelanggan-tbody');
+      if (tbody) {
+        tbody.querySelectorAll('tr').forEach(r => r.classList.remove('row-selected', 'bg-sky-950/40'));
+      }
+      if (el) {
+        el.classList.add('row-selected', 'bg-sky-950/40');
+      }
+    }
+
+    function tambahPelangganBaruAction() {
+      togglePelangganMode('form');
+      const titleEl = document.getElementById('pelanggan-form-title');
+      if (titleEl) titleEl.innerText = "Formulir Data Pelanggan Baru (iPOS 5 Standard)";
+      const kodeEl = document.getElementById('inp-cust-kode');
+      if (kodeEl) {
+        kodeEl.value = `CUST-${String(runningCustCounter).padStart(4, '0')}`;
+        delete kodeEl.dataset.isEditing;
+      }
+      document.getElementById('inp-cust-nama').value = "";
+      document.getElementById('inp-cust-alamat').value = "";
+      document.getElementById('inp-cust-telp').value = "";
+      document.getElementById('inp-cust-pic').value = "";
+      document.getElementById('inp-cust-plafon').value = 5000000;
+      document.getElementById('inp-cust-tempo').value = 14;
+    }
+
+    function editSelectedPelanggan() {
+      if (!selectedPelangganKode) {
+        alert('⚠️ Silakan pilih baris pelanggan di tabel terlebih dahulu untuk diedit!');
+        return;
+      }
+      const row = document.getElementById(`row-${selectedPelangganKode.toLowerCase()}`);
+      if (!row) return;
+
+      const kode = selectedPelangganKode;
+      const nama = row.dataset.nama || row.cells[1]?.innerText || '';
+      const tipe = row.dataset.tipe || 'grosir';
+      const alamat = row.dataset.alamat || row.cells[3]?.innerText || '';
+      const telp = row.dataset.telp || row.cells[4]?.innerText || '';
+      const pic = row.dataset.pic || nama;
+      const plafon = row.dataset.plafon || '5000000';
+      const tempo = row.dataset.tempo || '14';
+
+      editPelangganRow(kode, nama, tipe, alamat, telp, pic, plafon, tempo);
+    }
+
+    function duplikatSelectedPelanggan() {
+      if (!selectedPelangganKode) {
+        alert('⚠️ Silakan pilih baris pelanggan di tabel terlebih dahulu untuk diduplikasi!');
+        return;
+      }
+      const row = document.getElementById(`row-${selectedPelangganKode.toLowerCase()}`);
+      if (!row) return;
+
+      const namaAsal = row.dataset.nama || row.cells[1]?.innerText || 'Pelanggan';
+      const tipeBadge = row.cells[2]?.innerHTML || '<span class="bg-sky-950 text-sky-300 border border-sky-800 px-2 py-0.5 rounded text-[10px] font-bold">Langganan</span>';
+      const alamat = row.cells[3]?.innerText || '-';
+      const telp = row.cells[4]?.innerText || '-';
+      const plafon = row.cells[5]?.innerText || 'Rp 0';
+      const status = row.cells[7]?.innerText || 'Aktif';
+
+      runningCustCounter++;
+      const newKode = `CUST-${String(runningCustCounter).padStart(4, '0')}`;
+      const newNama = `${namaAsal} (Copy)`;
+
+      const tbody = document.getElementById('master-pelanggan-tbody');
+      if (!tbody) return;
+
+      const newRow = document.createElement('tr');
+      newRow.id = `row-${newKode.toLowerCase()}`;
+      newRow.className = "hover:bg-slate-850/50 transition cursor-pointer";
+      newRow.dataset.kode = newKode;
+      newRow.dataset.nama = newNama;
+      newRow.dataset.alamat = alamat;
+      newRow.dataset.telp = telp;
+      newRow.dataset.plafon = plafon;
+      newRow.onclick = function() { selectPelangganRow(newKode, this); };
+      newRow.ondblclick = function() { editSelectedPelanggan(); };
+
+      newRow.innerHTML = `
+        <td class="p-3 font-mono text-sky-400 font-bold">${newKode}</td>
+        <td class="p-3 font-bold text-white">${newNama}</td>
+        <td class="p-3">${tipeBadge}</td>
+        <td class="p-3 text-slate-400">${alamat}</td>
+        <td class="p-3 font-mono">${telp}</td>
+        <td class="p-3 font-bold text-slate-300">${plafon}</td>
+        <td class="p-3 font-bold text-emerald-400">Rp 0 (Lunas)</td>
+        <td class="p-3 text-emerald-400 font-semibold">${status}</td>
+        <td class="p-3 text-center">
+          <button onclick="event.stopPropagation(); editPelangganRow('${newKode}', '${newNama}', 'grosir', '${alamat}', '${telp}', '${newNama}', '5000000', '14')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
+            ✏️ Edit
+          </button>
+        </td>
+      `;
+
+      tbody.prepend(newRow);
+
+      const countEl = document.getElementById('count-master-pelanggan');
+      if (countEl) {
+        countEl.innerText = `${tbody.querySelectorAll('tr').length} Pelanggan Terdaftar`;
+      }
+
+      selectPelangganRow(newKode, newRow);
+      alert(`✅ Data Pelanggan "${newNama}" (${newKode}) berhasil diduplikasi!`);
+    }
+
+    function hapusSelectedPelanggan() {
+      if (!selectedPelangganKode) {
+        alert('⚠️ Silakan pilih baris pelanggan di tabel terlebih dahulu untuk dihapus!');
+        return;
+      }
+      const row = document.getElementById(`row-${selectedPelangganKode.toLowerCase()}`);
+      if (!row) return;
+
+      const nama = row.dataset.nama || row.cells[1]?.innerText || selectedPelangganKode;
+      if (!confirm(`Apakah Anda yakin ingin menghapus data pelanggan "${nama}" (${selectedPelangganKode})?`)) {
+        return;
+      }
+
+      row.remove();
+      selectedPelangganKode = null;
+
+      const tbody = document.getElementById('master-pelanggan-tbody');
+      const countEl = document.getElementById('count-master-pelanggan');
+      if (countEl && tbody) {
+        countEl.innerText = `${tbody.querySelectorAll('tr').length} Pelanggan Terdaftar`;
+      }
+
+      alert(`🗑️ Data Pelanggan "${nama}" telah berhasil dihapus.`);
+    }
+
+    // --- 3. MASTER SUPPLIER CONTROLLER ---
+    function selectSupplierRow(kode, el) {
+      selectedSupplierKode = kode;
+      const tbody = document.getElementById('master-supplier-tbody');
+      if (tbody) {
+        tbody.querySelectorAll('tr').forEach(r => r.classList.remove('row-selected', 'bg-sky-950/40'));
+      }
+      if (el) {
+        el.classList.add('row-selected', 'bg-sky-950/40');
+      }
+    }
+
+    function tambahSupplierBaruAction() {
+      toggleSupplierMode('form');
+      const titleEl = document.getElementById('supplier-form-title');
+      if (titleEl) titleEl.innerText = "Formulir Data Supplier / Distributor Baru (iPOS 5 Standard)";
+      const kodeEl = document.getElementById('inp-supp-kode');
+      if (kodeEl) {
+        kodeEl.value = `SUP-${String(runningSuppCounter).padStart(4, '0')}`;
+        delete kodeEl.dataset.isEditing;
+      }
+      document.getElementById('inp-supp-nama').value = "";
+      document.getElementById('inp-supp-kategori').value = "";
+      document.getElementById('inp-supp-sales').value = "";
+      document.getElementById('inp-supp-telp').value = "";
+      document.getElementById('inp-supp-rek').value = "";
+      document.getElementById('inp-supp-tempo').value = 14;
+    }
+
+    function editSelectedSupplier() {
+      if (!selectedSupplierKode) {
+        alert('⚠️ Silakan pilih baris supplier di tabel terlebih dahulu untuk diedit!');
+        return;
+      }
+      const row = document.getElementById(`row-${selectedSupplierKode.toLowerCase()}`);
+      if (!row) return;
+
+      const kode = selectedSupplierKode;
+      const nama = row.dataset.nama || row.cells[1]?.innerText || '';
+      const kat = row.dataset.kat || row.cells[2]?.innerText || '';
+      const sales = row.dataset.sales || '';
+      const telp = row.dataset.telp || row.cells[3]?.innerText || '';
+      const tempo = row.dataset.tempo || '14';
+      const rek = row.dataset.rek || 'BCA 123-456-7890';
+
+      editSupplierRow(kode, nama, kat, sales, telp, tempo, rek);
+    }
+
+    function duplikatSelectedSupplier() {
+      if (!selectedSupplierKode) {
+        alert('⚠️ Silakan pilih baris supplier di tabel terlebih dahulu untuk diduplikasi!');
+        return;
+      }
+      const row = document.getElementById(`row-${selectedSupplierKode.toLowerCase()}`);
+      if (!row) return;
+
+      const namaAsal = row.dataset.nama || row.cells[1]?.innerText || 'Supplier';
+      const kat = row.cells[2]?.innerText || 'Umum';
+      const salesTelp = row.cells[3]?.innerText || '-';
+      const tempo = row.cells[4]?.innerText || 'Tunai';
+      const saldo = row.cells[5]?.innerText || 'Rp 0 (Lunas)';
+      const status = row.cells[6]?.innerText || 'Aktif';
+
+      runningSuppCounter++;
+      const newKode = `SUP-${String(runningSuppCounter).padStart(4, '0')}`;
+      const newNama = `${namaAsal} (Copy)`;
+
+      const tbody = document.getElementById('master-supplier-tbody');
+      if (!tbody) return;
+
+      const newRow = document.createElement('tr');
+      newRow.id = `row-${newKode.toLowerCase()}`;
+      newRow.className = "hover:bg-slate-850/50 transition cursor-pointer";
+      newRow.dataset.kode = newKode;
+      newRow.dataset.nama = newNama;
+      newRow.dataset.kat = kat;
+      newRow.dataset.telp = salesTelp;
+      newRow.onclick = function() { selectSupplierRow(newKode, this); };
+      newRow.ondblclick = function() { editSelectedSupplier(); };
+
+      newRow.innerHTML = `
+        <td class="p-3 font-mono text-sky-400 font-bold">${newKode}</td>
+        <td class="p-3 font-bold text-white">${newNama}</td>
+        <td class="p-3 text-slate-300">${kat}</td>
+        <td class="p-3 font-mono text-emerald-400">${salesTelp}</td>
+        <td class="p-3 font-bold text-slate-300">${tempo}</td>
+        <td class="p-3 font-bold text-slate-400">${saldo}</td>
+        <td class="p-3 text-emerald-400 font-semibold">${status}</td>
+        <td class="p-3 text-center">
+          <button onclick="event.stopPropagation(); editSupplierRow('${newKode}', '${newNama}', '${kat}', '${newNama}', '${salesTelp}', '14', 'BCA 123-456-7890')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
+            ✏️ Edit
+          </button>
+        </td>
+      `;
+
+      tbody.prepend(newRow);
+
+      const countEl = document.getElementById('count-master-supplier');
+      if (countEl) {
+        countEl.innerText = `${tbody.querySelectorAll('tr').length} Distributor Terdaftar`;
+      }
+
+      selectSupplierRow(newKode, newRow);
+      alert(`✅ Data Supplier "${newNama}" (${newKode}) berhasil diduplikasi!`);
+    }
+
+    function hapusSelectedSupplier() {
+      if (!selectedSupplierKode) {
+        alert('⚠️ Silakan pilih baris supplier di tabel terlebih dahulu untuk dihapus!');
+        return;
+      }
+      const row = document.getElementById(`row-${selectedSupplierKode.toLowerCase()}`);
+      if (!row) return;
+
+      const nama = row.dataset.nama || row.cells[1]?.innerText || selectedSupplierKode;
+      if (!confirm(`Apakah Anda yakin ingin menghapus data supplier "${nama}" (${selectedSupplierKode})?`)) {
+        return;
+      }
+
+      row.remove();
+      selectedSupplierKode = null;
+
+      const tbody = document.getElementById('master-supplier-tbody');
+      const countEl = document.getElementById('count-master-supplier');
+      if (countEl && tbody) {
+        countEl.innerText = `${tbody.querySelectorAll('tr').length} Distributor Terdaftar`;
+      }
+
+      alert(`🗑️ Data Supplier "${nama}" telah berhasil dihapus.`);
+    }
+
+    // Expose all to window
+    window.selectMasterItemRow = selectMasterItemRow;
+    window.editSelectedMasterItem = editSelectedMasterItem;
+    window.duplikatSelectedMasterItem = duplikatSelectedMasterItem;
+    window.hapusSelectedMasterItem = hapusSelectedMasterItem;
+
+    window.selectPelangganRow = selectPelangganRow;
+    window.tambahPelangganBaruAction = tambahPelangganBaruAction;
+    window.editSelectedPelanggan = editSelectedPelanggan;
+    window.duplikatSelectedPelanggan = duplikatSelectedPelanggan;
+    window.hapusSelectedPelanggan = hapusSelectedPelanggan;
+
+    window.selectSupplierRow = selectSupplierRow;
+    window.tambahSupplierBaruAction = tambahSupplierBaruAction;
+    window.editSelectedSupplier = editSelectedSupplier;
+    window.duplikatSelectedSupplier = duplikatSelectedSupplier;
+    window.hapusSelectedSupplier = hapusSelectedSupplier;
+
+
     // Explicitly expose functions to window scope
     window.togglePelangganMode = togglePelangganMode;
     window.editPelangganRow = editPelangganRow;
@@ -5486,29 +5794,36 @@ Terima kasih atas kunjungan Anda!</textarea>
 
     function editItemKeForm(code) {
       document.getElementById('form-item-header-title').innerHTML = "<span>✏️</span> Edit Master Data Item (iPOS 5) - " + code;
+      
+      const row = document.getElementById(`row-item-${code}`);
+      const rowNama = row?.dataset.nama || row?.cells[1]?.innerText || '';
+      const rowKat = row?.dataset.jenis || row?.cells[2]?.innerText || '';
+      const rowHppStr = (row?.cells[4]?.innerText || '').replace(/[^0-9]/g, '');
+      const rowHargaStr = (row?.cells[5]?.innerText || '').replace(/[^0-9]/g, '');
+
       if (code === '899275310001') {
         document.getElementById('inp-f-kode').value = "899275310001";
         document.getElementById('inp-f-barcode').value = "899275310001";
-        document.getElementById('inp-f-nama').value = "Kopi Kapal Api Special Mix (Renceng)";
-        document.getElementById('inp-f-kategori').value = "Minuman / Kopi Sachet";
+        document.getElementById('inp-f-nama').value = rowNama || "Kopi Kapal Api Special Mix (Renceng)";
+        document.getElementById('inp-f-kategori').value = rowKat || "Minuman / Kopi Sachet";
         document.getElementById('inp-f-merek').value = "Kapal Api";
         document.getElementById('inp-f-rak').value = "Rak Depan A-02";
         document.getElementById('inp-f-sat1-nama').value = "RENCENG";
         document.getElementById('inp-f-sat1-barcode').value = "899275310001";
-        document.getElementById('inp-f-sat1-hpp').value = "10000";
+        document.getElementById('inp-f-sat1-hpp').value = rowHppStr || "10000";
         document.getElementById('inp-f-sat2-nama').value = "DUS";
         document.getElementById('inp-f-sat2-rasio').value = "12";
         document.getElementById('inp-f-sat2-barcode').value = "899275312345";
         document.getElementById('inp-f-sat2-hpp').value = "120000";
-        document.getElementById('inp-f-harga-1').value = "13000";
+        document.getElementById('inp-f-harga-1').value = rowHargaStr || "13000";
         document.getElementById('inp-f-harga-2').value = "126000";
-        document.getElementById('inp-f-stok-awal-ecer').value = appState.stokRencengTujuan;
-        document.getElementById('inp-f-stok-awal-dus').value = appState.stokDusAsal;
+        document.getElementById('inp-f-stok-awal-ecer').value = appState.stokRencengTujuan || 7;
+        document.getElementById('inp-f-stok-awal-dus').value = appState.stokDusAsal || 18;
       } else if (code === '899275312345') {
         document.getElementById('inp-f-kode').value = "899275312345";
         document.getElementById('inp-f-barcode').value = "899275312345";
-        document.getElementById('inp-f-nama').value = "Kopi Kapal Api Special Mix (DUS / Karton)";
-        document.getElementById('inp-f-kategori').value = "Minuman / Kopi Sachet";
+        document.getElementById('inp-f-nama').value = rowNama || "Kopi Kapal Api Special Mix (DUS / Karton)";
+        document.getElementById('inp-f-kategori').value = rowKat || "Minuman / Kopi Sachet";
         document.getElementById('inp-f-merek').value = "Kapal Api";
         document.getElementById('inp-f-rak').value = "Gudang B-01";
         document.getElementById('inp-f-sat1-nama').value = "RENCENG";
@@ -5517,13 +5832,67 @@ Terima kasih atas kunjungan Anda!</textarea>
         document.getElementById('inp-f-sat2-nama').value = "DUS";
         document.getElementById('inp-f-sat2-rasio').value = "12";
         document.getElementById('inp-f-sat2-barcode').value = "899275312345";
-        document.getElementById('inp-f-sat2-hpp').value = "120000";
+        document.getElementById('inp-f-sat2-hpp').value = rowHppStr || "120000";
         document.getElementById('inp-f-harga-1').value = "13000";
-        document.getElementById('inp-f-harga-2').value = "126000";
-        document.getElementById('inp-f-stok-awal-ecer').value = appState.stokRencengTujuan;
-        document.getElementById('inp-f-stok-awal-dus').value = appState.stokDusAsal;
+        document.getElementById('inp-f-harga-2').value = rowHargaStr || "126000";
+        document.getElementById('inp-f-stok-awal-ecer').value = appState.stokRencengTujuan || 7;
+        document.getElementById('inp-f-stok-awal-dus').value = appState.stokDusAsal || 18;
+      } else if (code === '899990912001') {
+        document.getElementById('inp-f-kode').value = "899990912001";
+        document.getElementById('inp-f-barcode').value = "899990912001";
+        document.getElementById('inp-f-nama').value = rowNama || "Minyak Goreng Sania 2 Liter (Pouch)";
+        document.getElementById('inp-f-kategori').value = rowKat || "Sembako / Minyak";
+        document.getElementById('inp-f-merek').value = "Sania";
+        document.getElementById('inp-f-rak').value = "Rak Depan B-01";
+        document.getElementById('inp-f-sat1-nama').value = "POUCH";
+        document.getElementById('inp-f-sat1-barcode').value = "899990912001";
+        document.getElementById('inp-f-sat1-hpp').value = rowHppStr || "31000";
+        document.getElementById('inp-f-sat2-nama').value = "KARTON";
+        document.getElementById('inp-f-sat2-rasio').value = "6";
+        document.getElementById('inp-f-sat2-barcode').value = "899990912002";
+        document.getElementById('inp-f-sat2-hpp').value = "186000";
+        document.getElementById('inp-f-harga-1').value = rowHargaStr || "34500";
+        document.getElementById('inp-f-harga-2').value = "195000";
+        document.getElementById('inp-f-stok-awal-ecer').value = "2";
+        document.getElementById('inp-f-stok-awal-dus').value = "25";
+      } else if (code === '899990912002') {
+        document.getElementById('inp-f-kode').value = "899990912002";
+        document.getElementById('inp-f-barcode').value = "899990912002";
+        document.getElementById('inp-f-nama').value = rowNama || "Minyak Goreng Sania 2 Liter (KARTON)";
+        document.getElementById('inp-f-kategori').value = rowKat || "Sembako / Minyak";
+        document.getElementById('inp-f-merek').value = "Sania";
+        document.getElementById('inp-f-rak').value = "Gudang B-02";
+        document.getElementById('inp-f-sat1-nama').value = "POUCH";
+        document.getElementById('inp-f-sat1-barcode').value = "899990912001";
+        document.getElementById('inp-f-sat1-hpp').value = "31000";
+        document.getElementById('inp-f-sat2-nama').value = "KARTON";
+        document.getElementById('inp-f-sat2-rasio').value = "6";
+        document.getElementById('inp-f-sat2-barcode').value = "899990912002";
+        document.getElementById('inp-f-sat2-hpp').value = rowHppStr || "186000";
+        document.getElementById('inp-f-harga-1').value = "34500";
+        document.getElementById('inp-f-harga-2').value = rowHargaStr || "195000";
+        document.getElementById('inp-f-stok-awal-ecer').value = "2";
+        document.getElementById('inp-f-stok-awal-dus').value = "25";
+      } else {
+        document.getElementById('inp-f-kode').value = code;
+        document.getElementById('inp-f-barcode').value = code;
+        document.getElementById('inp-f-nama').value = rowNama || "Item Produk";
+        document.getElementById('inp-f-kategori').value = rowKat || "Umum";
+        document.getElementById('inp-f-merek').value = "Toko Rina";
+        document.getElementById('inp-f-rak').value = "Rak Toko";
+        document.getElementById('inp-f-sat1-nama').value = "PCS";
+        document.getElementById('inp-f-sat1-barcode').value = code;
+        document.getElementById('inp-f-sat1-hpp').value = rowHppStr || "10000";
+        document.getElementById('inp-f-sat2-nama').value = "DUS";
+        document.getElementById('inp-f-sat2-rasio').value = "12";
+        document.getElementById('inp-f-sat2-barcode').value = code + "-D";
+        document.getElementById('inp-f-sat2-hpp').value = (parseInt(rowHppStr || '10000') * 12).toString();
+        document.getElementById('inp-f-harga-1').value = rowHargaStr || "12000";
+        document.getElementById('inp-f-harga-2').value = (parseInt(rowHargaStr || '12000') * 12).toString();
+        document.getElementById('inp-f-stok-awal-ecer').value = "10";
+        document.getElementById('inp-f-stok-awal-dus').value = "5";
       }
-      switchFormItemTab('satuan');
+      switchFormItemTab('umum');
       switchMasterSubView('form');
     }
 
@@ -5547,8 +5916,57 @@ Terima kasih atas kunjungan Anda!</textarea>
     }
 
     function simpanItemManualAction(isBaru) {
+      const kode = document.getElementById('inp-f-kode').value || ('899' + Math.floor(100000000 + Math.random() * 900000000));
       const nama = document.getElementById('inp-f-nama').value || 'Item Baru';
-      alert(`✅ Berhasil! Item "${nama}" telah disimpan ke SQLite lokal tablet!`);
+      const kat = document.getElementById('inp-f-kategori').value || 'Umum';
+      const sat = document.getElementById('inp-f-sat1-nama').value || 'PCS';
+      const hpp = parseInt(document.getElementById('inp-f-sat1-hpp').value) || 0;
+      const harga = parseInt(document.getElementById('inp-f-harga-1').value) || 0;
+      const stokEcer = document.getElementById('inp-f-stok-awal-ecer').value || '10';
+
+      const existingRow = document.getElementById(`row-item-${kode}`);
+      if (existingRow) {
+        existingRow.dataset.nama = nama;
+        existingRow.dataset.jenis = kat;
+        existingRow.cells[1].innerText = nama;
+        existingRow.cells[2].innerText = kat;
+        existingRow.cells[4].innerText = `Rp ${hpp.toLocaleString('id-ID')}`;
+        existingRow.cells[5].innerText = `Rp ${harga.toLocaleString('id-ID')} (Eceran)`;
+        alert(`✅ Berhasil! Perubahan pada item "${nama}" (${kode}) telah disimpan!`);
+      } else {
+        const tbody = document.getElementById('tbody-master-item');
+        if (tbody) {
+          const tr = document.createElement('tr');
+          tr.id = `row-item-${kode}`;
+          tr.className = "hover:bg-slate-800/50 cursor-pointer transition";
+          tr.dataset.code = kode;
+          tr.dataset.nama = nama;
+          tr.dataset.jenis = kat;
+          tr.onclick = function() { selectMasterItemRow(kode, this); };
+          tr.ondblclick = function() { editItemKeForm(kode); };
+          tr.innerHTML = `
+            <td class="p-3 font-mono text-sky-400 font-bold">${kode}</td>
+            <td class="p-3 font-bold text-white">${nama}</td>
+            <td class="p-3 text-slate-400">${kat}</td>
+            <td class="p-3"><span class="bg-sky-950 text-sky-300 border border-sky-800 px-2 py-0.5 rounded font-bold">${sat}</span></td>
+            <td class="p-3">Rp ${hpp.toLocaleString('id-ID')}</td>
+            <td class="p-3 text-emerald-400 font-bold">Rp ${harga.toLocaleString('id-ID')} (Eceran)</td>
+            <td class="p-3 font-black text-emerald-400 text-sm">${stokEcer} ${sat}</td>
+            <td class="p-3 text-emerald-400 font-semibold">Tersedia</td>
+            <td class="p-3 text-center">
+              <button onclick="event.stopPropagation(); editItemKeForm('${kode}')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 px-2.5 py-1 rounded font-bold text-xs">✏️ Edit Item</button>
+            </td>
+          `;
+          tbody.prepend(tr);
+          const countEl = document.getElementById('total-master-item-count');
+          if (countEl) {
+            countEl.innerText = `${tbody.querySelectorAll('tr').length} Item Terdaftar`;
+          }
+          selectMasterItemRow(kode, tr);
+        }
+        alert(`✅ Berhasil! Item baru "${nama}" (${kode}) telah disimpan ke SQLite lokal tablet!`);
+      }
+
       if (isBaru) {
         bukaFormInputItemBaru();
       } else {
@@ -7508,10 +7926,6 @@ Terima kasih atas kunjungan Anda!</textarea>
       const userName = document.getElementById('header-user-name');
       const userRole = document.getElementById('header-user-role');
       const shiftBtn = document.getElementById('header-btn-shift');
-      const rsAvatar = document.getElementById('rs-user-avatar');
-      const rsName = document.getElementById('rs-user-name');
-      const rsSub = document.getElementById('rs-user-sub');
-      const railAvatar = document.getElementById('rail-bottom-avatar');
 
       if (role === 'admin') {
         appState.role = 'admin';
@@ -7532,10 +7946,6 @@ Terima kasih atas kunjungan Anda!</textarea>
         if (userRole) userRole.innerText = 'ADMINISTRATOR';
         if (userAvatar) userAvatar.innerText = '👑';
         if (shiftBtn) shiftBtn.classList.add('hidden');
-        if (rsAvatar) rsAvatar.innerText = 'IR';
-        if (rsName) rsName.innerText = 'Ibu Rina (Owner)';
-        if (rsSub) rsSub.innerText = 'Admin · Toko Rina 2';
-        if (railAvatar) railAvatar.innerText = 'IR';
       } else if (role === 'kasir') {
         // Kasir: Bentuk dan tata letak SAMA SEPERTI ADMIN, tetapi Tab 7 (Pengaturan & Sistem) DEFAULT DISEMBUNYIKAN
         appState.role = 'kasir';
@@ -7561,10 +7971,6 @@ Terima kasih atas kunjungan Anda!</textarea>
         if (userRole) userRole.innerText = 'KASIR POS';
         if (userAvatar) userAvatar.innerText = '💳';
         if (shiftBtn) shiftBtn.classList.remove('hidden');
-        if (rsAvatar) rsAvatar.innerText = 'BS';
-        if (rsName) rsName.innerText = 'Budi Santoso';
-        if (rsSub) rsSub.innerText = 'Kasir POS · Toko Rina 2';
-        if (railAvatar) railAvatar.innerText = 'BS';
       } else if (role === 'pencatat') {
         // Pencatat: Tampilan khusus HP Android Salesman dengan 2 fitur (Master Item Tanpa Modal & Input Penjualan Kasir)
         if (adminMain) adminMain.classList.add('hidden');
@@ -7585,41 +7991,6 @@ Terima kasih atas kunjungan Anda!</textarea>
         if (loginMain) loginMain.classList.remove('hidden');
       }
     }
-
-    // Aksi persetujuan & tolak akun dari panel samping kanan
-    function setujuiUserRegistrasiSide(username) {
-      if (typeof window.setujuiUserRegistrasi === 'function') {
-        window.setujuiUserRegistrasi(username);
-      }
-      const card = document.getElementById('rs-approval-card');
-      if (card) {
-        card.className = "bg-emerald-950/60 rounded-2xl p-2.5 text-center border border-emerald-800/60 text-[11px] font-bold text-emerald-300 shadow-inner";
-        card.innerHTML = "✅ Akun Doni Disetujui (Aktif)";
-      }
-      const pCount = document.getElementById('rs-count-pencatat');
-      const pendCount = document.getElementById('rs-count-pending');
-      if (pCount) pCount.innerText = "1";
-      if (pendCount) pendCount.innerText = "0";
-      const dotPengaturan = document.getElementById('rail-dot-pengaturan');
-      if (dotPengaturan) dotPengaturan.classList.add('hidden');
-    }
-    window.setujuiUserRegistrasiSide = setujuiUserRegistrasiSide;
-
-    function tolakUserRegistrasiSide(username) {
-      if (typeof window.tolakUserRegistrasi === 'function') {
-        window.tolakUserRegistrasi(username);
-      }
-      const card = document.getElementById('rs-approval-card');
-      if (card) {
-        card.className = "bg-slate-950 rounded-2xl p-2.5 text-center border border-slate-800 text-[11px] text-slate-400";
-        card.innerHTML = "Akun ditolak.";
-      }
-      const pendCount = document.getElementById('rs-count-pending');
-      if (pendCount) pendCount.innerText = "0";
-      const dotPengaturan = document.getElementById('rail-dot-pengaturan');
-      if (dotPengaturan) dotPengaturan.classList.add('hidden');
-    }
-    window.tolakUserRegistrasiSide = tolakUserRegistrasiSide;
 
     // ========================================================
     // LOGIKA TAB 7: PENGATURAN & SISTEM iPOS 5 STANDARD
