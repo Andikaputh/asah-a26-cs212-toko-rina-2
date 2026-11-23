@@ -38,9 +38,26 @@ function initSchema() {
 }
 
 /**
- * Buat data awal (Users, Items, Customers, Suppliers) jika tabel masih kosong
+ * Buat data awal (Users, Items, Customers, Suppliers) HANYA saat instalasi pertama kali.
+ * Jika pengguna sengaja mengosongkan/menghapus database, sistem TIDAK AKAN mengisinya kembali secara paksa.
  */
 function seedInitialData() {
+  db.run(`CREATE TABLE IF NOT EXISTS app_metadata (key TEXT PRIMARY KEY, value TEXT)`, (err) => {
+    if (err) return;
+
+    db.get(`SELECT value FROM app_metadata WHERE key = 'seeded'`, (err, row) => {
+      if (!err && row && row.value === '1') {
+        // Sudah pernah di-inisialisasi. Jangan isi ulang jika database kosong.
+        return;
+      }
+
+      // Inisialisasi awal pertama kali
+      runOneTimeSeed();
+    });
+  });
+}
+
+function runOneTimeSeed() {
   // 1. Seed Users
   db.get('SELECT COUNT(*) as count FROM users', (err, row) => {
     if (!err && row && row.count === 0) {
@@ -100,6 +117,9 @@ function seedInitialData() {
       console.log('🌱 Seed: Data awal supplier distributor berhasil disimpan ke SQLite.');
     }
   });
+
+  // Tandai sudah di-seed
+  db.run(`INSERT OR REPLACE INTO app_metadata (key, value) VALUES ('seeded', '1')`);
 }
 
 module.exports = db;

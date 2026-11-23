@@ -177,7 +177,7 @@
               <input type="text" id="cari-master-item" oninput="filterMasterItemTable()" placeholder="Ketik barcode (899...) atau nama produk..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white">
             </div>
             <div class="flex items-center gap-2 text-slate-400">
-              <span>Total: <strong class="text-sky-400" id="total-master-item-count">4 Item</strong> Terdaftar</span>
+              <span>Total: <strong class="text-sky-400" id="total-master-item-count">0 Item</strong> Terdaftar</span>
             </div>
           </div>
 
@@ -198,60 +198,13 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-800 text-slate-300" id="tbody-master-item">
-                <!-- Baris 1: Renceng -->
-                <tr id="row-item-899275310001" onclick="selectMasterItemRow('899275310001', this)" ondblclick="editItemKeForm('899275310001')" class="hover:bg-slate-800/50 cursor-pointer transition" data-code="899275310001" data-nama="Kopi Kapal Api Special Mix (Renceng)" data-jenis="Minuman / Kopi">
-                  <td class="p-3 font-mono text-sky-400 font-bold">899275310001</td>
-                  <td class="p-3 font-bold text-white">Kopi Kapal Api Special Mix (Renceng)</td>
-                  <td class="p-3 text-slate-400">Minuman / Kopi</td>
-                  <td class="p-3"><span class="bg-sky-950 text-sky-300 border border-sky-800 px-2 py-0.5 rounded font-bold">RENCENG</span></td>
-                  <td class="p-3">Rp 10.000</td>
-                  <td class="p-3 text-emerald-400 font-bold">Rp 13.000 (Eceran)</td>
-                  <td class="p-3 font-black text-amber-400 text-sm" id="stok-item-renceng-txt">7 Renceng</td>
-                  <td class="p-3 text-emerald-400 font-semibold">Tersedia</td>
-                  <td class="p-3 text-center">
-                    <button onclick="event.stopPropagation(); editItemKeForm('899275310001')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 px-2.5 py-1 rounded font-bold text-xs">✏️ Edit Item</button>
-                  </td>
-                </tr>
-                <!-- Baris 2: Dus -->
-                <tr id="row-item-899275312345" onclick="selectMasterItemRow('899275312345', this)" ondblclick="editItemKeForm('899275312345')" class="hover:bg-slate-800/50 bg-slate-900/40 cursor-pointer transition" data-code="899275312345" data-nama="Kopi Kapal Api Special Mix (DUS / Karton)" data-jenis="Minuman / Kopi">
-                  <td class="p-3 font-mono text-sky-400 font-bold">899275312345</td>
-                  <td class="p-3 font-bold text-white">Kopi Kapal Api Special Mix (DUS / Karton)</td>
-                  <td class="p-3 text-slate-400">Minuman / Kopi</td>
-                  <td class="p-3"><span class="bg-amber-950 text-amber-300 border border-amber-800 px-2 py-0.5 rounded font-bold">DUS (Isi 12)</span></td>
-                  <td class="p-3">Rp 120.000</td>
-                  <td class="p-3 text-emerald-400 font-bold">Rp 126.000 (Grosir Min 5)</td>
-                  <td class="p-3 font-black text-emerald-400 text-sm" id="stok-item-dus-txt">18 Dus</td>
-                  <td class="p-3 text-emerald-400 font-semibold">Tersedia</td>
-                  <td class="p-3 text-center">
-                    <button onclick="event.stopPropagation(); editItemKeForm('899275312345')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 px-2.5 py-1 rounded font-bold text-xs">✏️ Edit Item</button>
-                  </td>
-                </tr>
-                <!-- Baris 3: Minyak Pouch -->
-                <tr id="row-item-899990912001" onclick="selectMasterItemRow('899990912001', this)" ondblclick="editItemKeForm('899990912001')" class="hover:bg-slate-800/50 cursor-pointer transition" data-code="899990912001" data-nama="Minyak Goreng Sania 2 Liter (Pouch)" data-jenis="Sembako / Minyak">
-                  <td class="p-3 font-mono text-sky-400 font-bold">899990912001</td>
-                  <td class="p-3 font-bold text-white">Minyak Goreng Sania 2 Liter (Pouch)</td>
-                  <td class="p-3 text-slate-400">Sembako / Minyak</td>
-                  <td class="p-3"><span class="bg-sky-950 text-sky-300 border border-sky-800 px-2 py-0.5 rounded font-bold">POUCH</span></td>
-                  <td class="p-3">Rp 31.000</td>
-                  <td class="p-3 text-emerald-400 font-bold">Rp 34.500 (Eceran)</td>
-                  <td class="p-3 font-black text-amber-400 text-sm">2 Pouch</td>
-                  <td class="p-3 text-emerald-400 font-semibold">Tersedia</td>
-                  <td class="p-3 text-center">
-                    <button onclick="event.stopPropagation(); editItemKeForm('899990912001')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 px-2.5 py-1 rounded font-bold text-xs">✏️ Edit Item</button>
-                  </td>
-                </tr>
-                <!-- Baris 4: Minyak Karton -->
-                <tr id="row-item-899990912002" onclick="selectMasterItemRow('899990912002', this)" ondblclick="editItemKeForm('899990912002')" class="hover:bg-slate-800/50 bg-slate-900/40 cursor-pointer transition" data-code="899990912002" data-nama="Minyak Goreng Sania 2 Liter (KARTON)" data-jenis="Sembako / Minyak">
-                  <td class="p-3 font-mono text-sky-400 font-bold">899990912002</td>
-                  <td class="p-3 font-bold text-white">Minyak Goreng Sania 2 Liter (KARTON)</td>
-                  <td class="p-3 text-slate-400">Sembako / Minyak</td>
-                  <td class="p-3"><span class="bg-amber-950 text-amber-300 border border-amber-800 px-2 py-0.5 rounded font-bold">KARTON (Isi 6)</span></td>
-                  <td class="p-3">Rp 186.000</td>
-                  <td class="p-3 text-emerald-400 font-bold">Rp 195.000 (Grosir Min 4)</td>
-                  <td class="p-3 font-black text-emerald-400 text-sm">25 Karton</td>
-                  <td class="p-3 text-emerald-400 font-semibold">Tersedia</td>
-                  <td class="p-3 text-center">
-                    <button onclick="event.stopPropagation(); editItemKeForm('899990912002')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 px-2.5 py-1 rounded font-bold text-xs">✏️ Edit Item</button>
+                <tr id="row-empty-master-item">
+                  <td colspan="9" class="p-12 text-center text-slate-400">
+                    <div class="flex flex-col items-center justify-center gap-2">
+                      <span class="text-3xl text-slate-600">📦</span>
+                      <span class="text-base text-slate-300 font-bold">Belum Ada Item Produk (Database Kosong)</span>
+                      <span class="text-xs text-slate-500">Database saat ini kosong. Klik "+ Item Baru (F2)" untuk menambah barang atau "Pulihkan (Restore)" dari file cadangan .sqlite.</span>
+                    </div>
                   </td>
                 </tr>
               </tbody>
@@ -599,7 +552,7 @@
                 <input type="text" id="cari-master-pelanggan" oninput="filterMasterPelangganTable(this.value)" placeholder="Ketik nama pelanggan, toko, alamat, atau no WA..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none">
               </div>
               <div class="flex items-center gap-2 text-slate-400">
-                <span>Total: <strong class="text-white" id="count-master-pelanggan">3 Pelanggan Terdaftar</strong></span>
+                <span>Total: <strong class="text-white" id="count-master-pelanggan">0 Pelanggan Terdaftar</strong></span>
               </div>
             </div>
 
@@ -620,49 +573,13 @@
                   </tr>
                 </thead>
                 <tbody id="master-pelanggan-tbody" class="divide-y divide-slate-800 text-slate-300">
-                  <tr id="row-cust-0001" onclick="selectPelangganRow('CUST-0001', this)" ondblclick="editSelectedPelanggan()" class="hover:bg-slate-850/50 transition cursor-pointer" data-kode="CUST-0001" data-nama="Toko Berkah Pak Haji" data-tipe="grosir" data-alamat="Jl. Pasar Senen No. 45" data-telp="0812-8822-1100" data-pic="Pak Haji" data-plafon="5000000" data-tempo="14">
-                    <td class="p-3 font-mono text-sky-400 font-bold">CUST-0001</td>
-                    <td class="p-3 font-bold text-white">Toko Berkah Pak Haji</td>
-                    <td class="p-3"><span class="bg-amber-950 text-amber-300 border border-amber-800 px-2 py-0.5 rounded text-[10px] font-bold">Grosir Warung</span></td>
-                    <td class="p-3 text-slate-400">Jl. Pasar Senen No. 45</td>
-                    <td class="p-3 font-mono">0812-8822-1100</td>
-                    <td class="p-3 font-bold text-slate-300">Rp 5.000.000</td>
-                    <td class="p-3 font-bold text-emerald-400">Rp 0 (Lunas)</td>
-                    <td class="p-3 text-emerald-400 font-semibold">Aktif</td>
-                    <td class="p-3 text-center">
-                      <button onclick="event.stopPropagation(); editPelangganRow('CUST-0001', 'Toko Berkah Pak Haji', 'grosir', 'Jl. Pasar Senen No. 45', '0812-8822-1100', 'Pak Haji', '5000000', '14')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
-                        ✏️ Edit
-                      </button>
-                    </td>
-                  </tr>
-                  <tr id="row-cust-0002" onclick="selectPelangganRow('CUST-0002', this)" ondblclick="editSelectedPelanggan()" class="bg-amber-950/10 hover:bg-slate-850/50 transition cursor-pointer" data-kode="CUST-0002" data-nama="Toko Makmur" data-tipe="tempo" data-alamat="Jl. Raya Sukamaju No. 12" data-telp="0857-1122-3344" data-pic="Ko Makmur" data-plafon="3000000" data-tempo="14">
-                    <td class="p-3 font-mono text-sky-400 font-bold">CUST-0002</td>
-                    <td class="p-3 font-bold text-white">Toko Makmur</td>
-                    <td class="p-3"><span class="bg-sky-950 text-sky-300 border border-sky-800 px-2 py-0.5 rounded text-[10px] font-bold">Langganan Tempo</span></td>
-                    <td class="p-3 text-slate-400">Jl. Raya Sukamaju No. 12</td>
-                    <td class="p-3 font-mono">0857-1122-3344</td>
-                    <td class="p-3 font-bold text-slate-300">Rp 3.000.000</td>
-                    <td class="p-3 font-black text-amber-400">Rp 1.250.000</td>
-                    <td class="p-3 text-amber-400 font-semibold">Ada Piutang</td>
-                    <td class="p-3 text-center">
-                      <button onclick="event.stopPropagation(); editPelangganRow('CUST-0002', 'Toko Makmur', 'tempo', 'Jl. Raya Sukamaju No. 12', '0857-1122-3344', 'Ko Makmur', '3000000', '14')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
-                        ✏️ Edit
-                      </button>
-                    </td>
-                  </tr>
-                  <tr id="row-cust-0000" onclick="selectPelangganRow('CUST-0000', this)" ondblclick="editSelectedPelanggan()" class="hover:bg-slate-850/50 transition cursor-pointer" data-kode="CUST-0000" data-nama="Pelanggan Umum (Cash)" data-tipe="eceran" data-alamat="Pembeli Langsung di Toko" data-telp="-" data-pic="-" data-plafon="0" data-tempo="0">
-                    <td class="p-3 font-mono text-sky-400 font-bold">CUST-0000</td>
-                    <td class="p-3 font-bold text-white">Pelanggan Umum (Cash)</td>
-                    <td class="p-3"><span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded text-[10px] font-bold">Eceran Umum</span></td>
-                    <td class="p-3 text-slate-400">Pembeli Langsung di Toko</td>
-                    <td class="p-3 font-mono">-</td>
-                    <td class="p-3 text-slate-500">Rp 0</td>
-                    <td class="p-3 text-slate-500">Rp 0</td>
-                    <td class="p-3 text-emerald-400 font-semibold">Aktif</td>
-                    <td class="p-3 text-center">
-                      <button onclick="event.stopPropagation(); editPelangganRow('CUST-0000', 'Pelanggan Umum (Cash)', 'eceran', 'Pembeli Langsung di Toko', '-', '-', '0', '0')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
-                        ✏️ Edit
-                      </button>
+                  <tr id="row-empty-master-pelanggan">
+                    <td colspan="9" class="p-12 text-center text-slate-400">
+                      <div class="flex flex-col items-center justify-center gap-2">
+                        <span class="text-3xl text-slate-600">👥</span>
+                        <span class="text-base text-slate-300 font-bold">Belum Ada Data Pelanggan (Database Kosong)</span>
+                        <span class="text-xs text-slate-500">Database saat ini kosong. Klik "+ Tambah Pelanggan" untuk mendaftarkan pelanggan baru.</span>
+                      </div>
                     </td>
                   </tr>
                 </tbody>
@@ -845,7 +762,7 @@
                 <input type="text" id="cari-master-supplier" oninput="filterMasterSupplierTable(this.value)" placeholder="Ketik nama distributor, kategori produk, atau kontak sales..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none">
               </div>
               <div class="flex items-center gap-2 text-slate-400">
-                <span>Total: <strong class="text-white" id="count-master-supplier">2 Distributor Terdaftar</strong></span>
+                <span>Total: <strong class="text-white" id="count-master-supplier">0 Distributor Terdaftar</strong></span>
               </div>
             </div>
 
@@ -865,32 +782,13 @@
                   </tr>
                 </thead>
                 <tbody id="master-supplier-tbody" class="divide-y divide-slate-800 text-slate-300">
-                  <tr id="row-sup-0001" onclick="selectSupplierRow('SUP-0001', this)" ondblclick="editSelectedSupplier()" class="hover:bg-slate-850/50 transition cursor-pointer" data-kode="SUP-0001" data-nama="PT Santos Jaya Abadi (Kapal Api)" data-kat="Kopi & Minuman Sachet" data-sales="Hendra Sales" data-telp="0811-3456-7890" data-tempo="14" data-rek="BCA 123-456-7890">
-                    <td class="p-3 font-mono text-sky-400 font-bold">SUP-0001</td>
-                    <td class="p-3 font-bold text-white">PT Santos Jaya Abadi (Kapal Api)</td>
-                    <td class="p-3 text-slate-300">Kopi & Minuman Sachet</td>
-                    <td class="p-3 font-mono text-emerald-400">0811-3456-7890 (Hendra Sales)</td>
-                    <td class="p-3 font-bold text-slate-300">Tunai / 14 Hari</td>
-                    <td class="p-3 font-bold text-slate-400">Rp 0 (Lunas)</td>
-                    <td class="p-3 text-emerald-400 font-semibold">Aktif</td>
-                    <td class="p-3 text-center">
-                      <button onclick="event.stopPropagation(); editSupplierRow('SUP-0001', 'PT Santos Jaya Abadi (Kapal Api)', 'Kopi & Minuman Sachet', 'Hendra Sales', '0811-3456-7890', '14', 'BCA 123-456-7890')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
-                        ✏️ Edit
-                      </button>
-                    </td>
-                  </tr>
-                  <tr id="row-sup-0002" onclick="selectSupplierRow('SUP-0002', this)" ondblclick="editSelectedSupplier()" class="bg-red-950/10 hover:bg-slate-850/50 transition cursor-pointer" data-kode="SUP-0002" data-nama="PT Indomarco Adi Prima" data-kat="Minyak Goreng & Sembako" data-sales="Rian Sales" data-telp="0812-9988-7766" data-tempo="14" data-rek="Mandiri 987-654-3210">
-                    <td class="p-3 font-mono text-sky-400 font-bold">SUP-0002</td>
-                    <td class="p-3 font-bold text-white">PT Indomarco Adi Prima</td>
-                    <td class="p-3 text-slate-300">Minyak Goreng & Sembako</td>
-                    <td class="p-3 font-mono text-emerald-400">0812-9988-7766 (Rian Sales)</td>
-                    <td class="p-3 font-bold text-red-400">Tempo 14 Hari</td>
-                    <td class="p-3 font-black text-red-400">Rp 3.750.000</td>
-                    <td class="p-3 text-amber-400 font-semibold">Ada Hutang Tempo</td>
-                    <td class="p-3 text-center">
-                      <button onclick="event.stopPropagation(); editSupplierRow('SUP-0002', 'PT Indomarco Adi Prima', 'Minyak Goreng & Sembako', 'Rian Sales', '0812-9988-7766', '14', 'Mandiri 987-654-3210')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
-                        ✏️ Edit
-                      </button>
+                  <tr id="row-empty-master-supplier">
+                    <td colspan="8" class="p-12 text-center text-slate-400">
+                      <div class="flex flex-col items-center justify-center gap-2">
+                        <span class="text-3xl text-slate-600">🏭</span>
+                        <span class="text-base text-slate-300 font-bold">Belum Ada Data Supplier / Distributor (Database Kosong)</span>
+                        <span class="text-xs text-slate-500">Database saat ini kosong. Klik "+ Tambah Supplier" untuk mendaftarkan distributor baru.</span>
+                      </div>
                     </td>
                   </tr>
                 </tbody>
@@ -5109,6 +5007,8 @@ Terima kasih atas kunjungan Anda!</textarea>
           selectPelangganRow(kode, existingRow);
           alert(`✅ Data Pelanggan ${kode} (${nama}) berhasil diperbarui!`);
         } else {
+          const emptyRow = document.getElementById('row-empty-master-pelanggan');
+          if (emptyRow) emptyRow.remove();
           runningCustCounter++;
           const tr = document.createElement('tr');
           tr.id = `row-${kode.toLowerCase()}`;
@@ -5213,14 +5113,19 @@ Terima kasih atas kunjungan Anda!</textarea>
       if (!tbody) return;
       const rows = tbody.querySelectorAll('tr');
       let visible = 0;
+      let total = 0;
       rows.forEach(r => {
+        if (r.id === 'row-empty-master-pelanggan') return;
+        total++;
         const txt = r.innerText.toLowerCase();
         const show = txt.includes(q);
         r.style.display = show ? '' : 'none';
         if (show) visible++;
       });
       const countEl = document.getElementById('count-master-pelanggan');
-      if (countEl) countEl.innerText = `${visible} Pelanggan Ditemukan`;
+      if (countEl) {
+        countEl.innerText = q ? `${visible} Pelanggan Ditemukan` : `${total} Pelanggan Terdaftar`;
+      }
     }
 
     // ========================================================
@@ -5323,6 +5228,8 @@ Terima kasih atas kunjungan Anda!</textarea>
           selectSupplierRow(kode, existingRow);
           alert(`✅ Data Supplier ${kode} (${nama}) berhasil diperbarui!`);
         } else {
+          const emptyRow = document.getElementById('row-empty-master-supplier');
+          if (emptyRow) emptyRow.remove();
           runningSuppCounter++;
           const tr = document.createElement('tr');
           tr.id = `row-${kode.toLowerCase()}`;
@@ -5429,14 +5336,19 @@ Terima kasih atas kunjungan Anda!</textarea>
       if (!tbody) return;
       const rows = tbody.querySelectorAll('tr');
       let visible = 0;
+      let total = 0;
       rows.forEach(r => {
+        if (r.id === 'row-empty-master-supplier') return;
+        total++;
         const txt = r.innerText.toLowerCase();
         const show = txt.includes(q);
         r.style.display = show ? '' : 'none';
         if (show) visible++;
       });
       const countEl = document.getElementById('count-master-supplier');
-      if (countEl) countEl.innerText = `${visible} Distributor Ditemukan`;
+      if (countEl) {
+        countEl.innerText = q ? `${visible} Distributor Ditemukan` : `${total} Distributor Terdaftar`;
+      }
     }
 
 // ========================================================
@@ -5468,6 +5380,278 @@ Terima kasih atas kunjungan Anda!</textarea>
         body: JSON.stringify({ user, action, details })
       });
     }
+
+    // Helper escape HTML untuk keamanan render tabel
+    function escapeHtml(str) {
+      if (!str && str !== 0) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // --- Dynamic Master Data Loaders (SQLite Backend Sync) ---
+    async function loadMasterItems() {
+      const tbody = document.getElementById('tbody-master-item');
+      const countEl = document.getElementById('total-master-item-count');
+      if (!tbody) return;
+
+      try {
+        const items = await apiFetch('/api/items');
+        if (!items || !Array.isArray(items)) {
+          return;
+        }
+
+        // Sinkronisasi data ke pencatatProductDB untuk pencarian kasir
+        if (typeof pencatatProductDB !== 'undefined') {
+          pencatatProductDB.length = 0;
+          items.forEach(itm => {
+            const uomOpts = (itm.uomList && itm.uomList.length > 0)
+              ? itm.uomList.map(u => ({
+                  sat: u.code,
+                  eceran: u.price || itm.sell_price,
+                  grosir: u.price || itm.sell_price,
+                  barcode: itm.barcode
+                }))
+              : [
+                  {
+                    sat: itm.base_uom || 'PCS',
+                    eceran: itm.sell_price,
+                    grosir: itm.sell_price,
+                    barcode: itm.barcode
+                  }
+                ];
+            pencatatProductDB.push({
+              id: itm.id,
+              name: itm.name,
+              barcode: itm.barcode,
+              keywords: [itm.name.toLowerCase(), itm.barcode, itm.category ? itm.category.toLowerCase() : ''],
+              satuanOptions: uomOpts,
+              defaultSat: itm.base_uom || 'PCS'
+            });
+          });
+        }
+
+        if (items.length === 0) {
+          tbody.innerHTML = `
+            <tr id="row-empty-master-item">
+              <td colspan="9" class="p-12 text-center text-slate-400">
+                <div class="flex flex-col items-center justify-center gap-2">
+                  <span class="text-4xl text-slate-600">📦</span>
+                  <span class="text-base text-slate-300 font-bold">Belum Ada Item Produk (Database Kosong)</span>
+                  <span class="text-xs text-slate-500">Database saat ini kosong. Klik "+ Item Baru (F2)" untuk menambah barang atau "Pulihkan (Restore)" dari berkas cadangan .sqlite.</span>
+                </div>
+              </td>
+            </tr>
+          `;
+          if (countEl) countEl.innerText = '0 Item';
+          selectedMasterItemCode = null;
+          return;
+        }
+
+        let html = '';
+        items.forEach((item, index) => {
+          const barcode = item.barcode || item.id;
+          const nama = item.name || '-';
+          const jenis = item.category || '-';
+          const uom = item.base_uom || 'PCS';
+          const hpp = parseInt(item.buy_price) || 0;
+          const harga = parseInt(item.sell_price) || 0;
+          const stok = parseInt(item.stock) || 0;
+          const isGrosirSat = (uom === 'DUS' || uom === 'KARTON');
+          const satBadge = isGrosirSat 
+            ? `<span class="bg-amber-950 text-amber-300 border border-amber-800 px-2 py-0.5 rounded font-bold">${escapeHtml(uom)}</span>`
+            : `<span class="bg-sky-950 text-sky-300 border border-sky-800 px-2 py-0.5 rounded font-bold">${escapeHtml(uom)}</span>`;
+          
+          const hargaLabel = isGrosirSat ? `Rp ${harga.toLocaleString('id-ID')} (Grosir)` : `Rp ${harga.toLocaleString('id-ID')} (Eceran)`;
+          const stokColor = stok > 10 ? 'text-emerald-400' : (stok > 0 ? 'text-amber-400' : 'text-rose-400');
+          const bgAlt = index % 2 === 1 ? 'bg-slate-900/40' : '';
+
+          html += `
+            <tr id="row-item-${barcode}" onclick="selectMasterItemRow('${barcode}', this)" ondblclick="editItemKeForm('${barcode}')" class="hover:bg-slate-800/50 ${bgAlt} cursor-pointer transition" data-code="${barcode}" data-nama="${escapeHtml(nama)}" data-jenis="${escapeHtml(jenis)}">
+              <td class="p-3 font-mono text-sky-400 font-bold">${barcode}</td>
+              <td class="p-3 font-bold text-white">${escapeHtml(nama)}</td>
+              <td class="p-3 text-slate-400">${escapeHtml(jenis)}</td>
+              <td class="p-3">${satBadge}</td>
+              <td class="p-3">Rp ${hpp.toLocaleString('id-ID')}</td>
+              <td class="p-3 text-emerald-400 font-bold">${hargaLabel}</td>
+              <td class="p-3 font-black ${stokColor} text-sm" id="stok-item-${barcode}-txt">${stok} ${escapeHtml(uom)}</td>
+              <td class="p-3 ${stok > 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">${stok > 0 ? 'Tersedia' : 'Habis'}</td>
+              <td class="p-3 text-center">
+                <button onclick="event.stopPropagation(); editItemKeForm('${barcode}')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 px-2.5 py-1 rounded font-bold text-xs">✏️ Edit Item</button>
+              </td>
+            </tr>
+          `;
+        });
+
+        tbody.innerHTML = html;
+        if (countEl) countEl.innerText = `${items.length} Item`;
+      } catch (err) {
+        console.error('Gagal memuat master items dari backend:', err);
+      }
+    }
+
+    async function loadMasterPelanggan() {
+      const tbody = document.getElementById('master-pelanggan-tbody');
+      const countEl = document.getElementById('count-master-pelanggan');
+      if (!tbody) return;
+
+      try {
+        const customers = await apiFetch('/api/customers');
+        if (!customers || !Array.isArray(customers)) return;
+
+        if (customers.length === 0) {
+          tbody.innerHTML = `
+            <tr id="row-empty-master-pelanggan">
+              <td colspan="9" class="p-12 text-center text-slate-400">
+                <div class="flex flex-col items-center justify-center gap-2">
+                  <span class="text-4xl text-slate-600">👥</span>
+                  <span class="text-base text-slate-300 font-bold">Belum Ada Data Pelanggan (Database Kosong)</span>
+                  <span class="text-xs text-slate-500">Database saat ini kosong. Klik "+ Tambah Pelanggan" untuk mendaftarkan pelanggan baru.</span>
+                </div>
+              </td>
+            </tr>
+          `;
+          if (countEl) countEl.innerText = '0 Pelanggan Terdaftar';
+          selectedPelangganKode = null;
+          return;
+        }
+
+        let html = '';
+        customers.forEach((cust, index) => {
+          const kode = cust.id;
+          const nama = cust.name || '-';
+          const tipe = cust.type || 'eceran';
+          const alamat = cust.address || '-';
+          const telp = cust.phone || '-';
+          const pic = cust.pic || cust.name || '-';
+          const plafon = parseInt(cust.credit_limit) || 0;
+          const debt = parseInt(cust.current_debt) || 0;
+          const tempo = parseInt(cust.term_days) || 14;
+
+          let badgeTipe = '<span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded text-[10px] font-bold">Eceran Umum</span>';
+          if (tipe.toLowerCase().includes('grosir')) {
+            badgeTipe = '<span class="bg-amber-950 text-amber-300 border border-amber-800 px-2 py-0.5 rounded text-[10px] font-bold">Grosir Warung</span>';
+          } else if (tipe.toLowerCase().includes('tempo')) {
+            badgeTipe = '<span class="bg-sky-950 text-sky-300 border border-sky-800 px-2 py-0.5 rounded text-[10px] font-bold">Langganan Tempo</span>';
+          }
+
+          const debtClass = debt > 0 ? 'text-amber-400' : 'text-emerald-400';
+          const debtStatus = debt > 0 ? 'Ada Piutang' : 'Lunas';
+          const statusText = debt > 0 ? 'Ada Piutang' : 'Aktif';
+          const rowBg = debt > 0 ? 'bg-amber-950/10' : '';
+
+          html += `
+            <tr id="row-${kode.toLowerCase()}" onclick="selectPelangganRow('${kode}', this)" ondblclick="editSelectedPelanggan()" class="${rowBg} hover:bg-slate-850/50 transition cursor-pointer" data-kode="${kode}" data-nama="${escapeHtml(nama)}" data-tipe="${escapeHtml(tipe)}" data-alamat="${escapeHtml(alamat)}" data-telp="${escapeHtml(telp)}" data-pic="${escapeHtml(pic)}" data-plafon="${plafon}" data-tempo="${tempo}">
+              <td class="p-3 font-mono text-sky-400 font-bold">${kode}</td>
+              <td class="p-3 font-bold text-white">${escapeHtml(nama)}</td>
+              <td class="p-3">${badgeTipe}</td>
+              <td class="p-3 text-slate-400">${escapeHtml(alamat)}</td>
+              <td class="p-3 font-mono">${escapeHtml(telp)}</td>
+              <td class="p-3 font-bold text-slate-300">Rp ${plafon.toLocaleString('id-ID')}</td>
+              <td class="p-3 font-bold ${debtClass}">Rp ${debt.toLocaleString('id-ID')} (${debtStatus})</td>
+              <td class="p-3 ${debt > 0 ? 'text-amber-400' : 'text-emerald-400'} font-semibold">${statusText}</td>
+              <td class="p-3 text-center">
+                <button onclick="event.stopPropagation(); editPelangganRow('${kode}', '${escapeHtml(nama)}', '${escapeHtml(tipe)}', '${escapeHtml(alamat)}', '${escapeHtml(telp)}', '${escapeHtml(pic)}', '${plafon}', '${tempo}')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
+                  ✏️ Edit
+                </button>
+              </td>
+            </tr>
+          `;
+        });
+
+        tbody.innerHTML = html;
+        if (countEl) countEl.innerText = `${customers.length} Pelanggan Terdaftar`;
+      } catch (err) {
+        console.error('Gagal memuat master pelanggan dari backend:', err);
+      }
+    }
+
+    async function loadMasterSuppliers() {
+      const tbody = document.getElementById('master-supplier-tbody');
+      const countEl = document.getElementById('count-master-supplier');
+      if (!tbody) return;
+
+      try {
+        const suppliers = await apiFetch('/api/suppliers');
+        if (!suppliers || !Array.isArray(suppliers)) return;
+
+        if (suppliers.length === 0) {
+          tbody.innerHTML = `
+            <tr id="row-empty-master-supplier">
+              <td colspan="8" class="p-12 text-center text-slate-400">
+                <div class="flex flex-col items-center justify-center gap-2">
+                  <span class="text-4xl text-slate-600">🏭</span>
+                  <span class="text-base text-slate-300 font-bold">Belum Ada Data Supplier / Distributor (Database Kosong)</span>
+                  <span class="text-xs text-slate-500">Database saat ini kosong. Klik "+ Tambah Supplier" untuk mendaftarkan distributor baru.</span>
+                </div>
+              </td>
+            </tr>
+          `;
+          if (countEl) countEl.innerText = '0 Distributor Terdaftar';
+          selectedSupplierKode = null;
+          return;
+        }
+
+        let html = '';
+        suppliers.forEach((supp, index) => {
+          const kode = supp.id;
+          const nama = supp.name || '-';
+          const kat = supp.category || 'Distributor Rekanan';
+          const sales = supp.contact_person || '-';
+          const telp = supp.phone || '-';
+          const tempo = parseInt(supp.term_days) || 0;
+          const debt = parseInt(supp.current_debt) || 0;
+          const rek = supp.bank_account || '-';
+
+          const rowId = `row-${kode.toLowerCase().replace('supp', 'sup')}`;
+          const debtClass = debt > 0 ? 'text-red-400 font-black' : 'text-slate-400 font-bold';
+          const debtStatus = debt > 0 ? `Rp ${debt.toLocaleString('id-ID')}` : 'Rp 0 (Lunas)';
+          const statusText = debt > 0 ? 'Ada Hutang Tempo' : 'Aktif';
+          const statusClass = debt > 0 ? 'text-amber-400' : 'text-emerald-400';
+          const rowBg = debt > 0 ? 'bg-red-950/10' : '';
+
+          html += `
+            <tr id="${rowId}" onclick="selectSupplierRow('${kode}', this)" ondblclick="editSelectedSupplier()" class="${rowBg} hover:bg-slate-850/50 transition cursor-pointer" data-kode="${kode}" data-nama="${escapeHtml(nama)}" data-kat="${escapeHtml(kat)}" data-sales="${escapeHtml(sales)}" data-telp="${escapeHtml(telp)}" data-tempo="${tempo}" data-rek="${escapeHtml(rek)}">
+              <td class="p-3 font-mono text-sky-400 font-bold">${kode}</td>
+              <td class="p-3 font-bold text-white">${escapeHtml(nama)}</td>
+              <td class="p-3 text-slate-300">${escapeHtml(kat)}</td>
+              <td class="p-3 font-mono text-emerald-400">${escapeHtml(telp)} (${escapeHtml(sales)})</td>
+              <td class="p-3 font-bold ${tempo > 0 ? 'text-red-400' : 'text-slate-300'}">${tempo > 0 ? `Tempo ${tempo} Hari` : 'Tunai'}</td>
+              <td class="p-3 ${debtClass}">${debtStatus}</td>
+              <td class="p-3 ${statusClass} font-semibold">${statusText}</td>
+              <td class="p-3 text-center">
+                <button onclick="event.stopPropagation(); editSupplierRow('${kode}', '${escapeHtml(nama)}', '${escapeHtml(kat)}', '${escapeHtml(sales)}', '${escapeHtml(telp)}', '${tempo}', '${escapeHtml(rek)}')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
+                  ✏️ Edit
+                </button>
+              </td>
+            </tr>
+          `;
+        });
+
+        tbody.innerHTML = html;
+        if (countEl) countEl.innerText = `${suppliers.length} Distributor Terdaftar`;
+      } catch (err) {
+        console.error('Gagal memuat master supplier dari backend:', err);
+      }
+    }
+
+    async function loadAllMasterDataFromBackend() {
+      await Promise.allSettled([
+        loadMasterItems(),
+        loadMasterPelanggan(),
+        loadMasterSuppliers(),
+        typeof perbaruiInfoDatabaseUI === 'function' ? perbaruiInfoDatabaseUI() : Promise.resolve()
+      ]);
+    }
+
+    window.loadMasterItems = loadMasterItems;
+    window.loadMasterPelanggan = loadMasterPelanggan;
+    window.loadMasterSuppliers = loadMasterSuppliers;
+    window.loadAllMasterDataFromBackend = loadAllMasterDataFromBackend;
+
 
     let selectedMasterItemCode = null;
     let selectedPelangganKode = null;
@@ -5582,8 +5766,24 @@ Terima kasih atas kunjungan Anda!</textarea>
 
       const tbody = document.getElementById('tbody-master-item');
       const countEl = document.getElementById('total-master-item-count');
-      if (countEl && tbody) {
-        countEl.innerText = `${tbody.querySelectorAll('tr').length} Item Terdaftar`;
+      if (tbody) {
+        const remaining = tbody.querySelectorAll('tr:not(#row-empty-master-item)');
+        if (remaining.length === 0) {
+          tbody.innerHTML = `
+            <tr id="row-empty-master-item">
+              <td colspan="9" class="p-12 text-center text-slate-400">
+                <div class="flex flex-col items-center justify-center gap-2">
+                  <span class="text-4xl text-slate-600">📦</span>
+                  <span class="text-base text-slate-300 font-bold">Belum Ada Item Produk (Database Kosong)</span>
+                  <span class="text-xs text-slate-500">Database saat ini kosong. Klik "+ Item Baru (F2)" untuk menambah barang atau "Pulihkan (Restore)" dari berkas cadangan .sqlite.</span>
+                </div>
+              </td>
+            </tr>
+          `;
+          if (countEl) countEl.innerText = '0 Item';
+        } else if (countEl) {
+          countEl.innerText = `${remaining.length} Item`;
+        }
       }
 
       alert(`🗑️ Item "${nama}" telah berhasil dihapus dari master data.`);
@@ -5728,8 +5928,24 @@ Terima kasih atas kunjungan Anda!</textarea>
 
       const tbody = document.getElementById('master-pelanggan-tbody');
       const countEl = document.getElementById('count-master-pelanggan');
-      if (countEl && tbody) {
-        countEl.innerText = `${tbody.querySelectorAll('tr').length} Pelanggan Terdaftar`;
+      if (tbody) {
+        const remaining = tbody.querySelectorAll('tr:not(#row-empty-master-pelanggan)');
+        if (remaining.length === 0) {
+          tbody.innerHTML = `
+            <tr id="row-empty-master-pelanggan">
+              <td colspan="9" class="p-12 text-center text-slate-400">
+                <div class="flex flex-col items-center justify-center gap-2">
+                  <span class="text-4xl text-slate-600">👥</span>
+                  <span class="text-base text-slate-300 font-bold">Belum Ada Data Pelanggan (Database Kosong)</span>
+                  <span class="text-xs text-slate-500">Database saat ini kosong. Klik "+ Tambah Pelanggan" untuk mendaftarkan pelanggan baru.</span>
+                </div>
+              </td>
+            </tr>
+          `;
+          if (countEl) countEl.innerText = '0 Pelanggan Terdaftar';
+        } else if (countEl) {
+          countEl.innerText = `${remaining.length} Pelanggan Terdaftar`;
+        }
       }
 
       alert(`🗑️ Data Pelanggan "${nama}" telah berhasil dihapus.`);
@@ -5911,8 +6127,24 @@ Terima kasih atas kunjungan Anda!</textarea>
 
       const tbody = document.getElementById('master-supplier-tbody');
       const countEl = document.getElementById('count-master-supplier');
-      if (countEl && tbody) {
-        countEl.innerText = `${tbody.querySelectorAll('tr').length} Distributor Terdaftar`;
+      if (tbody) {
+        const remaining = tbody.querySelectorAll('tr:not(#row-empty-master-supplier)');
+        if (remaining.length === 0) {
+          tbody.innerHTML = `
+            <tr id="row-empty-master-supplier">
+              <td colspan="8" class="p-12 text-center text-slate-400">
+                <div class="flex flex-col items-center justify-center gap-2">
+                  <span class="text-4xl text-slate-600">🏭</span>
+                  <span class="text-base text-slate-300 font-bold">Belum Ada Data Supplier / Distributor (Database Kosong)</span>
+                  <span class="text-xs text-slate-500">Database saat ini kosong. Klik "+ Tambah Supplier" untuk mendaftarkan distributor baru.</span>
+                </div>
+              </td>
+            </tr>
+          `;
+          if (countEl) countEl.innerText = '0 Distributor Terdaftar';
+        } else if (countEl) {
+          countEl.innerText = `${remaining.length} Distributor Terdaftar`;
+        }
       }
 
       alert(`🗑️ Data Supplier "${nama}" telah berhasil dihapus.`);
@@ -6121,6 +6353,8 @@ Terima kasih atas kunjungan Anda!</textarea>
       } else {
         const tbody = document.getElementById('tbody-master-item');
         if (tbody) {
+          const emptyRow = document.getElementById('row-empty-master-item');
+          if (emptyRow) emptyRow.remove();
           const tr = document.createElement('tr');
           tr.id = `row-item-${kode}`;
           tr.className = "hover:bg-slate-800/50 cursor-pointer transition";
@@ -8728,16 +8962,22 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
     
 
     function filterMasterItemTable() {
-      const query = document.getElementById('cari-master-item').value.toLowerCase();
+      const query = (document.getElementById('cari-master-item')?.value || '').toLowerCase().trim();
       const rows = document.querySelectorAll('#tbody-master-item tr');
       let visibleCount = 0;
+      let totalItems = 0;
       rows.forEach(r => {
+        if (r.id === 'row-empty-master-item') return;
+        totalItems++;
         const text = r.innerText.toLowerCase();
         const match = text.includes(query);
         r.style.display = match ? "" : "none";
         if (match) visibleCount++;
       });
-      document.getElementById('total-master-item-count').innerText = `${visibleCount} Item`;
+      const countEl = document.getElementById('total-master-item-count');
+      if (countEl) {
+        countEl.innerText = query ? `${visibleCount} Item Ditemukan` : `${totalItems} Item`;
+      }
     }
 
     function bukaPopupPeringatanTempo(tipe) {
@@ -10967,16 +11207,23 @@ Menampilkan kembali Daftar Riwayat Stok Opname.`);
         });
 
         if (res && res.success) {
+          // Segera bersihkan tabel dan perbarui UI di layar
+          if (typeof loadAllMasterDataFromBackend === 'function') {
+            await loadAllMasterDataFromBackend();
+          }
+
           alert(
-            '🗑️ DATABASE TELAH BERHASIL DIHAPUS / DIKOSONGKAN!\n\n' +
-            'Sekarang seluruh data di Master Data kosong (0 Item, 0 Pelanggan, 0 Supplier).\n\n' +
-            '👉 Langkah Pengujian Selanjutnya:\n' +
-            '1. Periksa tab Master Data, pastikan data sudah kosong.\n' +
-            '2. Kembali ke menu ini dan klik tombol "Pulihkan (Restore)".\n' +
-            '3. Pilih berkas .sqlite yang tadi Anda ekspor.\n' +
+            '🗑️ DATABASE TELAH BERHASIL DIKOSONGKAN!\n\n' +
+            'Sekarang seluruh tabel Master Data telah KOSONG BERSIH (0 Item, 0 Pelanggan, 0 Supplier).\n\n' +
+            '👉 Langkah Pengujian Restore:\n' +
+            '1. Periksa tab Master Data, seluruh data produk sudah kosong total.\n' +
+            '2. Klik tombol "Pulihkan (Restore)" di menu ini untuk menguji pengembalian data.\n' +
+            '3. Pilih berkas .sqlite cadangan yang tadi Anda ekspor.\n' +
             '4. Seluruh data barang, harga, dan relasi Anda akan kembali utuh 100%!'
           );
-          window.location.reload();
+
+          if (typeof switchRibbonTab === 'function') switchRibbonTab('master');
+          if (typeof switchMasterSubView === 'function') switchMasterSubView('item');
         } else {
           alert('❌ Gagal mengosongkan database: ' + (res?.error || 'Kesalahan server'));
         }
@@ -10987,6 +11234,15 @@ Menampilkan kembali Daftar Riwayat Stok Opname.`);
 
     window.hapusKosongkanDatabaseAction = hapusKosongkanDatabaseAction;
     window.bukaFormDatabaseBaru = bukaFormDatabaseBaru;
+
+    // Otomatis muat seluruh data master dari database backend SQLite saat halaman dibuka
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        loadAllMasterDataFromBackend();
+      });
+    } else {
+      loadAllMasterDataFromBackend();
+    }
 
 </script>
 
