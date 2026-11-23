@@ -863,7 +863,7 @@
                   </tr>
                 </thead>
                 <tbody id="master-supplier-tbody" class="divide-y divide-slate-800 text-slate-300">
-                  <tr id="row-supp-0001" onclick="selectSupplierRow('SUP-0001', this)" ondblclick="editSelectedSupplier()" class="hover:bg-slate-850/50 transition cursor-pointer" data-kode="SUP-0001" data-nama="PT Santos Jaya Abadi (Kapal Api)" data-kat="Kopi & Minuman Sachet" data-sales="Hendra Sales" data-telp="0811-3456-7890" data-tempo="14" data-rek="BCA 123-456-7890">
+                  <tr id="row-sup-0001" onclick="selectSupplierRow('SUP-0001', this)" ondblclick="editSelectedSupplier()" class="hover:bg-slate-850/50 transition cursor-pointer" data-kode="SUP-0001" data-nama="PT Santos Jaya Abadi (Kapal Api)" data-kat="Kopi & Minuman Sachet" data-sales="Hendra Sales" data-telp="0811-3456-7890" data-tempo="14" data-rek="BCA 123-456-7890">
                     <td class="p-3 font-mono text-sky-400 font-bold">SUP-0001</td>
                     <td class="p-3 font-bold text-white">PT Santos Jaya Abadi (Kapal Api)</td>
                     <td class="p-3 text-slate-300">Kopi & Minuman Sachet</td>
@@ -877,7 +877,7 @@
                       </button>
                     </td>
                   </tr>
-                  <tr id="row-supp-0002" onclick="selectSupplierRow('SUP-0002', this)" ondblclick="editSelectedSupplier()" class="bg-red-950/10 hover:bg-slate-850/50 transition cursor-pointer" data-kode="SUP-0002" data-nama="PT Indomarco Adi Prima" data-kat="Minyak Goreng & Sembako" data-sales="Rian Sales" data-telp="0812-9988-7766" data-tempo="14" data-rek="Mandiri 987-654-3210">
+                  <tr id="row-sup-0002" onclick="selectSupplierRow('SUP-0002', this)" ondblclick="editSelectedSupplier()" class="bg-red-950/10 hover:bg-slate-850/50 transition cursor-pointer" data-kode="SUP-0002" data-nama="PT Indomarco Adi Prima" data-kat="Minyak Goreng & Sembako" data-sales="Rian Sales" data-telp="0812-9988-7766" data-tempo="14" data-rek="Mandiri 987-654-3210">
                     <td class="p-3 font-mono text-sky-400 font-bold">SUP-0002</td>
                     <td class="p-3 font-bold text-white">PT Indomarco Adi Prima</td>
                     <td class="p-3 text-slate-300">Minyak Goreng & Sembako</td>
@@ -5272,7 +5272,7 @@ Terima kasih atas kunjungan Anda!</textarea>
 
       const tbody = document.getElementById('master-supplier-tbody');
       if (tbody) {
-        const existingRow = document.getElementById(`row-${kode.toLowerCase()}`);
+        const existingRow = getSupplierRowEl(kode);
         if (existingRow) {
           existingRow.dataset.nama = nama;
           existingRow.dataset.kategori = kategori;
@@ -5715,15 +5715,29 @@ Terima kasih atas kunjungan Anda!</textarea>
     }
 
     // --- 3. MASTER SUPPLIER CONTROLLER ---
+    let selectedSupplierEl = null;
+
+    function getSupplierRowEl(kode) {
+      if (!kode) return selectedSupplierEl;
+      const k = kode.toLowerCase();
+      return document.getElementById(`row-${k}`) ||
+             document.getElementById(`row-${k.replace('sup-', 'supp-')}`) ||
+             document.getElementById(`row-${k.replace('supp-', 'sup-')}`) ||
+             document.querySelector(`tr[data-kode="${kode}"]`) ||
+             document.querySelector(`tr[data-kode="${kode.toUpperCase()}"]`) ||
+             selectedSupplierEl;
+    }
+
     function selectSupplierRow(kode, el) {
       selectedSupplierKode = kode;
+      selectedSupplierEl = el || getSupplierRowEl(kode);
       logUserActivity('Pilih Baris Supplier', `Memilih supplier ID: ${kode}`);
       const tbody = document.getElementById('master-supplier-tbody');
       if (tbody) {
         tbody.querySelectorAll('tr').forEach(r => r.classList.remove('row-selected', 'bg-sky-950/40'));
       }
-      if (el) {
-        el.classList.add('row-selected', 'bg-sky-950/40');
+      if (selectedSupplierEl) {
+        selectedSupplierEl.classList.add('row-selected', 'bg-sky-950/40');
       }
     }
 
@@ -5733,15 +5747,23 @@ Terima kasih atas kunjungan Anda!</textarea>
       if (titleEl) titleEl.innerText = "Formulir Data Supplier / Distributor Baru (iPOS 5 Standard)";
       const kodeEl = document.getElementById('inp-supp-kode');
       if (kodeEl) {
-        kodeEl.value = `SUP-${String(runningSuppCounter).padStart(4, '0')}`;
+        kodeEl.value = `SUP-${String(runningSuppCounter + 1).padStart(4, '0')}`;
         delete kodeEl.dataset.isEditing;
       }
-      document.getElementById('inp-supp-nama').value = "";
-      document.getElementById('inp-supp-kategori').value = "";
-      document.getElementById('inp-supp-sales').value = "";
-      document.getElementById('inp-supp-telp').value = "";
-      document.getElementById('inp-supp-rek').value = "";
-      document.getElementById('inp-supp-tempo').value = 14;
+      const namaEl = document.getElementById('inp-supp-nama');
+      if (namaEl) { namaEl.value = ""; namaEl.focus(); }
+      const katEl = document.getElementById('inp-supp-kategori');
+      if (katEl) katEl.value = "";
+      const salesEl = document.getElementById('inp-supp-sales');
+      if (salesEl) salesEl.value = "";
+      const telpEl = document.getElementById('inp-supp-telp');
+      if (telpEl) telpEl.value = "";
+      const rekEl = document.getElementById('inp-supp-rek');
+      if (rekEl) rekEl.value = "";
+      const tempoEl = document.getElementById('inp-supp-tempo');
+      if (tempoEl) tempoEl.value = 14;
+      const alamatEl = document.getElementById('inp-supp-alamat');
+      if (alamatEl) alamatEl.value = "";
     }
 
     function editSelectedSupplier() {
@@ -5749,14 +5771,17 @@ Terima kasih atas kunjungan Anda!</textarea>
         alert('⚠️ Silakan pilih baris supplier di tabel terlebih dahulu untuk diedit!');
         return;
       }
-      const row = document.getElementById(`row-${selectedSupplierKode.toLowerCase()}`);
-      if (!row) return;
+      const row = getSupplierRowEl(selectedSupplierKode);
+      if (!row) {
+        alert('⚠️ Baris supplier tidak ditemukan di tabel!');
+        return;
+      }
 
       const kode = selectedSupplierKode;
       const nama = row.dataset.nama || row.cells[1]?.innerText || '';
-      const kat = row.dataset.kat || row.cells[2]?.innerText || '';
+      const kat = row.dataset.kat || row.dataset.kategori || row.cells[2]?.innerText || '';
       const sales = row.dataset.sales || '';
-      const telp = row.dataset.telp || row.cells[3]?.innerText || '';
+      const telp = row.dataset.telp || (row.cells[3]?.innerText ? row.cells[3].innerText.split('(')[0].trim() : '');
       const tempo = row.dataset.tempo || '14';
       const rek = row.dataset.rek || 'BCA 123-456-7890';
 
@@ -5768,15 +5793,22 @@ Terima kasih atas kunjungan Anda!</textarea>
         alert('⚠️ Silakan pilih baris supplier di tabel terlebih dahulu untuk diduplikasi!');
         return;
       }
-      const row = document.getElementById(`row-${selectedSupplierKode.toLowerCase()}`);
-      if (!row) return;
+      const row = getSupplierRowEl(selectedSupplierKode);
+      if (!row) {
+        alert('⚠️ Baris data supplier tidak ditemukan!');
+        return;
+      }
 
       const namaAsal = row.dataset.nama || row.cells[1]?.innerText || 'Supplier';
-      const kat = row.cells[2]?.innerText || 'Umum';
-      const salesTelp = row.cells[3]?.innerText || '-';
-      const tempo = row.cells[4]?.innerText || 'Tunai';
-      const saldo = row.cells[5]?.innerText || 'Rp 0 (Lunas)';
-      const status = row.cells[6]?.innerText || 'Aktif';
+      const kat = row.dataset.kat || row.dataset.kategori || row.cells[2]?.innerText || 'Umum';
+      const sales = row.dataset.sales || 'Sales Representative';
+      const telp = row.dataset.telp || (row.cells[3]?.innerText ? row.cells[3].innerText.split('(')[0].trim() : '0812-0000-0000');
+      const salesTelp = `${telp} (${sales})`;
+      const tempo = row.dataset.tempo || '14';
+      const tempoText = `Tempo ${tempo} Hari`;
+      const saldo = 'Rp 0 (Lunas)';
+      const status = 'Aktif';
+      const rek = row.dataset.rek || 'BCA 123-456-7890';
 
       runningSuppCounter++;
       const newKode = `SUP-${String(runningSuppCounter).padStart(4, '0')}`;
@@ -5791,7 +5823,11 @@ Terima kasih atas kunjungan Anda!</textarea>
       newRow.dataset.kode = newKode;
       newRow.dataset.nama = newNama;
       newRow.dataset.kat = kat;
-      newRow.dataset.telp = salesTelp;
+      newRow.dataset.kategori = kat;
+      newRow.dataset.sales = sales;
+      newRow.dataset.telp = telp;
+      newRow.dataset.tempo = tempo;
+      newRow.dataset.rek = rek;
       newRow.onclick = function() { selectSupplierRow(newKode, this); };
       newRow.ondblclick = function() { editSelectedSupplier(); };
 
@@ -5800,11 +5836,11 @@ Terima kasih atas kunjungan Anda!</textarea>
         <td class="p-3 font-bold text-white">${newNama}</td>
         <td class="p-3 text-slate-300">${kat}</td>
         <td class="p-3 font-mono text-emerald-400">${salesTelp}</td>
-        <td class="p-3 font-bold text-slate-300">${tempo}</td>
+        <td class="p-3 font-bold text-slate-300">${tempoText}</td>
         <td class="p-3 font-bold text-slate-400">${saldo}</td>
         <td class="p-3 text-emerald-400 font-semibold">${status}</td>
         <td class="p-3 text-center">
-          <button onclick="event.stopPropagation(); editSupplierRow('${newKode}', '${newNama}', '${kat}', '${newNama}', '${salesTelp}', '14', 'BCA 123-456-7890')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
+          <button onclick="event.stopPropagation(); editSupplierRow('${newKode}', '${newNama}', '${kat}', '${sales}', '${telp}', '${tempo}', '${rek}')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2 py-1 rounded border border-slate-700 text-[11px]">
             ✏️ Edit
           </button>
         </td>
@@ -5832,8 +5868,11 @@ Terima kasih atas kunjungan Anda!</textarea>
         alert('⚠️ Silakan pilih baris supplier di tabel terlebih dahulu untuk dihapus!');
         return;
       }
-      const row = document.getElementById(`row-${selectedSupplierKode.toLowerCase()}`);
-      if (!row) return;
+      const row = getSupplierRowEl(selectedSupplierKode);
+      if (!row) {
+        alert('⚠️ Baris data supplier tidak ditemukan!');
+        return;
+      }
 
       const nama = row.dataset.nama || row.cells[1]?.innerText || selectedSupplierKode;
       if (!confirm(`Apakah Anda yakin ingin menghapus data supplier "${nama}" (${selectedSupplierKode})?`)) {
@@ -5847,6 +5886,7 @@ Terima kasih atas kunjungan Anda!</textarea>
 
       row.remove();
       selectedSupplierKode = null;
+      selectedSupplierEl = null;
 
       const tbody = document.getElementById('master-supplier-tbody');
       const countEl = document.getElementById('count-master-supplier');
