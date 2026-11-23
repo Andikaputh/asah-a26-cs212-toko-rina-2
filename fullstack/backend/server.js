@@ -21,6 +21,15 @@ const PORT = process.env.PORT || 8080;
 app.use(cors());
 app.use(express.json());
 
+// Real-Time Activity Logger Middleware untuk Terminal Backend
+const { activityLoggerMiddleware } = require('./middleware/activityLogger');
+app.use(activityLoggerMiddleware);
+
+// Endpoint Khusus Event Aktivitas UI dari Frontend
+app.post('/api/activity-log', (req, res) => {
+  res.json({ success: true, logged_at: new Date().toISOString() });
+});
+
 // Inisialisasi WebSocket Sync Server (Port 8080 bersamaan dengan HTTP)
 initWebSocket(server);
 

@@ -4940,6 +4940,7 @@ Terima kasih atas kunjungan Anda!</textarea>
 
     function switchRibbonTab(tabKey) {
       appState.activeRibbon = tabKey;
+      if (typeof logUserActivity === 'function') logUserActivity('Navigasi Tab Utama (Ribbon)', `Membuka Menu: ${tabKey.toUpperCase()}`);
       const allTabs = ['master', 'pembelian', 'penjualan', 'persediaan', 'dashboard', 'laporan', 'admin-sys'];
       allTabs.forEach(t => {
         const btn = document.getElementById(`rtab-${t}`);
@@ -4976,6 +4977,7 @@ Terima kasih atas kunjungan Anda!</textarea>
     // LOGIKA TAB 1: MASTER DATA SUB-VIEWS
     // ========================================================
     function switchMasterSubView(v) {
+      if (typeof logUserActivity === 'function') logUserActivity('Ganti Sub-Menu Master Data', `Beralih ke tampilan: ${v.toUpperCase()}`);
       ['item', 'form', 'satuan', 'pelanggan', 'supplier'].forEach(view => {
         const el = document.getElementById(`subview-master-${view}`);
         if (el) el.classList.toggle('hidden', view !== v);
@@ -5437,6 +5439,15 @@ Terima kasih atas kunjungan Anda!</textarea>
       }
     }
 
+    // Helper untuk mengirim log aktivitas UI ke terminal backend
+    function logUserActivity(action, details) {
+      const user = (window.appState && window.appState.currentUser) ? window.appState.currentUser : 'Ibu Rina (Owner)';
+      apiFetch('/api/activity-log', {
+        method: 'POST',
+        body: JSON.stringify({ user, action, details })
+      });
+    }
+
     let selectedMasterItemCode = null;
     let selectedPelangganKode = null;
     let selectedSupplierKode = null;
@@ -5444,6 +5455,7 @@ Terima kasih atas kunjungan Anda!</textarea>
     // --- 1. MASTER ITEM CONTROLLER ---
     function selectMasterItemRow(code, el) {
       selectedMasterItemCode = code;
+      logUserActivity('Pilih Baris Item', `Memilih item kode/barcode: ${code}`);
       const tbody = document.getElementById('tbody-master-item');
       if (tbody) {
         tbody.querySelectorAll('tr').forEach(r => r.classList.remove('row-selected', 'bg-sky-950/40'));
@@ -5559,6 +5571,7 @@ Terima kasih atas kunjungan Anda!</textarea>
     // --- 2. MASTER PELANGGAN CONTROLLER ---
     function selectPelangganRow(kode, el) {
       selectedPelangganKode = kode;
+      logUserActivity('Pilih Baris Pelanggan', `Memilih pelanggan ID: ${kode}`);
       const tbody = document.getElementById('master-pelanggan-tbody');
       if (tbody) {
         tbody.querySelectorAll('tr').forEach(r => r.classList.remove('row-selected', 'bg-sky-950/40'));
@@ -5704,6 +5717,7 @@ Terima kasih atas kunjungan Anda!</textarea>
     // --- 3. MASTER SUPPLIER CONTROLLER ---
     function selectSupplierRow(kode, el) {
       selectedSupplierKode = kode;
+      logUserActivity('Pilih Baris Supplier', `Memilih supplier ID: ${kode}`);
       const tbody = document.getElementById('master-supplier-tbody');
       if (tbody) {
         tbody.querySelectorAll('tr').forEach(r => r.classList.remove('row-selected', 'bg-sky-950/40'));

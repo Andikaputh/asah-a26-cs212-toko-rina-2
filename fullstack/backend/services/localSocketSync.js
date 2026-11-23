@@ -18,8 +18,10 @@ function initWebSocket(httpServer) {
 
   wss.on('connection', (ws, req) => {
     clients.add(ws);
-    const clientIp = req.socket.remoteAddress;
-    console.log(`📶 Klien baru terhubung via Wi-Fi lokal: ${clientIp}`);
+    const clientIp = (req.socket.remoteAddress || '127.0.0.1').replace('::ffff:', '');
+    const now = new Date();
+    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+    console.log(`\x1b[90m[${timeStr}]\x1b[0m \x1b[32m[SOCKET CONNECT]\x1b[0m 📶 \x1b[36m\x1b[1m[WI-FI DIRECT]\x1b[0m Perangkat Kasir/Salesman terhubung • IP: ${clientIp}`);
 
     // Kirim konfirmasi koneksi ke klien
     ws.send(JSON.stringify({
@@ -39,7 +41,9 @@ function initWebSocket(httpServer) {
 
     ws.on('close', () => {
       clients.delete(ws);
-      console.log(`📴 Klien terputus dari Wi-Fi: ${clientIp}`);
+      const closeTime = new Date();
+      const closeTimeStr = `${String(closeTime.getHours()).padStart(2, '0')}:${String(closeTime.getMinutes()).padStart(2, '0')}:${String(closeTime.getSeconds()).padStart(2, '0')}`;
+      console.log(`\x1b[90m[${closeTimeStr}]\x1b[0m \x1b[33m[SOCKET DISCONNECT]\x1b[0m 📴 \x1b[33m\x1b[1m[WI-FI DIRECT]\x1b[0m Perangkat terputus dari Wi-Fi • IP: ${clientIp}`);
     });
   });
 
@@ -50,9 +54,11 @@ function initWebSocket(httpServer) {
  * Proses pesan yang masuk melalui socket
  */
 function handleIncomingSocketMessage(senderWs, data) {
+  const now = new Date();
+  const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
   switch (data.type) {
     case 'SALES_ORDER_SUBMIT':
-      console.log(`📥 Pesanan masuk dari Salesman: ${data.payload.salesman} untuk ${data.payload.customer}`);
+      console.log(`\x1b[90m[${timeStr}]\x1b[0m \x1b[32m[200 OK]\x1b[0m 📥 \x1b[32m\x1b[1m[PESANAN SALES]\x1b[0m Dari: "${data.payload.salesman}" untuk Pelanggan: "${data.payload.customer}"`);
       // Broadcast nota pesanan salesman ke seluruh tablet kasir yang sedang aktif
       broadcastToRole('kasir', {
         type: 'NEW_SALES_ORDER_ARRIVED',
@@ -61,7 +67,7 @@ function handleIncomingSocketMessage(senderWs, data) {
       break;
 
     default:
-      console.log('Pesan socket tidak dikenal:', data.type);
+      console.log(`\x1b[90m[${timeStr}]\x1b[0m 💬 \x1b[36m[SOCKET MESSAGE]\x1b[0m Tipe: ${data.type}`);
   }
 }
 
