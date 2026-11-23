@@ -45,6 +45,44 @@ function parseClientAction(req) {
     };
   }
 
+  // 1.5. Modul Pengelola Database (iPOS 5 Style)
+  if (path.startsWith('/api/database')) {
+    if (path.endsWith('/export')) {
+      return {
+        icon: '📥',
+        tag: 'EKSPOR DATABASE',
+        title: 'Download Berkas SQLite',
+        details: `Mengunduh berkas cadangan ${C.brightGreen}pos_tokorina2.sqlite${C.reset} untuk cadangan Flashdisk / Pindah Laptop`,
+        color: C.brightGreen,
+      };
+    }
+    if (path.endsWith('/restore')) {
+      return {
+        icon: '📤',
+        tag: 'RESTORE DATABASE',
+        title: 'Pulihkan Berkas SQLite',
+        details: `Memulihkan database toko dari berkas cadangan luar (${req.headers['content-length'] ? Math.round(req.headers['content-length'] / 1024) + ' KB' : 'sukses'})`,
+        color: C.brightYellow,
+      };
+    }
+    if (path.endsWith('/create-new')) {
+      return {
+        icon: '✨',
+        tag: 'DATABASE BARU',
+        title: 'Buat Database Baru',
+        details: `Membuat database toko baru & reset pembukuan bersih`,
+        color: C.brightCyan,
+      };
+    }
+    return {
+      icon: '💾',
+      tag: 'STATUS DATABASE',
+      title: 'Info Database SQLite',
+      details: `Pengecekan ukuran berkas & jumlah data SQLite lokal`,
+      color: C.gray,
+    };
+  }
+
   // 2. Modul Master Data: ITEM / PRODUK
   if (path.startsWith('/api/items')) {
     if (path.endsWith('/duplicate') && method === 'POST') {

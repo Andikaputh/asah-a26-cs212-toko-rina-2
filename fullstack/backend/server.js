@@ -65,6 +65,7 @@ app.use('/api/customers', require('./routes/customerRoutes'));
 app.use('/api/suppliers', require('./routes/supplierRoutes'));
 app.use('/api/transactions', require('./routes/transactionRoutes'));
 app.use('/api/reports', require('./routes/reportRoutes'));
+app.use('/api/database', require('./routes/databaseRoutes'));
 
 // Start Server
 server.listen(PORT, '0.0.0.0', () => {

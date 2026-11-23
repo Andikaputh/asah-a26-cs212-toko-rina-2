@@ -60,7 +60,9 @@
           <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
           <span>Wi-Fi Direct: Terhubung (192.168.49.1)</span>
           <span>•</span>
-          <span>Database: SQLite Lokal Tablet (100% Offline)</span>
+          <button type="button" onclick="bukaModalPengelolaDatabase()" class="hover:text-sky-300 text-sky-400 font-bold underline flex items-center gap-1 cursor-pointer transition" title="Buka Pengelola Database iPOS 5 (Ekspor, Restore, Buat DB Baru)">
+            <span>💾 Database: pos_tokorina2.sqlite (Kelola DB)</span>
+          </button>
           <span>•</span>
           <span id="role-indicator-badge" class="font-bold text-emerald-300 bg-slate-950 px-2 py-0.5 rounded border border-emerald-500/30">👑 Mode: Administrator (Lengkap Semua Tab)</span>
         </p>
@@ -10813,6 +10815,223 @@ Menampilkan kembali Daftar Riwayat Stok Opname.`);
     // Jalankan inisialisasi socket saat aplikasi start
     initLocalSocketSync();
 
+
+    // ========================================================
+    // PENGELOLA DATABASE CONTROLLER (iPOS 5 STANDARD)
+    // ========================================================
+    async function bukaModalPengelolaDatabase() {
+      const modal = document.getElementById('modal-pengelola-db');
+      if (modal) modal.classList.remove('hidden');
+
+      if (typeof logUserActivity === 'function') {
+        logUserActivity('Pengelola Database', 'Membuka dialog Pengelola Database iPOS 5');
+      }
+
+      // Ambil info real-time dari backend
+      const data = await apiFetch('/api/database/info');
+      if (data && data.success) {
+        const sizeEl = document.getElementById('db-stat-size');
+        if (sizeEl) sizeEl.innerText = data.fileSizeFormatted;
+        const itemsEl = document.getElementById('db-stat-items');
+        if (itemsEl) itemsEl.innerText = `${data.stats.items} Produk`;
+        const relEl = document.getElementById('db-stat-relations');
+        if (relEl) relEl.innerText = `${data.stats.customers} Cust, ${data.stats.suppliers} Supp`;
+      }
+    }
+
+    function tutupModalPengelolaDatabase() {
+      const modal = document.getElementById('modal-pengelola-db');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function eksporDatabaseSQLite() {
+      if (typeof logUserActivity === 'function') {
+        logUserActivity('Ekspor Database', 'Mengunduh cadangan berkas SQLite ke Flashdisk/Laptop');
+      }
+      window.location.href = `${API_BASE}/api/database/export`;
+      alert('📥 Mengunduh berkas database SQLite!
+
+Simpan berkas ini di Flashdisk USB atau cloud drive Anda. Berkas ini siap dipindahkan dan dipulihkan di laptop lain kapan saja.');
+    }
+
+    async function prosesRestoreDatabaseFile(inputEl) {
+      const file = inputEl.files[0];
+      if (!file) return;
+
+      if (!confirm(`⚠️ PERINGATAN RESTORE DATABASE:
+
+Apakah Anda yakin ingin memulihkan database dari berkas "${file.name}"?
+
+Seluruh data barang, transaksi, dan pelanggan saat ini akan diperbarui sesuai isi berkas ini. (Database lama akan otomatis diamankan terlebih dahulu sebagai arsip cadangan).`)) {
+        inputEl.value = '';
+        return;
+      }
+
+      try {
+        if (typeof logUserActivity === 'function') {
+          logUserActivity('Restore Database', `Memulihkan database dari berkas: ${file.name}`);
+        }
+
+        const res = await fetch(`${API_BASE}/api/database/restore`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-sqlite3' },
+          body: file
+        });
+
+        const json = await res.json();
+        if (json.success) {
+          alert(`🎉 RESTORE BERHASIL!
+
+${json.message}
+
+Aplikasi akan dimuat ulang untuk menampilkan seluruh data dari database yang baru dipulihkan.`);
+          window.location.reload();
+        } else {
+          alert('❌ Gagal memulihkan database: ' + (json.error || json.message));
+        }
+      } catch (err) {
+        alert('❌ Error koneksi saat restore database: ' + err.message);
+      } finally {
+        inputEl.value = '';
+      }
+    }
+
+    async function bukaFormDatabaseBaru() {
+      const storeName = prompt('Masukkan Nama Toko untuk Database Baru:', 'Toko Rina 2');
+      if (!storeName || !storeName.trim()) return;
+
+      if (!confirm(`⚠️ Buat Database Baru untuk "${storeName.trim()}"?
+
+Database saat ini akan otomatis diamankan terlebih dahulu sebagai arsip. Seluruh tabel akan disiapkan bersih untuk pembukuan baru.`)) {
+        return;
+      }
+
+      if (typeof logUserActivity === 'function') {
+        logUserActivity('Buat Database Baru', `Inisialisasi database baru untuk toko: ${storeName}`);
+      }
+
+      const res = await apiFetch('/api/database/create-new', {
+        method: 'POST',
+        body: JSON.stringify({ storeName: storeName.trim() })
+      });
+
+      if (res && res.success) {
+        alert(`✅ ${res.message}
+
+Aplikasi akan dimuat ulang dengan database baru!`);
+        window.location.reload();
+      }
+    }
+
+    window.bukaModalPengelolaDatabase = bukaModalPengelolaDatabase;
+    window.tutupModalPengelolaDatabase = tutupModalPengelolaDatabase;
+    window.eksporDatabaseSQLite = eksporDatabaseSQLite;
+    window.prosesRestoreDatabaseFile = prosesRestoreDatabaseFile;
+    window.bukaFormDatabaseBaru = bukaFormDatabaseBaru;
+
 </script>
+
+  <!-- ======================================================== -->
+  <!-- MODAL PENGELOLA DATABASE & MIGRASI DATA (iPOS 5 STANDARD) -->
+  <!-- ======================================================== -->
+  <div id="modal-pengelola-db" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-3 z-50 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl text-xs text-slate-200 my-8">
+      
+      <!-- HEADER MODAL -->
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">💾</span>
+          <div>
+            <h4 class="font-bold text-white text-base">Pengelola Database Toko Rina 2 (iPOS 5 Standard)</h4>
+            <p class="text-[11px] text-slate-400">Database SQLite Lokal Offline (pos_tokorina2.sqlite). Cadangkan berkas atau pindahkan ke laptop lain dengan mudah.</p>
+          </div>
+        </div>
+        <button type="button" onclick="tutupModalPengelolaDatabase()" class="text-slate-400 hover:text-white font-bold text-xl cursor-pointer">✕</button>
+      </div>
+
+      <!-- KARTU STATUS DATABASE AKTIF SAAT INI -->
+      <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+        <div class="p-2 bg-slate-900/60 rounded-lg border border-slate-800/80">
+          <span class="text-slate-400 block text-[10px] uppercase font-bold">Berkas Database</span>
+          <span class="font-mono font-bold text-sky-400 text-xs" id="db-stat-name">pos_tokorina2.sqlite</span>
+        </div>
+        <div class="p-2 bg-slate-900/60 rounded-lg border border-slate-800/80">
+          <span class="text-slate-400 block text-[10px] uppercase font-bold">Ukuran File</span>
+          <span class="font-mono font-bold text-emerald-400 text-xs" id="db-stat-size">Memuat...</span>
+        </div>
+        <div class="p-2 bg-slate-900/60 rounded-lg border border-slate-800/80">
+          <span class="text-slate-400 block text-[10px] uppercase font-bold">Total Produk</span>
+          <span class="font-bold text-amber-400 text-xs" id="db-stat-items">- Item</span>
+        </div>
+        <div class="p-2 bg-slate-900/60 rounded-lg border border-slate-800/80">
+          <span class="text-slate-400 block text-[10px] uppercase font-bold">Relasi Kontak</span>
+          <span class="font-bold text-purple-400 text-xs" id="db-stat-relations">- Pelanggan & Supp</span>
+        </div>
+      </div>
+
+      <!-- PILIHAN 3 AKSI UTAMA PENGELOLA DATABASE -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        
+        <!-- OPSI 1: EKSPOR / BACKUP -->
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between space-y-3 hover:border-emerald-500/50 transition">
+          <div>
+            <div class="flex items-center gap-2 text-emerald-400 font-bold text-sm mb-1.5">
+              <span>📥</span> 1. Ekspor Database
+            </div>
+            <p class="text-slate-400 text-[11px] leading-relaxed">
+              Unduh salinan database utuh ke komputer atau Flashdisk. Berkas ini siap dipindahkan dan dibuka di laptop lain.
+            </p>
+          </div>
+          <button type="button" onclick="eksporDatabaseSQLite()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 shadow transition cursor-pointer">
+            <span>📥</span> Ekspor ke File (.sqlite)
+          </button>
+        </div>
+
+        <!-- OPSI 2: IMPOR / RESTORE DARI LAPTOP LAIN -->
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between space-y-3 hover:border-sky-500/50 transition">
+          <div>
+            <div class="flex items-center gap-2 text-sky-400 font-bold text-sm mb-1.5">
+              <span>📤</span> 2. Pulihkan / Restore
+            </div>
+            <p class="text-slate-400 text-[11px] leading-relaxed">
+              Pilih berkas cadangan (<code class="text-sky-300">.sqlite</code> / <code class="text-sky-300">.db</code>) dari laptop lama atau Flashdisk. Data toko langsung berpindah utuh!
+            </p>
+          </div>
+          <div>
+            <input type="file" id="inp-restore-sqlite" accept=".sqlite,.db" class="hidden" onchange="prosesRestoreDatabaseFile(this)">
+            <button type="button" onclick="document.getElementById('inp-restore-sqlite').click()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 shadow transition cursor-pointer">
+              <span>📂</span> Pilih Berkas Backup
+            </button>
+          </div>
+        </div>
+
+        <!-- OPSI 3: BUAT DATABASE BARU -->
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between space-y-3 hover:border-amber-500/50 transition">
+          <div>
+            <div class="flex items-center gap-2 text-amber-400 font-bold text-sm mb-1.5">
+              <span>✨</span> 3. Database Baru
+            </div>
+            <p class="text-slate-400 text-[11px] leading-relaxed">
+              Buat pembukuan toko baru atau reset bersih. Database saat ini akan otomatis diamankan terlebih dahulu sebagai arsip.
+            </p>
+          </div>
+          <button type="button" onclick="bukaFormDatabaseBaru()" class="w-full bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 font-bold py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 shadow transition cursor-pointer">
+            <span>➕</span> Buat Database Baru
+          </button>
+        </div>
+
+      </div>
+
+      <!-- FOOTER INFO -->
+      <div class="border-t border-slate-800 pt-3 flex items-center justify-between text-[11px] text-slate-500">
+        <span>🔒 Seluruh data tersimpan 100% di perangkat Anda tanpa ketergantungan internet.</span>
+        <button type="button" onclick="tutupModalPengelolaDatabase()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 font-bold cursor-pointer">
+          Tutup (ESC)
+        </button>
+      </div>
+
+    </div>
+  </div>
+
 </body>
 </html>
