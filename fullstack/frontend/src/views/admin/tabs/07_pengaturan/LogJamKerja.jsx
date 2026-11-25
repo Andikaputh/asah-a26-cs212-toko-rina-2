@@ -1,198 +1,186 @@
 /**
  * LogJamKerja.jsx
- * Sub-menu 4: Log Histori Jam Kerja & Presensi Karyawan Toko (iPOS 5)
- * Audit aktivitas login kasir, jam masuk/pulang, riwayat nota yang diterbitkan.
+ * Sub 4 Tab 7: Riwayat Presensi & Log Jam Kerja Shift Kasir Toko Rina 2.
+ * Mencatat jam masuk (clock-in), modal awal laci, jam tutup shift (clock-out), dan selisih kas fisik.
  */
 
 import React, { useState } from 'react';
-import { FileSpreadsheet, Clock } from 'lucide-react';
-
-/* ── Dummy data untuk prototype ───────── */
-const DUMMY_LOGS = [
-  {
-    tanggal: '20/11/2026',
-    nama: 'Budi Santoso',
-    role: 'kasir',
-    roleLabel: 'Kasir POS',
-    jamMasuk: '07:55 WIB',
-    jamPulang: null,
-    totalTx: '18 Nota',
-    totalUang: 'Rp 4.850.000',
-    status: 'aktif',
-    statusLabel: 'Aktif Bertugas',
-  },
-  {
-    tanggal: '20/11/2026',
-    nama: 'Andi Wijaya',
-    role: 'pencatat',
-    roleLabel: 'Salesman Pencatat',
-    jamMasuk: '08:10 WIB',
-    jamPulang: null,
-    totalTx: '5 Bon Nota',
-    totalUang: 'Rp 2.140.000',
-    status: 'online',
-    statusLabel: 'Online Wi-Fi P2P',
-  },
-  {
-    tanggal: '19/11/2026',
-    nama: 'Budi Santoso',
-    role: 'kasir',
-    roleLabel: 'Kasir POS',
-    jamMasuk: '07:50 WIB',
-    jamPulang: '17:15 WIB',
-    totalTx: '42 Nota',
-    totalUang: 'Rp 12.350.000',
-    status: 'selesai',
-    statusLabel: 'Shift Selesai',
-  },
-  {
-    tanggal: '19/11/2026',
-    nama: 'Andi Wijaya',
-    role: 'pencatat',
-    roleLabel: 'Salesman Pencatat',
-    jamMasuk: '08:00 WIB',
-    jamPulang: '16:30 WIB',
-    totalTx: '12 Bon Nota',
-    totalUang: 'Rp 5.780.000',
-    status: 'selesai',
-    statusLabel: 'Shift Selesai',
-  },
-  {
-    tanggal: '18/11/2026',
-    nama: 'Budi Santoso',
-    role: 'kasir',
-    roleLabel: 'Kasir POS',
-    jamMasuk: '08:00 WIB',
-    jamPulang: '17:00 WIB',
-    totalTx: '37 Nota',
-    totalUang: 'Rp 9.920.000',
-    status: 'selesai',
-    statusLabel: 'Shift Selesai',
-  },
-];
-
-/* ── Status + Role badge styling ───────── */
-const statusStyle = (status) => {
-  switch (status) {
-    case 'aktif':
-      return 'bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-700/60';
-    case 'online':
-      return 'bg-sky-100 text-sky-800 border border-sky-300 dark:bg-sky-950/70 dark:text-sky-300 dark:border-sky-700/60';
-    case 'selesai':
-    default:
-      return 'bg-slate-100 text-slate-700 border border-slate-300 dark:bg-slate-800/80 dark:text-slate-200 dark:border-slate-600';
-  }
-};
-
-const roleStyle = (role) => {
-  switch (role) {
-    case 'kasir':
-      return 'bg-purple-100 text-purple-800 border border-purple-300 dark:bg-purple-950/70 dark:text-purple-300 dark:border-purple-700/60';
-    case 'pencatat':
-      return 'bg-blue-100 text-blue-800 border border-blue-300 dark:bg-blue-950/70 dark:text-blue-300 dark:border-blue-700/60';
-    case 'admin':
-    default:
-      return 'bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-700/60';
-  }
-};
+import { Clock, Calendar, Search, Download, UserCheck, AlertCircle } from 'lucide-react';
+import { formatRupiah } from '../../../../utils/currencyFormatter';
 
 export const LogJamKerja = () => {
-  const [filter, setFilter] = useState('all');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterDate, setFilterDate] = useState('2026-11-19');
 
-  const filtered = filter === 'all'
-    ? DUMMY_LOGS
-    : DUMMY_LOGS.filter((l) => l.role === filter);
+  // Contoh data shift kasir realistis
+  const SHIFT_LOGS = [
+    {
+      id: 'SFT-20261119-01',
+      username: 'kasir1',
+      nama: 'Siti Aminah',
+      role: 'Kasir',
+      tanggal: '2026-11-19',
+      clockIn: '07:55:12',
+      clockOut: '15:02:40',
+      durasi: '7 Jam 7 Menit',
+      modalAwal: 250000,
+      totalPenjualan: 4850000,
+      uangFisikLaci: 5100000,
+      selisih: 0,
+      status: 'Selesai',
+    },
+    {
+      id: 'SFT-20261119-02',
+      username: 'kasir2',
+      nama: 'Budi Santoso',
+      role: 'Kasir',
+      tanggal: '2026-11-19',
+      clockIn: '14:58:05',
+      clockOut: '-',
+      durasi: 'Sedang Aktif',
+      modalAwal: 200000,
+      totalPenjualan: 2150000,
+      uangFisikLaci: 0,
+      selisih: 0,
+      status: 'Aktif',
+    },
+    {
+      id: 'SFT-20261118-01',
+      username: 'kasir1',
+      nama: 'Siti Aminah',
+      role: 'Kasir',
+      tanggal: '2026-11-18',
+      clockIn: '07:58:30',
+      clockOut: '15:10:15',
+      durasi: '7 Jam 11 Menit',
+      modalAwal: 250000,
+      totalPenjualan: 5420000,
+      uangFisikLaci: 5670000,
+      selisih: 0,
+      status: 'Selesai',
+    },
+    {
+      id: 'SFT-20261118-02',
+      username: 'kasir2',
+      nama: 'Budi Santoso',
+      role: 'Kasir',
+      tanggal: '2026-11-18',
+      clockIn: '15:00:10',
+      clockOut: '22:05:00',
+      durasi: '7 Jam 4 Menit',
+      modalAwal: 250000,
+      totalPenjualan: 3980000,
+      uangFisikLaci: 4220000,
+      selisih: -10000, // Selisih minus 10rb
+      status: 'Selesai',
+    },
+  ];
+
+  const filtered = SHIFT_LOGS.filter(s => {
+    const matchSearch = s.nama.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                        s.username.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchDate = !filterDate || s.tanggal === filterDate;
+    return matchSearch && matchDate;
+  });
 
   return (
-    <div className="rounded-2xl border border-[#d2dcce] bg-white p-5 space-y-4">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#e2ebdd] pb-3">
+    <div className="space-y-4">
+      {/* Header bar */}
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 pb-3 border-b border-gray-800">
         <div>
-          <h3 className="text-base font-bold text-[#1a2231] flex items-center gap-2">
-            <Clock size={16} className="text-[#5b8ed0]" />
-            Log Histori Jam Kerja & Presensi Karyawan Toko (iPOS 5)
-          </h3>
-          <p className="text-xs text-[#627087] mt-0.5">
-            Audit aktivitas login kasir, jam masuk, jam pulang, dan riwayat nota yang diterbitkan.
+          <h2 className="text-base font-bold text-gray-100 flex items-center gap-2">
+            <Clock className="text-amber-500" size={18} />
+            Log Jam Kerja & Riwayat Shift Kasir
+          </h2>
+          <p className="text-xs text-gray-400 mt-0.5">
+            Audit kehadiran kasir, durasi jam kerja, saldo modal laci kas, serta verifikasi selisih fisik saat tutup kasir.
           </p>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          {/* Filter */}
-          <select
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            className="bg-white border border-[#d2dcce] rounded-lg px-3 py-1.5 text-[#1a2231] text-xs font-bold focus:ring-1 focus:ring-[#b8d995] focus:outline-none"
-          >
-            <option value="all">Semua Karyawan</option>
-            <option value="kasir">Kasir POS</option>
-            <option value="pencatat">Salesman Pencatat</option>
-          </select>
-          <button
-            onClick={() => alert('📊 Mengekspor rekap jam kerja ke Excel...')}
-            className="flex items-center gap-1.5 bg-[#1a2231] hover:bg-[#333f5a] text-white font-bold text-xs px-3.5 py-1.5 rounded-xl shadow transition"
-          >
-            <FileSpreadsheet size={14} /> Export Presensi Excel
-          </button>
-        </div>
-      </div>
 
-      {/* Table */}
-      <div className="overflow-x-auto border border-[#d2dcce] rounded-xl">
-        <table className="w-full text-left text-xs border-collapse">
-          <thead>
-            <tr className="bg-[#f0f4ec] text-[#627087] uppercase font-semibold text-[11px]">
-              <th className="p-3">Tanggal</th>
-              <th className="p-3">Nama Karyawan</th>
-              <th className="p-3">Peran / Role</th>
-              <th className="p-3">Jam Masuk (Login)</th>
-              <th className="p-3">Jam Pulang (Logout)</th>
-              <th className="p-3 text-center">Total Transaksi Dilayani</th>
-              <th className="p-3 text-right">Total Uang Masuk</th>
-              <th className="p-3 text-center">Status</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#e2ebdd] text-[#1a2231]">
-            {filtered.map((log, idx) => (
-              <tr key={idx} className="hover:bg-[#f5f8f2]/60 transition">
-                <td className="p-3 font-mono text-[#627087]">{log.tanggal}</td>
-                <td className="p-3 font-bold text-[#1a2231]">{log.nama}</td>
-                <td className="p-3">
-                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold inline-block ${roleStyle(log.role)}`}>
-                    {log.roleLabel}
-                  </span>
-                </td>
-                <td className="p-3 font-mono text-[#3d6c2a] font-semibold">{log.jamMasuk}</td>
-                <td className="p-3 font-mono text-[#627087]">
-                  {log.jamPulang || '— (Sedang Bekerja)'}
-                </td>
-                <td className="p-3 text-center font-bold text-[#1a2231]">{log.totalTx}</td>
-                <td className="p-3 text-right font-black text-[#3d6c2a]">{log.totalUang}</td>
-                <td className="p-3 text-center">
-                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold inline-block ${statusStyle(log.status)}`}>
-                    {log.statusLabel}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+        {/* Filter controls */}
+        <div className="flex items-center gap-2 w-full md:w-auto">
+          <div className="relative flex-1 md:w-56">
+            <Search size={13} className="absolute left-2.5 top-2.5 text-gray-500" />
+            <input
+              type="text"
+              placeholder="Cari kasir..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full bg-[#121c38] border border-gray-700 rounded pl-8 pr-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500"
+            />
+          </div>
 
-      {/* Ringkasan */}
-      <div className="flex gap-4 text-xs">
-        <div className="bg-[var(--ipos-bg-input)] border border-[var(--ipos-border)] rounded-xl p-3 flex-1 transition-colors">
-          <div className="text-[10px] text-[var(--ipos-text-muted)] font-bold uppercase">Total Hari Ini</div>
-          <div className="text-lg font-black text-[var(--ipos-accent)]">
-            {DUMMY_LOGS.filter((l) => l.tanggal === '20/11/2026').length} Karyawan Aktif
+          <div className="flex items-center gap-1.5 bg-[#121c38] border border-gray-700 rounded px-2 py-1.5">
+            <Calendar size={13} className="text-gray-400" />
+            <input
+              type="date"
+              value={filterDate}
+              onChange={(e) => setFilterDate(e.target.value)}
+              className="bg-transparent text-xs text-white focus:outline-none"
+            />
           </div>
         </div>
-        <div className="bg-[var(--ipos-bg-card)] border border-[var(--ipos-border)] rounded-xl p-3 flex-1 transition-colors">
-          <div className="text-[10px] text-[var(--ipos-text-muted)] font-bold uppercase">Rata-rata Shift</div>
-          <div className="text-lg font-black text-[var(--ipos-text)]">~9 Jam / Hari</div>
-        </div>
-        <div className="bg-[var(--ipos-bg-card)] border border-[var(--ipos-border)] rounded-xl p-3 flex-1 transition-colors">
-          <div className="text-[10px] text-[var(--ipos-text-muted)] font-bold uppercase">Total Nota Minggu Ini</div>
-          <div className="text-lg font-black text-[var(--ipos-text)]">114 Nota</div>
+      </div>
+
+      {/* Tabel Data Shift Kasir */}
+      <div className="bg-[#121c38] border border-gray-800 rounded-lg overflow-hidden shadow">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr className="bg-[#0b1329] border-b border-gray-800 text-gray-400 font-semibold">
+                <th className="py-2.5 px-3">ID Shift</th>
+                <th className="py-2.5 px-3">Nama Kasir</th>
+                <th className="py-2.5 px-3 text-center">Clock-In</th>
+                <th className="py-2.5 px-3 text-center">Clock-Out</th>
+                <th className="py-2.5 px-3 text-center">Durasi</th>
+                <th className="py-2.5 px-3 text-right">Modal Awal</th>
+                <th className="py-2.5 px-3 text-right">Total Jual</th>
+                <th className="py-2.5 px-3 text-right">Uang Kas Fisik</th>
+                <th className="py-2.5 px-3 text-right">Selisih</th>
+                <th className="py-2.5 px-3 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-800/60 font-mono text-[11px]">
+              {filtered.map((log) => (
+                <tr key={log.id} className="hover:bg-gray-800/30 transition">
+                  <td className="py-2.5 px-3 text-gray-400 font-sans font-medium">{log.id}</td>
+                  <td className="py-2.5 px-3 text-gray-200 font-sans">
+                    <div className="font-semibold">{log.nama}</div>
+                    <div className="text-[10px] text-gray-400">@{log.username} ({log.role})</div>
+                  </td>
+                  <td className="py-2.5 px-3 text-center text-emerald-400">{log.clockIn}</td>
+                  <td className="py-2.5 px-3 text-center text-gray-300">{log.clockOut}</td>
+                  <td className="py-2.5 px-3 text-center font-sans text-gray-300">{log.durasi}</td>
+                  <td className="py-2.5 px-3 text-right text-gray-300">{formatRupiah(log.modalAwal)}</td>
+                  <td className="py-2.5 px-3 text-right text-blue-300 font-bold">{formatRupiah(log.totalPenjualan)}</td>
+                  <td className="py-2.5 px-3 text-right text-gray-200 font-bold">
+                    {log.uangFisikLaci > 0 ? formatRupiah(log.uangFisikLaci) : '-'}
+                  </td>
+                  <td className={`py-2.5 px-3 text-right font-bold ${
+                    log.selisih < 0 ? 'text-red-400' : log.selisih > 0 ? 'text-emerald-400' : 'text-gray-400'
+                  }`}>
+                    {log.status === 'Aktif' ? '-' : formatRupiah(log.selisih)}
+                  </td>
+                  <td className="py-2.5 px-3 text-center font-sans">
+                    <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
+                      log.status === 'Aktif'
+                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 animate-pulse'
+                        : 'bg-gray-700/50 text-gray-300 border border-gray-600'
+                    }`}>
+                      {log.status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={10} className="py-8 text-center text-gray-500 font-sans">
+                    Tidak ada riwayat shift kerja pada tanggal yang dipilih.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

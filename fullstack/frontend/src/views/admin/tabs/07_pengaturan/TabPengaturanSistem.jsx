@@ -1,20 +1,21 @@
 /**
  * TabPengaturanSistem.jsx
- * Pintu masuk Tab 7: Pengaturan Sistem: 
- * 1. Data User & Hak Akses (Role Matrix)
- * 2. Profil Toko & Struk POS
- * 3. Opsi Transaksi & Kasir
- * 4. Log Histori Jam Kerja
- * 5. Backup & Restore Database
+ * Pintu masuk Tab 7: Pengaturan Sistem Toko Rina 2 (iPOS 5 Inspired Ribbon).
+ * Sub-menu:
+ * 1. Manajemen Akun, Approval Pending, Matrix Role
+ * 2. Profil Toko, Header/Footer Struk, & Printer Thermal
+ * 3. Opsi Kasir & Kebijakan Transaksi
+ * 4. Log Jam Kerja & Riwayat Shift Kasir
+ * 5. Cadangan & Pemulihan Database SQLite (USB OTG)
  */
 
 import React, { useState } from 'react';
 import { UserDanApproval } from './UserDanApproval';
-import { ProfilTokoPrinter } from './ProfilTokoPrinter';
+import { ProfilTokoStruk } from './ProfilTokoStruk';
 import { OpsiKasirTransaksi } from './OpsiKasirTransaksi';
 import { LogJamKerja } from './LogJamKerja';
-import { BackupRestoreData } from './BackupRestoreData';
-import { Users, Store, Sliders, Clock, Database } from 'lucide-react';
+import { BackupRestoreOtg } from './BackupRestoreOtg';
+import { Users, Store, Sliders, Clock, HardDrive } from 'lucide-react';
 import { useAuth } from '../../../../contexts/AuthContext';
 
 export const TabPengaturanSistem = ({ onOpenApproval }) => {
@@ -22,19 +23,19 @@ export const TabPengaturanSistem = ({ onOpenApproval }) => {
   const { pendingUsers } = useAuth();
 
   const SUB_MENUS = [
-    { id: 'users', label: 'Data User & Hak Akses', icon: Users, badge: pendingUsers.length },
-    { id: 'toko', label: 'Profil Toko & Struk POS', icon: Store },
-    { id: 'opsi', label: 'Opsi Transaksi & Kasir', icon: Sliders },
-    { id: 'log', label: 'Log Histori Jam Kerja', icon: Clock },
-    { id: 'backup', label: 'Backup & Restore Database', icon: Database },
+    { id: 'users', label: '1. User & Approval', icon: Users, badge: pendingUsers?.length || 0 },
+    { id: 'toko', label: '2. Profil Toko & Struk', icon: Store },
+    { id: 'opsi', label: '3. Opsi Kasir Transaksi', icon: Sliders },
+    { id: 'log', label: '4. Log Jam Kerja Kasir', icon: Clock },
+    { id: 'backup', label: '5. Backup / Restore OTG', icon: HardDrive },
   ];
 
   return (
-    <div className="h-full w-full flex flex-col text-xs">
-      {/* Sub-menu bar */}
-      <div className="px-8 pt-1 pb-4 flex items-center gap-2 shrink-0 overflow-x-auto">
-        <span className="text-[11px] font-bold text-[var(--ipos-text-muted)] uppercase tracking-wider mr-1 shrink-0">
-          SUB-MENU:
+    <div className="h-full w-full flex flex-col text-xs bg-[#0b1329]">
+      {/* Pita Sub-Menu Tab 7 */}
+      <div className="h-10 bg-[#0d162d] border-b border-gray-800 flex items-center px-3 gap-2 shrink-0 overflow-x-auto">
+        <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mr-2 shrink-0">
+          Sub Pengaturan:
         </span>
         {SUB_MENUS.map((menu) => {
           const Icon = menu.icon;
@@ -43,18 +44,16 @@ export const TabPengaturanSistem = ({ onOpenApproval }) => {
             <button
               key={menu.id}
               onClick={() => setSubTab(menu.id)}
-              className={`flex items-center gap-2 pl-2 pr-4 py-1.5 rounded-full text-[13px] font-medium transition shrink-0 cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium transition shrink-0 ${
                 isCurrent
-                  ? 'bg-[var(--ipos-btn-primary-bg)] text-[var(--ipos-btn-primary-text)] shadow-sm'
-                  : 'bg-[var(--ipos-bg-card)] text-[var(--ipos-text)] border border-[var(--ipos-border)] hover:border-[var(--ipos-accent)]'
+                  ? 'bg-blue-600 text-white font-semibold shadow'
+                  : 'text-gray-400 hover:text-gray-200 hover:bg-gray-800/40'
               }`}
             >
-              <span className={`w-7 h-7 rounded-full flex items-center justify-center ${isCurrent ? 'bg-white/15 text-[var(--ipos-btn-primary-text)]' : 'bg-[var(--ipos-bg-input)] text-[var(--ipos-text)]'}`}>
-                <Icon size={14} />
-              </span>
+              <Icon size={14} />
               <span>{menu.label}</span>
               {menu.badge > 0 && (
-                <span className="bg-[var(--ipos-accent)] text-[var(--ipos-btn-primary-text)] text-[10px] font-bold px-1.5 py-0.2 rounded-full">
+                <span className="bg-amber-500 text-black text-[10px] font-bold px-1.5 rounded-full ml-1">
                   {menu.badge}
                 </span>
               )}
@@ -63,13 +62,13 @@ export const TabPengaturanSistem = ({ onOpenApproval }) => {
         })}
       </div>
 
-      {/* Konten Sub-menu */}
-      <div className="flex-1 overflow-auto px-8 pb-6 pt-1">
+      {/* Konten Sub-Tab */}
+      <div className="flex-1 overflow-auto p-4 bg-[#0b1329]">
         {subTab === 'users' && <UserDanApproval onOpenApprovalModal={onOpenApproval} />}
-        {subTab === 'toko' && <ProfilTokoPrinter />}
+        {subTab === 'toko' && <ProfilTokoStruk />}
         {subTab === 'opsi' && <OpsiKasirTransaksi />}
         {subTab === 'log' && <LogJamKerja />}
-        {subTab === 'backup' && <BackupRestoreData />}
+        {subTab === 'backup' && <BackupRestoreOtg />}
       </div>
     </div>
   );

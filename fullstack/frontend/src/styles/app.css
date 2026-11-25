@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+    /* Styling iPOS 5 modern tablet */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .ribbon-tab-active {
+      background: linear-gradient(to bottom, #0284c7, #0369a1);
+      color: white;
+      font-weight: bold;
+      border-bottom: 2px solid #38bdf8;
+    }
+    .sub-btn-active {
+      background-color: #0284c7;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .report-item-active {
+      background-color: #0369a1 !important;
+      color: #ffffff !important;
+      font-weight: bold;
+    }
+    .row-selected {
+      background-color: rgba(2, 132, 199, 0.25) !important;
+      border-left: 3px solid #38bdf8;
+    }
+
+    /* Native date picker visual kalender di tema gelap tanpa perlu ketik manual */
+    input[type="date"] {
+      color-scheme: dark;
+      cursor: pointer;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      filter: invert(0.85) brightness(1.3);
+      opacity: 0.9;
+      padding: 2px;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+    }

@@ -1,18 +1,41 @@
 <!DOCTYPE html>
 <html lang="id">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>iPOS 5 Standard - Toko Rina 2</title>
-    <!-- Google Fonts: DM Sans (geometris, editorial) + JetBrains Mono untuk angka nota -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  </head>
-  <body class="bg-[#1a2231] text-[#1a2231] select-none overflow-x-hidden antialiased">
-    <!-- Kontainer utama React di-mount di sini -->
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0b1329" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <title>iPOS 5 Standard Android - Toko Rina 2</title>
+
+  <!-- Tailwind CSS & Custom Tablet Styles (terbundel 100% offline via Vite) -->
+  <link rel="stylesheet" href="/src/styles/app.css" />
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans select-none text-xs">
+
+  <!-- 1. TOP BAR CONTAINER -->
+  <div id="app-header"></div>
+
+  <!-- 2. RIBBON NAVIGATION CONTAINER -->
+  <div id="app-ribbon"></div>
+
+  <!-- 3. MAIN CONTENT CONTAINER (TABS 1 - 7) -->
+  <main id="app-content" class="flex-1 flex flex-col p-4 overflow-y-auto"></main>
+
+  <!-- 4. STANDALONE KASIR CONTAINER (DESKTOP MODE) -->
+  <div id="app-kasir-container"></div>
+
+  <!-- 5. LOGIN MODAL CONTAINER -->
+  <div id="app-login-container"></div>
+
+  <!-- 6. MODALS CONTAINER (STOK MINIMUM, DATABASE, HUTANG/PIUTANG) -->
+  <div id="app-modals"></div>
+
+  <!-- APPLICATION BOOTSTRAPPER (CLEAN ARCHITECTURE ENTRY POINT) -->
+  <script type="module" src="/src/app.js"></script>
+</body>
 </html>

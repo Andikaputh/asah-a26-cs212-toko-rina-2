@@ -24,7 +24,7 @@ export const AuthProvider = ({ children }) => {
         console.error('Error parsing stored users', e);
       }
     }
-    // Default ada 1 Admin, 1 Kasir, 1 Pencatat aktif & 1 dummy pending untuk tes approval
+    // Default ada 1 Admin & beberapa dummy untuk tes approval
     return [
       DEFAULT_ADMIN,
       {
@@ -47,10 +47,10 @@ export const AuthProvider = ({ children }) => {
       },
       {
         id: 'usr_pending_01',
-        name: 'Joko Purnomo',
-        username: 'joko',
+        name: 'Siti Aminah (Magang)',
+        username: 'siti',
         pin: '3333',
-        role: ROLES.KASIR,
+        role: ROLES.PENCATAT,
         status: USER_STATUS.PENDING,
         registeredAt: new Date().toISOString(),
       },
@@ -67,8 +67,8 @@ export const AuthProvider = ({ children }) => {
         console.error('Error parsing current user', e);
       }
     }
-    // Belum ada sesi tersimpan: tampilkan layar login (pengguna harus masuk dulu)
-    return null;
+    // Default langsung login sebagai Admin jika pertama kali buka
+    return DEFAULT_ADMIN;
   });
 
   // Sinkronisasi data ke localStorage setiap ada perubahan

@@ -1,159 +1,193 @@
 /**
  * OpsiKasirTransaksi.jsx
- * Sub-menu 3: Opsi Transaksi & Kasir
- * Kebijakan stok, proteksi harga, batas diskon, pembulatan kembalian,
- * dan format penomoran bukti otomatis (iPOS 5).
+ * Sub 3 Tab 7: Konfigurasi Logika Kasir & Aturan Transaksi iPOS 5.
+ * Termasuk: Kontrol stok minus, batas maksimal diskon manual kasir, aturan pembulatan kas, dan auto-enter barcode.
  */
 
 import React, { useState } from 'react';
-import { Save, Shield, Hash } from 'lucide-react';
+import { Sliders, ShieldAlert, DollarSign, Barcode, Save, CheckCircle2 } from 'lucide-react';
 
 export const OpsiKasirTransaksi = () => {
-  const [config, setConfig] = useState({
-    stokMinus: 'cegah',
-    kunciHPP: true,
-    maxDiskon: 10,
-    pembulatan: '100',
-    prefixJual: 'JL-',
-    prefixBeli: 'BL-',
-    prefixPiutang: 'PP-',
-    prefixHutang: 'PH-',
-    prefixOpname: 'OP-',
-    prefixKonversi: 'KV-',
+  const [options, setOptions] = useState({
+    allowMinusStock: false,
+    maxDiscountPercent: 10,
+    requireSupervisorPinForDiscount: true,
+    roundingMode: 'down500', // 'none', 'up100', 'down100', 'nearest500'
+    barcodeAutoEnter: true,
+    allowReprintReceipt: true,
+    enforceShiftClose: true,
+    autoPrintReceipt: true,
+    taxPercentage: 0,
   });
 
-  const set = (key, val) => setConfig((prev) => ({ ...prev, [key]: val }));
+  const [saved, setSaved] = useState(false);
 
-  const handleSave = () => {
-    alert('✅ Pengaturan opsi transaksi kasir & kontrol stok berhasil disimpan!');
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setOptions(prev => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value
+    }));
+  };
+
+  const handleSave = (e) => {
+    e.preventDefault();
+    setSaved(true);
+    setTimeout(() => setSaved(false), 3000);
   };
 
   return (
-    <div className="rounded-2xl border border-[#d2dcce] bg-white p-5 space-y-4">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#e2ebdd] pb-3">
+    <div className="max-w-4xl mx-auto space-y-6">
+      <div className="flex items-center justify-between pb-3 border-b border-gray-800">
         <div>
-          <h3 className="text-base font-bold text-[#1a2231] flex items-center gap-2">
-            <span>⚙️</span> Opsi Transaksi Kasir, Kontrol Stok & Penomoran (iPOS 5)
-          </h3>
-          <p className="text-xs text-[#627087] mt-0.5">
-            Aturan validasi kasir, proteksi stok minus, batas diskon harga, dan format nomor bukti otomatis.
+          <h2 className="text-base font-bold text-gray-100 flex items-center gap-2">
+            <Sliders className="text-blue-500" size={18} />
+            Opsi Kebijakan Kasir & Transaksi
+          </h2>
+          <p className="text-xs text-gray-400 mt-0.5">
+            Tentukan batasan operasional mesin kasir, kebijakan stok minus, dan otorisasi transaksi.
           </p>
         </div>
         <button
           onClick={handleSave}
-          className="flex items-center gap-1.5 bg-[#1a2231] hover:bg-[#333f5a] text-white font-bold text-xs px-4 py-2 rounded-xl shadow transition shrink-0"
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded shadow transition text-xs"
         >
-          <Save size={14} /> Simpan Konfigurasi Opsi (F8)
+          {saved ? <CheckCircle2 size={14} className="text-emerald-300" /> : <Save size={14} />}
+          {saved ? 'Tersimpan!' : 'Simpan Konfigurasi'}
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-        {/* ── SEKSI 1: Kontrol Penjualan & Validasi Kasir ── */}
-        <div className="bg-[#f5f8f2] p-4 rounded-xl border border-[#d2dcce] space-y-3">
-          <h4 className="font-bold text-[#1a2231] text-sm border-b border-[#e2ebdd] pb-1 flex items-center gap-2">
-            <Shield size={14} className="text-[#5b8ed0]" />
-            Kontrol Penjualan & Validasi Kasir
-          </h4>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {/* Kebijakan Stok & Scanner */}
+        <div className="bg-[#121c38] border border-gray-800 rounded-lg p-4 space-y-4">
+          <h3 className="text-xs font-bold text-gray-300 uppercase tracking-wider flex items-center gap-2">
+            <ShieldAlert size={14} className="text-amber-400" />
+            Kontrol Stok & Perangkat Kasir
+          </h3>
 
-          {/* Stok Minus */}
-          <div>
-            <label className="text-[#627087] font-bold block mb-1">Pencegahan Stok Minus saat Transaksi:</label>
-            <select
-              value={config.stokMinus}
-              onChange={(e) => set('stokMinus', e.target.value)}
-              className="w-full bg-white border border-[#d2dcce] rounded-lg px-3 py-2 text-[#1a2231] font-bold focus:ring-1 focus:ring-[#b8d995] focus:outline-none"
-            >
-              <option value="cegah">❌ Cegah Transaksi saat Stok 0 / Minus (Rekomendasi iPOS 5)</option>
-              <option value="warning">⚠️ Beri Peringatan tapi Boleh Lanjut Jual</option>
-              <option value="bebas">Bebas (Izinkan Stok Negatif)</option>
-            </select>
-            <p className="text-[10px] text-[#627087] mt-1">Mencegah kasir menjual barang yang secara fisik sudah habis di rak toko.</p>
-          </div>
-
-          {/* Proteksi HPP */}
-          <div>
-            <label className="text-[#627087] font-bold block mb-1">Proteksi Harga Jual Minimum:</label>
-            <div className="bg-white p-2.5 rounded-lg border border-[#d2dcce] space-y-1.5">
-              <label className="flex items-center gap-2 text-[#1a2231] font-semibold cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={config.kunciHPP}
-                  onChange={(e) => set('kunciHPP', e.target.checked)}
-                  className="w-4 h-4 rounded border-[#c5d8b7] accent-[#1a2231]"
-                />
-                <span>Kunci Harga Jual Minimal di Atas HPP Modal Toko</span>
-              </label>
-              <p className="text-[10px] text-[#627087] pl-6">Mencegah toko rugi karena kasir salah mengetik harga atau diskon berlebihan.</p>
-            </div>
-          </div>
-
-          {/* Diskon + Pembulatan */}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-[#627087] font-bold block mb-1">Batas Maksimal Diskon Kasir:</label>
-              <div className="flex items-center gap-1">
-                <input
-                  type="number"
-                  value={config.maxDiskon}
-                  min={0}
-                  max={100}
-                  onChange={(e) => set('maxDiskon', e.target.value)}
-                  className="w-full bg-white border border-[#d2dcce] rounded-lg px-2.5 py-1.5 text-[#1a2231] font-bold text-center focus:ring-1 focus:ring-[#b8d995] focus:outline-none"
-                />
-                <span className="text-[#627087] font-bold">%</span>
+          <div className="space-y-3">
+            <label className="flex items-start gap-2.5 text-xs text-gray-300 cursor-pointer">
+              <input
+                type="checkbox"
+                name="allowMinusStock"
+                checked={options.allowMinusStock}
+                onChange={handleChange}
+                className="mt-0.5 rounded bg-[#0b1329] border-gray-700 text-blue-600 focus:ring-0"
+              />
+              <div>
+                <span className="font-semibold block text-gray-200">Izinkan Penjualan Saat Stok 0 / Minus</span>
+                <span className="text-[11px] text-gray-400">
+                  Jika dinonaktifkan, kasir tidak dapat memproses item yang stok fisiknya habis di gudang/rak.
+                </span>
               </div>
-              <p className="text-[10px] text-[#627087] mt-0.5">Diskon &gt; 10% butuh PIN Admin</p>
-            </div>
-            <div>
-              <label className="text-[#627087] font-bold block mb-1">Pembulatan Kembalian:</label>
-              <select
-                value={config.pembulatan}
-                onChange={(e) => set('pembulatan', e.target.value)}
-                className="w-full bg-white border border-[#d2dcce] rounded-lg px-2.5 py-1.5 text-[#1a2231] font-bold focus:ring-1 focus:ring-[#b8d995] focus:outline-none"
-              >
-                <option value="100">Bulat ke Rp 100 terdekat</option>
-                <option value="500">Bulat ke Rp 500 terdekat</option>
-                <option value="none">Tanpa Pembulatan</option>
-              </select>
-              <p className="text-[10px] text-[#627087] mt-0.5">Contoh: Rp 60.940 → Rp 60.900</p>
-            </div>
+            </label>
+
+            <label className="flex items-start gap-2.5 text-xs text-gray-300 cursor-pointer">
+              <input
+                type="checkbox"
+                name="barcodeAutoEnter"
+                checked={options.barcodeAutoEnter}
+                onChange={handleChange}
+                className="mt-0.5 rounded bg-[#0b1329] border-gray-700 text-blue-600 focus:ring-0"
+              />
+              <div>
+                <span className="font-semibold block text-gray-200">Auto Enter Barcode Scanner</span>
+                <span className="text-[11px] text-gray-400">
+                  Langsung masukkan item ke keranjang belanja saat scanner barcode fisik mendeteksi kode bar.
+                </span>
+              </div>
+            </label>
+
+            <label className="flex items-start gap-2.5 text-xs text-gray-300 cursor-pointer">
+              <input
+                type="checkbox"
+                name="autoPrintReceipt"
+                checked={options.autoPrintReceipt}
+                onChange={handleChange}
+                className="mt-0.5 rounded bg-[#0b1329] border-gray-700 text-blue-600 focus:ring-0"
+              />
+              <div>
+                <span className="font-semibold block text-gray-200">Cetak Struk Otomatis Usai Bayar</span>
+                <span className="text-[11px] text-gray-400">
+                  Langsung kirim instruksi cetak ke printer bluetooth saat tombol transaksi selesai ditekan.
+                </span>
+              </div>
+            </label>
           </div>
         </div>
 
-        {/* ── SEKSI 2: Format Penomoran Bukti ── */}
-        <div className="bg-[#f5f8f2] p-4 rounded-xl border border-[#d2dcce] space-y-3">
-          <h4 className="font-bold text-[#1a2231] text-sm border-b border-[#e2ebdd] pb-1 flex items-center gap-2">
-            <Hash size={14} className="text-[#d4a04c]" />
-            Format Kode Nomor Bukti Otomatis
-          </h4>
+        {/* Kebijakan Diskon & Pembulatan */}
+        <div className="bg-[#121c38] border border-gray-800 rounded-lg p-4 space-y-4">
+          <h3 className="text-xs font-bold text-gray-300 uppercase tracking-wider flex items-center gap-2">
+            <DollarSign size={14} className="text-emerald-400" />
+            Kebijakan Diskon & Nilai Kas
+          </h3>
 
-          <div className="grid grid-cols-2 gap-3">
-            {[
-              { key: 'prefixJual', label: 'Faktur Penjualan POS:', hint: 'JL-YYYYMMDD-0001' },
-              { key: 'prefixBeli', label: 'Faktur Pembelian Beli:', hint: 'BL-YYYYMMDD-0001' },
-              { key: 'prefixPiutang', label: 'Bayar Piutang Pelanggan:', hint: 'PP-YYYYMMDD-001' },
-              { key: 'prefixHutang', label: 'Bayar Hutang Supplier:', hint: 'PH-YYYYMMDD-001' },
-              { key: 'prefixOpname', label: 'Berita Acara Stok Opname:', hint: 'OP-YYYYMMDD-0001' },
-              { key: 'prefixKonversi', label: 'Pemecahan / Konversi Item:', hint: 'KV-YYYYMMDD-001' },
-            ].map((f) => (
-              <div key={f.key}>
-                <label className="text-[#627087] font-bold block mb-0.5">{f.label}</label>
-                <input
-                  type="text"
-                  value={config[f.key]}
-                  onChange={(e) => set(f.key, e.target.value)}
-                  className="w-full bg-white border border-[#d2dcce] rounded px-2.5 py-1.5 text-[#1a2231] font-mono font-bold focus:ring-1 focus:ring-[#b8d995] focus:outline-none"
-                />
-                <span className="text-[10px] text-[#627087] font-mono">{f.hint}</span>
-              </div>
-            ))}
+          <div>
+            <label className="block text-[11px] text-gray-400 mb-1">
+              Batas Maksimal Diskon Manual Kasir (%)
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                type="number"
+                min="0"
+                max="100"
+                name="maxDiscountPercent"
+                value={options.maxDiscountPercent}
+                onChange={handleChange}
+                className="w-24 bg-[#0b1329] border border-gray-700 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500 font-bold text-center"
+              />
+              <span className="text-xs text-gray-400">% per nota transaksi</span>
+            </div>
           </div>
 
-          {/* Info box */}
-          <div className="bg-[var(--ipos-bg-input)] border border-[var(--ipos-border)] rounded-lg p-3 text-[11px] text-[var(--ipos-text)] transition-colors">
-            <strong>ℹ️ Format:</strong> Prefix akan digabung otomatis dengan tanggal (YYYYMMDD) dan nomor urut. 
-            Contoh: <span className="font-mono font-bold text-[var(--ipos-accent)]">JL-20261120-0005</span>
+          <div>
+            <label className="block text-[11px] text-gray-400 mb-1">Aturan Pembulatan Nilai Tunai</label>
+            <select
+              name="roundingMode"
+              value={options.roundingMode}
+              onChange={handleChange}
+              className="w-full bg-[#0b1329] border border-gray-700 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500"
+            >
+              <option value="none">Tanpa Pembulatan (Sesuai Rupiah Asli)</option>
+              <option value="up100">Pembulatan Ke Atas Rp 100</option>
+              <option value="down100">Pembulatan Ke Bawah Rp 100</option>
+              <option value="nearest500">Pembulatan Terdekat Rp 500 (Standar Kasir)</option>
+            </select>
+          </div>
+
+          <div className="pt-2 border-t border-gray-800 space-y-3">
+            <label className="flex items-start gap-2.5 text-xs text-gray-300 cursor-pointer">
+              <input
+                type="checkbox"
+                name="requireSupervisorPinForDiscount"
+                checked={options.requireSupervisorPinForDiscount}
+                onChange={handleChange}
+                className="mt-0.5 rounded bg-[#0b1329] border-gray-700 text-blue-600 focus:ring-0"
+              />
+              <div>
+                <span className="font-semibold block text-gray-200">Wajibkan PIN Admin untuk Diskon di Atas Limit</span>
+                <span className="text-[11px] text-gray-400">
+                  Mencegah kasir memberikan diskon berlebih kepada kenalan tanpa persetujuan pemilik toko.
+                </span>
+              </div>
+            </label>
+
+            <label className="flex items-start gap-2.5 text-xs text-gray-300 cursor-pointer">
+              <input
+                type="checkbox"
+                name="enforceShiftClose"
+                checked={options.enforceShiftClose}
+                onChange={handleChange}
+                className="mt-0.5 rounded bg-[#0b1329] border-gray-700 text-blue-600 focus:ring-0"
+              />
+              <div>
+                <span className="font-semibold block text-gray-200">Wajib Rekap Shift Sebelum Logout</span>
+                <span className="text-[11px] text-gray-400">
+                  Kasir harus menghitung uang fisik laci dan mencetak laporan serah terima sebelum keluar sistem.
+                </span>
+              </div>
+            </label>
           </div>
         </div>
       </div>

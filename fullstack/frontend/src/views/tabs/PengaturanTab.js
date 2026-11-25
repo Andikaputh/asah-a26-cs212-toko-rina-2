@@ -1,0 +1,863 @@
+export function renderPengaturanTab() {
+  return `
+      <!-- TAB 7: PENGATURAN & SISTEM                               -->
+      <!-- ======================================================== -->
+      <section id="content-tab-admin-sys" class="hidden space-y-4">
+
+        <!-- ======================================================== -->
+        <!-- SUB-VIEW 1: DATA PENGGUNA & KELOMPOK HAK AKSES (iPOS 5)  -->
+        <!-- ======================================================== -->
+        <div id="subview-sys-user" class="space-y-4">
+          <!-- CARD UTAMA: DAFTAR PENGGUNA & MATRIX HAK AKSES -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+              <div>
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                  <span>👥</span> Data Pengguna & Kelompok Akses (iPOS 5 Security)
+                </h3>
+                <p class="text-xs text-slate-400">Pengaturan akun kasir, salesman, supervisor, serta matrix wewenang akses per menu sistem.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="bukaModalTambahUser()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg shadow flex items-center gap-1.5 cursor-pointer">
+                  <span>➕</span> Tambah User Kasir Baru (F2)
+                </button>
+                <button type="button" onclick="gantiPasswordAdminAction()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs px-3 py-1.5 rounded-lg border border-amber-500/30 flex items-center gap-1.5 cursor-pointer">
+                  <span>🔐</span> Ganti Password / PIN Admin
+                </button>
+              </div>
+            </div>
+
+            <!-- TABS DALAM: DAFTAR USER vs MATRIX HAK AKSES -->
+            <div class="flex border-b border-slate-800 text-xs">
+              <button type="button" onclick="switchUserInnerTab('list')" id="utab-btn-list" class="px-4 py-2 font-bold border-b-2 border-sky-500 text-sky-400 cursor-pointer">
+                📋 Daftar Akun Pengguna (3 Akun)
+              </button>
+              <button type="button" onclick="switchUserInnerTab('matrix')" id="utab-btn-matrix" class="px-4 py-2 font-bold text-slate-400 hover:text-white cursor-pointer">
+                🛡️ Matrix Hak Akses Kelompok (Role Matrix)
+              </button>
+            </div>
+
+            <!-- TAB 1: TABEL DAFTAR USER AKTIF -->
+            <div id="uinner-tab-list" class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 w-full md:w-80">
+                  <span class="text-slate-400">🔍</span>
+                  <input type="text" id="filter-user-inp" oninput="filterTableUser(this.value)" placeholder="Cari nama pengguna, user ID, role..." class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white text-xs w-full focus:ring-1 focus:ring-sky-500">
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-slate-400">Total Pengguna:</span>
+                  <span class="px-2 py-0.5 rounded text-[11px] bg-sky-500/20 text-sky-300 font-bold font-mono">3 User Terdaftar</span>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto border border-slate-800 rounded-xl">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr class="bg-slate-850 text-slate-400 uppercase font-semibold border-b border-slate-800 text-[11px]">
+                      <th class="p-3 w-10 text-center">No</th>
+                      <th class="p-3">Kode User</th>
+                      <th class="p-3">Nama Pengguna</th>
+                      <th class="p-3">Kelompok Akses / Peran</th>
+                      <th class="p-3 text-center">PIN Cepat</th>
+                      <th class="p-3 text-center">Batas Diskon</th>
+                      <th class="p-3 text-center">Izin Void Nota</th>
+                      <th class="p-3 text-center">Status Akun</th>
+                      <th class="p-3 text-center w-28">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="table-user-tbody" class="divide-y divide-slate-800 text-slate-300">
+                    <tr class="hover:bg-slate-850/50 transition">
+                      <td class="p-3 text-center font-mono text-slate-500">1</td>
+                      <td class="p-3 font-mono font-bold text-sky-400">ADM-01</td>
+                      <td class="p-3 font-bold text-white">
+                        <div>Admin Toko (Pemilik)</div>
+                        <div class="text-[10px] text-slate-500 font-normal">Superuser / Owner</div>
+                      </td>
+                      <td class="p-3">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                          👑 Administrator
+                        </span>
+                      </td>
+                      <td class="p-3 text-center font-mono text-slate-400">•••• (8888)</td>
+                      <td class="p-3 text-center text-emerald-400 font-bold">Bebas (100%)</td>
+                      <td class="p-3 text-center text-emerald-400 font-bold">✓ Penuh</td>
+                      <td class="p-3 text-center">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                          Aktif (Super)
+                        </span>
+                      </td>
+                      <td class="p-3 text-center">
+                        <button type="button" onclick="gantiPasswordAdminAction()" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-amber-300 rounded text-[11px] font-semibold cursor-pointer">
+                          ✏️ Ganti PW/PIN
+                        </button>
+                      </td>
+                    </tr>
+                    <tr class="hover:bg-slate-850/50 transition">
+                      <td class="p-3 text-center font-mono text-slate-500">2</td>
+                      <td class="p-3 font-mono font-bold text-sky-400">KASIR-01</td>
+                      <td class="p-3 font-bold text-white">
+                        <div>Budi Santoso</div>
+                        <div class="text-[10px] text-slate-500 font-normal">Shift Pagi (Laci Kasir 1)</div>
+                      </td>
+                      <td class="p-3">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                          💳 Kasir POS
+                        </span>
+                      </td>
+                      <td class="p-3 text-center font-mono text-slate-400">•••• (1234)</td>
+                      <td class="p-3 text-center text-sky-400 font-bold">Maks 10%</td>
+                      <td class="p-3 text-center text-amber-400 text-[11px]">✕ Butuh PIN</td>
+                      <td class="p-3 text-center">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                          Aktif Bertugas
+                        </span>
+                      </td>
+                      <td class="p-3 text-center space-x-1">
+                        <button onclick="editUserModal('KASIR-01', 'Budi Santoso', 'Kasir POS', '1234', '10%')" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-sky-300 rounded text-[11px] font-semibold cursor-pointer">
+                          ✏️ Edit
+                        </button>
+                        <button onclick="resetPinUserAction('KASIR-01')" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-amber-300 rounded text-[11px] font-semibold cursor-pointer" title="Reset PIN">
+                          🔑
+                        </button>
+                      </td>
+                    </tr>
+                    <tr class="hover:bg-slate-850/50 transition">
+                      <td class="p-3 text-center font-mono text-slate-500">3</td>
+                      <td class="p-3 font-mono font-bold text-sky-400">SALES-01</td>
+                      <td class="p-3 font-bold text-white">
+                        <div>Andi Wijaya</div>
+                        <div class="text-[10px] text-slate-500 font-normal">Salesman Toko & HP Catat Bon</div>
+                      </td>
+                      <td class="p-3">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                          📱 Salesman Pencatat
+                        </span>
+                      </td>
+                      <td class="p-3 text-center font-mono text-slate-400">•••• (5678)</td>
+                      <td class="p-3 text-center text-slate-400">Tanpa Diskon</td>
+                      <td class="p-3 text-center text-slate-500">✕ Terkunci</td>
+                      <td class="p-3 text-center">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                          Online Wi-Fi P2P
+                        </span>
+                      </td>
+                      <td class="p-3 text-center space-x-1">
+                        <button onclick="editUserModal('SALES-01', 'Andi Wijaya', 'Salesman Pencatat', '5678', '0%')" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-sky-300 rounded text-[11px] font-semibold cursor-pointer">
+                          ✏️ Edit
+                        </button>
+                        <button onclick="resetPinUserAction('PENCATAT-01')" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-amber-300 rounded text-[11px] font-semibold cursor-pointer" title="Reset PIN">
+                          🔑
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- TAB 2: PERSETUJUAN KARYAWAN BARU (APPROVAL OLEH ADMIN) -->
+            <div id="uinner-tab-approval" class="hidden space-y-3">
+              <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-xs text-amber-200 flex items-start gap-2.5">
+                <span class="text-lg">ℹ️</span>
+                <div>
+                  <p class="font-bold">Verifikasi & Penetapan Hak Akses Pendaftar Karyawan Toko</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Karyawan yang baru mendaftar dari layar login tidak dapat masuk sebelum Anda (Admin) menyetujui akun mereka dan menetapkan perannya sebagai <b>Kasir POS</b> atau <b>Pencatat (Sales HP)</b>.</p>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto border border-slate-800 rounded-xl">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr class="bg-slate-850 text-slate-400 uppercase font-semibold border-b border-slate-800 text-[11px]">
+                      <th class="p-3 w-10 text-center">No</th>
+                      <th class="p-3">Nama Karyawan</th>
+                      <th class="p-3">Username & No. HP</th>
+                      <th class="p-3">Tanggal Daftar</th>
+                      <th class="p-3">Pengajuan Awal</th>
+                      <th class="p-3">Tetapkan Peran / Role (Admin)</th>
+                      <th class="p-3 text-center">Status Pendaftaran</th>
+                      <th class="p-3 text-center w-48">Aksi Verifikasi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="table-approval-tbody" class="divide-y divide-slate-800 text-slate-300">
+                    <!-- Diisi dinamis oleh renderUserTables() -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+                          <!-- TAB 3: MATRIX HAK AKSES KELOMPOK (ROLE MATRIX ALA iPOS 5) -->
+              <div id="uinner-tab-matrix" class="hidden space-y-4">
+                <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs shadow-inner">
+                  <div class="flex items-center gap-2">
+                    <span class="text-slate-400 font-bold">Pilih Kelompok Akses yang Diatur:</span>
+                    <select id="sel-role-matrix" onchange="gantiKelompokMatrix(this.value)" class="bg-slate-900 border border-sky-500 rounded-lg px-3 py-1.5 text-white font-bold text-xs focus:ring-2 focus:ring-sky-500 cursor-pointer">
+                      <option value="kasir" selected>💳 Kasir POS (Operator Transaksi Kasir Toko)</option>
+                      <option value="sales">📱 Salesman Pencatat (HP / Mobile Keliling Toko)</option>
+                      <option value="admin">👑 Administrator (Superuser Pemilik Toko Rina)</option>
+                    </select>
+                  </div>
+                  <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                    <span>Status:</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold font-mono">STANDAR iPOS 5 KEAMANAN</span>
+                  </div>
+                </div>
+
+                <!-- DAFTAR WEWENANG CEKLIS PER MODUL LENGKAP (7 MODUL RESMI SESUAI FITUR KITA) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+                  
+                  <!-- MODUL 1: MASTER DATA -->
+                  <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                    <p class="font-bold text-sky-400 border-b border-slate-800 pb-1.5 flex items-center justify-between">
+                      <span class="flex items-center gap-1.5"><span>📦</span> 1. Modul Master Data</span>
+                      <span class="text-[10px] text-slate-500 font-mono">9 Izin</span>
+                    </p>
+                    <div class="space-y-1.5 pl-1 text-slate-300">
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-m-lihat" class="rounded border-slate-700 text-sky-500">
+                        <span>Buka & Lihat Daftar Item Produk / Stok</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-m-tambah" class="rounded border-slate-700 text-sky-500">
+                        <span>Tambah Item / Produk Baru (F2)</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-m-edit" class="rounded border-slate-700 text-sky-500">
+                        <span>Ubah Data Item & Harga Jual Toko</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer text-amber-300 font-medium">
+                        <input type="checkbox" id="mat-m-hpp" class="rounded border-slate-700 text-amber-500">
+                        <span>Lihat & Ubah Harga Pokok (HPP Modal)</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer text-rose-300">
+                        <input type="checkbox" id="mat-m-hapus" class="rounded border-slate-700 text-rose-500">
+                        <span>Hapus Data Barang dari Database</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-m-satuan" class="rounded border-slate-700 text-sky-500">
+                        <span>Kelola Satuan & Multi-UOM Konversi</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-m-gudang" class="rounded border-slate-700 text-sky-500">
+                        <span>Kelola Data Gudang & Rak Penyimpanan</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-m-pelanggan" class="rounded border-slate-700 text-sky-500">
+                        <span>Kelola Kontak Pelanggan Toko</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-m-supplier" class="rounded border-slate-700 text-sky-500">
+                        <span>Kelola Kontak Distributor Supplier</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- MODUL 2: PEMBELIAN & HUTANG -->
+                  <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                    <p class="font-bold text-amber-400 border-b border-slate-800 pb-1.5 flex items-center justify-between">
+                      <span class="flex items-center gap-1.5"><span>🚚</span> 2. Modul Pembelian & Hutang</span>
+                      <span class="text-[10px] text-slate-500 font-mono">7 Izin</span>
+                    </p>
+                    <div class="space-y-1.5 pl-1 text-slate-300">
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-b-input" class="rounded border-slate-700 text-amber-500">
+                        <span>Formulir Faktur Pembelian (Input Beli F2)</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-b-daftar" class="rounded border-slate-700 text-amber-500">
+                        <span>Buka Daftar Faktur Pembelian Supplier</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-b-edit" class="rounded border-slate-700 text-amber-500">
+                        <span>Buka / Edit Rincian Faktur Pembelian</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer text-rose-300">
+                        <input type="checkbox" id="mat-b-hapus" class="rounded border-slate-700 text-rose-500">
+                        <span>Hapus Faktur Pembelian (Potong Stok)</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer font-semibold text-amber-300">
+                        <input type="checkbox" id="mat-b-hutang" class="rounded border-slate-700 text-amber-500">
+                        <span>Buka Status Hutang Supplier (Belum Lunas)</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-b-bayar" class="rounded border-slate-700 text-amber-500">
+                        <span>Proses Pembayaran Hutang (Kas Keluar)</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-b-retur" class="rounded border-slate-700 text-amber-500">
+                        <span>Formulir Retur Pembelian ke Supplier</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- MODUL 3: PENJUALAN & KASIR POS -->
+                  <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                    <p class="font-bold text-emerald-400 border-b border-slate-800 pb-1.5 flex items-center justify-between">
+                      <span class="flex items-center gap-1.5"><span>🛒</span> 3. Modul Penjualan & Kasir</span>
+                      <span class="text-[10px] text-slate-500 font-mono">11 Izin</span>
+                    </p>
+                    <div class="space-y-1.5 pl-1 text-slate-300">
+                      <label class="flex items-center gap-2 cursor-pointer font-bold text-white">
+                        <input type="checkbox" id="mat-p-kasir" class="rounded border-slate-700 text-emerald-500">
+                        <span>Akses & Buka Layar Kasir POS (F2)</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-p-harga" class="rounded border-slate-700 text-emerald-500">
+                        <span>Ubah Harga Jual Satuan Manual di Kasir</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer text-sky-300">
+                        <input type="checkbox" id="mat-p-diskon" class="rounded border-slate-700 text-emerald-500">
+                        <span>Beri Diskon / Potongan Item Transaksi</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-p-drawer" class="rounded border-slate-700 text-emerald-500">
+                        <span>Buka Laci Kasir (Cash Drawer)</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-p-daftar" class="rounded border-slate-700 text-emerald-500">
+                        <span>Buka Riwayat Daftar Faktur Penjualan</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer text-rose-300">
+                        <input type="checkbox" id="mat-p-void" class="rounded border-slate-700 text-rose-500">
+                        <span>Hapus / Void Faktur Jual (Kembalikan Stok)</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-p-reprint" class="rounded border-slate-700 text-emerald-500">
+                        <span>Cetak Ulang Nota / Struk Pembayaran</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer text-teal-300 font-medium">
+                        <input type="checkbox" id="mat-p-antrean" class="rounded border-slate-700 text-teal-500">
+                        <span>Tarik Antrean Nota Sales (Wi-Fi Direct)</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer font-semibold text-sky-300">
+                        <input type="checkbox" id="mat-p-piutang" class="rounded border-slate-700 text-sky-500">
+                        <span>Buka Status Piutang Pelanggan (Belum Lunas)</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-p-bayar" class="rounded border-slate-700 text-sky-500">
+                        <span>Terima Pembayaran Bon / Piutang (Kas Masuk)</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-p-retur" class="rounded border-slate-700 text-emerald-500">
+                        <span>Formulir Retur Penjualan Kasir</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- MODUL 4: PERSEDIAAN BARANG -->
+                  <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                    <p class="font-bold text-purple-400 border-b border-slate-800 pb-1.5 flex items-center justify-between">
+                      <span class="flex items-center gap-1.5"><span>🔄</span> 4. Modul Persediaan Toko</span>
+                      <span class="text-[10px] text-slate-500 font-mono">6 Izin</span>
+                    </p>
+                    <div class="space-y-1.5 pl-1 text-slate-300">
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-s-saldo" class="rounded border-slate-700 text-purple-500">
+                        <span>Atur Saldo Awal Item Toko (iPOS 5)</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-s-transfer" class="rounded border-slate-700 text-purple-500">
+                        <span>Proses Transfer Barang Antar Gudang</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-s-mutasi" class="rounded border-slate-700 text-purple-500">
+                        <span>Lihat Nilai & Log Mutasi Keluar-Masuk Stok</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-s-pecah" class="rounded border-slate-700 text-purple-500">
+                        <span>Pemecahan Satuan Dus -> Renceng / Pcs</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer text-sky-300 font-semibold">
+                        <input type="checkbox" id="mat-s-opname" class="rounded border-slate-700 text-purple-500">
+                        <span>Buka & Hitung Stok Opname Fisik Rak</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer text-amber-300 font-medium">
+                        <input type="checkbox" id="mat-s-posting" class="rounded border-slate-700 text-amber-500">
+                        <span>Posting Penyesuaian Nilai HPP (Audit Finansial)</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- MODUL 5: DASHBOARD LABA RUGI -->
+                  <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                    <p class="font-bold text-rose-400 border-b border-slate-800 pb-1.5 flex items-center justify-between">
+                      <span class="flex items-center gap-1.5"><span>📊</span> 5. Dashboard Laba Rugi</span>
+                      <span class="text-[10px] text-slate-500 font-mono">2 Izin</span>
+                    </p>
+                    <div class="space-y-1.5 pl-1 text-slate-300">
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-d-omzet" class="rounded border-slate-700 text-rose-500">
+                        <span>Buka Grafik & Diagram Time Series Omzet</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer text-amber-300 font-medium">
+                        <input type="checkbox" id="mat-d-laba" class="rounded border-slate-700 text-rose-500">
+                        <span>Lihat Perhitungan Laba Bersih & Margin Toko</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- MODUL 6: PUSAT LAPORAN (iPOS 5 HUB) -->
+                  <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                    <p class="font-bold text-indigo-400 border-b border-slate-800 pb-1.5 flex items-center justify-between">
+                      <span class="flex items-center gap-1.5"><span>📑</span> 6. Pusat Laporan Toko</span>
+                      <span class="text-[10px] text-slate-500 font-mono">6 Izin</span>
+                    </p>
+                    <div class="space-y-1.5 pl-1 text-slate-300">
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-l-jual" class="rounded border-slate-700 text-indigo-500">
+                        <span>Buka Laporan Penjualan (Harian / Bulanan / Item)</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-l-beli" class="rounded border-slate-700 text-indigo-500">
+                        <span>Buka Laporan Pembelian & Kulakan Supplier</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-l-piutang" class="rounded border-slate-700 text-indigo-500">
+                        <span>Buka Laporan Piutang & Hutang Beredar</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-l-stok" class="rounded border-slate-700 text-indigo-500">
+                        <span>Buka Laporan Stok, Kartu Stok & Valuasi Aset</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer text-amber-300">
+                        <input type="checkbox" id="mat-l-kas" class="rounded border-slate-700 text-amber-500">
+                        <span>Buka Laporan Arus Kas Laci & Bank BCA</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer text-sky-300 font-bold">
+                        <input type="checkbox" id="mat-l-ekspor" class="rounded border-slate-700 text-sky-500">
+                        <span>Izin Ekspor Laporan Resmi (PDF, Excel, CSV)</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- MODUL 7: PENGATURAN & SISTEM -->
+                  <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2 md:col-span-2 lg:col-span-3">
+                    <p class="font-bold text-amber-400 border-b border-slate-800 pb-1.5 flex items-center justify-between">
+                      <span class="flex items-center gap-1.5"><span>⚙️</span> 7. Pengaturan & Sistem (Superuser Only)</span>
+                      <span class="text-[10px] text-slate-500 font-mono">6 Izin Khusus</span>
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2 pl-1 text-slate-300">
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-a-user" class="rounded border-slate-700 text-amber-500">
+                        <span>Kelola Akun User & Penetapan Hak Akses</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-a-toko" class="rounded border-slate-700 text-amber-500">
+                        <span>Ubah Profil Toko & Format Struk POS</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-a-opsi" class="rounded border-slate-700 text-amber-500">
+                        <span>Konfigurasi Opsi Kasir & Stok Minus</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-a-log" class="rounded border-slate-700 text-amber-500">
+                        <span>Audit Log Histori Jam Kerja & Presensi</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="mat-a-backup" class="rounded border-slate-700 text-amber-500">
+                        <span>Cadangkan (Backup) & Pulihkan (Restore) DB</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer text-rose-400 font-bold">
+                        <input type="checkbox" id="mat-a-wipe" class="rounded border-slate-700 text-rose-500">
+                        <span>Hapus / Reset Bersih Seluruh Database</span>
+                      </label>
+                    </div>
+                  </div>
+
+                </div>
+
+                <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+                  <span class="text-[11px] text-slate-400">Pengaturan hak akses ini langsung tersimpan dan aktif saat user bertugas.</span>
+                  <button type="button" onclick="simpanPerubahanMatrixAction()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-lg flex items-center gap-1.5 cursor-pointer transition transform active:scale-95">
+                    <span>💾</span> Simpan Perubahan Matrix Izin (F8)
+                  </button>
+                </div>
+              </div>
+          </div>
+        </div>
+
+
+        <!-- ======================================================== -->
+        <!-- SUB-VIEW 2: PROFIL TOKO & DESAIN STRUK POS (iPOS 5)      -->
+        <!-- ======================================================== -->
+        <div id="subview-sys-toko" class="hidden space-y-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+              <div>
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                  <span>🏪</span> Profil Usaha & Pengaturan Cetak Struk POS (iPOS 5)
+                </h3>
+                <p class="text-xs text-slate-400">Identitas toko pada nota cetak, format struk kasir, dan integrasi printer thermal Bluetooth/USB.</p>
+              </div>
+              <button type="button" onclick="simpanProfilTokoAction()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer">
+                <span>💾</span> Simpan Profil Toko (F8)
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <!-- KOLOM KIRI: FORM IDENTITAS TOKO -->
+              <div class="lg:col-span-7 bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3 text-xs">
+                <h4 class="font-bold text-white text-sm border-b border-slate-800 pb-1.5 flex items-center gap-2">
+                  <span>🏢</span> Data Usaha & Badan Usaha Toko
+                </h4>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label class="text-slate-400 font-bold block mb-1">Nama Toko / Usaha:</label>
+                    <input type="text" id="cfg-toko-nama" value="TOKO RINA 2" oninput="updateLiveStrukPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-bold focus:ring-1 focus:ring-sky-500">
+                  </div>
+                  <div>
+                    <label class="text-slate-400 font-bold block mb-1">Bidang Usaha:</label>
+                    <input type="text" id="cfg-toko-bidang" value="Grosir & Eceran Sembako UMKM" oninput="updateLiveStrukPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:ring-1 focus:ring-sky-500">
+                  </div>
+                </div>
+
+                <div>
+                  <label class="text-slate-400 font-bold block mb-1">Alamat Lengkap Toko:</label>
+                  <input type="text" id="cfg-toko-alamat" value="" placeholder="Masukkan alamat lengkap toko (akan tampil di struk & laporan)..." oninput="updateLiveStrukPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white placeholder-slate-500 focus:ring-1 focus:ring-sky-500">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label class="text-slate-400 font-bold block mb-1">Kota & Kode Pos:</label>
+                    <input type="text" id="cfg-toko-kota" value="-" oninput="updateLiveStrukPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:ring-1 focus:ring-sky-500">
+                  </div>
+                  <div>
+                    <label class="text-slate-400 font-bold block mb-1">No. Telp / WhatsApp:</label>
+                    <input type="text" id="cfg-toko-telp" value="-" oninput="updateLiveStrukPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:ring-1 focus:ring-sky-500">
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label class="text-slate-400 font-bold block mb-1">NPWP / NIK Pemilik:</label>
+                    <input type="text" id="cfg-toko-npwp" value="-" oninput="updateLiveStrukPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono focus:ring-1 focus:ring-sky-500">
+                  </div>
+                  <div>
+                    <label class="text-slate-400 font-bold block mb-1">Email Toko:</label>
+                    <input type="text" id="cfg-toko-email" value="-" oninput="updateLiveStrukPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:ring-1 focus:ring-sky-500">
+                  </div>
+                </div>
+
+                <div>
+                  <label class="text-slate-400 font-bold block mb-1">Catatan Kaki Struk (Footer Slogan):</label>
+                  <textarea id="cfg-toko-footer" rows="2" oninput="updateLiveStrukPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:ring-1 focus:ring-sky-500">Barang yang sudah dibeli tidak dapat ditukar/dikembalikan.
+Terima kasih atas kunjungan Anda!</textarea>
+                </div>
+              </div>
+
+              <!-- KOLOM KANAN: PENGATURAN PRINTER & LIVE STRUK PREVIEW -->
+              <div class="lg:col-span-5 bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3 text-xs">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                  <h4 class="font-bold text-white text-sm flex items-center gap-2">
+                    <span>🖨️</span> Printer & Preview Struk Kasir
+                  </h4>
+                  <button type="button" onclick="tesCetakNotaStruk()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px] px-2.5 py-1 rounded shadow cursor-pointer">
+                    Tes Cetak Nota
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="text-slate-400 font-bold block mb-1">Tipe Printer:</label>
+                    <select id="cfg-printer-type" onchange="updateLiveStrukPreview()" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white font-semibold">
+                      <option value="thermal" selected>Thermal ESC/POS</option>
+                      <option value="dotmatrix">Dot Matrix 75mm</option>
+                      <option value="a4">Laser / Inkjet A4</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="text-slate-400 font-bold block mb-1">Lebar Kertas:</label>
+                    <select id="cfg-printer-width" onchange="updateLiveStrukPreview()" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white font-semibold">
+                      <option value="58">Thermal 58mm (Kecil)</option>
+                      <option value="80" selected>Thermal 80mm (Standar)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="space-y-1 bg-slate-900/60 p-2 rounded-lg border border-slate-800/80">
+                  <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
+                    <input type="checkbox" id="cfg-printer-drawer" checked onchange="updateLiveStrukPreview()" class="rounded border-slate-700 text-sky-500">
+                    <span>Buka Cash Drawer (Laci Kasir) saat Bayar Tunai</span>
+                  </label>
+                  <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
+                    <input type="checkbox" id="cfg-printer-cutter" checked onchange="updateLiveStrukPreview()" class="rounded border-slate-700 text-sky-500">
+                    <span>Potong Kertas Otomatis (Auto-Cutter)</span>
+                  </label>
+                  <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
+                    <input type="checkbox" id="cfg-printer-cashier-time" checked onchange="updateLiveStrukPreview()" class="rounded border-slate-700 text-sky-500">
+                    <span>Cetak Nama Kasir & Waktu Detik</span>
+                  </label>
+                </div>
+
+                <!-- LIVE STRUK THERMAL PREVIEW BOX (100% DINAMIS) -->
+                <div id="live-struk-preview-box" class="bg-amber-50 text-slate-900 p-3.5 rounded-lg font-mono text-[11px] shadow-inner border border-amber-200/50 leading-relaxed select-none mx-auto transition-all">
+                  <!-- Terisi dinamis via updateLiveStrukPreview() -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ======================================================== -->
+        <!-- SUB-VIEW 3: OPSI TRANSAKSI & KASIR (iPOS 5 POLICIES)     -->
+        <!-- ======================================================== -->
+        <div id="subview-sys-pos-opt" class="hidden space-y-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+              <div>
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                  <span>⚙️</span> Opsi Transaksi Kasir, Kontrol Stok & Penomoran (iPOS 5)
+                </h3>
+                <p class="text-xs text-slate-400">Aturan validasi kasir, proteksi stok minus, batas diskon harga, dan format nomor bukti otomatis.</p>
+              </div>
+              <button type="button" onclick="simpanOpsiTransaksiAction()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer">
+                <span>💾</span> Simpan Konfigurasi Opsi (F8)
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <!-- SEKSI 1: KEBIJAKAN STOK & HARGA KASIR -->
+              <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
+                <h4 class="font-bold text-sky-400 text-sm border-b border-slate-800 pb-1 flex items-center gap-2">
+                  <span>🛡️</span> Kontrol Penjualan & Validasi Kasir
+                </h4>
+
+                <div>
+                  <label class="text-slate-400 font-bold block mb-1">Pencegahan Stok Minus saat Transaksi:</label>
+                  <select id="cfg-opt-stok-minus" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-bold focus:ring-1 focus:ring-sky-500">
+                    <option value="block" selected>❌ Cegah Transaksi saat Stok 0 / Minus (Rekomendasi iPOS 5)</option>
+                    <option value="warn">⚠️ Beri Peringatan tapi Boleh Lanjut Jual</option>
+                    <option value="allow">Bebas (Izinkan Stok Negatif)</option>
+                  </select>
+                  <p class="text-[10px] text-slate-500 mt-1">Mencegah kasir menjual barang yang secara fisik sudah habis di rak toko.</p>
+                </div>
+
+                <div>
+                  <label class="text-slate-400 font-bold block mb-1">Proteksi Harga Jual Minimum:</label>
+                  <div class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                    <label class="flex items-center gap-2 text-white font-semibold cursor-pointer">
+                      <input type="checkbox" id="cfg-opt-min-hpp" checked class="rounded border-slate-700 text-sky-500">
+                      <span>Kunci Harga Jual Minimal di Atas HPP Modal Toko</span>
+                    </label>
+                    <p class="text-[10px] text-slate-400 pl-5">Mencegah toko rugi karena kasir salah mengetik harga atau diskon berlebihan.</p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="text-slate-400 font-bold block mb-1">Batas Maksimal Diskon Kasir:</label>
+                    <div class="flex items-center gap-1">
+                      <input type="number" id="cfg-opt-max-diskon" value="10" min="0" max="100" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-bold text-center">
+                      <span class="text-slate-400 font-bold">%</span>
+                    </div>
+                    <p class="text-[10px] text-slate-500 mt-0.5">Diskon &gt; batas butuh PIN Admin</p>
+                  </div>
+                  <div>
+                    <label class="text-slate-400 font-bold block mb-1">Pembulatan Kembalian:</label>
+                    <select id="cfg-opt-pembulatan" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-bold">
+                      <option value="100" selected>Bulat ke Rp 100 terdekat</option>
+                      <option value="500">Bulat ke Rp 500 terdekat</option>
+                      <option value="0">Tanpa Pembulatan</option>
+                    </select>
+                    <p class="text-[10px] text-slate-500 mt-0.5">Contoh: Rp 60.940 -&gt; Rp 60.900</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SEKSI 2: FORMAT PENOMORAN FAKTUR OTOMATIS (iPOS 5 PREFIX) -->
+              <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
+                <h4 class="font-bold text-amber-400 text-sm border-b border-slate-800 pb-1 flex items-center gap-2">
+                  <span>🔢</span> Format Kode Nomor Bukti Otomatis
+                </h4>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="text-slate-400 font-bold block mb-0.5">Faktur Penjualan POS:</label>
+                    <input type="text" id="cfg-opt-prefix-jual" value="JL-" oninput="updateLiveStrukPreview()" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white font-mono font-bold">
+                    <span class="text-[10px] text-slate-500 font-mono">JL-YYYYMMDD-0001</span>
+                  </div>
+                  <div>
+                    <label class="text-slate-400 font-bold block mb-0.5">Faktur Pembelian Beli:</label>
+                    <input type="text" id="cfg-opt-prefix-beli" value="BL-" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white font-mono font-bold">
+                    <span class="text-[10px] text-slate-500 font-mono">BL-YYYYMMDD-0001</span>
+                  </div>
+                  <div>
+                    <label class="text-slate-400 font-bold block mb-0.5">Bayar Piutang Pelanggan:</label>
+                    <input type="text" id="cfg-opt-prefix-piutang" value="PP-" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white font-mono font-bold">
+                    <span class="text-[10px] text-slate-500 font-mono">PP-YYYYMMDD-001</span>
+                  </div>
+                  <div>
+                    <label class="text-slate-400 font-bold block mb-0.5">Bayar Hutang Supplier:</label>
+                    <input type="text" id="cfg-opt-prefix-hutang" value="PH-" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white font-mono font-bold">
+                    <span class="text-[10px] text-slate-500 font-mono">PH-YYYYMMDD-001</span>
+                  </div>
+                  <div>
+                    <label class="text-slate-400 font-bold block mb-0.5">Berita Acara Stok Opname:</label>
+                    <input type="text" id="cfg-opt-prefix-opname" value="OP-" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white font-mono font-bold">
+                    <span class="text-[10px] text-slate-500 font-mono">OP-YYYYMMDD-0001</span>
+                  </div>
+                  <div>
+                    <label class="text-slate-400 font-bold block mb-0.5">Pemecahan / Konversi Item:</label>
+                    <input type="text" id="cfg-opt-prefix-pecah" value="KV-" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white font-mono font-bold">
+                    <span class="text-[10px] text-slate-500 font-mono">KV-YYYYMMDD-001</span>
+                  </div>
+                </div>
+
+                <div class="border-t border-slate-800 pt-2.5 space-y-1">
+                  <span class="text-slate-400 font-bold block">Metode Valuasi Harga Pokok Penjualan (HPP):</span>
+                  <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 font-bold text-xs border border-sky-500/30">
+                      Rata-Rata Bergerak (Moving Average)
+                    </span>
+                    <span class="text-[10px] text-slate-400">Standar resmi Inspirasibiz iPOS 5</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ======================================================== -->
+        <!-- SUB-VIEW 4: LOG HISTORI JAM KERJA & AUDIT KARYAWAN       -->
+        <!-- ======================================================== -->
+        <div id="subview-sys-log" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span>⏱️</span> Log Histori Jam Kerja & Presensi Karyawan Toko (iPOS 5)
+              </h3>
+              <p class="text-xs text-slate-400">Audit aktivitas login kasir, jam masuk, jam pulang, dan riwayat nota yang diterbitkan.</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" onclick="hapusSemuaLogJamKerjaAction()" class="bg-rose-900/70 hover:bg-rose-800 text-rose-200 border border-rose-500/30 font-bold text-xs px-3 py-1.5 rounded-lg shadow flex items-center gap-1.5 cursor-pointer transition">
+                <span>🗑️</span> Hapus Semua Log
+              </button>
+              <button onclick="alert('Mengekspor rekap jam kerja ke Excel...')" class="bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg shadow flex items-center gap-1.5 cursor-pointer">
+                <span>📊</span> Export Presensi Excel
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-800 rounded-xl">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-850 text-slate-400 uppercase font-semibold border-b border-slate-800 text-[11px]">
+                  <th class="p-3">Tanggal</th>
+                  <th class="p-3">Nama Karyawan</th>
+                  <th class="p-3">Peran / Role</th>
+                  <th class="p-3">Jam Masuk (Login)</th>
+                  <th class="p-3">Jam Pulang (Logout)</th>
+                  <th class="p-3 text-center">Total Transaksi Dilayani</th>
+                  <th class="p-3 text-right">Total Uang Masuk</th>
+                  <th class="p-3 text-center">Status</th>
+                  <th class="p-3 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-log-jam-kerja" class="divide-y divide-slate-800 text-slate-300">
+                <tr>
+                  <td colspan="9" class="p-8 text-center text-slate-500">Belum ada riwayat jam kerja & presensi karyawan (Database Kosong).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+
+        <!-- ======================================================== -->
+        <!-- SUB-VIEW 5: BACKUP & RESTORE DATABASE (PEMELIHARAAN DATA)-->
+        <!-- ======================================================== -->
+        <div id="subview-sys-backup" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span>💾</span> Backup Database SQLite ke Flashdisk OTG (Offline 100%)
+              </h3>
+              <p class="text-xs text-slate-400">Amankan seluruh data transaksi, stok, dan master data toko langsung ke Flashdisk USB Type-C tanpa butuh internet.</p>
+            </div>
+            <!-- TOOLBAR PENGELOLA DATABASE & TESTING RESTORE (EKSPOR, RESTORE, HAPUS DB) -->
+            <div class="flex items-center gap-2 flex-wrap">
+              <!-- 1. Ekspor / Download Database -->
+              <button type="button" onclick="eksporDatabaseSQLite()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-lg flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Ekspor dan unduh berkas database SQLite ke Flashdisk/Laptop">
+                <span>📥</span> Ekspor Database (.sqlite)
+              </button>
+
+              <!-- 2. Pulihkan / Restore Database -->
+              <button type="button" onclick="document.getElementById('inp-restore-sqlite').click()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-lg flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Pulihkan / Restore database dari berkas backup yang ada">
+                <span>📤</span> Pulihkan (Restore)
+              </button>
+
+              <!-- 3. Hapus / Reset Database (Untuk Uji Coba Ekspor & Restore) -->
+              <button type="button" onclick="hapusKosongkanDatabaseAction()" id="btn-hapus-db" class="bg-rose-700 hover:bg-rose-600 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-lg flex items-center gap-1.5 cursor-pointer transition transform active:scale-95 border border-rose-500/50" title="Hapus / Kosongkan seluruh data toko untuk menguji coba pemulihan dari berkas ekspor">
+                <span>🗑️</span> Hapus / Reset DB
+              </button>
+
+              <!-- 4. Dialog Lengkap Pengelola Database -->
+              <button type="button" onclick="bukaModalPengelolaDatabase()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 font-bold text-xs px-3 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition" title="Buka dialog lengkap Pengelola Database iPOS 5">
+                <span>⚙️</span> Pengelola DB
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2 text-xs">
+              <span class="text-slate-400">Status Port USB Tablet:</span>
+              <p id="status-otg-txt" class="text-sm font-bold text-sky-400 flex items-center gap-2">
+                <span id="status-otg-dot" class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                Penyimpanan Internal Tablet / PC
+              </p>
+              <p id="status-otg-desc" class="text-[11px] text-slate-500 font-mono">Folder Cadangan Lokal: backups/ (Internal)</p>
+            </div>
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2 text-xs">
+              <span class="text-slate-400">Ukuran Database SQLite:</span>
+              <p id="db-stat-size-card" class="text-sm font-bold text-white font-mono">0 KB (pos_tokorina2.sqlite)</p>
+              <p id="db-stat-tx-count" class="text-[11px] text-slate-500">Total 0 transaksi tersimpan</p>
+            </div>
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2 text-xs">
+              <span class="text-slate-400">Backup Terakhir:</span>
+              <p id="db-last-backup-txt" class="text-sm font-bold text-sky-400">Belum Pernah Dicadangkan</p>
+              <p id="db-last-backup-status" class="text-[11px] text-slate-500">Status berkas: Menunggu pencadangan</p>
+            </div>
+          </div>
+
+          <!-- RIWAYAT BERKAS BACKUP LOKAL & TOMBOL RESTORE -->
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+              <span class="font-bold text-white">📁 Berkas Cadangan Tersedia di Flashdisk & Tablet</span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" onclick="hapusSemuaBackupLogAction()" class="bg-rose-900/70 hover:bg-rose-800 text-rose-200 border border-rose-500/30 px-3 py-1 rounded text-xs font-semibold cursor-pointer transition">
+                  🗑️ Hapus Semua Log
+                </button>
+                <button type="button" onclick="alert('🔄 Mulai proses verifikasi re-index dan optimasi database SQLite... Database toko berhasil di-reindex!')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 px-3 py-1 rounded text-xs font-semibold cursor-pointer">
+                  🛠️ Perbaikan & Re-Index Database
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="text-slate-400 uppercase text-[10px] border-b border-slate-800">
+                    <th class="p-2">Nama Berkas Cadangan</th>
+                    <th class="p-2">Waktu Pembuatan</th>
+                    <th class="p-2">Ukuran</th>
+                    <th class="p-2">Lokasi Penyimpanan</th>
+                    <th class="p-2 text-center">Status</th>
+                    <th class="p-2 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-backup-list" class="divide-y divide-slate-800 text-slate-300">
+                  <tr>
+                    <td colspan="6" class="p-8 text-center text-slate-500">Memuat daftar berkas cadangan...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </section>
+`;
+}

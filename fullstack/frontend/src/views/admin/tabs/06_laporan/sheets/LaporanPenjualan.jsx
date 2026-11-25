@@ -4,8 +4,8 @@
  */
 
 import React from 'react';
-import { formatRupiah } from '../../../../../utils/currencyFormatter';
-import { APP_CONFIG } from '../../../../../config/appConstants';
+import { formatRupiah } from '@/utils/currencyFormatter';
+import { APP_CONFIG } from '@/config/appConstants';
 
 export const LaporanPenjualan = ({ subReport }) => {
   const dummyRows = [
@@ -20,15 +20,15 @@ export const LaporanPenjualan = ({ subReport }) => {
   return (
     <div className="space-y-4">
       {/* Header Dokumen Laporan Resmi */}
-      <div className="border-b-2 border-[var(--ipos-border)] pb-3 text-center">
-        <h2 className="font-extrabold text-base uppercase text-[var(--ipos-text)] tracking-wider">{APP_CONFIG.STORE_NAME}</h2>
-        <p className="text-[11px] text-[var(--ipos-text-muted)]">{APP_CONFIG.STORE_ADDRESS}</p>
-        <h3 className="text-sm font-bold text-[var(--ipos-accent)] mt-2 uppercase">Laporan Rekapitulasi Penjualan</h3>
-        <p className="text-[10px] text-[var(--ipos-text-muted)]">Periode: 19 November 2026 • Dicetak oleh: Administrator</p>
+      <div className="border-b-2 border-gray-700 pb-3 text-center">
+        <h2 className="font-extrabold text-base uppercase text-white tracking-wider">{APP_CONFIG.STORE_NAME}</h2>
+        <p className="text-[11px] text-gray-400">{APP_CONFIG.STORE_ADDRESS}</p>
+        <h3 className="text-sm font-bold text-blue-400 mt-2 uppercase">Laporan Rekapitulasi Penjualan</h3>
+        <p className="text-[10px] text-gray-400">Periode: 19 November 2026 • Dicetak oleh: Administrator</p>
       </div>
 
       <table className="w-full text-left border-collapse text-xs">
-        <thead className="bg-[var(--ipos-bg-input)] text-[var(--ipos-text-muted)] border-y border-[var(--ipos-border)]">
+        <thead className="bg-[#070c1b] text-gray-300 border-y border-gray-700">
           <tr>
             <th className="p-2">No</th>
             <th className="p-2">No. Bon Faktur</th>
@@ -39,24 +39,24 @@ export const LaporanPenjualan = ({ subReport }) => {
             <th className="p-2 text-right">Estimasi Laba</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[var(--ipos-border)] text-[var(--ipos-text)]">
+        <tbody className="divide-y divide-gray-800 text-gray-200">
           {dummyRows.map((r) => (
             <tr key={r.no}>
-              <td className="p-2 text-[var(--ipos-text-muted)]">{r.no}</td>
-              <td className="p-2 font-mono text-[var(--ipos-accent)] font-semibold">{r.doc}</td>
-              <td className="p-2 text-[var(--ipos-text)]">{r.time}</td>
-              <td className="p-2 text-[var(--ipos-text)] font-medium">{r.cust}</td>
-              <td className="p-2 font-mono text-[10px] text-[var(--ipos-text-muted)]">{r.method}</td>
-              <td className="p-2 text-right font-medium text-[var(--ipos-text)]">{formatRupiah(r.total)}</td>
-              <td className="p-2 text-right text-[var(--ipos-accent)] font-semibold">{formatRupiah(r.margin)}</td>
+              <td className="p-2 text-gray-500">{r.no}</td>
+              <td className="p-2 font-mono text-emerald-400 font-semibold">{r.doc}</td>
+              <td className="p-2">{r.time}</td>
+              <td className="p-2">{r.cust}</td>
+              <td className="p-2 font-mono text-[10px]">{r.method}</td>
+              <td className="p-2 text-right font-medium">{formatRupiah(r.total)}</td>
+              <td className="p-2 text-right text-emerald-400 font-semibold">{formatRupiah(r.margin)}</td>
             </tr>
           ))}
         </tbody>
-        <tfoot className="border-t-2 border-[var(--ipos-border)] font-bold text-[var(--ipos-text)] bg-[var(--ipos-bg-input)]">
+        <tfoot className="border-t-2 border-gray-700 font-bold text-white bg-[#070c1b]">
           <tr>
             <td colSpan={5} className="p-2.5 text-right uppercase">Total Penjualan:</td>
-            <td className="p-2.5 text-right text-[var(--ipos-accent)]">{formatRupiah(totalOmset)}</td>
-            <td className="p-2.5 text-right text-[var(--ipos-accent)]">{formatRupiah(totalMargin)}</td>
+            <td className="p-2.5 text-right text-blue-400">{formatRupiah(totalOmset)}</td>
+            <td className="p-2.5 text-right text-emerald-400">{formatRupiah(totalMargin)}</td>
           </tr>
         </tfoot>
       </table>

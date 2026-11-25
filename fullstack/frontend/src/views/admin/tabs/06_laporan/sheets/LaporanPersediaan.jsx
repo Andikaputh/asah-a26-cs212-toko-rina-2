@@ -4,8 +4,8 @@
  */
 
 import React from 'react';
-import { formatRupiah } from '../../../../../utils/currencyFormatter';
-import { APP_CONFIG } from '../../../../../config/appConstants';
+import { formatRupiah } from '@/utils/currencyFormatter';
+import { APP_CONFIG } from '@/config/appConstants';
 
 export const LaporanPersediaan = () => {
   const stockRows = [
@@ -18,12 +18,12 @@ export const LaporanPersediaan = () => {
 
   return (
     <div className="space-y-4">
-      <div className="border-b-2 border-[var(--ipos-border)] pb-3 text-center">
-        <h2 className="font-extrabold text-base uppercase text-[var(--ipos-text)]">{APP_CONFIG.STORE_NAME}</h2>
-        <h3 className="text-sm font-bold text-[var(--ipos-accent)] mt-1 uppercase">Laporan Valuasi Nilai Persediaan Stok Toko</h3>
+      <div className="border-b-2 border-gray-700 pb-3 text-center">
+        <h2 className="font-extrabold text-base uppercase text-white">{APP_CONFIG.STORE_NAME}</h2>
+        <h3 className="text-sm font-bold text-cyan-400 mt-1 uppercase">Laporan Valuasi Nilai Persediaan Stok Toko</h3>
       </div>
       <table className="w-full text-left border-collapse text-xs">
-        <thead className="bg-[var(--ipos-bg-input)] text-[var(--ipos-text-muted)] border-y border-[var(--ipos-border)]">
+        <thead className="bg-[#070c1b] text-gray-300 border-y border-gray-700">
           <tr>
             <th className="p-2">No</th>
             <th className="p-2">Barcode</th>
@@ -34,23 +34,23 @@ export const LaporanPersediaan = () => {
             <th className="p-2 text-right">Nilai Aset</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[var(--ipos-border)] text-[var(--ipos-text)]">
+        <tbody className="divide-y divide-gray-800 text-gray-200">
           {stockRows.map((r) => (
             <tr key={r.no}>
-              <td className="p-2 text-[var(--ipos-text-muted)]">{r.no}</td>
-              <td className="p-2 font-mono text-[var(--ipos-text-muted)]">{r.code}</td>
-              <td className="p-2 font-semibold text-[var(--ipos-text)]">{r.name}</td>
-              <td className="p-2 text-center font-bold text-[var(--ipos-accent)]">{r.qty}</td>
+              <td className="p-2 text-gray-500">{r.no}</td>
+              <td className="p-2 font-mono text-gray-400">{r.code}</td>
+              <td className="p-2 font-semibold text-white">{r.name}</td>
+              <td className="p-2 text-center font-bold text-cyan-300">{r.qty}</td>
               <td className="p-2">{r.unit}</td>
               <td className="p-2 text-right">{formatRupiah(r.hpp)}</td>
-              <td className="p-2 text-right font-bold text-[var(--ipos-accent)]">{formatRupiah(r.subtotal)}</td>
+              <td className="p-2 text-right font-bold text-emerald-400">{formatRupiah(r.subtotal)}</td>
             </tr>
           ))}
         </tbody>
-        <tfoot className="border-t-2 border-[var(--ipos-border)] font-bold text-[var(--ipos-text)] bg-[var(--ipos-bg-input)]">
+        <tfoot className="border-t-2 border-gray-700 font-bold text-white bg-[#070c1b]">
           <tr>
             <td colSpan={6} className="p-2.5 text-right uppercase">Total Valuasi Nilai Aset Stok:</td>
-            <td className="p-2.5 text-right text-[var(--ipos-accent)]">{formatRupiah(totalValuasi)}</td>
+            <td className="p-2.5 text-right text-cyan-400">{formatRupiah(totalValuasi)}</td>
           </tr>
         </tfoot>
       </table>

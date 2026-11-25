@@ -1,0 +1,19 @@
+{
+  "name": "tokorina2-pos-backend",
+  "version": "1.0.0",
+  "description": "Backend Offline-First POS Toko Rina 2 (iPOS 5 Style) - Tim A26-CS212",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch --watch-path=server.js --watch-path=routes --watch-path=services --watch-path=middleware server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "sqlite3": "^5.1.7",
+    "ws": "^8.17.0"
+  },
+  "devDependencies": {},
+  "private": true
+}
