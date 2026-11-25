@@ -13,6 +13,16 @@ router.get('/', async (req, res) => {
   }
 });
 
+// GET: Histori Pemecahan / Konversi Satuan Barang (Harus di atas /:id)
+router.get('/conversions/history', async (req, res) => {
+  try {
+    const rows = await stockService.getConversionsHistory();
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // GET: Satu item berdasarkan barcode atau id
 router.get('/:id', async (req, res) => {
   try {

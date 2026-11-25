@@ -7,6 +7,9 @@ export default {
   theme: {
     extend: {
       colors: {
+        slate: {
+          850: '#172033',
+        },
         ipos: {
           navy: '#0b1329',
           dark: '#070c1b',

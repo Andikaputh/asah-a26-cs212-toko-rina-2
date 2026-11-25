@@ -187,12 +187,12 @@ const itemRepository = {
         return resolve({ success: true, count: 0 });
       }
       db.serialize(() => {
-        const stmt = db.prepare('UPDATE items SET stock = ?, buy_price = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? OR barcode = ?');
+        const stmt = db.prepare('UPDATE items SET initial_stock = ?, stock = ?, buy_price = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? OR barcode = ?');
         let count = 0;
         items.forEach((itm) => {
-          const s = parseInt(itm.stock) || 0;
+          const s = parseInt(itm.initial_stock !== undefined ? itm.initial_stock : itm.stock) || 0;
           const bp = parseInt(itm.buy_price) || 0;
-          stmt.run(s, bp, itm.id || itm.barcode, itm.barcode || itm.id, function (err) {
+          stmt.run(s, s, bp, itm.id || itm.barcode, itm.barcode || itm.id, function (err) {
             if (!err && this.changes > 0) count++;
           });
         });

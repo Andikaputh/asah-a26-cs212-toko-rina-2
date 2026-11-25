@@ -65,4 +65,23 @@ router.put('/:id/status', async (req, res) => {
   }
 });
 
+// PUT: Reset PIN user
+router.put('/:id/pin', async (req, res) => {
+  try {
+    const { pin } = req.body;
+    if (!pin) return res.status(400).json({ success: false, message: 'PIN baru wajib diisi' });
+    const db = require('../database/db');
+    db.run(
+      'UPDATE users SET pin = ? WHERE id = ? OR username = ?',
+      [pin, req.params.id, req.params.id],
+      function (err) {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ success: true, updated: this.changes });
+      }
+    );
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;

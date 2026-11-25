@@ -40,6 +40,11 @@ function initSchema() {
         db.run('ALTER TABLE warehouses ADD COLUMN address TEXT', () => {});
         db.run('ALTER TABLE debt_payments ADD COLUMN ref_id TEXT', () => {});
         db.run('ALTER TABLE debt_payments ADD COLUMN contact_name TEXT', () => {});
+        db.run('ALTER TABLE transactions ADD COLUMN paid_amount INTEGER DEFAULT 0', () => {});
+        db.run('ALTER TABLE transactions ADD COLUMN sisa_piutang INTEGER DEFAULT 0', () => {});
+        db.run('ALTER TABLE transactions ADD COLUMN due_date TEXT', () => {});
+        db.run('ALTER TABLE transactions ADD COLUMN cashier_name TEXT', () => {});
+        db.run('ALTER TABLE transactions ADD COLUMN salesman_name TEXT', () => {});
 
         // Tabel Gudang & Lokasi Penyimpanan
         db.run(`CREATE TABLE IF NOT EXISTS warehouses (
@@ -112,6 +117,65 @@ function initSchema() {
           price INTEGER NOT NULL,
           subtotal INTEGER NOT NULL,
           FOREIGN KEY (return_id) REFERENCES returns(id) ON DELETE CASCADE
+        )`);
+
+        // Tabel Riwayat Faktur Pembelian (iPOS 5 Standard)
+        db.run(`CREATE TABLE IF NOT EXISTS purchases (
+          id TEXT PRIMARY KEY,
+          invoice_no TEXT UNIQUE NOT NULL,
+          supplier_name TEXT NOT NULL,
+          payment_method TEXT NOT NULL DEFAULT 'CASH',
+          due_date TEXT,
+          total_amount INTEGER NOT NULL DEFAULT 0,
+          paid_amount INTEGER NOT NULL DEFAULT 0,
+          debt_amount INTEGER NOT NULL DEFAULT 0,
+          items_json TEXT,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )`);
+
+        // Tabel Berita Acara Stok Opname (iPOS 5 Standard)
+        db.run(`CREATE TABLE IF NOT EXISTS stock_opnames (
+          id TEXT PRIMARY KEY,
+          opname_no TEXT UNIQUE NOT NULL,
+          date TEXT NOT NULL,
+          warehouse_id TEXT NOT NULL,
+          account_code TEXT DEFAULT '5-2200',
+          notes TEXT,
+          total_items INTEGER DEFAULT 0,
+          total_diff_qty INTEGER DEFAULT 0,
+          total_diff_rp INTEGER DEFAULT 0,
+          status TEXT DEFAULT 'SELESAI',
+          items_json TEXT,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )`);
+
+        // Tabel Riwayat Jam Kerja & Presensi Karyawan Toko (iPOS 5 Standard)
+        db.run(`CREATE TABLE IF NOT EXISTS work_shifts (
+          id TEXT PRIMARY KEY,
+          user_id TEXT,
+          user_name TEXT NOT NULL,
+          role TEXT NOT NULL,
+          date TEXT NOT NULL,
+          login_time TEXT NOT NULL,
+          logout_time TEXT DEFAULT '-',
+          status TEXT DEFAULT 'Aktif Bertugas',
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )`);
+
+        // Tabel Riwayat Pemecahan / Konversi Satuan Barang (Dus -> Renceng/Pcs)
+        db.run(`CREATE TABLE IF NOT EXISTS stock_conversions (
+          id TEXT PRIMARY KEY,
+          conversion_no TEXT UNIQUE NOT NULL,
+          box_item_id TEXT NOT NULL,
+          box_item_name TEXT,
+          box_uom TEXT,
+          piece_item_id TEXT NOT NULL,
+          piece_item_name TEXT,
+          piece_uom TEXT,
+          box_qty INTEGER NOT NULL,
+          conversion_ratio INTEGER NOT NULL,
+          piece_added INTEGER NOT NULL,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )`);
 
         seedInitialData();

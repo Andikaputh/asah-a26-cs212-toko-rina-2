@@ -1,13 +1,35 @@
 /**
  * localSocketSync.js
  * Service WebSocket lokal untuk sinkronisasi pesanan Salesman HP ke Tablet Kasir via Wi-Fi Direct.
- * Beroperasi offline tanpa butuh koneksi internet publik.
+ * Beroperasi offline tanpa butuh koneksi internet publik + menyimpan antrean aktif agar tidak hilang.
  */
 
 const { WebSocketServer } = require('ws');
 
 let wss = null;
 const clients = new Set();
+const pendingOrders = new Map();
+
+function recordAndBroadcastOrder(order) {
+  if (!order || !order.invoice) return;
+  pendingOrders.set(order.invoice, order);
+  if (pendingOrders.size > 200) {
+    const oldestKey = pendingOrders.keys().next().value;
+    if (oldestKey) pendingOrders.delete(oldestKey);
+  }
+  broadcastToRole('kasir', {
+    type: 'NEW_SALES_ORDER_ARRIVED',
+    order,
+  });
+}
+
+function getPendingOrders() {
+  return Array.from(pendingOrders.values()).reverse();
+}
+
+function removePendingOrder(invoice) {
+  return pendingOrders.delete(invoice);
+}
 
 /**
  * Inisialisasi WebSocket Server di server Express
@@ -23,12 +45,19 @@ function initWebSocket(httpServer) {
     const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
     console.log(`\x1b[90m[${timeStr}]\x1b[0m \x1b[32m[SOCKET CONNECT]\x1b[0m 📶 \x1b[36m\x1b[1m[WI-FI DIRECT]\x1b[0m Perangkat Kasir/Salesman terhubung • IP: ${clientIp}`);
 
-    // Kirim konfirmasi koneksi ke klien
+    // Kirim konfirmasi koneksi + sinkronisasi antrean yang masih pending
     ws.send(JSON.stringify({
       type: 'SYNC_CONNECTED',
       message: 'Terhubung ke Socket Wi-Fi Direct Toko Rina 2',
       timestamp: new Date().toISOString(),
+      pendingCount: pendingOrders.size,
     }));
+
+    pendingOrders.forEach((order) => {
+      try {
+        ws.send(JSON.stringify({ type: 'NEW_SALES_ORDER_ARRIVED', order }));
+      } catch (_) {}
+    });
 
     ws.on('message', (message) => {
       try {
@@ -58,12 +87,12 @@ function handleIncomingSocketMessage(senderWs, data) {
   const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
   switch (data.type) {
     case 'SALES_ORDER_SUBMIT':
-      console.log(`\x1b[90m[${timeStr}]\x1b[0m \x1b[32m[200 OK]\x1b[0m 📥 \x1b[32m\x1b[1m[PESANAN SALES]\x1b[0m Dari: "${data.payload.salesman}" untuk Pelanggan: "${data.payload.customer}"`);
-      // Broadcast nota pesanan salesman ke seluruh tablet kasir yang sedang aktif
-      broadcastToRole('kasir', {
-        type: 'NEW_SALES_ORDER_ARRIVED',
-        order: data.payload,
-      });
+      console.log(`\x1b[90m[${timeStr}]\x1b[0m \x1b[32m[200 OK]\x1b[0m 📥 \x1b[32m\x1b[1m[PESANAN SALES]\x1b[0m Dari: "${data.payload?.salesman || 'Sales'}" untuk Pelanggan: "${data.payload?.customer || '-'}"`);
+      recordAndBroadcastOrder(data.payload);
+      break;
+
+    case 'SALES_ORDER_PULLED':
+      if (data.invoice) removePendingOrder(data.invoice);
       break;
 
     default:
@@ -93,4 +122,7 @@ function broadcastToRole(targetRole, payload) {
 module.exports = {
   initWebSocket,
   broadcast,
+  recordAndBroadcastOrder,
+  getPendingOrders,
+  removePendingOrder,
 };

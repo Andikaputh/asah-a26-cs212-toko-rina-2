@@ -24,7 +24,12 @@ const express = require('express');
 const http = require('http');
 const cors = require('cors');
 const db = require('./database/dbConnection');
-const { initWebSocket } = require('./services/localSocketSync');
+const {
+  initWebSocket,
+  recordAndBroadcastOrder,
+  getPendingOrders,
+  removePendingOrder,
+} = require('./services/localSocketSync');
 
 const app = express();
 const server = http.createServer(app);
@@ -71,6 +76,79 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Endpoint Info Jaringan & QR Code Pairing Wi-Fi Direct Kasir (Offline)
+const os = require('os');
+app.get('/api/network/pairing-info', (req, res) => {
+  const nets = os.networkInterfaces();
+  const candidates = [];
+
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name]) {
+      if (net.family === 'IPv4' && !net.internal) {
+        const lowerName = name.toLowerCase();
+        const isVirtual =
+          lowerName.includes('vethernet') ||
+          lowerName.includes('vmware') ||
+          lowerName.includes('virtualbox') ||
+          lowerName.includes('wsl') ||
+          lowerName.includes('docker') ||
+          net.address.startsWith('192.168.56.');
+        const isWifiOrHotspot =
+          lowerName.includes('wi-fi') ||
+          lowerName.includes('wifi') ||
+          lowerName.includes('wlan') ||
+          lowerName.includes('local area connection*');
+        const score = (isVirtual ? -10 : 10) + (isWifiOrHotspot ? 5 : 0) + (net.address.startsWith('192.168.') ? 3 : 0);
+        candidates.push({ address: net.address, name, score });
+      }
+    }
+  }
+
+  candidates.sort((a, b) => b.score - a.score);
+  const picked = candidates[0] || { address: '127.0.0.1', name: 'Localhost' };
+  const localIp = picked.address;
+  const ifName = picked.name;
+
+  // Payload ringkas agar QR lebih mudah dibaca kamera HP offline
+  const payload = {
+    app: 'TokoRina2POS',
+    type: 'PAIRING',
+    ip: localIp,
+    port: Number(PORT),
+  };
+
+  res.json({
+    success: true,
+    serverName: 'Tablet Kasir Toko Rina 2',
+    localIp,
+    port: PORT,
+    wsPort: PORT,
+    networkInterface: ifName,
+    allIps: candidates.map(c => c.address),
+    qrPayload: JSON.stringify(payload),
+    pairingUrl: `http://${localIp}:${PORT}`,
+  });
+});
+
+// Fallback & Sync HTTP Antrean Nota Salesman Pencatat <-> Tablet Kasir (Offline LAN)
+app.get('/api/sales-orders/pending', (req, res) => {
+  res.json({ success: true, orders: getPendingOrders() });
+});
+
+app.post('/api/sales-orders/submit', (req, res) => {
+  const order = req.body && (req.body.order || req.body);
+  if (!order || !order.invoice) {
+    return res.status(400).json({ success: false, message: 'Data pesanan sales tidak lengkap' });
+  }
+  recordAndBroadcastOrder(order);
+  res.json({ success: true, order });
+});
+
+app.delete('/api/sales-orders/:invoice', (req, res) => {
+  const removed = removePendingOrder(req.params.invoice);
+  res.json({ success: true, removed });
+});
+
 // Endpoint untuk download file APK fisik langsung dari browser HP
 app.get('/download-apk', (req, res) => {
   const apkPath = path.resolve(__dirname, '../frontend/android/app/build/outputs/apk/debug/app-debug.apk');
@@ -95,6 +173,8 @@ app.use('/api/reports', require('./routes/reportRoutes'));
 app.use('/api/database', require('./routes/databaseRoutes'));
 app.use('/api/warehouses', require('./routes/warehouseRoutes'));
 app.use('/api/operations', require('./routes/operationRoutes'));
+app.use('/api/shifts', require('./routes/shiftRoutes'));
+app.use('/api/settings', require('./routes/settingsRoutes'));
 
 // Start Server
 server.listen(PORT, '0.0.0.0', () => {
