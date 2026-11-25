@@ -39,7 +39,7 @@ export const SelectorDropdownLaporan = ({ category, subReport, onSelectReport })
 
   return (
     <div className="flex items-center gap-3">
-      <div className="flex items-center gap-1.5 text-purple-400 font-bold">
+      <div className="flex items-center gap-1.5 text-[var(--ipos-accent)] font-bold">
         <FileSpreadsheet size={18} />
         <span>Pusat Laporan:</span>
       </div>
@@ -48,7 +48,7 @@ export const SelectorDropdownLaporan = ({ category, subReport, onSelectReport })
       <select
         value={category}
         onChange={(e) => onSelectReport(e.target.value, REPORTS_MENU[e.target.value][0].id)}
-        className="bg-[#0b1329] border border-gray-700 text-white rounded-lg px-2.5 py-1.5 text-xs font-semibold"
+        className="bg-[var(--ipos-bg-card)] border border-[var(--ipos-border)] text-[var(--ipos-text)] rounded-lg px-2.5 py-1.5 text-xs font-semibold"
       >
         <option value="PENJUALAN">Kategori 1: Penjualan (5 Laporan)</option>
         <option value="PEMBELIAN">Kategori 2: Pembelian (5 Laporan)</option>
@@ -60,7 +60,7 @@ export const SelectorDropdownLaporan = ({ category, subReport, onSelectReport })
       <select
         value={subReport}
         onChange={(e) => onSelectReport(category, e.target.value)}
-        className="bg-[#0b1329] border border-gray-700 text-purple-300 rounded-lg px-2.5 py-1.5 text-xs font-medium"
+        className="bg-[var(--ipos-bg-card)] border border-[var(--ipos-border)] text-[var(--ipos-accent)] rounded-lg px-2.5 py-1.5 text-xs font-semibold"
       >
         {REPORTS_MENU[category].map((rep) => (
           <option key={rep.id} value={rep.id}>

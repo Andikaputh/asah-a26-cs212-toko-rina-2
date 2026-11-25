@@ -6,9 +6,9 @@
 @tailwind utilities;
 
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: 'DM Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
   background-color: var(--ipos-bg-main);
-  color: #f8fafc;
+  color: var(--ipos-text);
 }
 
 /* Font khusus angka harga & total nota kasir */

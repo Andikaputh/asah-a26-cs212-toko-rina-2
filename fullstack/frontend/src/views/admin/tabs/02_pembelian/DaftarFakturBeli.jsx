@@ -16,23 +16,27 @@ export const DaftarFakturBeli = ({ onOpenInput }) => {
   ]);
 
   const columns = [
-    { header: 'No. Faktur Beli', accessor: 'id', render: (row) => <span className="font-mono text-indigo-300 font-bold">{row.id}</span> },
+    { header: 'No. Faktur Beli', accessor: 'id', render: (row) => <span className="font-mono text-[#47546b] font-bold">{row.id}</span> },
     { header: 'Tanggal', accessor: 'date' },
-    { header: 'Supplier', accessor: 'supplier', render: (row) => <span className="font-medium text-white">{row.supplier}</span> },
-    { header: 'Total Nilai', accessor: 'total', align: 'right', render: (row) => <span className="font-semibold text-white">{formatRupiah(row.total)}</span> },
+    { header: 'Supplier', accessor: 'supplier', render: (row) => <span className="font-medium text-[#1a2231]">{row.supplier}</span> },
+    { header: 'Total Nilai', accessor: 'total', align: 'right', render: (row) => <span className="font-semibold text-[#1a2231]">{formatRupiah(row.total)}</span> },
     { header: 'Status Pembayaran', accessor: 'status', render: (row) => (
-      <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${row.status === 'LUNAS' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-amber-950 text-amber-400 border border-amber-800'}`}>
+      <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+        row.status === 'LUNAS'
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-700/60'
+          : 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-700/60'
+      }`}>
         {row.status}
       </span>
     )},
-    { header: 'Jatuh Tempo', accessor: 'dueDate', render: (row) => <span className="text-gray-400">{row.dueDate}</span> },
+    { header: 'Jatuh Tempo', accessor: 'dueDate', render: (row) => <span className="text-[#627087]">{row.dueDate}</span> },
   ];
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between bg-[#0d162d] p-3 rounded-lg border border-gray-800">
-        <h3 className="font-bold text-sm text-white">Riwayat Faktur Pembelian Pemasok</h3>
-        <button onClick={onOpenInput} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs">
+      <div className="flex items-center justify-between bg-[var(--ipos-bg-card)] p-3 rounded-lg border border-[#d2dcce]">
+        <h3 className="font-bold text-sm text-[#1a2231]">Riwayat Faktur Pembelian Pemasok</h3>
+        <button onClick={onOpenInput} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--ipos-btn-primary-bg)] hover:opacity-90 text-[var(--ipos-btn-primary-text)] font-semibold text-xs shadow transition cursor-pointer">
           <Plus size={14} /> Buat Faktur Beli Baru
         </button>
       </div>

@@ -32,21 +32,21 @@ export const FormFakturBeli = ({ onSaved }) => {
 
   return (
     <div className="max-w-4xl mx-auto space-y-4 text-xs">
-      <div className="flex items-center justify-between border-b border-gray-800 pb-2">
-        <h2 className="font-bold text-sm text-white">Input Faktur Pembelian Supplier ({invoiceNo})</h2>
-        <span className="text-[11px] bg-indigo-950 text-indigo-300 border border-indigo-800 px-2.5 py-0.5 rounded">
+      <div className="flex items-center justify-between border-b border-[#d2dcce] pb-2">
+        <h2 className="font-bold text-sm text-[#1a2231]">Input Faktur Pembelian Supplier ({invoiceNo})</h2>
+        <span className="text-[11px] bg-[#D8DCC0] text-[#47546b] border border-[#d2dcce] px-2.5 py-0.5 rounded">
           Stok Otomatis Masuk
         </span>
       </div>
 
-      <form onSubmit={handleSave} className="space-y-4 bg-[#0d162d] border border-gray-800 p-4 rounded-xl">
+      <form onSubmit={handleSave} className="space-y-4 bg-[var(--ipos-bg-card)] border border-[#d2dcce] p-4 rounded-2xl">
         <div className="grid grid-cols-3 gap-3">
           <div>
-            <label className="text-gray-400 block mb-1">Pilih Supplier</label>
+            <label className="text-[#627087] block mb-1">Pilih Supplier</label>
             <select
               value={supplier}
               onChange={(e) => setSupplier(e.target.value)}
-              className="w-full bg-[#0b1329] border border-gray-700 rounded-lg p-2 text-white"
+              className="w-full bg-[#f5f8f2] border border-[#c4d1bf] rounded-lg p-2 text-[#1a2231]"
             >
               <option>PT Indofood Sukses Makmur</option>
               <option>Distributor Beras Cianjur Jaya</option>
@@ -54,11 +54,11 @@ export const FormFakturBeli = ({ onSaved }) => {
             </select>
           </div>
           <div>
-            <label className="text-gray-400 block mb-1">Jenis Pembayaran</label>
+            <label className="text-[#627087] block mb-1">Jenis Pembayaran</label>
             <select
               value={paymentType}
               onChange={(e) => setPaymentType(e.target.value)}
-              className="w-full bg-[#0b1329] border border-gray-700 rounded-lg p-2 text-white"
+              className="w-full bg-[#f5f8f2] border border-[#c4d1bf] rounded-lg p-2 text-[#1a2231]"
             >
               <option value="TEMPO">Tempo / Hutang Dagang</option>
               <option value="TUNAI">Tunai (Lunas Langsung)</option>
@@ -66,21 +66,21 @@ export const FormFakturBeli = ({ onSaved }) => {
           </div>
           {paymentType === 'TEMPO' && (
             <div>
-              <label className="text-gray-400 block mb-1">Jatuh Tempo Pembayaran</label>
+              <label className="text-[#627087] block mb-1">Jatuh Tempo Pembayaran</label>
               <input
                 type="date"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="w-full bg-[#0b1329] border border-gray-700 rounded-lg p-2 text-white"
+                className="w-full bg-[#f5f8f2] border border-[#c4d1bf] rounded-lg p-2 text-[#1a2231]"
               />
             </div>
           )}
         </div>
 
         {/* Tabel Input Barang */}
-        <div className="border border-gray-800 rounded-lg overflow-hidden">
+        <div className="border border-[#d2dcce] rounded-lg overflow-hidden">
           <table className="w-full text-left">
-            <thead className="bg-[#0b1329] text-gray-400 border-b border-gray-800">
+            <thead className="bg-[#f5f8f2] text-[#627087] border-b border-[#d2dcce]">
               <tr>
                 <th className="p-2">Nama Barang Beli</th>
                 <th className="p-2">Satuan</th>
@@ -90,19 +90,19 @@ export const FormFakturBeli = ({ onSaved }) => {
                 <th className="p-2 w-10"></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-800 text-gray-200">
+            <tbody className="divide-y divide-[#d2dcce] text-[#333f5a]">
               {items.map((item, idx) => (
                 <tr key={idx}>
                   <td className="p-2">{item.name}</td>
-                  <td className="p-2 font-mono text-blue-300">{item.uom}</td>
+                  <td className="p-2 font-mono text-[#4a7031]">{item.uom}</td>
                   <td className="p-2 font-bold">{item.qty}</td>
                   <td className="p-2 text-right">{formatRupiah(item.price)}</td>
-                  <td className="p-2 text-right font-semibold text-indigo-300">{formatRupiah(item.subtotal)}</td>
+                  <td className="p-2 text-right font-semibold text-[#47546b]">{formatRupiah(item.subtotal)}</td>
                   <td className="p-2 text-center">
                     <button
                       type="button"
                       onClick={() => setItems(items.filter((_, i) => i !== idx))}
-                      className="text-gray-500 hover:text-rose-400"
+                      className="text-[#6b7b96] hover:text-[#9E3D25]"
                     >
                       <Trash2 size={13} />
                     </button>
@@ -116,19 +116,19 @@ export const FormFakturBeli = ({ onSaved }) => {
         <button
           type="button"
           onClick={handleAddItemRow}
-          className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1 font-semibold"
+          className="text-xs text-[#3d5e28] hover:text-[#4a7031] flex items-center gap-1 font-semibold"
         >
           <Plus size={13} /> Tambah Baris Barang Masuk
         </button>
 
         {/* Total & Submit */}
-        <div className="flex items-center justify-between border-t border-gray-800 pt-3">
-          <div className="text-gray-400">
-            Total Tagihan Faktur: <span className="text-base font-bold text-indigo-400 ml-1">{formatRupiah(totalTagihan)}</span>
+        <div className="flex items-center justify-between border-t border-[#d2dcce] pt-3">
+          <div className="text-[#627087]">
+            Total Tagihan Faktur: <span className="text-base font-bold text-[#526078] ml-1">{formatRupiah(totalTagihan)}</span>
           </div>
           <button
             type="submit"
-            className="flex items-center gap-1.5 px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold shadow"
+            className="flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#3d6c2a] hover:bg-[#4a7d32] text-[#1a2231] font-semibold shadow"
           >
             <Save size={14} /> Simpan Faktur Masuk (F12)
           </button>

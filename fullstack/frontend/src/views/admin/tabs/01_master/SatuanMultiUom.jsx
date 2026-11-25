@@ -18,20 +18,20 @@ export const SatuanMultiUom = () => {
   ]);
 
   const columns = [
-    { header: 'Kode Satuan', accessor: 'code', render: (row) => <span className="font-mono font-bold text-amber-400">{row.code}</span> },
+    { header: 'Kode Satuan', accessor: 'code', render: (row) => <span className="font-mono font-bold text-[#8A7A20]">{row.code}</span> },
     { header: 'Keterangan', accessor: 'name' },
-    { header: 'Tingkatan Satuan', accessor: 'level', render: (row) => <span className="text-blue-300 font-semibold">{row.level}</span> },
-    { header: 'Contoh Penggunaan', accessor: 'contoh', render: (row) => <span className="text-gray-400">{row.contoh}</span> },
+    { header: 'Tingkatan Satuan', accessor: 'level', render: (row) => <span className="text-[#4a7031] font-semibold">{row.level}</span> },
+    { header: 'Contoh Penggunaan', accessor: 'contoh', render: (row) => <span className="text-[#627087]">{row.contoh}</span> },
   ];
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between bg-[#0d162d] p-3 rounded-lg border border-gray-800">
+      <div className="flex items-center justify-between bg-[var(--ipos-bg-card)] p-3 rounded-lg border border-[#d2dcce]">
         <div className="flex items-center gap-2">
-          <Layers className="text-cyan-400" size={18} />
+          <Layers className="text-[#3d5e28]" size={18} />
           <div>
-            <h3 className="font-bold text-sm text-white">Daftar Standar Satuan (Multi-UOM)</h3>
-            <p className="text-xs text-gray-400">Pengaturan satuan dasar hingga induk dus untuk konversi otomatis kasir.</p>
+            <h3 className="font-bold text-sm text-[#1a2231]">Daftar Standar Satuan (Multi-UOM)</h3>
+            <p className="text-xs text-[#627087]">Pengaturan satuan dasar hingga induk dus untuk konversi otomatis kasir.</p>
           </div>
         </div>
       </div>

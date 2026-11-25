@@ -40,15 +40,15 @@ export const PaymentModal = ({ isOpen, onClose, grandTotal, onConfirmPayment }) 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-      <div className="bg-[#0b1329] border border-gray-700 w-full max-w-lg rounded-xl shadow-2xl overflow-hidden text-gray-100 flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1a2231]/45 backdrop-blur-sm p-4">
+      <div className="bg-[#f5f8f2] border border-[#c4d1bf] w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden text-[#1a2231] flex flex-col">
         {/* Header Modal */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-800 bg-[#0d162d]">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#d2dcce] bg-[var(--ipos-bg-card)]">
           <div className="flex items-center gap-2">
-            <Banknote className="text-emerald-400" size={20} />
+            <Banknote className="text-[#3d6c2a]" size={20} />
             <h3 className="font-bold text-base tracking-wide">Pembayaran Transaksi</h3>
           </div>
-          <button onClick={onClose} className="p-1 rounded text-gray-400 hover:text-white hover:bg-gray-800">
+          <button onClick={onClose} className="p-1 rounded text-[#627087] hover:text-[#1a2231] hover:bg-[#d2dcce]">
             <X size={18} />
           </button>
         </div>
@@ -56,14 +56,14 @@ export const PaymentModal = ({ isOpen, onClose, grandTotal, onConfirmPayment }) 
         {/* Isi Modal */}
         <div className="p-5 space-y-4">
           {/* Box Total Tagihan */}
-          <div className="bg-blue-950/40 border border-blue-800/60 rounded-xl p-4 text-center">
-            <div className="text-xs uppercase tracking-wider text-blue-300 font-medium">Total Yang Harus Dibayar</div>
-            <div className="text-3xl font-extrabold text-blue-400 mt-1">{formatRupiah(grandTotal)}</div>
+          <div className="bg-[var(--ipos-bg-input)] border border-[var(--ipos-border)] rounded-2xl p-4 text-center transition-colors">
+            <div className="text-xs uppercase tracking-wider text-[var(--ipos-text-muted)] font-medium">Total Yang Harus Dibayar</div>
+            <div className="text-3xl font-extrabold text-[var(--ipos-accent)] mt-1">{formatRupiah(grandTotal)}</div>
           </div>
 
           {/* Tab Pilihan Metode Pembayaran */}
           <div>
-            <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 block">
+            <label className="text-xs font-semibold text-[#627087] uppercase tracking-wider mb-2 block">
               Metode Pembayaran
             </label>
             <div className="grid grid-cols-4 gap-2">
@@ -82,8 +82,8 @@ export const PaymentModal = ({ isOpen, onClose, grandTotal, onConfirmPayment }) 
                     onClick={() => setMethod(m.id)}
                     className={`flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-lg border text-xs font-semibold transition ${
                       isSelected
-                        ? 'bg-blue-600/30 border-blue-500 text-blue-300 shadow'
-                        : 'bg-gray-900/60 border-gray-800 text-gray-400 hover:bg-gray-800 hover:text-gray-200'
+                        ? 'bg-[#4a7031]/30 border-[#cce3b5] text-[#4a7031] shadow'
+                        : 'bg-[#e2ebdd]/60 border-[#d2dcce] text-[#627087] hover:bg-[#d2dcce] hover:text-[#333f5a]'
                     }`}
                   >
                     <Icon size={18} />
@@ -96,15 +96,15 @@ export const PaymentModal = ({ isOpen, onClose, grandTotal, onConfirmPayment }) 
 
           {/* Form Dinamis Berdasarkan Metode */}
           {method === 'CASH' && (
-            <div className="space-y-3 bg-[#0d162d] border border-gray-800 p-4 rounded-xl">
+            <div className="space-y-3 bg-[var(--ipos-bg-card)] border border-[#d2dcce] p-4 rounded-2xl">
               <div>
-                <label className="text-xs font-semibold text-gray-300 block mb-1">Uang Diterima (Rp)</label>
+                <label className="text-xs font-semibold text-[#47546b] block mb-1">Uang Diterima (Rp)</label>
                 <input
                   type="number"
                   value={cashGiven}
                   onChange={(e) => setCashGiven(e.target.value)}
                   autoFocus
-                  className="w-full bg-[#0b1329] border border-gray-700 rounded-lg px-3 py-2 text-xl font-bold text-white focus:outline-none focus:border-blue-500"
+                  className="w-full bg-[#f5f8f2] border border-[#c4d1bf] rounded-lg px-3 py-2 text-xl font-bold text-[#1a2231] focus:outline-none focus:border-[#cce3b5]"
                 />
               </div>
 
@@ -114,9 +114,9 @@ export const PaymentModal = ({ isOpen, onClose, grandTotal, onConfirmPayment }) 
               </div>
 
               {/* Kembalian */}
-              <div className="flex items-center justify-between pt-2 border-t border-gray-800">
-                <span className="text-xs font-semibold text-gray-400">Kembalian:</span>
-                <span className={`text-lg font-bold ${isCashInsufficient ? 'text-red-400' : 'text-emerald-400'}`}>
+              <div className="flex items-center justify-between pt-2 border-t border-[#d2dcce]">
+                <span className="text-xs font-semibold text-[#627087]">Kembalian:</span>
+                <span className={`text-lg font-bold ${isCashInsufficient ? 'text-[#9E3D25]' : 'text-[#3d6c2a]'}`}>
                   {isCashInsufficient ? 'Uang Kurang!' : formatRupiah(changeAmount)}
                 </span>
               </div>
@@ -124,44 +124,44 @@ export const PaymentModal = ({ isOpen, onClose, grandTotal, onConfirmPayment }) 
           )}
 
           {method === 'QRIS' && (
-            <div className="bg-[#0d162d] border border-gray-800 p-4 rounded-xl text-center space-y-2">
+            <div className="bg-[var(--ipos-bg-card)] border border-[#d2dcce] p-4 rounded-2xl text-center space-y-2">
               <div className="w-32 h-32 mx-auto bg-white p-2 rounded-lg flex items-center justify-center">
-                <QrCode size={110} className="text-gray-900" />
+                <QrCode size={110} className="text-[#1a2231]" />
               </div>
-              <div className="text-xs font-semibold text-gray-200">Scan QRIS Toko Rina 2 (NMID: ID1020304050)</div>
-              <p className="text-[11px] text-gray-400">Pastikan notifikasi dana masuk telah diterima sebelum memproses.</p>
+              <div className="text-xs font-semibold text-[#333f5a]">Scan QRIS Toko Rina 2 (NMID: ID1020304050)</div>
+              <p className="text-[11px] text-[#627087]">Pastikan notifikasi dana masuk telah diterima sebelum memproses.</p>
             </div>
           )}
 
           {method === 'BCA' && (
-            <div className="bg-[#0d162d] border border-gray-800 p-4 rounded-xl space-y-2 text-xs">
-              <div className="font-semibold text-gray-200">Rekening Tujuan Toko:</div>
-              <div className="bg-[#0b1329] p-3 rounded-lg border border-gray-700 font-mono text-blue-300 flex justify-between items-center">
+            <div className="bg-[var(--ipos-bg-card)] border border-[#d2dcce] p-4 rounded-2xl space-y-2 text-xs">
+              <div className="font-semibold text-[#333f5a]">Rekening Tujuan Toko:</div>
+              <div className="bg-[#f5f8f2] p-3 rounded-lg border border-[#c4d1bf] font-mono text-[#4a7031] flex justify-between items-center">
                 <span>BCA: 5410-8899-22</span>
-                <span className="text-xs font-sans text-gray-400">a/n Rina Wati</span>
+                <span className="text-xs font-sans text-[#627087]">a/n Rina Wati</span>
               </div>
             </div>
           )}
 
           {method === 'TEMPO' && (
-            <div className="bg-[#0d162d] border border-gray-800 p-4 rounded-xl space-y-3 text-xs">
+            <div className="bg-[var(--ipos-bg-card)] border border-[#d2dcce] p-4 rounded-2xl space-y-3 text-xs">
               <div>
-                <label className="font-semibold text-gray-300 block mb-1">Nama Pelanggan Berhutang</label>
+                <label className="font-semibold text-[#47546b] block mb-1">Nama Pelanggan Berhutang</label>
                 <input
                   type="text"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Contoh: Toko Berkah / Pak Haji"
-                  className="w-full bg-[#0b1329] border border-gray-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-blue-500"
+                  className="w-full bg-[#f5f8f2] border border-[#c4d1bf] rounded-lg px-3 py-2 text-[#1a2231] focus:outline-none focus:border-[#cce3b5]"
                 />
               </div>
               <div>
-                <label className="font-semibold text-gray-300 block mb-1">Tanggal Jatuh Tempo</label>
+                <label className="font-semibold text-[#47546b] block mb-1">Tanggal Jatuh Tempo</label>
                 <input
                   type="date"
                   value={tempoDueDate}
                   onChange={(e) => setTempoDueDate(e.target.value)}
-                  className="w-full bg-[#0b1329] border border-gray-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-blue-500"
+                  className="w-full bg-[#f5f8f2] border border-[#c4d1bf] rounded-lg px-3 py-2 text-[#1a2231] focus:outline-none focus:border-[#cce3b5]"
                 />
               </div>
             </div>
@@ -169,11 +169,11 @@ export const PaymentModal = ({ isOpen, onClose, grandTotal, onConfirmPayment }) 
         </div>
 
         {/* Footer Tombol Bayar */}
-        <div className="flex items-center justify-end gap-3 px-5 py-4 border-t border-gray-800 bg-[#0d162d]">
+        <div className="flex items-center justify-end gap-3 px-5 py-4 border-t border-[#d2dcce] bg-[var(--ipos-bg-card)]">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg border border-gray-700 text-gray-300 hover:bg-gray-800 text-xs font-medium"
+            className="px-4 py-2 rounded-lg border border-[#c4d1bf] text-[#47546b] hover:bg-[#d2dcce] text-xs font-medium"
           >
             Batal (Esc)
           </button>
@@ -181,7 +181,7 @@ export const PaymentModal = ({ isOpen, onClose, grandTotal, onConfirmPayment }) 
             type="button"
             disabled={isCashInsufficient}
             onClick={handleFinish}
-            className="flex items-center gap-1.5 px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:hover:bg-emerald-600 text-white font-semibold text-xs shadow-lg transition"
+            className="flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#1a2231] hover:bg-[#1a2231] disabled:opacity-40 disabled:hover:bg-[#1a2231] text-[#ffffff] font-semibold text-xs shadow-lg transition"
           >
             <CheckCircle size={15} /> Selesaikan Transaksi (F12)
           </button>

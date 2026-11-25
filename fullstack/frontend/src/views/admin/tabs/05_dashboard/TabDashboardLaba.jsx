@@ -11,20 +11,20 @@ import { BarChart3 } from 'lucide-react';
 
 export const TabDashboardLaba = () => {
   return (
-    <div className="h-full w-full overflow-y-auto p-3 space-y-4 text-xs">
+    <div className="h-full w-full overflow-y-auto px-8 pb-6 pt-1 space-y-4 text-xs">
       {/* Header Dashboard */}
-      <div className="flex items-center justify-between bg-[#0d162d] p-3.5 rounded-xl border border-gray-800">
+      <div className="flex items-center justify-between bg-[var(--ipos-bg-card)] p-3.5 rounded-2xl border border-[#d2dcce]">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-rose-600/20 text-rose-400 border border-rose-500/30">
+          <div className="p-2 rounded-lg bg-[#B24B35]/20 text-[#9E3D25] border border-[#CC6149]/30">
             <BarChart3 size={20} />
           </div>
           <div>
-            <h2 className="font-bold text-base text-white">Dashboard Finansial & Monitoring Laba Bersih</h2>
-            <p className="text-gray-400 text-xs">Rekapitulasi omset, modal HPP, margin keuntungan, dan restok otomatis.</p>
+            <h2 className="font-bold text-base text-[#1a2231]">Dashboard Finansial & Monitoring Laba Bersih</h2>
+            <p className="text-[#627087] text-xs">Rekapitulasi omset, modal HPP, margin keuntungan, dan restok otomatis.</p>
           </div>
         </div>
-        <div className="text-right text-gray-400 text-[11px]">
-          Periode: <span className="text-white font-semibold">Bulan Berjalan (November 2026)</span>
+        <div className="text-right text-[#627087] text-[11px]">
+          Periode: <span className="text-[#1a2231] font-semibold">Bulan Berjalan (November 2026)</span>
         </div>
       </div>
 

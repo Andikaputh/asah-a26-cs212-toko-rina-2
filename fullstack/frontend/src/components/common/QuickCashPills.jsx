@@ -22,7 +22,7 @@ export const QuickCashPills = ({ grandTotal = 0, onSelectCashAmount }) => {
           key={idx}
           type="button"
           onClick={() => onSelectCashAmount(pill.amount)}
-          className="text-xs bg-gray-800 hover:bg-blue-600/30 text-gray-200 hover:text-blue-300 border border-gray-700 hover:border-blue-500 px-2.5 py-1.5 rounded transition font-medium"
+          className="text-xs bg-[#d2dcce] hover:bg-[#4a7031]/30 text-[#333f5a] hover:text-[#4a7031] border border-[#c4d1bf] hover:border-[#cce3b5] px-2.5 py-1.5 rounded transition font-medium"
         >
           {pill.label}
         </button>

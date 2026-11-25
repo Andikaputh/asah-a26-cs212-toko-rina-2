@@ -17,22 +17,22 @@ export const DataSupplier = () => {
   ]);
 
   const columns = [
-    { header: 'ID Supplier', accessor: 'id', render: (row) => <span className="font-mono text-gray-400">{row.id}</span> },
-    { header: 'Nama Distributor / Pemasok', accessor: 'name', render: (row) => <span className="font-bold text-white">{row.name}</span> },
+    { header: 'ID Supplier', accessor: 'id', render: (row) => <span className="font-mono text-[#627087]">{row.id}</span> },
+    { header: 'Nama Distributor / Pemasok', accessor: 'name', render: (row) => <span className="font-bold text-[#1a2231]">{row.name}</span> },
     { header: 'Kontak Sales', accessor: 'contact' },
     { header: 'No. Telp / WA', accessor: 'phone' },
-    { header: 'Termin Tempo', accessor: 'termTempo', render: (row) => <span className="text-blue-300 font-medium">{row.termTempo}</span> },
-    { header: 'Hutang Usaha Toko', accessor: 'sisaHutang', align: 'right', render: (row) => <span className={`font-semibold ${row.sisaHutang > 0 ? 'text-rose-400' : 'text-emerald-400'}`}>{formatRupiah(row.sisaHutang)}</span> },
+    { header: 'Termin Tempo', accessor: 'termTempo', render: (row) => <span className="text-[#4a7031] font-medium">{row.termTempo}</span> },
+    { header: 'Hutang Usaha Toko', accessor: 'sisaHutang', align: 'right', render: (row) => <span className={`font-semibold ${row.sisaHutang > 0 ? 'text-[#9E3D25]' : 'text-[#3d6c2a]'}`}>{formatRupiah(row.sisaHutang)}</span> },
   ];
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between bg-[#0d162d] p-3 rounded-lg border border-gray-800">
+      <div className="flex items-center justify-between bg-[var(--ipos-bg-card)] p-3 rounded-lg border border-[#d2dcce]">
         <div className="flex items-center gap-2">
-          <Truck className="text-indigo-400" size={18} />
+          <Truck className="text-[#526078]" size={18} />
           <div>
-            <h3 className="font-bold text-sm text-white">Daftar Pemasok Distributor</h3>
-            <p className="text-xs text-gray-400">Kontrak supplier, termin tempo pembayaran, dan catatan hutang usaha.</p>
+            <h3 className="font-bold text-sm text-[#1a2231]">Daftar Pemasok Distributor</h3>
+            <p className="text-xs text-[#627087]">Kontrak supplier, termin tempo pembayaran, dan catatan hutang usaha.</p>
           </div>
         </div>
       </div>

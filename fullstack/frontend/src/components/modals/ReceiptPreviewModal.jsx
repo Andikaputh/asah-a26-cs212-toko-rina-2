@@ -31,32 +31,32 @@ export const ReceiptPreviewModal = ({ isOpen, onClose, transactionData = {} }) =
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-      <div className="bg-[#0b1329] border border-gray-700 w-full max-w-sm rounded-xl shadow-2xl overflow-hidden text-gray-100 flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1a2231]/45 backdrop-blur-sm p-4">
+      <div className="bg-[#f5f8f2] border border-[#c4d1bf] w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden text-[#1a2231] flex flex-col">
         {/* Header Modal */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-800 bg-[#0d162d]">
-          <div className="flex items-center gap-1.5 text-sm font-bold text-gray-200">
-            <Printer size={16} className="text-blue-400" />
+        <div className="flex items-center justify-between px-4 py-3 border-b border-[#d2dcce] bg-[var(--ipos-bg-card)]">
+          <div className="flex items-center gap-1.5 text-sm font-bold text-[#333f5a]">
+            <Printer size={16} className="text-[#3d5e28]" />
             <span>Pratinjau Struk Kasir</span>
           </div>
-          <button onClick={onClose} className="p-1 rounded text-gray-400 hover:text-white">
+          <button onClick={onClose} className="p-1 rounded text-[#627087] hover:text-[#1a2231]">
             <X size={16} />
           </button>
         </div>
 
         {/* Simulasi Kertas Thermal Putih */}
-        <div className="p-4 bg-gray-950 flex justify-center overflow-y-auto max-h-[70vh]">
+        <div className="p-4 bg-[#eaf1e4] flex justify-center overflow-y-auto max-h-[70vh]">
           <div className="w-full bg-white text-black p-4 rounded font-mono text-[11px] leading-tight shadow-md select-all">
             {/* Header Struk */}
-            <div className="text-center border-b border-dashed border-gray-400 pb-2 mb-2">
+            <div className="text-center border-b border-dashed border-[#8a97ae] pb-2 mb-2">
               <div className="font-bold text-xs uppercase">{APP_CONFIG.STORE_NAME}</div>
-              <div className="text-[10px] text-gray-700">{APP_CONFIG.STORE_TAGLINE}</div>
-              <div className="text-[9px] text-gray-600 mt-0.5">{APP_CONFIG.STORE_ADDRESS}</div>
-              <div className="text-[9px] text-gray-600">Telp: {APP_CONFIG.STORE_PHONE}</div>
+              <div className="text-[10px] text-[#3A3F5E]">{APP_CONFIG.STORE_TAGLINE}</div>
+              <div className="text-[9px] text-[#526078] mt-0.5">{APP_CONFIG.STORE_ADDRESS}</div>
+              <div className="text-[9px] text-[#526078]">Telp: {APP_CONFIG.STORE_PHONE}</div>
             </div>
 
             {/* Info Faktur */}
-            <div className="space-y-0.5 border-b border-dashed border-gray-400 pb-2 mb-2 text-[10px]">
+            <div className="space-y-0.5 border-b border-dashed border-[#8a97ae] pb-2 mb-2 text-[10px]">
               <div className="flex justify-between">
                 <span>No. Faktur:</span>
                 <span className="font-bold">{invoiceNo}</span>
@@ -76,11 +76,11 @@ export const ReceiptPreviewModal = ({ isOpen, onClose, transactionData = {} }) =
             </div>
 
             {/* Daftar Item */}
-            <div className="space-y-1.5 border-b border-dashed border-gray-400 pb-2 mb-2">
+            <div className="space-y-1.5 border-b border-dashed border-[#8a97ae] pb-2 mb-2">
               {items.map((item, idx) => (
                 <div key={idx} className="space-y-0.5">
-                  <div className="font-semibold text-gray-900">{item.name}</div>
-                  <div className="flex justify-between text-gray-700 text-[10px]">
+                  <div className="font-semibold text-[#1a2231]">{item.name}</div>
+                  <div className="flex justify-between text-[#3A3F5E] text-[10px]">
                     <span>
                       {item.qty} {item.uom || 'PCS'} x {formatRupiah(item.price, false)}
                     </span>
@@ -91,13 +91,13 @@ export const ReceiptPreviewModal = ({ isOpen, onClose, transactionData = {} }) =
             </div>
 
             {/* Ringkasan Total */}
-            <div className="space-y-1 border-b border-dashed border-gray-400 pb-2 mb-2">
+            <div className="space-y-1 border-b border-dashed border-[#8a97ae] pb-2 mb-2">
               <div className="flex justify-between">
                 <span>Subtotal:</span>
                 <span>{formatRupiah(subtotal, false)}</span>
               </div>
               {discountAmount > 0 && (
-                <div className="flex justify-between text-gray-700">
+                <div className="flex justify-between text-[#3A3F5E]">
                   <span>Diskon:</span>
                   <span>-{formatRupiah(discountAmount, false)}</span>
                 </div>
@@ -117,7 +117,7 @@ export const ReceiptPreviewModal = ({ isOpen, onClose, transactionData = {} }) =
             </div>
 
             {/* Footer Ucapan */}
-            <div className="text-center text-[9px] text-gray-600 space-y-0.5 pt-1">
+            <div className="text-center text-[9px] text-[#526078] space-y-0.5 pt-1">
               <p>Terima Kasih Atas Kunjungan Anda!</p>
               <p>Barang yang sudah dibeli tidak dapat ditukar</p>
             </div>
@@ -125,16 +125,16 @@ export const ReceiptPreviewModal = ({ isOpen, onClose, transactionData = {} }) =
         </div>
 
         {/* Footer Tombol Cetak */}
-        <div className="px-4 py-3 border-t border-gray-800 bg-[#0d162d] flex justify-end gap-2">
+        <div className="px-4 py-3 border-t border-[#d2dcce] bg-[var(--ipos-bg-card)] flex justify-end gap-2">
           <button
             onClick={onClose}
-            className="px-3 py-1.5 rounded-lg border border-gray-700 text-gray-300 hover:bg-gray-800 text-xs"
+            className="px-3 py-1.5 rounded-lg border border-[#c4d1bf] text-[#47546b] hover:bg-[#d2dcce] text-xs"
           >
             Tutup
           </button>
           <button
             onClick={handlePrint}
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs shadow transition"
+            className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#1a2231] hover:bg-[#1a2231] text-[#ffffff] font-semibold text-xs shadow transition"
           >
             <Printer size={15} /> Cetak Struk
           </button>

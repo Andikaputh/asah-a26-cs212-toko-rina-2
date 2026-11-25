@@ -7,9 +7,9 @@ import React from 'react';
 
 export const DataTableGrid = ({ columns = [], data = [], emptyMessage = 'Tidak ada data ditemukan' }) => {
   return (
-    <div className="w-full overflow-x-auto rounded-lg border border-gray-800 bg-[#0d162d]">
+    <div className="w-full overflow-x-auto rounded-lg border border-[var(--ipos-border)] bg-[var(--ipos-bg-card)] transition-colors">
       <table className="w-full text-left text-xs border-collapse">
-        <thead className="bg-[#0b1329] text-gray-300 border-b border-gray-800 sticky top-0 uppercase tracking-wider text-[11px]">
+        <thead className="bg-[var(--ipos-bg-input)] text-[var(--ipos-text-muted)] border-b border-[var(--ipos-border)] sticky top-0 uppercase tracking-wider text-[11px] transition-colors">
           <tr>
             {columns.map((col, idx) => (
               <th
@@ -21,10 +21,10 @@ export const DataTableGrid = ({ columns = [], data = [], emptyMessage = 'Tidak a
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-800/60 text-gray-200">
+        <tbody className="divide-y divide-[var(--ipos-border)]/60 text-[var(--ipos-text)]">
           {data.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="text-center py-8 text-gray-500">
+              <td colSpan={columns.length} className="text-center py-8 text-[var(--ipos-text-muted)]">
                 {emptyMessage}
               </td>
             </tr>
@@ -32,7 +32,7 @@ export const DataTableGrid = ({ columns = [], data = [], emptyMessage = 'Tidak a
             data.map((row, rowIdx) => (
               <tr
                 key={row.id || rowIdx}
-                className="hover:bg-blue-900/15 transition-colors odd:bg-[#0d162d] even:bg-[#0b1329]/50"
+                className="hover:bg-[var(--ipos-accent)]/10 transition-colors odd:bg-[var(--ipos-bg-card)] even:bg-[var(--ipos-bg-canvas)]/50 text-[var(--ipos-text)]"
               >
                 {columns.map((col, colIdx) => (
                   <td

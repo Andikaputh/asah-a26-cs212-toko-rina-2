@@ -5,11 +5,13 @@
 
 import React, { useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTheme } from '../../contexts/ThemeContext';
 import { ROLES } from '../../config/appConstants';
-import { UserPlus, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
+import { UserPlus, ArrowLeft, CheckCircle2, AlertCircle, Sun, Moon } from 'lucide-react';
 
 export const RegisterView = ({ onSwitchToLogin }) => {
   const { register } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
   const [pin, setPin] = useState('');
@@ -44,81 +46,93 @@ export const RegisterView = ({ onSwitchToLogin }) => {
   };
 
   return (
-    <div className="min-h-screen bg-[#070c1b] text-gray-100 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-[#0b1329] border border-gray-800 rounded-2xl shadow-2xl overflow-hidden">
+    <div className="min-h-screen bg-[var(--ipos-bg-main)] text-[var(--ipos-text)] flex items-center justify-center p-4 transition-colors duration-200">
+      <div className="w-full max-w-md bg-[var(--ipos-bg-canvas)] border border-[var(--ipos-border)] rounded-[32px] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.35)] overflow-hidden transition-colors">
         {/* Header */}
-        <div className="p-6 border-b border-gray-800/80 bg-gradient-to-b from-[#0f1b3b] to-[#0b1329]">
-          <button
-            onClick={onSwitchToLogin}
-            className="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-white mb-3"
-          >
-            <ArrowLeft size={14} /> Kembali ke Login
-          </button>
-          <div className="flex items-center gap-2">
-            <UserPlus className="text-blue-400" size={22} />
-            <h1 className="text-lg font-bold text-white">Registrasi Karyawan Baru</h1>
+        <div className="p-6 border-b border-[var(--ipos-border)] bg-[var(--ipos-bg-input)] transition-colors">
+          <div className="flex items-center justify-between mb-3">
+            <button
+              onClick={onSwitchToLogin}
+              className="inline-flex items-center gap-1.5 text-xs text-[var(--ipos-text-muted)] hover:text-[var(--ipos-text)] cursor-pointer"
+            >
+              <ArrowLeft size={14} /> Kembali ke Login
+            </button>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={isDark ? 'Mode Terang' : 'Mode Gelap'}
+              aria-label="Toggle tema gelap/terang"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--ipos-bg-card)] border border-[var(--ipos-border)] text-xs text-[var(--ipos-text)] hover:opacity-85 transition cursor-pointer"
+            >
+              {isDark ? <Sun size={13} className="text-[var(--ipos-accent)]" /> : <Moon size={13} />}
+              <span>{isDark ? 'Gelap' : 'Terang'}</span>
+            </button>
           </div>
-          <p className="text-xs text-gray-400 mt-1">
-            Akun yang didaftarkan akan berstatus <span className="text-amber-400 font-semibold">PENDING</span> dan memerlukan persetujuan Admin/Ibu Rina.
+          <div className="flex items-center gap-2">
+            <UserPlus className="text-[var(--ipos-accent)]" size={22} />
+            <h1 className="text-lg font-bold text-[var(--ipos-text)]">Registrasi Karyawan Baru</h1>
+          </div>
+          <p className="text-xs text-[var(--ipos-text-muted)] mt-1">
+            Akun yang didaftarkan akan berstatus <span className="text-[var(--ipos-accent)] font-semibold">PENDING</span> dan memerlukan persetujuan Admin/Ibu Rina.
           </p>
         </div>
 
         {/* Form Register */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {successMessage && (
-            <div className="p-3 rounded-lg bg-emerald-950/50 border border-emerald-800 text-emerald-300 text-xs flex items-start gap-2">
-              <CheckCircle2 size={16} className="shrink-0 mt-0.5" />
+            <div className="p-3 rounded-xl bg-[var(--pastel-mint)]/30 border border-[var(--pastel-mint)] text-[var(--ipos-text)] text-xs flex items-start gap-2">
+              <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-emerald-500" />
               <span>{successMessage}</span>
             </div>
           )}
 
           {errorMessage && (
-            <div className="p-3 rounded-lg bg-rose-950/50 border border-rose-800 text-rose-300 text-xs flex items-start gap-2">
+            <div className="p-3 rounded-xl bg-[var(--pastel-rose)]/40 border border-[var(--pastel-rose)] text-[#BC4529] text-xs flex items-start gap-2">
               <AlertCircle size={16} className="shrink-0 mt-0.5" />
               <span>{errorMessage}</span>
             </div>
           )}
 
           <div>
-            <label className="text-xs font-semibold text-gray-300 block mb-1">Nama Lengkap Karyawan</label>
+            <label className="text-xs font-semibold text-[var(--ipos-text)] block mb-1">Nama Lengkap Karyawan</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Contoh: Doni Saputra"
-              className="w-full bg-[#070c1b] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
+              className="w-full bg-[var(--ipos-bg-card)] border border-[var(--ipos-border)] text-[var(--ipos-text)] rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[var(--ipos-accent)] transition-colors"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-gray-300 block mb-1">Username Unik</label>
+            <label className="text-xs font-semibold text-[var(--ipos-text)] block mb-1">Username Unik</label>
             <input
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Contoh: doni_sales"
-              className="w-full bg-[#070c1b] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
+              className="w-full bg-[var(--ipos-bg-card)] border border-[var(--ipos-border)] text-[var(--ipos-text)] rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[var(--ipos-accent)] transition-colors"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-gray-300 block mb-1">PIN Masuk (4-6 Digit Angka)</label>
+            <label className="text-xs font-semibold text-[var(--ipos-text)] block mb-1">PIN Masuk (4-6 Digit Angka)</label>
             <input
               type="password"
               maxLength={6}
               value={pin}
               onChange={(e) => setPin(e.target.value)}
               placeholder="Contoh: 2222"
-              className="w-full bg-[#070c1b] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white tracking-widest focus:outline-none focus:border-blue-500"
+              className="w-full bg-[var(--ipos-bg-card)] border border-[var(--ipos-border)] text-[var(--ipos-text)] rounded-xl px-3 py-2 text-sm tracking-widest focus:outline-none focus:border-[var(--ipos-accent)] transition-colors"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-gray-300 block mb-1">Peran / Tugas (Role)</label>
+            <label className="text-xs font-semibold text-[var(--ipos-text)] block mb-1">Peran / Tugas (Role)</label>
             <select
               value={role}
               onChange={(e) => setRole(e.target.value)}
-              className="w-full bg-[#070c1b] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
+              className="w-full bg-[var(--ipos-bg-card)] border border-[var(--ipos-border)] text-[var(--ipos-text)] rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[var(--ipos-accent)] transition-colors"
             >
               <option value={ROLES.KASIR}>Kasir Toko (Tablet POS Kasir)</option>
               <option value={ROLES.PENCATAT}>Pencatat / Salesman (Smartphone HP)</option>
@@ -127,7 +141,7 @@ export const RegisterView = ({ onSwitchToLogin }) => {
 
           <button
             type="submit"
-            className="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow-lg transition"
+            className="w-full py-2.5 rounded-xl bg-[var(--ipos-btn-primary-bg)] hover:bg-[var(--ipos-btn-primary-hover)] text-[var(--ipos-btn-primary-text)] font-semibold text-sm shadow transition cursor-pointer"
           >
             Kirim Pendaftaran
           </button>

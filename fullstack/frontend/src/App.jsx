@@ -4,6 +4,7 @@
  */
 
 import React, { useState } from 'react';
+import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { CartProvider } from './contexts/CartContext';
 import { SyncProvider } from './contexts/SyncContext';
@@ -30,23 +31,20 @@ const AppContent = () => {
     return <SalesMobileLayout />;
   }
 
-  // 2. Tampilan Admin (Tablet Landscape - 7 Tab Ribbon Lengkap)
-  if (currentUser.role === 'admin') {
-    return <AdminRibbonLayout />;
-  }
-
-  // 3. Tampilan Kasir Murni (Tablet Landscape - POS)
-  return <CashierTabletLayout />;
+  // 2. Tampilan Admin & Kasir (Tablet Landscape Ribbon - Tab 7 disembunyikan untuk Kasir)
+  return <AdminRibbonLayout />;
 };
 
 export default function App() {
   return (
-    <AuthProvider>
-      <CartProvider>
-        <SyncProvider>
-          <AppContent />
-        </SyncProvider>
-      </CartProvider>
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <CartProvider>
+          <SyncProvider>
+            <AppContent />
+          </SyncProvider>
+        </CartProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

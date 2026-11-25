@@ -17,22 +17,22 @@ export const DataPelanggan = () => {
   ]);
 
   const columns = [
-    { header: 'ID', accessor: 'id', render: (row) => <span className="font-mono text-gray-400">{row.id}</span> },
-    { header: 'Nama Pelanggan', accessor: 'name', render: (row) => <span className="font-bold text-white">{row.name}</span> },
-    { header: 'Tipe Harga', accessor: 'type', render: (row) => <span className="text-[10px] bg-blue-900/40 text-blue-300 border border-blue-700 px-2 py-0.5 rounded">{row.type}</span> },
+    { header: 'ID', accessor: 'id', render: (row) => <span className="font-mono text-[#627087]">{row.id}</span> },
+    { header: 'Nama Pelanggan', accessor: 'name', render: (row) => <span className="font-bold text-[#1a2231]">{row.name}</span> },
+    { header: 'Tipe Harga', accessor: 'type', render: (row) => <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full border bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-700/60">{row.type}</span> },
     { header: 'No. Handphone', accessor: 'phone' },
     { header: 'Batas Plafon Piutang', accessor: 'limitPiutang', align: 'right', render: (row) => formatRupiah(row.limitPiutang) },
-    { header: 'Hutang Berjalan', accessor: 'sisaPiutang', align: 'right', render: (row) => <span className={`font-semibold ${row.sisaPiutang > 0 ? 'text-amber-400' : 'text-emerald-400'}`}>{formatRupiah(row.sisaPiutang)}</span> },
+    { header: 'Hutang Berjalan', accessor: 'sisaPiutang', align: 'right', render: (row) => <span className={`font-semibold ${row.sisaPiutang > 0 ? 'text-[#8A7A20]' : 'text-[#3d6c2a]'}`}>{formatRupiah(row.sisaPiutang)}</span> },
   ];
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between bg-[#0d162d] p-3 rounded-lg border border-gray-800">
+      <div className="flex items-center justify-between bg-[var(--ipos-bg-card)] p-3 rounded-lg border border-[#d2dcce]">
         <div className="flex items-center gap-2">
-          <Users className="text-emerald-400" size={18} />
+          <Users className="text-[#3d6c2a]" size={18} />
           <div>
-            <h3 className="font-bold text-sm text-white">Data Master Pelanggan</h3>
-            <p className="text-xs text-gray-400">Plafon piutang dan klasifikasi harga grosir / eceran.</p>
+            <h3 className="font-bold text-sm text-[#1a2231]">Data Master Pelanggan</h3>
+            <p className="text-xs text-[#627087]">Plafon piutang dan klasifikasi harga grosir / eceran.</p>
           </div>
         </div>
       </div>

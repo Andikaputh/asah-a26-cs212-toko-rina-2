@@ -21,14 +21,14 @@ export const BayarHutangUsaha = () => {
 
   const columns = [
     { header: 'ID', accessor: 'id' },
-    { header: 'Nama Supplier', accessor: 'supplier', render: (row) => <span className="font-bold text-white">{row.supplier}</span> },
-    { header: 'No. Faktur Beli', accessor: 'noFaktur', render: (row) => <span className="font-mono text-indigo-300">{row.noFaktur}</span> },
-    { header: 'Jatuh Tempo', accessor: 'dueDate', render: (row) => <span className="text-amber-400 font-semibold">{row.dueDate}</span> },
-    { header: 'Sisa Hutang Usaha', accessor: 'totalHutang', align: 'right', render: (row) => <span className="font-bold text-rose-400">{formatRupiah(row.totalHutang)}</span> },
+    { header: 'Nama Supplier', accessor: 'supplier', render: (row) => <span className="font-bold text-[#1a2231]">{row.supplier}</span> },
+    { header: 'No. Faktur Beli', accessor: 'noFaktur', render: (row) => <span className="font-mono text-[#47546b]">{row.noFaktur}</span> },
+    { header: 'Jatuh Tempo', accessor: 'dueDate', render: (row) => <span className="text-[#8A7A20] font-semibold">{row.dueDate}</span> },
+    { header: 'Sisa Hutang Usaha', accessor: 'totalHutang', align: 'right', render: (row) => <span className="font-bold text-[#9E3D25]">{formatRupiah(row.totalHutang)}</span> },
     { header: 'Aksi Pelunasan', accessor: 'action', align: 'center', render: (row) => (
       <button
         onClick={() => handlePay(row)}
-        className="flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition"
+        className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--ipos-btn-primary-bg)] hover:opacity-90 text-[var(--ipos-btn-primary-text)] font-semibold text-xs shadow-xs transition cursor-pointer"
       >
         <CheckCircle size={12} /> Lunasi Hutang
       </button>
@@ -37,9 +37,9 @@ export const BayarHutangUsaha = () => {
 
   return (
     <div className="space-y-3">
-      <div className="bg-[#0d162d] p-3 rounded-lg border border-gray-800">
-        <h3 className="font-bold text-sm text-white">Daftar Hutang Dagang Jatuh Tempo</h3>
-        <p className="text-xs text-gray-400">Pelunasan hutang supplier via kas tunai atau transfer rekening toko.</p>
+      <div className="bg-[var(--ipos-bg-card)] p-3 rounded-lg border border-[#d2dcce]">
+        <h3 className="font-bold text-sm text-[#1a2231]">Daftar Hutang Dagang Jatuh Tempo</h3>
+        <p className="text-xs text-[#627087]">Pelunasan hutang supplier via kas tunai atau transfer rekening toko.</p>
       </div>
       <DataTableGrid columns={columns} data={hutangList} emptyMessage="Tidak ada hutang usaha yang jatuh tempo." />
     </div>

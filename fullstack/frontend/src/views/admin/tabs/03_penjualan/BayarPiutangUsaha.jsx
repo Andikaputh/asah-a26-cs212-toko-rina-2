@@ -21,14 +21,14 @@ export const BayarPiutangUsaha = () => {
 
   const columns = [
     { header: 'ID', accessor: 'id' },
-    { header: 'Nama Pelanggan', accessor: 'customer', render: (row) => <span className="font-bold text-white">{row.customer}</span> },
-    { header: 'No. Faktur Jual Asal', accessor: 'invoice', render: (row) => <span className="font-mono text-emerald-400">{row.invoice}</span> },
+    { header: 'Nama Pelanggan', accessor: 'customer', render: (row) => <span className="font-bold text-[#1a2231]">{row.customer}</span> },
+    { header: 'No. Faktur Jual Asal', accessor: 'invoice', render: (row) => <span className="font-mono text-[#3d6c2a]">{row.invoice}</span> },
     { header: 'Tanggal Bon', accessor: 'date' },
-    { header: 'Sisa Piutang Berjalan', accessor: 'amount', align: 'right', render: (row) => <span className="font-bold text-amber-400">{formatRupiah(row.amount)}</span> },
+    { header: 'Sisa Piutang Berjalan', accessor: 'amount', align: 'right', render: (row) => <span className="font-bold text-[#8A7A20]">{formatRupiah(row.amount)}</span> },
     { header: 'Aksi Bayar', accessor: 'action', align: 'center', render: (row) => (
       <button
         onClick={() => handlePay(row)}
-        className="flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition"
+        className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--ipos-btn-primary-bg)] hover:opacity-90 text-[var(--ipos-btn-primary-text)] font-semibold text-xs shadow-xs transition cursor-pointer"
       >
         <CheckCircle size={12} /> Terima Pelunasan
       </button>
@@ -37,9 +37,9 @@ export const BayarPiutangUsaha = () => {
 
   return (
     <div className="space-y-3">
-      <div className="bg-[#0d162d] p-3 rounded-lg border border-gray-800">
-        <h3 className="font-bold text-sm text-white">Daftar Piutang Usaha Pelanggan Toko</h3>
-        <p className="text-xs text-gray-400">Pencatatan setoran cicilan atau pelunasan bon gantung pelanggan grosir.</p>
+      <div className="bg-[var(--ipos-bg-card)] p-3 rounded-lg border border-[#d2dcce]">
+        <h3 className="font-bold text-sm text-[#1a2231]">Daftar Piutang Usaha Pelanggan Toko</h3>
+        <p className="text-xs text-[#627087]">Pencatatan setoran cicilan atau pelunasan bon gantung pelanggan grosir.</p>
       </div>
       <DataTableGrid columns={columns} data={piutangList} emptyMessage="Semua piutang pelanggan sudah lunas." />
     </div>

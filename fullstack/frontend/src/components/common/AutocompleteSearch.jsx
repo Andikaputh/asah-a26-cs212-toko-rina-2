@@ -65,7 +65,7 @@ export const AutocompleteSearch = ({ items = [], onSelectItem, placeholder = 'Ke
   return (
     <div className="relative w-full">
       <div className="relative flex items-center">
-        <Search className="absolute left-3 text-gray-400" size={16} />
+        <Search className="absolute left-3 text-[#627087]" size={16} />
         <input
           ref={inputRef}
           type="text"
@@ -75,7 +75,7 @@ export const AutocompleteSearch = ({ items = [], onSelectItem, placeholder = 'Ke
           onKeyDown={handleKeyDown}
           onFocus={() => query.trim() && setIsOpen(true)}
           placeholder={placeholder}
-          className="w-full bg-[#0d162d] text-gray-100 placeholder-gray-500 text-sm pl-9 pr-8 py-2 rounded-lg border border-gray-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition"
+          className="w-full bg-[var(--ipos-bg-card)] text-[var(--ipos-text)] placeholder-[var(--ipos-text-muted)] text-sm pl-9 pr-8 py-2 rounded-lg border border-[var(--ipos-border)] focus:outline-none focus:border-[var(--ipos-accent)] focus:ring-1 focus:ring-[var(--ipos-accent)] transition"
         />
         {query && (
           <button
@@ -83,7 +83,7 @@ export const AutocompleteSearch = ({ items = [], onSelectItem, placeholder = 'Ke
               setQuery('');
               setIsOpen(false);
             }}
-            className="absolute right-2.5 text-gray-400 hover:text-white"
+            className="absolute right-2.5 text-[#627087] hover:text-[#1a2231]"
           >
             <X size={14} />
           </button>
@@ -94,31 +94,31 @@ export const AutocompleteSearch = ({ items = [], onSelectItem, placeholder = 'Ke
       {isOpen && filteredItems.length > 0 && (
         <div
           ref={dropdownRef}
-          className="absolute z-50 left-0 right-0 mt-1 bg-[#0b1329] border border-gray-700 rounded-lg shadow-2xl overflow-hidden max-h-72 overflow-y-auto"
+          className="absolute z-50 left-0 right-0 mt-1 bg-[var(--ipos-bg-card)] border border-[var(--ipos-border)] rounded-lg shadow-2xl overflow-hidden max-h-72 overflow-y-auto"
         >
           {filteredItems.map((item, idx) => (
             <div
               key={item.id}
               onClick={() => handlePick(item)}
               onMouseEnter={() => setSelectedIndex(idx)}
-              className={`px-3 py-2.5 flex items-center justify-between cursor-pointer border-b border-gray-800/60 transition ${
-                selectedIndex === idx ? 'bg-blue-600/30 text-white' : 'text-gray-300 hover:bg-gray-800/50'
+              className={`px-3 py-2.5 flex items-center justify-between cursor-pointer border-b border-[var(--ipos-border)] transition ${
+                selectedIndex === idx ? 'bg-[var(--ipos-accent-soft)] text-[var(--ipos-text)]' : 'text-[var(--ipos-text-muted)] hover:bg-[var(--ipos-bg-input)]'
               }`}
             >
               <div className="flex items-center gap-2">
-                <Barcode size={16} className="text-gray-400" />
+                <Barcode size={16} className="text-[var(--ipos-text-muted)]" />
                 <div>
-                  <div className="font-medium text-xs sm:text-sm">{item.name || item.namaBarang}</div>
-                  <div className="text-[11px] text-gray-400 font-mono">
-                    {item.barcode} • Stok: <span className="text-amber-400 font-semibold">{item.stok || item.stock || 0}</span>
+                  <div className="font-medium text-xs sm:text-sm text-[var(--ipos-text)]">{item.name || item.namaBarang}</div>
+                  <div className="text-[11px] text-[var(--ipos-text-muted)] font-mono">
+                    {item.barcode} • Stok: <span className="text-[var(--ipos-accent)] font-semibold">{item.stok || item.stock || 0}</span>
                   </div>
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-xs sm:text-sm font-semibold text-emerald-400">
+                <div className="text-xs sm:text-sm font-semibold text-[var(--ipos-accent)]">
                   {formatRupiah(item.hargaJual || item.price || 0)}
                 </div>
-                <div className="text-[10px] text-gray-400">/{item.satuan || 'PCS'}</div>
+                <div className="text-[10px] text-[var(--ipos-text-muted)]">/{item.satuan || 'PCS'}</div>
               </div>
             </div>
           ))}

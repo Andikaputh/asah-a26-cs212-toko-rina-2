@@ -1,254 +1,216 @@
-# Full-Stack — POS Toko Rina 2
+# Toko Rina 2 — POS & Order Sync (Frontend Baru)
 
-<div align="center">
-  <a href="https://cheerful-longma-0f7792.netlify.app" target="_blank">
-    <img src="./preview.png" alt="Live Demo POS Toko Rina 2" width="100%" />
-  </a>
-  <br />
-  <a href="https://cheerful-longma-0f7792.netlify.app" target="_blank">
-    <img src="https://img.shields.io/badge/▶_KLIK_UNTUK_COBA_LIVE_DEMO-0b1329?style=for-the-badge&logo=netlify&logoColor=white" alt="Coba Live Demo" />
-  </a>
-</div>
+> **Capstone Tim A26-CS212**, Program Asah 2026 led by Dicoding supported by GoTo.  
+> Solusi otomasi ritel kelontong: **Petugas mencatat pesanan sekali di HP lapangan, kasir menerima rincian instan di tablet kasir tanpa mengetik ulang, menerbitkan nota, dan memotong stok otomatis.**
 
 ---
 
-- [frontend](frontend/README.md): antarmuka yang dipakai petugas dan kasir.
-- [backend](backend/README.md): API dan aturan yang menentukan apakah pesanan dapat disimpan atau diproses.
+## 🚀 Status Aplikasi Saat Ini (Frontend Baru)
 
-Keduanya terhubung melalui HTTP API dan Local Socket. Frontend tidak mengimpor kode internal backend, dan backend tidak memuat komponen tampilan.
+Frontend telah diimplementasikan penuh berbasis **React 18 + Vite 5 + Tailwind CSS** dengan pembaruan menyeluruh pada UI/UX, sistem hak akses bertingkat, dan tata kelola toko standar iPOS 5:
 
-Kontrak yang melintasi batas aplikasi disimpan di [contracts/api](../contracts/api/README.md). Dependensi, environment, tes, dan cara menjalankan tiap aplikasi dikelola pada folder aplikasi masing-masing.
-
-Pilihan teknologi dari Project Plan adalah **React / Vite / Tailwind CSS / Capacitor** untuk frontend serta **Node.js Express / Joi / Knex / SQLite3** untuk backend.
-
----
-
-## 1. Fokus Masalah & Alur Kerja Utama
-
-Proyek Full-Stack Toko Rina 2 berfokus pada penyelesaian masalah operasional toko ritel/kelontong:
-
-> **Petugas mencatat pesanan sekali di HP, kasir menerima rincian yang sama secara instan di tablet kasir tanpa mengetik ulang, lalu membuat nota dan memotong stok otomatis.**
-
-### Alur Sinkronisasi Pesanan:
-1. **Pencatatan Lapangan (HP Salesman):** Salesman/petugas memilih warung langganan, memilih barang, menentukan satuan (Dus vs Renceng), lalu menekan tombol **"Kirim ke Kasir (Wi-Fi Direct)"**.
-2. **Transmisi Jaringan Lokal:** Pesanan dikirimkan sebagai payload JSON melalui socket LAN/Wi-Fi Direct lokal tanpa memerlukan kuota internet.
-3. **Penerimaan Kasir (Tablet Kasir):** Pesanan langsung muncul di tab **"Antrean Nota Sales"** pada layar kasir tablet. Kasir cukup klik "Tarik ke Transaksi", menerima pembayaran, dan mencetak struk nota belanja via printer thermal Bluetooth.
+- ✅ **Skema Warna Modern:** Mengadopsi palet Midnight Navy & Sage Green yang teduh, kontras, dan profesional.
+- ✅ **Layout Bento & Subheader:** Mempertahankan struktur HTML asli dan subheader editorial di seluruh 7 modul tab.
+- ✅ **Multi-Role Terproteksi:** Pembagian alur kerja terpisah untuk **Administrator (Owner)**, **Kasir POS (Tablet)**, dan **Salesman Pencatat (HP Mobile)**.
+- ✅ **Role Matrix (Matrix Hak Akses Kelompok):** Pengaturan wewenang terperinci (19 checkbox wewenang dalam 4 modul operasional toko).
+- ✅ **Audit & Kontrol Kasir:** Pencegahan stok minus, proteksi harga minimum > HPP, batas diskon kasir 10%, penomoran bukti otomatis, serta log jam kerja karyawan.
 
 ---
 
-## 2. Arsitektur 3 Role & Pembagian Tampilan
+## 📸 Showcase Live Demo — Tampilan Gelap & Terang
 
-Aplikasi dirancang responsif mengikuti faktor bentuk perangkat (*form factor*) dan wewenang pengguna:
+Aplikasi kini dilengkapi **Fitur Tombol Gelap / Terang (Dual Theme)** yang dapat dialihkan secara instan melalui tombol toggle di pojok kanan atas layar login maupun di sidebar dashboard:
+
+### 1. ☀️ Mode Terang (Monstera Club Theme)
+> *Nuansa botanical warm cream, deep forest green, dan aksen coral salmon yang hangat dan ramah di mata kasir.*
+
+#### Tampilan Login (Mode Terang):
+![Layar Login Mode Terang](./screenshots/login-light.png)
+
+#### Tampilan Tab 7 Pengaturan & Role Matrix (Mode Terang):
+![Role Matrix Mode Terang](./screenshots/role-matrix-light.png)
+
+---
+
+### 2. 🌙 Mode Gelap (Nocturne Records Theme)
+> *Nuansa retro vinyl charcoal black, golden yellow highlights, dan tipografi muted purple/lavender.*
+
+#### Tampilan Login (Mode Gelap):
+![Layar Login Mode Gelap](./screenshots/login-dark.png)
+
+#### Tampilan Tab 7 Pengaturan & Role Matrix (Mode Gelap):
+![Role Matrix Mode Gelap](./screenshots/role-matrix-dark.png)
+
+---
+
+## 🎨 Palet Desain & Panduan Warna (Visual Tokens)
+
+| Token Warna | Nilai Hex | Fungsi / Elemen UI |
+| :--- | :--- | :--- |
+| **Dark Midnight Navy** | `#1a2231` | Tombol aksi utama, teks judul, border aktif, dan kontainer kontras |
+| **Slate Navy** | `#333f5a` | Sidebar rail navigasi, subheader bar, dan kontainer sekunder |
+| **Sage Green Accent** | `#b8d995` | Pill navigasi aktif, badge sukses, dan highlight fokus |
+| **Pale Lime Cream** | `#e1f8c8` | Box total tagihan, badge konfirmasi, dan input highlight |
+| **Soft Canvas** | `#f5f8f2` | Kanvas latar belakang utama (nyaman untuk mata kasir) |
+| **Bento Card White** | `#ffffff` | Kartu bento, kontainer data tabel, dan dialog modal |
+
+---
+
+## 👥 Arsitektur 3 Role & Multi-Perangkat
+
+Aplikasi menyesuaikan antarmuka secara otomatis berdasarkan wewenang login dan orientasi perangkat:
 
 ```
-                          [ Portal Masuk: Login & Registrasi ]
-                                           │
-                    ┌──────────────────────┴──────────────────────┐
-                    ▼                                             ▼
-            [ Akun Disetujui ]                           [ Pendaftaran Baru ]
-                    │                                      (Status: PENDING)
-                    │                                             │
-                    │                                   [ Ditolak Masuk Login ]
-                    │                                             │
-                    │                                   Admin Buka Tab Pengaturan
-                    │                                   ➡️ Setujui & Beri Role
-                    │                                             │
-                    ├─────────────────────────────────────────────┘
-                    │
-      ┌─────────────┴─────────────────────────────┐
-      ▼                                           ▼
-[ TABLET KASIR 10" (LANDSCAPE) ]         [ HP SMARTPHONE (PORTRAIT) ]
-- Role 1: ADMIN TOKO (7 Tab Ribbon)      • Role 3: PENCATAT / SALES (2 Fitur)
-- Role 2: KASIR POS (Tab 1-6 Aktif,       - 1. Master Item (Harga Beli Di-hide)
-           Tab 7 Pengaturan Tersembunyi)   - 2. Form Kasir Portrait + Tombol Sync
+                           [ Layar Masuk / Login Portal ]
+                                         │
+                 ┌───────────────────────┼───────────────────────┐
+                 ▼                       ▼                       ▼
+      [ 👑 Administrator ]       [ 💳 Kasir POS ]     [ 📱 Salesman Pencatat ]
+       Ibu Rina (Owner)           Budi Santoso              Doni Saputra
+       Mode Tablet Landscape      Mode Tablet Kasir         Mode Mobile Portrait
+                 │                       │                       │
+       Akses Penuh 7 Tab          Layar Kasir POS           Katalog Item (Tanpa HPP)
+       + Role Matrix Wewenang     + Antrean Nota Sales      + Input Bon Belanja
+       + Konfigurasi Sistem       + Tab 7 Dibatasi          + Kirim via Wi-Fi Direct
 ```
 
-### Rincian 3 Role Pengguna:
-1. **Admin Toko (Tablet Landscape):**
-  - Memiliki akses penuh ke seluruh **7 Tab Ribbon iPOS 5**:
-    - `Tab 1: Master Data` (Item, Barcode, Satuan Multi-UOM, Pelanggan, Supplier).
-    - `Tab 2: Pembelian` (Faktur barang masuk supplier, buku hutang jatuh tempo, retur).
-    - `Tab 3: Penjualan` (Layar transaksi kasir POS, antrean nota sales, riwayat faktur).
-    - `Tab 4: Persediaan` (Pecah satuan Dus ➔ Renceng, audit fisik stok opname).
-    - `Tab 5: Dashboard Laba Rugi` (Omset, modal HPP, margin laba bersih, grafik tren).
-    - `Tab 6: Laporan` (Pusat laporan 4 kategori dropdown: 19 laporan formal siap cetak).
-    - `Tab 7: Pengaturan & Sistem` (Persetujuan karyawan baru, matriks hak akses, profil toko, backup database OTG).
-  - Akun superuser default: `admin` / `admin`.
-2. **Kasir POS (Tablet Landscape):**
-  - Dioptimalkan untuk kecepatan pelayanan meja kasir.
-  - Mengakses Tab 1 s/d Tab 6. **Tab 7 (Pengaturan & Sistem) otomatis disembunyikan secara default.**
-  - Fitur kasir: Scan barcode cepat, live search autocomplete dropdown, shortcut keyboard (F1 s/d F12), buka laci kas (F12), dan cetak struk printer Bluetooth thermal ESC/POS.
-3. **Pencatat / Salesman (HP Smartphone Portrait):**
-  - Dibatasi hanya pada **2 Fitur Operasional**:
-    1. **Katalog Master Item (Read-Only):** Melihat stok barang dan harga jual riil (harga modal beli disembunyikan).
-    2. **Input Penjualan Kasir (Portrait):** Input pesanan kasir vertikal dengan multi-satuan, potongan harga, hitung subtotal otomatis, dan tombol kirim Wi-Fi Direct.
+### 1. 👑 Administrator (Tablet Landscape / Desktop)
+- Memiliki kendali penuh atas 7 tab operasional toko.
+- Dapat menyetujui (*approve*) atau menolak permohonan akun karyawan baru.
+- Menyetel Matrix Hak Akses Kelompok (Role Matrix) untuk menentukan menu apa saja yang boleh dibuka kasir atau salesman.
+
+### 2. 💳 Kasir POS (Tablet POS Landscape)
+- Langsung masuk ke **Layar Kasir POS** (otomatis membatasi Tab 7 Pengaturan).
+- Fitur transaksi cepat: Scan barcode / autocomplete, multi-satuan (Dus/Renceng/Pcs), Hold/Recall antrean nota, kalkulator bayar cepat, dan cetak struk thermal.
+- Memproses **Antrean Nota Sales** yang dikirim salesman lapangan tanpa mengetik ulang.
+
+### 3. 📱 Salesman Pencatat (HP Portrait Mobile)
+- Tampilan responsif khusus layar ponsel petugas lapangan saat berkeliling gudang/toko.
+- **Perlindungan Rahasia Toko:** Hanya menampilkan Nama Produk, Stok Tersedia, dan Harga Jual (Harga Pokok/HPP modal toko otomatis disembunyikan).
+- Menerbitkan bon antrean pesanan dan mengirimkannya ke tablet kasir secara lokal (Wi-Fi Direct / Local LAN).
 
 ---
 
-## 3. Fitur Utama Sistem (iPOS 5 Standard UMKM)
+## 📑 7 Modul Utama Aplikasi
 
-1. **Multi-Satuan Kemasan Bertingkat (Multi-UOM):**
-  - Satu barang dapat dijual dalam berbagai level kemasan (contoh: 1 DUS = 12 RENCENG = 120 PCS).
-  - Penjualan eceran otomatis memotong persediaan induk melalui konversi rasio satuan.
-2. **Live Search Autocomplete Dropdown:**
-  - Mengetik nama barang atau barcode memunculkan daftar dropdown instan dengan harga dinamis.
-3. **Stock Opname & Pemecahan Satuan Fisik:**
-  - Form audit stok fisik harian untuk menghitung selisih stok komputer vs stok riil rak toko.
-  - Fitur konversi manual pecah kemasan besar (Dus) menjadi kemasan siap pajang (Renceng/Pcs).
-4. **Pusat Laporan Lengkap (19 Laporan):**
-  - Terdiri dari 4 kategori dropdown terstruktur:
-    - 🛒 **Laporan Penjualan (5 Laporan):** Harian, Bulanan, Tahunan, Per Item Barang, Piutang Pelanggan & Jatuh Tempo.
-    - 🚚 **Laporan Pembelian (5 Laporan):** Harian, Bulanan, Tahunan, Rekap Faktur Supplier, Hutang Supplier Jatuh Tempo.
-    - 🔄 **Laporan Persediaan (4 Laporan):** Stok Opname Fisik (Audit), Stok Awal Hari, Kartu Stok Barang, Nilai Aset Fisik Toko.
-    - 🏦 **Kas & Bank (5 Akun):** Ringkasan Kas, Kas Tunai Laci Kasir, Rekening BCA, QRIS & Digital, Mutasi Setor Antar Kas.
-5. **Gerbang Persetujuan Karyawan (*Approval Gateway*):**
-  - Karyawan baru yang mendaftar dari layar login berstatus `pending`. Karyawan belum bisa login sampai disetujui Admin pada Tab Pengaturan.
+### Tab 1 — Master Data Barang & Kontak
+- **Daftar Produk:** Manajemen barang sembako, multi-satuan (*Unit of Measure*), kode barcode, harga beli, harga eceran, dan grosir.
+- **Data Kontak:** Pengelolaan data pelanggan tetap (dengan limit piutang) dan kontak supplier distributor.
 
----
+### Tab 2 — Pembelian Kulakan & Hutang
+- **Faktur Beli:** Pencatatan penerimaan barang masuk dari supplier distributor.
+- **Hutang Usaha:** Pelunasan kas keluar untuk hutang tempo supplier serta retur pembelian.
 
-## 4. Arsitektur Jaringan Dual-Mode
+### Tab 3 — Penjualan & Kasir POS
+- **Layar Kasir:** Transaksi tunai, QRIS, transfer bank, dan nota tempo piutang.
+- **Antrean Nota Sales:** Penerimaan pesanan salesman lapangan satu klik tarik ke kasir.
+- **Pelunasan Piutang:** Riwayat kartu piutang pelanggan dan penerimaan cicilan bon.
 
-Sistem mendukung fleksibilitas operasional melalui konfigurasi variabel environment (`.env`):
+### Tab 4 — Persediaan Toko
+- **Konversi Multi-UOM:** Pecah satuan dari Dus karton ke Renceng / Pcs otomatis memutasi stok.
+- **Stok Opname:** Berita acara audit fisik barang di rak vs sistem dengan kalkulasi selisih.
+- **Kartu Stok:** Riwayat mutasi masuk, keluar, dan penyesuaian.
 
-```env
-# SAKELAR MODE SISTEM
-VITE_APP_MODE="OFFLINE" # Pilihan: "OFFLINE" (Toko Fisik) atau "ONLINE_DEMO" (Presentasi)
+### Tab 5 — Dashboard Laba & Analitik
+- Grafik tren penjualan mingguan/bulanan.
+- Metrik omzet, HPP, laba kotor, dan rekomendasi restok cerdas barang hampir habis.
 
-# Mode Offline LAN / Toko
-VITE_LOCAL_DB_NAME="pos_toko_offline.db"
-VITE_LOCAL_SYNC_PORT=8080
+### Tab 6 — Pusat Laporan
+- Lembar kerja siap cetak untuk Laporan Penjualan, Pembelian, Kas/Bank, dan Persediaan Barang.
 
-# Mode Online Demo (Simulasi Jarak Jauh)
-VITE_ONLINE_API_URL="[https://demo-api.tokorina.com](https://demo-api.tokorina.com)"
-```
-
-- **Mode `OFFLINE` (Toko Fisik Nyata):**
-  - Seluruh data disimpan di database SQLite lokal perangkat.
-  - Berjalan 100% tanpa internet. Komunikasi HP ke Tablet Kasir menggunakan jaringan LAN / Wi-Fi Direct port 8080.
-  - Aplikasi frontend dibungkus menjadi file installer **`pos-toko.apk`** via Capacitor.
-- **Mode `ONLINE_DEMO` (Presentasi Capstone / Evaluasi Juri):**
-  - Menghubungkan frontend ke backend online untuk keperluan simulasi transaksi real-time jarak jauh antar-anggota tim tanpa harus berada di satu jaringan Wi-Fi lokal yang sama.
+### Tab 7 — Pengaturan Sistem (iPOS 5 Security)
+Terdiri dari 5 sub-menu terintegrasi:
+1. **Data User & Hak Akses:**
+   - *Sub-Tab 1:* Daftar akun karyawan aktif dan kartu bento persetujuan pendaftar baru (*Approval Gateway*).
+   - *Sub-Tab 2:* **Matrix Hak Akses Kelompok (Role Matrix)** — Memilih kelompok akses (Kasir POS, Salesman, Administrator) dengan 19 checklist izin pada 4 modul toko (Master Data, Pembelian, Kasir POS, Persediaan).
+   - Tombol **+ Tambah User Kasir Baru (F2)** dan **Ganti PIN Admin**.
+2. **Profil Toko & Struk POS:** Pengaturan nama toko, alamat, footer nota, dan koneksi printer thermal Bluetooth/USB (ESC/POS 58mm/80mm).
+3. **Opsi Transaksi & Kasir:** Aturan pencegahan stok minus, proteksi harga minimum > HPP modal, pembulatan kembalian, batas diskon kasir 10%, serta format prefix nomor faktur otomatis (`JL-`, `BL-`, `PP-`, `PH-`, `OP-`, `KV-`).
+4. **Log Histori Jam Kerja:** Audit presensi login kasir, jam mulai bertugas, jam pulang, total nota yang dilayani, total uang masuk, dan export ke spreadsheet Excel.
+5. **Backup & Restore Database:** Ekspor dan impor file database SQLite untuk backup berkala offline.
 
 ---
 
-## 5. Struktur Folder Kerja Full-Stack
+## 🛠️ Panduan Menjalankan Proyek
 
-```plaintext
-pos-ipos5/
-├── .env                                         # Sakelar mode: "OFFLINE" vs "ONLINE_DEMO"
-├── .env.example                                 # Template environment variabel
-│
-├── frontend/                                    # 🖥️ ANTARMUKA PENGGUNA (REACT + VITE + CAPACITOR)
-│   ├── android/                                 # Folder native Android untuk build file .APK
-│   ├── public/                                  # Aset statis & audio beep scanner barcode
-│   ├── src/
-│   │   ├── main.jsx                             # Entry point render React DOM
-│   │   ├── App.jsx                              # Routing & Role Guard (Admin / Kasir / Pencatat)
-│   │   ├── assets/                              # Gambar logo toko & ikon SVG
-│   │   ├── styles/                              # ipos-theme.css (Navy #0b1329), components.css, index.css
-│   │   ├── config/                              # appConstants.js, keyboardShortcuts.js (F1 s/d F12)
-│   │   ├── contexts/                            # AuthContext.jsx, CartContext.jsx, SyncContext.jsx
-│   │   ├── utils/                               # currencyFormatter.js, dateFormatter.js, invoiceGenerator.js
-│   │   ├── components/
-│   │   │   ├── common/                          # HeaderBar, AutocompleteSearch, MultiUomSelector, QuickCashPills, DataTableGrid, StepperQty
-│   │   │   └── modals/                          # PaymentModal, ShiftCloseModal, UserApprovalModal, ReceiptPreviewModal
-│   │   └── views/
-│   │       ├── auth/                            # LoginView.jsx, RegisterView.jsx (Pending Gate)
-│   │       ├── admin/                           # 1. TAMPILAN TABLET LANDSCAPE (7 TAB)
-│   │       │   ├── AdminRibbonLayout.jsx
-│   │       │   └── tabs/
-│   │       │       ├── 01_master/               # TabMasterData, DaftarItemProduk, FormInputItemBaru, SatuanMultiUom, DataPelanggan, DataSupplier
-│   │       │       ├── 02_pembelian/            # TabPembelian, FormFakturBeli, DaftarFakturBeli, BayarHutangUsaha, ReturPembelian
-│   │       │       ├── 03_penjualan/            # TabPenjualan, LayarKasirPos, DaftarFakturJual, AntreanNotaSales, BayarPiutangUsaha
-│   │       │       ├── 04_persediaan/           # TabPersediaan, PecahSatuanDus, StokOpnameFisik, LogMutasiStok
-│   │       │       ├── 05_dashboard/            # TabDashboardLaba, KartuMetrikFinansial, GrafikSalesTrend, RekomendasiRestokAI
-│   │       │       ├── 06_laporan/              # TabLaporan, SelectorDropdownLaporan
-│   │       │       │   └── sheets/              # LaporanPenjualan, LaporanPembelian, LaporanPersediaan, LaporanKasBank
-│   │       │       └── 07_pengaturan/           # TabPengaturanSistem, UserDanApproval, ProfilTokoStruk, OpsiKasirTransaksi, LogJamKerja, BackupRestoreOtg
-│   │       ├── cashier/                         # 2. TAMPILAN KASIR TABLET (6 TAB)
-│   │       │   ├── CashierRibbonLayout.jsx
-│   │       │   ├── CashierPosScreen.jsx
-│   │       │   └── IncomingOrdersTab.jsx
-│   │       └── sales/                           # 3. TAMPILAN PENCATAT HP (PORTRAIT 2 FITUR)
-│   │           ├── SalesPortraitLayout.jsx
-│   │           └── features/
-│   │               ├── MasterItemReadOnly.jsx
-│   │               └── SalesPosPortrait.jsx
-│   ├── capacitor.config.json
-│   ├── package.json
-│   └── vite.config.js
-│
-└── backend/                                     # ⚙️ SERVER REST API & SOCKET (NODE.JS EXPRESS)
-    ├── database/
-    │   ├── pos_toko.db                          # File fisik SQLite lokal
-    │   ├── schema.sql                           # Skema tabel SQLite (barang, faktur, stok, user)
-    │   └── dbConnection.js                      # Adapter koneksi Knex / SQLite3
-    ├── src/
-    │   ├── repositories/                        # Abstraksi query database:
-    │   │   ├── itemRepository.js                # CRUD data barang & rasio kemasan
-    │   │   ├── transactionRepository.js         # Transaksi penjualan & potong stok
-    │   │   ├── stockRepository.js               # Eksekusi pecah satuan & stok opname
-    │   │   ├── userRepository.js                # Autentikasi user & status persetujuan
-    │   │   └── reportRepository.js              # Agregasi omset, HPP, & laba rugi
-    │   ├── routes/                              # Jalur endpoint HTTP:
-    │   │   ├── itemRoutes.js                    # Endpoint /api/items
-    │   │   ├── transactionRoutes.js             # Endpoint /api/transactions
-    │   │   ├── authRoutes.js                    # Endpoint /api/auth
-    │   │   └── reportRoutes.js                  # Endpoint /api/reports
-    │   ├── services/
-    │   │   ├── localSocketSync.js               # Socket listener Wi-Fi Direct penerima bon HP
-    │   │   ├── thermalPrinterService.js         # Driver cetak struk ESC/POS Bluetooth
-    │   │   └── otgBackupService.js              # Utilitas backup database ke Flashdisk
-    │   └── server.js                            # Inisialisasi Express & middleware
-    └── package.json
-```
+### Prasyarat
+- Node.js versi 18 atau lebih baru.
+- Web Browser modern (Chrome, Edge, Firefox, Safari).
 
----
-
-## 6. Kolaborasi Lintas Divisi
-
-- **Dengan Data Science (Raddya & Ray):**
-  - Penyusunan rumus agregasi HPP (*Weighted Average Cost*), margin laba bersih, dan analisis produk *Fast vs Slow Moving* di Tab 5 Dashboard.
-  - Penyediaan dan penataan data 19 format laporan di Tab 6 Pusat Laporan.
-- **Dengan AI Engineering (Andika & Boni):**
-  - Integrasi pencarian pintar barang pada komponen `AutocompleteSearch.jsx`.
-  - Integrasi scan faktur supplier (OCR) pada `FormFakturBeli.jsx`.
-  - Widget rekomendasi restok cerdas pada Tab 5 Dashboard.
-
----
-
-## 7. Panduan Menjalankan & Build
-
-### 1. Persiapan Dependensi
+### Langkah Instalasi & Menjalankan Dev Server
 ```bash
-# Masuk ke folder backend
-cd backend
+# 1. Masuk ke folder frontend
+cd frontend-baru
+
+# 2. Instalasi dependensi
 npm install
 
-# Masuk ke folder frontend
-cd ../frontend
-npm install
-```
-
-### 2. Menjalankan Mode Pengembangan (Local Dev)
-```bash
-# Terminal 1: Jalankan Backend Server
-cd backend
+# 3. Jalankan server pengembangan Vite
 npm run dev
-# Server aktif di http://localhost:5000 (REST API) & port 8080 (Wi-Fi Socket)
-
-# Terminal 2: Jalankan Frontend
-cd frontend
-npm run dev
-# Buka http://localhost:5173 di browser
 ```
 
-### 3. Build File APK Android Offline (Tablet & HP)
-```bash
-cd frontend
-npm run build
-npx cap sync
-npx cap open android
-# Android Studio akan terbuka ➔ Build ➔ Build Bundle(s) / APK(s) ➔ Build APK.
-# File pos-toko.apk siap didistribusikan via Google Drive!
+Server lokal akan aktif di: **`http://localhost:5173/`**.
+
+---
+
+## 🔑 Akun Demo Cepat (Quick Demo Profiles)
+
+Tersedia profil sekali klik pada layar login untuk pengujian cepat:
+
+| Role | Username | PIN Akses | Keterangan & Batasan |
+| :--- | :--- | :--- | :--- |
+| **Administrator** | `admin` | `1234` | Akses penuh seluruh 7 tab & kontrol matrix wewenang |
+| **Kasir POS** | `budi` | `1111` | Masuk ke kasir tablet, Tab 7 otomatis disembunyikan |
+| **Salesman Pencatat** | `doni` | `2222` | Tampilan mobile HP, katalog item tanpa modal HPP |
+
+---
+
+## 📁 Struktur Berkas Proyek
+
 ```
+frontend-baru/
+├── package.json              # Konfigurasi dependensi (React 18, Vite, Lucide, Tailwind)
+├── vite.config.js            # Konfigurasi bundler Vite
+├── tailwind.config.js        # Konfigurasi tema & utilitas warna Tailwind
+├── index.html                # Entry HTML dokumen
+├── screenshots/              # Screenshot Live Demo (Login & Role Matrix Gelap & Terang)
+│   ├── login-light.png
+│   ├── login-dark.png
+│   ├── role-matrix-light.png
+│   └── role-matrix-dark.png
+├── public/
+│   ├── favicon.ico
+│   └── sounds/barcode_beep.mp3 # Efek audio scan barcode kasir
+└── src/
+    ├── App.jsx               # Router & wrapper ThemeProvider, Auth, Cart, Sync
+    ├── main.jsx              # Titik masuk React DOM
+    ├── components/
+    │   ├── common/           # AutocompleteSearch, QuickCashPills, StepperQty, dll.
+    │   └── modals/           # PaymentModal, ReceiptPreviewModal, ShiftCloseModal, UserApprovalModal
+    ├── contexts/
+    │   ├── ThemeContext.jsx  # Toggle tema Gelap & Terang (Dual Theme + localStorage)
+    │   ├── AuthContext.jsx   # State pengguna, wewenang role, dan approval gateway
+    │   └── SyncContext.jsx   # Simulasi transmisi pesanan Wi-Fi Direct lokal
+    ├── styles/
+    │   ├── components.css    # Penataan tombol bento & utilitas
+    │   └── ipos-theme.css    # Palet Nocturne Records (Gelap) & Monstera Club (Terang)
+    └── views/
+        ├── admin/
+        │   ├── AdminRibbonLayout.jsx   # Layout ribbon tablet admin
+        │   └── tabs/                   # 7 Folder modul operasional (01 s/d 07)
+        │       └── 07_pengaturan/
+        │           ├── TabPengaturanSistem.jsx # Bar 5 sub-menu
+        │           ├── UserDanApproval.jsx     # Role Matrix & Daftar Akun
+        │           ├── OpsiKasirTransaksi.jsx  # Validasi kasir & penomoran faktur
+        │           ├── LogJamKerja.jsx         # Presensi karyawan & histori shift
+        │           ├── ProfilTokoPrinter.jsx   # Konfigurasi nota & printer
+        │           └── BackupRestoreData.jsx   # Cadangkan data SQLite
+        ├── auth/                       # LoginView & RegisterView
+        ├── cashier/                    # CashierTabletLayout khusus kasir
+        └── sales/                      # SalesMobileLayout khusus HP salesman
+```
+
+---
+
+## 📜 Lisensi & Hak Cipta
+Dikembangkan untuk kebutuhan **Capstone Project Tim A26-CS212**, Asah 2026. Hak cipta dilindungi oleh tim pengembang dan Dicoding Indonesia.

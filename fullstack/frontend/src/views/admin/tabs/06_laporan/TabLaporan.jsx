@@ -22,7 +22,7 @@ export const TabLaporan = () => {
   return (
     <div className="h-full w-full flex flex-col text-xs">
       {/* Bar Filter Laporan Atas */}
-      <div className="p-3 bg-[#0d162d] border-b border-gray-800 flex items-center justify-between gap-3 shrink-0">
+      <div className="p-3 bg-[var(--ipos-bg-card)] border-b border-[#d2dcce] flex items-center justify-between gap-3 shrink-0">
         <SelectorDropdownLaporan
           category={activeCategory}
           subReport={activeSubReport}
@@ -34,15 +34,15 @@ export const TabLaporan = () => {
 
         <button
           onClick={handlePrintSheet}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold shadow transition"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--ipos-btn-primary-bg)] hover:opacity-90 text-[var(--ipos-btn-primary-text)] font-semibold shadow transition cursor-pointer"
         >
           <Printer size={14} /> Cetak Laporan Resmi
         </button>
       </div>
 
       {/* Lembar Dokumen Laporan (Printable Sheet) */}
-      <div className="flex-1 overflow-y-auto p-4 bg-[#070c1b] flex justify-center">
-        <div className="w-full max-w-4xl bg-[#0b1329] border border-gray-800 rounded-xl p-5 shadow-xl text-gray-100">
+      <div className="flex-1 overflow-y-auto p-4 bg-[var(--ipos-bg-canvas)] flex justify-center">
+        <div className="w-full max-w-4xl bg-[var(--ipos-bg-card)] border border-[var(--ipos-border)] rounded-2xl p-5 shadow-xl text-[var(--ipos-text)]">
           {activeCategory === 'PENJUALAN' && <LaporanPenjualan subReport={activeSubReport} />}
           {activeCategory === 'PEMBELIAN' && <LaporanPembelian subReport={activeSubReport} />}
           {activeCategory === 'PERSEDIAAN' && <LaporanPersediaan subReport={activeSubReport} />}

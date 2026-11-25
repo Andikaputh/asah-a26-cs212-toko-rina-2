@@ -77,9 +77,9 @@ export const LayarKasirPos = ({ isCashierOnly = false }) => {
   return (
     <div className="h-full w-full flex gap-3 text-xs overflow-hidden">
       {/* Kolom Kiri: Input Search + Tabel Baris Belanja Kasir */}
-      <div className="flex-1 flex flex-col bg-[#0b1329] rounded-xl border border-gray-800 overflow-hidden">
+      <div className="flex-1 flex flex-col bg-[var(--ipos-bg-canvas)] rounded-2xl border border-[var(--ipos-border)] overflow-hidden">
         {/* Atas: Search Barcode + Info Pelanggan */}
-        <div className="p-3 border-b border-gray-800 bg-[#0d162d] flex items-center gap-3">
+        <div className="p-3 border-b border-[var(--ipos-border)] bg-[var(--ipos-bg-card)] flex items-center gap-3">
           <div className="flex-1">
             <AutocompleteSearch
               items={catalogProducts}
@@ -88,8 +88,8 @@ export const LayarKasirPos = ({ isCashierOnly = false }) => {
               autoFocus
             />
           </div>
-          <div className="flex items-center gap-1.5 bg-[#0b1329] border border-gray-700 px-3 py-1.5 rounded-lg text-gray-300">
-            <UserCheck size={14} className="text-blue-400" />
+          <div className="flex items-center gap-1.5 bg-[var(--ipos-bg-input)] border border-[var(--ipos-border)] px-3 py-1.5 rounded-lg text-[var(--ipos-text)]">
+            <UserCheck size={14} className="text-[var(--ipos-accent)]" />
             <span className="font-semibold">{customer.name}</span>
           </div>
         </div>
@@ -97,7 +97,7 @@ export const LayarKasirPos = ({ isCashierOnly = false }) => {
         {/* Tengah: Tabel Kasir Spreadsheet Style */}
         <div className="flex-1 overflow-y-auto">
           <table className="w-full text-left border-collapse">
-            <thead className="bg-[#0b1329] text-gray-400 border-b border-gray-800 sticky top-0 text-[11px] uppercase tracking-wider">
+            <thead className="bg-[#f5f8f2] text-[#627087] border-b border-[#d2dcce] sticky top-0 text-[11px] uppercase tracking-wider">
               <tr>
                 <th className="py-2.5 px-3">Nama Barang</th>
                 <th className="py-2.5 px-2">Satuan (UOM)</th>
@@ -107,21 +107,21 @@ export const LayarKasirPos = ({ isCashierOnly = false }) => {
                 <th className="py-2.5 px-2 text-center w-10"></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-800/60 text-gray-200">
+            <tbody className="divide-y divide-[#d2dcce]/60 text-[#333f5a]">
               {cartItems.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center py-20 text-gray-500">
+                  <td colSpan={6} className="text-center py-20 text-[#6b7b96]">
                     <ShoppingBag size={40} className="mx-auto mb-2 opacity-30" />
                     <p className="font-medium text-sm">Keranjang Masih Kosong</p>
-                    <p className="text-[11px] text-gray-600">Scan barcode atau gunakan autocomplete search di atas.</p>
+                    <p className="text-[11px] text-[#526078]">Scan barcode atau gunakan autocomplete search di atas.</p>
                   </td>
                 </tr>
               ) : (
                 cartItems.map((item) => (
-                  <tr key={item.cartItemId} className="hover:bg-blue-900/10">
+                  <tr key={item.cartItemId} className="hover:bg-[#e1f8c8]/10">
                     <td className="py-2.5 px-3">
-                      <div className="font-semibold text-white">{item.name}</div>
-                      <div className="text-[10px] text-gray-500 font-mono">{item.barcode}</div>
+                      <div className="font-semibold text-[#1a2231]">{item.name}</div>
+                      <div className="text-[10px] text-[#6b7b96] font-mono">{item.barcode}</div>
                     </td>
                     <td className="py-2.5 px-2">
                       <MultiUomSelector
@@ -134,13 +134,13 @@ export const LayarKasirPos = ({ isCashierOnly = false }) => {
                     <td className="py-2.5 px-2 text-center">
                       <StepperQty value={item.qty} onChange={(val) => updateQty(item.cartItemId, val)} />
                     </td>
-                    <td className="py-2.5 px-3 text-right font-bold text-emerald-400">
+                    <td className="py-2.5 px-3 text-right font-bold text-[#3d6c2a]">
                       {formatRupiah(item.subtotal)}
                     </td>
                     <td className="py-2.5 px-2 text-center">
                       <button
                         onClick={() => removeFromCart(item.cartItemId)}
-                        className="text-gray-500 hover:text-rose-400 p-1"
+                        className="text-[#6b7b96] hover:text-[#9E3D25] p-1"
                       >
                         <Trash2 size={14} />
                       </button>
@@ -153,23 +153,23 @@ export const LayarKasirPos = ({ isCashierOnly = false }) => {
         </div>
 
         {/* Bawah: Tombol Antrean Hold & Recall Nota */}
-        <div className="p-2.5 bg-[#0d162d] border-t border-gray-800 flex items-center justify-between">
+        <div className="p-2.5 bg-[var(--ipos-bg-card)] border-t border-[var(--ipos-border)] flex items-center justify-between">
           <div className="flex items-center gap-2">
             <button
               onClick={() => holdCurrentOrder()}
               disabled={cartItems.length === 0}
-              className="flex items-center gap-1 px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 disabled:opacity-40 text-gray-300 font-medium"
+              className="flex items-center gap-1 px-3 py-1.5 rounded bg-[var(--ipos-bg-input)] hover:bg-[var(--ipos-border)] disabled:opacity-40 text-[var(--ipos-text)] font-medium transition"
             >
-              <PauseCircle size={14} className="text-amber-400" /> Tahan Nota (F8)
+              <PauseCircle size={14} className="text-[var(--ipos-accent)]" /> Tahan Nota (F8)
             </button>
             {pendingOrders.length > 0 && (
               <div className="flex items-center gap-1.5">
-                <span className="text-gray-400 text-[11px]">Buka Nota (F9):</span>
+                <span className="text-[#627087] text-[11px]">Buka Nota (F9):</span>
                 {pendingOrders.map((o) => (
                   <button
                     key={o.id}
                     onClick={() => recallPendingOrder(o.id)}
-                    className="flex items-center gap-1 px-2.5 py-1 rounded bg-amber-600/20 border border-amber-500/40 text-amber-300 font-semibold"
+                    className="flex items-center gap-1 px-2.5 py-1 rounded bg-[#9A8A26]/20 border border-[#B4A43A]/40 text-[#A09027] font-semibold"
                   >
                     <PlayCircle size={12} /> {o.note}
                   </button>
@@ -180,7 +180,7 @@ export const LayarKasirPos = ({ isCashierOnly = false }) => {
           {cartItems.length > 0 && (
             <button
               onClick={clearCart}
-              className="text-rose-400 hover:text-rose-300 text-xs font-semibold px-2"
+              className="text-[#9E3D25] hover:text-[#BC4529] text-xs font-semibold px-2"
             >
               Kosongkan Keranjang
             </button>
@@ -189,24 +189,24 @@ export const LayarKasirPos = ({ isCashierOnly = false }) => {
       </div>
 
       {/* Kolom Kanan: Panel Total Tagihan & Tombol Bayar */}
-      <div className="w-80 flex flex-col justify-between bg-[#0b1329] rounded-xl border border-gray-800 p-4 shrink-0">
+      <div className="w-80 flex flex-col justify-between bg-[#f5f8f2] rounded-2xl border border-[#d2dcce] p-4 shrink-0">
         <div className="space-y-4">
           {/* Big Total Display */}
-          <div className="bg-blue-950/40 border border-blue-800/60 rounded-xl p-4 text-right">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-300 block">Total Tagihan</span>
-            <span className="text-3xl font-black text-blue-400 block mt-1">{formatRupiah(summary.grandTotal)}</span>
-            <span className="text-[11px] text-gray-400 mt-1 block">Total Item: {summary.totalItems} barang</span>
+          <div className="bg-[var(--ipos-bg-input)] border border-[var(--ipos-border)] rounded-2xl p-4 text-right transition-colors">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--ipos-text-muted)] block">Total Tagihan</span>
+            <span className="text-3xl font-black text-[var(--ipos-accent)] block mt-1">{formatRupiah(summary.grandTotal)}</span>
+            <span className="text-[11px] text-[var(--ipos-text-muted)] mt-1 block">Total Item: {summary.totalItems} barang</span>
           </div>
 
           {/* Rincian Subtotal & Diskon */}
-          <div className="space-y-2.5 border-t border-gray-800 pt-3">
-            <div className="flex justify-between text-gray-300">
+          <div className="space-y-2.5 border-t border-[#d2dcce] pt-3">
+            <div className="flex justify-between text-[#47546b]">
               <span>Subtotal Barang:</span>
               <span className="font-semibold">{formatRupiah(summary.subtotal)}</span>
             </div>
-            <div className="flex items-center justify-between text-gray-300">
+            <div className="flex items-center justify-between text-[#47546b]">
               <span className="flex items-center gap-1">
-                <Percent size={12} className="text-amber-400" /> Diskon Faktur (%):
+                <Percent size={12} className="text-[#8A7A20]" /> Diskon Faktur (%):
               </span>
               <input
                 type="number"
@@ -214,11 +214,11 @@ export const LayarKasirPos = ({ isCashierOnly = false }) => {
                 max={100}
                 value={globalDiscount}
                 onChange={(e) => setGlobalDiscount(Math.max(0, Math.min(100, Number(e.target.value))))}
-                className="w-14 text-center bg-[#0d162d] border border-gray-700 rounded px-1.5 py-0.5 text-white font-bold"
+                className="w-14 text-center bg-[var(--ipos-bg-card)] border border-[#c4d1bf] rounded px-1.5 py-0.5 text-[#1a2231] font-bold"
               />
             </div>
             {summary.discountAmount > 0 && (
-              <div className="flex justify-between text-amber-400">
+              <div className="flex justify-between text-[#8A7A20]">
                 <span>Potongan Diskon:</span>
                 <span className="font-semibold">-{formatRupiah(summary.discountAmount)}</span>
               </div>
@@ -227,11 +227,11 @@ export const LayarKasirPos = ({ isCashierOnly = false }) => {
         </div>
 
         {/* Tombol Aksi Bayar */}
-        <div className="space-y-2 pt-4 border-t border-gray-800">
+        <div className="space-y-2 pt-4 border-t border-[#d2dcce]">
           <button
             onClick={() => setIsPaymentOpen(true)}
             disabled={cartItems.length === 0}
-            className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-30 disabled:hover:bg-emerald-600 text-white font-bold text-sm shadow-xl flex items-center justify-center gap-2 transition"
+            className="w-full py-3.5 rounded-2xl bg-[#1a2231] hover:bg-[#242c42] disabled:opacity-30 disabled:hover:bg-[#1a2231] text-[#ffffff] font-bold text-sm shadow-xl flex items-center justify-center gap-2 transition cursor-pointer disabled:cursor-not-allowed"
           >
             <CreditCard size={18} />
             <span>BAYAR SEKARANG (F7 / F12)</span>

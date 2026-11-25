@@ -17,22 +17,22 @@ export const LogMutasiStok = () => {
 
   const columns = [
     { header: 'Waktu', accessor: 'time' },
-    { header: 'Nama Barang', accessor: 'name', render: (row) => <span className="font-semibold text-white">{row.name}</span> },
-    { header: 'Jenis Mutasi', accessor: 'type', render: (row) => <span className="text-[10px] bg-gray-800 text-gray-300 px-2 py-0.5 rounded font-mono">{row.type}</span> },
+    { header: 'Nama Barang', accessor: 'name', render: (row) => <span className="font-semibold text-[#1a2231]">{row.name}</span> },
+    { header: 'Jenis Mutasi', accessor: 'type', render: (row) => <span className="text-[10px] bg-[#d2dcce] text-[#47546b] px-2 py-0.5 rounded font-mono">{row.type}</span> },
     { header: 'Masuk / Keluar', accessor: 'qty', align: 'center', render: (row) => (
-      <span className={`font-bold ${row.qty > 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+      <span className={`font-bold ${row.qty > 0 ? 'text-[#3d6c2a]' : 'text-[#9E3D25]'}`}>
         {row.qty > 0 ? `+${row.qty}` : row.qty}
       </span>
     )},
-    { header: 'Sisa Akhir', accessor: 'sisa', align: 'right', render: (row) => <span className="font-bold text-white">{row.sisa}</span> },
-    { header: 'Keterangan Referensi', accessor: 'note', render: (row) => <span className="text-gray-400 text-xs">{row.note}</span> },
+    { header: 'Sisa Akhir', accessor: 'sisa', align: 'right', render: (row) => <span className="font-bold text-[#1a2231]">{row.sisa}</span> },
+    { header: 'Keterangan Referensi', accessor: 'note', render: (row) => <span className="text-[#627087] text-xs">{row.note}</span> },
   ];
 
   return (
     <div className="space-y-3">
-      <div className="bg-[#0d162d] p-3 rounded-lg border border-gray-800 flex items-center gap-2">
-        <History className="text-cyan-400" size={18} />
-        <h3 className="font-bold text-sm text-white">Log Kartu Mutasi Pergerakan Stok</h3>
+      <div className="bg-[var(--ipos-bg-card)] p-3 rounded-lg border border-[#d2dcce] flex items-center gap-2">
+        <History className="text-[#3d5e28]" size={18} />
+        <h3 className="font-bold text-sm text-[#1a2231]">Log Kartu Mutasi Pergerakan Stok</h3>
       </div>
       <DataTableGrid columns={columns} data={logs} />
     </div>

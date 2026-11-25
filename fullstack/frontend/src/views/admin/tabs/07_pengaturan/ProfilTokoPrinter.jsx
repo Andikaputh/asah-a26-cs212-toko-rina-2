@@ -20,46 +20,46 @@ export const ProfilTokoPrinter = () => {
 
   return (
     <div className="max-w-2xl mx-auto space-y-4">
-      <form onSubmit={handleSave} className="bg-[#0d162d] border border-gray-800 p-5 rounded-xl space-y-4">
-        <h3 className="font-bold text-sm text-white border-b border-gray-800 pb-2">Informasi Toko Pada Struk</h3>
+      <form onSubmit={handleSave} className="bg-[var(--ipos-bg-card)] border border-[#d2dcce] p-5 rounded-2xl space-y-4">
+        <h3 className="font-bold text-sm text-[#1a2231] border-b border-[#d2dcce] pb-2">Informasi Toko Pada Struk</h3>
         <div className="space-y-3">
           <div>
-            <label className="text-gray-300 block mb-1">Nama Toko</label>
+            <label className="text-[#47546b] block mb-1">Nama Toko</label>
             <input
               type="text"
               value={storeName}
               onChange={(e) => setStoreName(e.target.value)}
-              className="w-full bg-[#0b1329] border border-gray-700 rounded-lg p-2 text-white font-bold"
+              className="w-full bg-[#f5f8f2] border border-[#c4d1bf] rounded-lg p-2 text-[#1a2231] font-bold"
             />
           </div>
           <div>
-            <label className="text-gray-300 block mb-1">No. Kontak / WhatsApp Toko</label>
+            <label className="text-[#47546b] block mb-1">No. Kontak / WhatsApp Toko</label>
             <input
               type="text"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full bg-[#0b1329] border border-gray-700 rounded-lg p-2 text-white font-mono"
+              className="w-full bg-[#f5f8f2] border border-[#c4d1bf] rounded-lg p-2 text-[#1a2231] font-mono"
             />
           </div>
           <div>
-            <label className="text-gray-300 block mb-1">Alamat Toko</label>
+            <label className="text-[#47546b] block mb-1">Alamat Toko</label>
             <textarea
               rows={2}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="w-full bg-[#0b1329] border border-gray-700 rounded-lg p-2 text-white"
+              className="w-full bg-[#f5f8f2] border border-[#c4d1bf] rounded-lg p-2 text-[#1a2231]"
             />
           </div>
         </div>
 
-        <h3 className="font-bold text-sm text-white border-b border-gray-800 pb-2 pt-2">Koneksi Printer Struk Kasir</h3>
+        <h3 className="font-bold text-sm text-[#1a2231] border-b border-[#d2dcce] pb-2 pt-2">Koneksi Printer Struk Kasir</h3>
         <div className="space-y-3">
           <div>
-            <label className="text-gray-300 block mb-1">Tipe Printer Thermal</label>
+            <label className="text-[#47546b] block mb-1">Tipe Printer Thermal</label>
             <select
               value={printerType}
               onChange={(e) => setPrinterType(e.target.value)}
-              className="w-full bg-[#0b1329] border border-gray-700 rounded-lg p-2 text-white font-semibold"
+              className="w-full bg-[#f5f8f2] border border-[#c4d1bf] rounded-lg p-2 text-[#1a2231] font-semibold"
             >
               <option value="BLUETOOTH_58MM">Printer Bluetooth Thermal 58mm (Portable Android)</option>
               <option value="USB_80MM">Printer USB Thermal 80mm (Auto-Cutter Desktop)</option>
@@ -71,7 +71,7 @@ export const ProfilTokoPrinter = () => {
         <div className="flex justify-end pt-2">
           <button
             type="submit"
-            className="flex items-center gap-1.5 px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-lg shadow"
+            className="flex items-center gap-1.5 px-5 py-2 bg-[#1a2231] hover:bg-[#1a2231] text-[#ffffff] font-semibold rounded-lg shadow"
           >
             <Save size={14} /> Simpan Pengaturan
           </button>
