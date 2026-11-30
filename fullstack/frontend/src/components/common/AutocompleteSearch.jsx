@@ -1,6 +1,6 @@
 /**
  * AutocompleteSearch.jsx
- * Input pencarian cepat barang dengan live dropdown auto-suggest ala iPOS 5.
+ * Input pencarian cepat barang dengan live dropdown auto-suggest ala F-POS26.
  */
 
 import React, { useState, useRef, useEffect } from 'react';

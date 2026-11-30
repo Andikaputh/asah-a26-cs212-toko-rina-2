@@ -1,6 +1,6 @@
 /**
  * DataTableGrid.jsx
- * Tabel data bergaya spreadsheet iPOS 5 dengan header navy dan scroll lancar.
+ * Tabel data bergaya spreadsheet F-POS26 dengan header navy dan scroll lancar.
  */
 
 import React from 'react';

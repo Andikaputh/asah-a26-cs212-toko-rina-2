@@ -118,6 +118,7 @@ export function getDynamicReport(repKey, filterOpts = {}) {
   const rawConversions = window.cachedConversions || [];
   const rawReturns = window.cachedReturns || [];
   const rawDebtPayments = window.cachedDebtPayments || [];
+  const rawAdjustments = window.cachedStockAdjustments || [];
 
   const dateFrom = (filterOpts.dateFrom || '').trim();
   const dateTo = (filterOpts.dateTo || '').trim();
@@ -170,6 +171,10 @@ export function getDynamicReport(repKey, filterOpts = {}) {
     inDateRange(dp.payment_date || dp.created_at) &&
     matchKw(dp.voucher_no, dp.payment_no, dp.invoice_no, dp.ref_id, dp.ref_invoice_no, dp.contact_name, dp.customer_name, dp.party_name)
   );
+  const stockAdjustments = rawAdjustments.filter(a =>
+    inDateRange(a.date || a.created_at) &&
+    matchKw(a.adj_no, a.item_name, a.item_barcode, a.reason, a.user_name, a.type)
+  );
 
   const getTxCustomerName = (tx) => {
     if (!tx) return 'Pelanggan Umum';
@@ -181,8 +186,38 @@ export function getDynamicReport(repKey, filterOpts = {}) {
   // Hitung rentang tanggal transaksi jika ada (gunakan tanggal lokal WIB/perangkat)
   const todayStr = toLocalYmd(new Date().toISOString());
   const nowDisplay = formatDate(todayStr);
+  let earliestYmd = '';
+  try {
+    const savedStart = localStorage.getItem('pos_app_first_used_date');
+    if (savedStart && /^\d{4}-\d{2}-\d{2}$/.test(savedStart)) {
+      earliestYmd = savedStart;
+    } else if (todayStr) {
+      localStorage.setItem('pos_app_first_used_date', todayStr);
+      earliestYmd = todayStr;
+    }
+  } catch (_) {}
+  [
+    ...rawTxList.map(t => toLocalYmd(t.created_at || t.invoice_date)),
+    ...rawPurList.map(p => toLocalYmd(p.invoice_date || p.created_at)),
+    ...rawOpnames.map(o => toLocalYmd(o.date || o.created_at)),
+    ...rawTransfers.map(tr => toLocalYmd(tr.date || tr.created_at)),
+    ...rawConversions.map(cv => toLocalYmd(cv.created_at || cv.date)),
+    ...rawReturns.map(r => toLocalYmd(r.date || r.created_at)),
+    ...rawDebtPayments.map(dp => toLocalYmd(dp.created_at || dp.payment_date)),
+    ...rawAdjustments.map(a => toLocalYmd(a.date || a.created_at)),
+    ...itemList.map(i => toLocalYmd(i.created_at)),
+    ...custList.map(c => toLocalYmd(c.created_at)),
+    ...suppList.map(s => toLocalYmd(s.created_at))
+  ].forEach(d => {
+    if (d && (!earliestYmd || d < earliestYmd)) earliestYmd = d;
+  });
+  try {
+    if (earliestYmd) localStorage.setItem('pos_app_first_used_date', earliestYmd);
+  } catch (_) {}
+  const startDisplay = earliestYmd ? formatDate(earliestYmd) : nowDisplay;
+  const allPeriodeStr = `Semua Tanggal (${startDisplay} - ${nowDisplay})`;
   const filterPeriodeStr = (dateFrom || dateTo)
-    ? `${dateFrom ? formatDate(dateFrom) : 'Awal'} - ${dateTo ? formatDate(dateTo) : nowDisplay}`
+    ? `${dateFrom ? formatDate(dateFrom) : startDisplay} - ${dateTo ? formatDate(dateTo) : nowDisplay}`
     : null;
 
   let reportData = null;
@@ -218,9 +253,7 @@ export function getDynamicReport(repKey, filterOpts = {}) {
     });
 
     const dates = Object.keys(byDate).sort();
-    const periodeStr = filterPeriodeStr || (dates.length > 0
-      ? `${formatDate(dates[0])} - ${formatDate(dates[dates.length - 1])}`
-      : `${nowDisplay} - ${nowDisplay}`);
+    const periodeStr = filterPeriodeStr || allPeriodeStr;
 
     let sumTrs = 0, sumTotal = 0, sumTunai = 0, sumKredit = 0, sumDebit = 0, sumKKredit = 0;
     const rows = dates.map(d => {
@@ -324,7 +357,7 @@ export function getDynamicReport(repKey, filterOpts = {}) {
 
     reportData = {
       title: isYearly ? 'LAPORAN PENJUALAN TAHUNAN' : 'LAPORAN PENJUALAN BULANAN',
-      periode: filterPeriodeStr || `${nowDisplay} - ${nowDisplay}`,
+      periode: filterPeriodeStr || allPeriodeStr,
       dept: activeDept,
       columns: [
         { label: isYearly ? 'Tahun' : 'Bulan / Tahun', align: 'left', width: '14%' },
@@ -363,7 +396,7 @@ export function getDynamicReport(repKey, filterOpts = {}) {
     });
     reportData = {
       title: 'LAPORAN RETUR PENJUALAN (KASIR)',
-      periode: filterPeriodeStr || `${nowDisplay} - ${nowDisplay}`,
+      periode: filterPeriodeStr || allPeriodeStr,
       dept: activeDept,
       columns: [
         { label: 'No', align: 'center', width: '6%' },
@@ -378,6 +411,66 @@ export function getDynamicReport(repKey, filterOpts = {}) {
       grandTotalRow: [
         { value: 'TOTAL NILAI RETUR PENJUALAN :', align: 'right', span: 6 },
         { value: formatRp(sumRetur), align: 'right' }
+      ]
+    };
+  }
+
+  // 1.1d Laporan Retur Penjualan per Item
+  else if (repKey === 'retur-jual-item') {
+    const returJual = returns.filter(r => (r.type || '').toUpperCase() === 'RETUR_JUAL');
+    const itemMap = {};
+    returJual.forEach(r => {
+      const custName = r.contact_name || 'Pelanggan Umum';
+      getDocItems(r).forEach(it => {
+        const nm = (it.item_name || it.name || 'Produk').trim();
+        const uom = (it.uom || it.satuan || 'PCS').toUpperCase();
+        const key = `${nm}||${uom}`;
+        if (!itemMap[key]) {
+          itemMap[key] = { code: it.item_id || it.barcode || it.id || '-', name: nm, uom, customers: new Set(), qty: 0, total: 0 };
+        }
+        itemMap[key].customers.add(custName);
+        const q = parseFloat(it.qty) || 0;
+        const sub = parseFloat(it.subtotal) || (q * (parseFloat(it.price) || 0));
+        itemMap[key].qty += q;
+        itemMap[key].total += sub;
+      });
+    });
+
+    let sumQty = 0, sumTotal = 0;
+    const rows = Object.values(itemMap).map((it, idx) => {
+      sumQty += it.qty;
+      sumTotal += it.total;
+      return {
+        cells: [
+          idx + 1,
+          it.code,
+          it.name,
+          it.uom,
+          formatCustOrSuppLabel(it.customers, 'Pelanggan Umum'),
+          it.qty,
+          formatRp(it.total)
+        ]
+      };
+    });
+
+    reportData = {
+      title: 'LAPORAN RETUR PENJUALAN PER ITEM',
+      periode: filterPeriodeStr || allPeriodeStr,
+      dept: activeDept,
+      columns: [
+        { label: 'No', align: 'center', width: '5%' },
+        { label: 'Kode Item', align: 'left', width: '14%' },
+        { label: 'Nama Barang', align: 'left', width: '28%' },
+        { label: 'Satuan', align: 'center', width: '9%' },
+        { label: 'Pelanggan', align: 'left', width: '18%' },
+        { label: 'Qty Retur', align: 'center', width: '10%' },
+        { label: 'Total Nilai Retur', align: 'right', width: '16%' }
+      ],
+      rows,
+      grandTotalRow: [
+        { value: 'TOTAL RETUR PENJUALAN PER ITEM :', align: 'right', span: 5 },
+        { value: sumQty, align: 'center' },
+        { value: formatRp(sumTotal), align: 'right' }
       ]
     };
   }
@@ -427,7 +520,7 @@ export function getDynamicReport(repKey, filterOpts = {}) {
 
     reportData = {
       title: "LAPORAN JUAL PER PELANGGAN",
-      periode: filterPeriodeStr || `${nowDisplay} - ${nowDisplay}`,
+      periode: filterPeriodeStr || allPeriodeStr,
       dept: "UTM",
       columns: [
         { label: "Pelanggan", align: "left", width: "32%" },
@@ -449,87 +542,210 @@ export function getDynamicReport(repKey, filterOpts = {}) {
     };
   }
 
-  // 1.3 Laporan Piutang Beredar (HANYA transaksi TEMPO/bon dengan sisa piutang > 0)
+  // 1.3 Laporan Piutang Beredar & Cicilan Pelanggan (Buku Mutasi Piutang + Cicilan per Pelanggan)
   else if (repKey === 'jual-piutang' || repKey === 'piutang-beredar') {
-    const tempoTxs = txList.filter(tx => getTxRemainingDebt(tx) > 0);
-
-    // Kelompokkan berdasarkan Pelanggan
     const byCust = {};
-    let totalNilaiKredit = 0;
-    let totalSisaKredit = 0;
+    const ensureCust = (custName) => {
+      const name = String(custName || 'Pelanggan Umum').trim() || 'Pelanggan Umum';
+      if (!byCust[name]) byCust[name] = { custName: name, openingSaldo: 0, events: [] };
+      return byCust[name];
+    };
 
-    tempoTxs.forEach(tx => {
-      const cId = tx.customer_id || 'PL0001';
-      const cName = getTxCustomerName(tx);
-      const key = `${cId} - ${cName}`;
-      if (!byCust[key]) {
-        byCust[key] = { custId: cId, custName: cName, items: [], subNilai: 0, subSisa: 0 };
+    const piutangPaymentsAll = rawDebtPayments.filter(d =>
+      String(d.type || '').toUpperCase() === 'PIUTANG_PELANGGAN' &&
+      matchKw(d.voucher_no, d.payment_no, d.invoice_no, d.ref_id, d.ref_invoice_no, d.contact_name, d.customer_name, d.party_name)
+    );
+    const returJualAllRaw = rawReturns.filter(r =>
+      String(r.type || '').toUpperCase() === 'RETUR_JUAL' &&
+      matchKw(r.return_no, r.invoice_no, r.contact_name, r.reason)
+    );
+    const txAllMatched = rawTxList.filter(t =>
+      matchKw(t.invoice_no, t.id, t.customer_name, t.customer_id, t.cashier_name)
+    );
+
+    const addEventOrOpening = (custName, tglYmd, evObj) => {
+      if (dateTo && tglYmd > dateTo) return;
+      const grp = ensureCust(custName);
+      if (dateFrom && tglYmd < dateFrom) {
+        grp.openingSaldo += (evObj.jumlah || 0) - (evObj.bayar || 0);
+      } else {
+        grp.events.push(evObj);
       }
+    };
 
-      const nilai = parseInt(tx.grand_total) || 0;
-      const sisa = getTxRemainingDebt(tx);
-      const tgl = toLocalYmd(tx.created_at || tx.invoice_date) || todayStr;
-      const jt = tx.due_date || tgl;
+    txAllMatched.forEach(tx => {
+      const pm = String(tx.payment_method || 'CASH').toUpperCase();
+      const gTotal = parseInt(tx.grand_total, 10) || 0;
+      const inv = tx.invoice_no || tx.id || '-';
+      const cicilanInv = piutangPaymentsAll
+        .filter(dp => String(dp.ref_id || '') === String(inv))
+        .reduce((s, dp) => s + (parseInt(dp.amount, 10) || 0), 0);
+      const retInv = returJualAllRaw
+        .filter(r => String(r.invoice_no || '') === String(inv))
+        .reduce((s, r) => s + (parseInt(r.total_amount, 10) || 0), 0);
+      const sisaDb = parseInt(tx.sisa_piutang ?? tx.remaining_debt, 10) || 0;
+      const isTempo = pm === 'TEMPO' || pm === 'BON' || tx.status === 'PENDING_TEMPO' || sisaDb > 0 || cicilanInv > 0;
+      if (!isTempo || gTotal <= 0) return;
 
-      // Hitung umur dari JT dalam hari
-      const diffDays = Math.round((new Date().getTime() - new Date(jt).getTime()) / (1000 * 3600 * 24));
-      const umurStr = isNaN(diffDays) ? '0' : (diffDays > 0 ? `+${diffDays}` : `${diffDays}`);
-
-      byCust[key].items.push({
-        invoice: tx.invoice_no || tx.id,
-        tgl: formatDate(tgl),
-        jt: formatDate(jt),
-        nilai: formatRp(nilai),
-        sisa: formatRp(sisa),
-        umur: umurStr
+      const tglYmd = toLocalYmd(tx.created_at || tx.invoice_date) || todayStr;
+      const jtDisp = tx.due_date && tx.due_date !== '-' ? formatDate(tx.due_date) : '-';
+      const custNm = getTxCustomerName(tx);
+      const dpAmt = Math.max(0, gTotal - sisaDb - cicilanInv - retInv);
+      addEventOrOpening(custNm, tglYmd, {
+        sortKey: `${tglYmd}_1_${inv}`,
+        tgl: formatDate(tglYmd),
+        bukti: inv,
+        ket: `Penjualan Tempo / Bon (JT: ${jtDisp})`,
+        metode: dpAmt > 0 ? 'TEMPO (DP)' : 'TEMPO',
+        jumlah: gTotal,
+        bayar: dpAmt
       });
+    });
 
-      byCust[key].subNilai += nilai;
-      byCust[key].subSisa += sisa;
-      totalNilaiKredit += nilai;
-      totalSisaKredit += sisa;
+    returJualAllRaw.forEach(r => {
+      const amt = parseInt(r.total_amount, 10) || 0;
+      if (amt <= 0) return;
+      const tglYmd = toLocalYmd(r.date || r.created_at) || todayStr;
+      addEventOrOpening(r.contact_name, tglYmd, {
+        sortKey: `${tglYmd}_3_${r.return_no || r.id}`,
+        tgl: formatDate(tglYmd),
+        bukti: r.return_no || r.id || '-',
+        ket: `Retur Penjualan (${r.invoice_no || '-'})`,
+        metode: 'POTONG PIUTANG',
+        jumlah: 0,
+        bayar: amt
+      });
+    });
+
+    piutangPaymentsAll.forEach(dp => {
+      const amt = parseInt(dp.amount, 10) || 0;
+      if (amt <= 0) return;
+      const tglYmd = toLocalYmd(dp.created_at || dp.payment_date) || todayStr;
+      addEventOrOpening(dp.contact_name || dp.customer_name || dp.party_name, tglYmd, {
+        sortKey: `${tglYmd}_4_${dp.id || dp.ref_no}`,
+        tgl: formatDate(tglYmd),
+        bukti: dp.id || dp.ref_no || '-',
+        ket: `Terima / Cicilan Piutang (${dp.ref_id || '-'})`,
+        metode: dp.payment_method || 'TUNAI / CASH TOKO',
+        jumlah: 0,
+        bayar: amt
+      });
     });
 
     const rows = [];
-    Object.keys(byCust).forEach(k => {
-      const group = byCust[k];
+    let grandJumlah = 0, grandBayar = 0, grandSaldo = 0;
+
+    Object.values(byCust).forEach(group => {
+      group.openingSaldo = Math.max(0, group.openingSaldo);
+      if (group.events.length === 0 && group.openingSaldo === 0) return;
+      group.events.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
       rows.push({
         isGroupHeader: true,
-        content: `<span class="font-mono text-gray-500 mr-2">IDR</span> <span class="font-mono font-bold mr-3 text-sky-800">${group.custId}</span> <span class="font-bold">${group.custName}</span>`
+        content: `<span class="text-slate-500 font-bold mr-2">PELANGGAN</span> <span class="font-bold text-sky-800">${group.custName}</span>`
       });
-
-      group.items.forEach(itm => {
+      let rawSaldo = group.openingSaldo;
+      let subJumlah = group.openingSaldo;
+      let subBayar = 0;
+      if (group.openingSaldo > 0) {
         rows.push({
-          cells: [itm.invoice, itm.tgl, itm.jt, itm.nilai, itm.sisa, itm.umur]
+          cells: [
+            dateFrom ? formatDate(dateFrom) : '-',
+            'SALDO AWAL',
+            'Saldo Piutang Sebelum Periode Ini',
+            '-',
+            `<span class="text-slate-600 font-bold">${formatRp(group.openingSaldo)}</span>`,
+            formatRp(0),
+            formatRp(rawSaldo)
+          ]
+        });
+      }
+      group.events.forEach(ev => {
+        const jml = ev.jumlah || 0;
+        const byr = ev.bayar || 0;
+        subJumlah += jml;
+        subBayar += byr;
+        rawSaldo += (jml - byr);
+        const sisaDisp = Math.max(0, rawSaldo);
+        const jmlHtml = jml > 0 ? `<span class="text-rose-600 font-bold">${formatRp(jml)}</span>` : '0';
+        const byrHtml = byr > 0 ? `<span class="text-emerald-600 font-bold">${formatRp(byr)}</span>` : '0';
+        rows.push({
+          cells: [ev.tgl, ev.bukti, ev.ket, ev.metode, jmlHtml, byrHtml, formatRp(sisaDisp)]
         });
       });
-
+      const subSaldo = Math.max(0, rawSaldo);
+      grandJumlah += subJumlah;
+      grandBayar += subBayar;
+      grandSaldo += subSaldo;
       rows.push({
         isSubTotal: true,
         span: 4,
-        label: "Sub Total :",
-        value: `<span class="inline-block w-28 text-right font-mono">${formatRp(group.subNilai)}</span> <span class="inline-block w-28 text-right font-mono ml-4">${formatRp(group.subSisa)}</span>`
+        label: `Sub Total (${group.custName}) :`,
+        values: [formatRp(subJumlah), formatRp(subBayar), formatRp(subSaldo)]
       });
     });
 
     reportData = {
-      title: "LAPORAN PIUTANG BEREDAR",
-      periode: `SAMPAI : ${nowDisplay}`,
+      title: "LAPORAN PIUTANG BEREDAR & CICILAN",
+      periode: filterPeriodeStr || allPeriodeStr,
+      dept: activeDept,
+      columns: [
+        { label: "Tanggal", align: "left", width: "11%" },
+        { label: "No. Bukti / Faktur", align: "left", width: "17%" },
+        { label: "Keterangan", align: "left", width: "26%" },
+        { label: "Metode Bayar", align: "left", width: "13%" },
+        { label: "Jumlah", align: "right", width: "11%" },
+        { label: "Bayar", align: "right", width: "11%" },
+        { label: "Sisa", align: "right", width: "11%" }
+      ],
+      rows,
+      grandTotalRow: [
+        { value: "TOTAL KESELURUHAN :", align: "right", span: 4 },
+        { value: formatRp(grandJumlah), align: "right" },
+        { value: formatRp(grandBayar), align: "right" },
+        { value: formatRp(grandSaldo), align: "right" }
+      ]
+    };
+  }
+
+  // 2.3 Laporan Pembayaran Hutang Supplier
+  else if (repKey === 'bayar-hutang-lap' || repKey === 'beli-hutang-bayar') {
+    const payRows = debtPayments.filter(p => p.type === 'HUTANG_SUPPLIER' || p.type === 'HUTANG');
+    let totalBayar = 0;
+    const rows = payRows.map(p => {
+      const amt = parseInt(p.amount) || 0;
+      totalBayar += amt;
+      const party = p.contact_name || p.party_name || p.supplier_name || 'Supplier';
+      return {
+        cells: [
+          p.payment_no || p.ref_no || p.id || `BH-${p.id}`,
+          formatDate(p.created_at || p.payment_date),
+          party,
+          p.payment_method || 'Tunai',
+          p.ref_id || p.ref_invoice_no || '-',
+          '0',
+          formatRp(amt)
+        ]
+      };
+    });
+
+    reportData = {
+      title: "LAPORAN PEMBAYARAN HUTANG",
+      periode: filterPeriodeStr || allPeriodeStr,
       dept: "UTM",
       columns: [
-        { label: "No Transaksi", align: "left", width: "18%" },
-        { label: "Tanggal", align: "left", width: "14%" },
-        { label: "Tanggal JT", align: "left", width: "14%" },
-        { label: "Nilai Kredit", align: "right", width: "18%" },
-        { label: "Sisa Kredit", align: "right", width: "18%" },
-        { label: "Umur dari JT", align: "right", width: "18%" }
+        { label: "No Transaksi", align: "left", width: "20%" },
+        { label: "Tanggal", align: "left", width: "12%" },
+        { label: "Supplier", align: "left", width: "26%" },
+        { label: "Cara Byr", align: "left", width: "10%" },
+        { label: "No Faktur Hutang", align: "left", width: "12%" },
+        { label: "Potongan", align: "right", width: "8%" },
+        { label: "Jumlah Bayar", align: "right", width: "12%" }
       ],
       rows: rows,
       grandTotalRow: [
-        { value: "TOTAL KESELURUHAN :", align: "right", span: 3 },
-        { value: formatRp(totalNilaiKredit), align: "right" },
-        { value: formatRp(totalSisaKredit), align: "right" },
-        { value: "-", align: "right" }
+        { value: "TOTAL :", align: "right", span: 5 },
+        { value: "0", align: "right" },
+        { value: formatRp(totalBayar), align: "right" }
       ]
     };
   }
@@ -557,7 +773,7 @@ export function getDynamicReport(repKey, filterOpts = {}) {
 
     reportData = {
       title: "LAPORAN PEMBAYARAN PIUTANG",
-      periode: filterPeriodeStr || `01/${new Date().getMonth() + 1}/${new Date().getFullYear()} - ${nowDisplay}`,
+      periode: filterPeriodeStr || allPeriodeStr,
       dept: "UTM",
       columns: [
         { label: "No Transaksi", align: "left", width: "20%" },
@@ -616,7 +832,7 @@ export function getDynamicReport(repKey, filterOpts = {}) {
 
     reportData = {
       title: "LAPORAN PENJUALAN PER ITEM PRODUK",
-      periode: filterPeriodeStr || `${nowDisplay} - ${nowDisplay}`,
+      periode: filterPeriodeStr || allPeriodeStr,
       dept: "UTM",
       columns: [
         { label: "No", align: "center", width: "6%" },
@@ -639,6 +855,71 @@ export function getDynamicReport(repKey, filterOpts = {}) {
   // ==========================================
   // KATEGORI 2: LAPORAN PEMBELIAN
   // ==========================================
+
+  // 2.0 Laporan Pembelian per Item Barang
+  else if (repKey === 'beli-item') {
+    const itemMap = {};
+    purList.forEach(p => {
+      const suppName = p.supplier_name || p.supplier_code || 'Supplier Umum';
+      getDocItems(p).forEach(itm => {
+        const k = (itm.item_name || itm.name || 'Produk').trim();
+        if (!itemMap[k]) {
+          itemMap[k] = {
+            code: itm.barcode || itm.item_id || itm.id || '-',
+            name: k,
+            unit: (itm.uom || itm.satuan || 'DUS').toUpperCase(),
+            suppliers: new Set(),
+            qty: 0,
+            total: 0
+          };
+        }
+        itemMap[k].suppliers.add(suppName);
+        const q = parseInt(itm.qty ?? itm.quantity ?? itm.jumlah, 10) || 1;
+        const pr = parseInt(itm.price ?? itm.buy_price, 10) || 0;
+        const sub = parseInt(itm.subtotal, 10) || (q * pr);
+        itemMap[k].qty += q;
+        itemMap[k].total += sub;
+      });
+    });
+
+    let sumQty = 0, sumTotal = 0;
+    const rows = Object.values(itemMap).map((it, idx) => {
+      sumQty += it.qty;
+      sumTotal += it.total;
+      return {
+        cells: [
+          idx + 1,
+          it.code,
+          it.name,
+          it.unit,
+          formatCustOrSuppLabel(it.suppliers, 'Supplier Umum'),
+          it.qty,
+          formatRp(it.total)
+        ]
+      };
+    });
+
+    reportData = {
+      title: "LAPORAN PEMBELIAN PER ITEM BARANG",
+      periode: filterPeriodeStr || allPeriodeStr,
+      dept: activeDept,
+      columns: [
+        { label: "No", align: "center", width: "5%" },
+        { label: "Kode Item", align: "left", width: "14%" },
+        { label: "Nama Barang", align: "left", width: "28%" },
+        { label: "Satuan", align: "center", width: "9%" },
+        { label: "Supplier", align: "left", width: "18%" },
+        { label: "Qty Beli", align: "center", width: "10%" },
+        { label: "Total Pembelian", align: "right", width: "16%" }
+      ],
+      rows,
+      grandTotalRow: [
+        { value: "TOTAL PEMBELIAN PER ITEM :", align: "right", span: 5 },
+        { value: `${sumQty} Unit`, align: "center" },
+        { value: formatRp(sumTotal), align: "right" }
+      ]
+    };
+  }
 
   // 2.1 Laporan Pembelian Rekap / Harian / Bulanan / Tahunan
   else if (repKey === 'beli-rekap' || repKey === 'beli-harian' || repKey === 'beli-bulanan' || repKey === 'beli-tahunan') {
@@ -690,7 +971,7 @@ export function getDynamicReport(repKey, filterOpts = {}) {
       };
       reportData = {
         title: titleMap[repKey],
-        periode: filterPeriodeStr || `${nowDisplay} - ${nowDisplay}`,
+        periode: filterPeriodeStr || allPeriodeStr,
         dept: activeDept,
         columns: [
           { label: repKey === 'beli-tahunan' ? 'Tahun' : (repKey === 'beli-bulanan' ? 'Bulan' : 'Tanggal'), align: 'left', width: '14%' },
@@ -714,6 +995,7 @@ export function getDynamicReport(repKey, filterOpts = {}) {
       };
     } else {
       let sumJmlItem = 0, sumSubTotal = 0, sumTotalAkhir = 0, sumBayarTunai = 0, sumBayarKredit = 0;
+      let returnedPur = 0, returnedPurCount = 0;
 
       const rows = purList.map(p => {
         const gTotal = parseInt(p.grand_total ?? p.total_amount) || 0;
@@ -722,6 +1004,20 @@ export function getDynamicReport(repKey, filterOpts = {}) {
         const isTempo = pm === 'TEMPO' || (parseInt(p.debt_amount) || 0) > 0;
         const bayarTunai = isTempo ? 0 : gTotal;
         const bayarKredit = isTempo ? gTotal : 0;
+
+        const invKey = String(p.invoice_no || p.id || '').trim();
+        const st = String(p.status || '').toUpperCase();
+        const retAmt = (st === 'RETURNED' || st === 'RETUR' || st === 'VOID' || st === 'CANCELLED')
+          ? gTotal
+          : (invKey
+            ? Math.min(gTotal, rawReturns
+                .filter(r => String(r.invoice_no || '').trim() === invKey && String(r.type || '').toUpperCase() === 'RETUR_BELI')
+                .reduce((acc, r) => acc + (parseInt(r.total_amount, 10) || 0), 0))
+            : 0);
+        if (retAmt > 0) {
+          returnedPur += retAmt;
+          returnedPurCount += 1;
+        }
 
         sumJmlItem += itemCount;
         sumSubTotal += gTotal;
@@ -747,9 +1043,11 @@ export function getDynamicReport(repKey, filterOpts = {}) {
         };
       });
 
+      const netPurAkhir = Math.max(0, sumTotalAkhir - returnedPur);
+
       reportData = {
         title: "LAPORAN PEMBELIAN REKAP",
-        periode: filterPeriodeStr || `01/${new Date().getMonth() + 1}/${new Date().getFullYear()} - ${nowDisplay}`,
+        periode: filterPeriodeStr || allPeriodeStr,
         dept: activeDept,
         columns: [
           { label: "No Transaksi", align: "left", width: "16%" },
@@ -772,9 +1070,11 @@ export function getDynamicReport(repKey, filterOpts = {}) {
           { label: "Potongan", value: "0" },
           { label: "Pajak", value: "0" },
           { label: "Biaya Lain", value: "0" },
-          { label: "Total Akhir", value: formatRp(sumTotalAkhir) },
+          { label: "Total Akhir (Kotor)", value: formatRp(sumTotalAkhir) },
           { label: "Bayar Tunai", value: formatRp(sumBayarTunai) },
-          { label: "Bayar Kredit", value: formatRp(sumBayarKredit) }
+          { label: "Bayar Kredit", value: formatRp(sumBayarKredit) },
+          { label: `(-) Retur Pembelian (${returnedPurCount} Faktur)`, value: `- Rp ${formatRp(returnedPur)}` },
+          { label: "(=) Total Pembelian Bersih", value: `Rp ${formatRp(netPurAkhir)}` }
         ]
       };
     }
@@ -793,7 +1093,7 @@ export function getDynamicReport(repKey, filterOpts = {}) {
     });
     reportData = {
       title: 'LAPORAN RETUR PEMBELIAN DISTRIBUTOR',
-      periode: filterPeriodeStr || `${nowDisplay} - ${nowDisplay}`,
+      periode: filterPeriodeStr || allPeriodeStr,
       dept: activeDept,
       columns: [
         { label: 'No', align: 'center', width: '6%' },
@@ -812,84 +1112,270 @@ export function getDynamicReport(repKey, filterOpts = {}) {
     };
   }
 
-  // 2.2 Laporan Hutang Beredar Supplier (HANYA faktur pembelian TEMPO dengan sisa hutang > 0)
-  else if (repKey === 'beli-hutang' || repKey === 'hutang-beredar') {
-    const tempoPurs = purList.filter(p => getPurchaseRemainingDebt(p) > 0);
-
-    const bySupp = {};
-    let totalNilaiKredit = 0;
-    let totalSisaKredit = 0;
-
-    tempoPurs.forEach(p => {
-      const sId = p.supplier_code || 'SP0001';
-      const sName = p.supplier_name || 'PT Distributor Utama';
-      const key = `${sId} - ${sName}`;
-      if (!bySupp[key]) {
-        bySupp[key] = { suppId: sId, suppName: sName, items: [], subNilai: 0, subSisa: 0 };
-      }
-
-      const nilai = parseInt(p.grand_total ?? p.total_amount) || 0;
-      const sisa = getPurchaseRemainingDebt(p);
-      const tgl = toLocalYmd(p.invoice_date || p.created_at) || todayStr;
-      const jt = p.due_date || tgl;
-      const diffDays = Math.round((new Date().getTime() - new Date(jt).getTime()) / (1000 * 3600 * 24));
-      const umurStr = isNaN(diffDays) ? '0' : (diffDays > 0 ? `+${diffDays}` : `${diffDays}`);
-
-      bySupp[key].items.push({
-        invoice: p.invoice_no || p.id,
-        tgl: formatDate(tgl),
-        jt: formatDate(jt),
-        nilai: formatRp(nilai),
-        sisa: formatRp(sisa),
-        umur: umurStr
+  // 2.1c Laporan Retur Pembelian per Item
+  else if (repKey === 'retur-beli-item') {
+    const returBeli = returns.filter(r => (r.type || '').toUpperCase() === 'RETUR_BELI');
+    const itemMap = {};
+    returBeli.forEach(r => {
+      const suppName = r.contact_name || 'Supplier';
+      getDocItems(r).forEach(it => {
+        const nm = (it.item_name || it.name || 'Produk').trim();
+        const uom = (it.uom || it.satuan || 'DUS').toUpperCase();
+        const key = `${nm}||${uom}`;
+        if (!itemMap[key]) {
+          itemMap[key] = { code: it.item_id || it.barcode || it.id || '-', name: nm, uom, suppliers: new Set(), qty: 0, total: 0 };
+        }
+        itemMap[key].suppliers.add(suppName);
+        const q = parseFloat(it.qty) || 0;
+        const sub = parseFloat(it.subtotal) || (q * (parseFloat(it.price) || 0));
+        itemMap[key].qty += q;
+        itemMap[key].total += sub;
       });
+    });
 
-      bySupp[key].subNilai += nilai;
-      bySupp[key].subSisa += sisa;
-      totalNilaiKredit += nilai;
-      totalSisaKredit += sisa;
+    let sumQty = 0, sumTotal = 0;
+    const rows = Object.values(itemMap).map((it, idx) => {
+      sumQty += it.qty;
+      sumTotal += it.total;
+      return {
+        cells: [
+          idx + 1,
+          it.code,
+          it.name,
+          it.uom,
+          formatCustOrSuppLabel(it.suppliers, 'Supplier Umum'),
+          it.qty,
+          formatRp(it.total)
+        ]
+      };
+    });
+
+    reportData = {
+      title: 'LAPORAN RETUR PEMBELIAN PER ITEM',
+      periode: filterPeriodeStr || allPeriodeStr,
+      dept: activeDept,
+      columns: [
+        { label: 'No', align: 'center', width: '5%' },
+        { label: 'Kode Item', align: 'left', width: '14%' },
+        { label: 'Nama Barang', align: 'left', width: '28%' },
+        { label: 'Satuan', align: 'center', width: '9%' },
+        { label: 'Supplier', align: 'left', width: '18%' },
+        { label: 'Qty Retur', align: 'center', width: '10%' },
+        { label: 'Total Nilai Potong', align: 'right', width: '16%' }
+      ],
+      rows,
+      grandTotalRow: [
+        { value: 'TOTAL RETUR PEMBELIAN PER ITEM :', align: 'right', span: 5 },
+        { value: sumQty, align: 'center' },
+        { value: formatRp(sumTotal), align: 'right' }
+      ]
+    };
+  }
+
+  // 2.2 Laporan Hutang Beredar & Cicilan Supplier (Buku Mutasi Hutang + Cicilan per Supplier)
+  else if (repKey === 'beli-hutang' || repKey === 'hutang-beredar') {
+    const bySupp = {};
+    const ensureSupp = (suppName) => {
+      const name = String(suppName || 'Supplier Umum').trim() || 'Supplier Umum';
+      if (!bySupp[name]) bySupp[name] = { suppName: name, openingSaldo: 0, events: [] };
+      return bySupp[name];
+    };
+
+    const hutangPaymentsAll = rawDebtPayments.filter(d =>
+      String(d.type || '').toUpperCase() === 'HUTANG_SUPPLIER' &&
+      matchKw(d.voucher_no, d.payment_no, d.invoice_no, d.ref_id, d.ref_invoice_no, d.contact_name, d.party_name)
+    );
+    const returBeliAllRaw = rawReturns.filter(r =>
+      String(r.type || '').toUpperCase() === 'RETUR_BELI' &&
+      matchKw(r.return_no, r.invoice_no, r.contact_name, r.reason)
+    );
+    const purAllMatched = rawPurList.filter(p =>
+      matchKw(p.invoice_no, p.id, p.supplier_name, p.supplier_code)
+    );
+
+    const addEventOrOpening = (suppName, tglYmd, evObj) => {
+      if (dateTo && tglYmd > dateTo) return;
+      const grp = ensureSupp(suppName);
+      if (dateFrom && tglYmd < dateFrom) {
+        grp.openingSaldo += (evObj.jumlah || 0) - (evObj.bayar || 0);
+      } else {
+        grp.events.push(evObj);
+      }
+    };
+
+    purAllMatched.forEach(p => {
+      const pm = String(p.payment_method || 'CASH').toUpperCase();
+      const gTotal = parseInt(p.grand_total ?? p.total_amount, 10) || 0;
+      const inv = p.invoice_no || p.id || '-';
+      const cicilanInv = hutangPaymentsAll
+        .filter(dp => String(dp.ref_id || '') === String(inv))
+        .reduce((s, dp) => s + (parseInt(dp.amount, 10) || 0), 0);
+      const retInv = returBeliAllRaw
+        .filter(r => String(r.invoice_no || '') === String(inv))
+        .reduce((s, r) => s + (parseInt(r.total_amount, 10) || 0), 0);
+      const sisaDb = parseInt(p.debt_amount, 10) || 0;
+      const isTempo = pm === 'TEMPO' || sisaDb > 0 || cicilanInv > 0;
+      if (!isTempo || gTotal <= 0) return;
+
+      const tglYmd = toLocalYmd(p.invoice_date || p.created_at) || todayStr;
+      const jtDisp = p.due_date && p.due_date !== '-' ? formatDate(p.due_date) : '-';
+      const suppNm = p.supplier_name || p.supplier_code;
+      const dpAmt = Math.max(0, gTotal - sisaDb - cicilanInv - retInv);
+      addEventOrOpening(suppNm, tglYmd, {
+        sortKey: `${tglYmd}_1_${inv}`,
+        tgl: formatDate(tglYmd),
+        bukti: inv,
+        ket: `Pembelian Tempo (JT: ${jtDisp})`,
+        metode: dpAmt > 0 ? 'TEMPO (DP)' : 'TEMPO',
+        jumlah: gTotal,
+        bayar: dpAmt
+      });
+    });
+
+    returBeliAllRaw.forEach(r => {
+      const amt = parseInt(r.total_amount, 10) || 0;
+      if (amt <= 0) return;
+      const tglYmd = toLocalYmd(r.date || r.created_at) || todayStr;
+      addEventOrOpening(r.contact_name, tglYmd, {
+        sortKey: `${tglYmd}_3_${r.return_no || r.id}`,
+        tgl: formatDate(tglYmd),
+        bukti: r.return_no || r.id || '-',
+        ket: `Retur Pembelian (${r.invoice_no || '-'})`,
+        metode: 'POTONG HUTANG',
+        jumlah: 0,
+        bayar: amt
+      });
+    });
+
+    hutangPaymentsAll.forEach(dp => {
+      const amt = parseInt(dp.amount, 10) || 0;
+      if (amt <= 0) return;
+      const tglYmd = toLocalYmd(dp.created_at || dp.payment_date) || todayStr;
+      addEventOrOpening(dp.contact_name || dp.party_name, tglYmd, {
+        sortKey: `${tglYmd}_4_${dp.id || dp.ref_no}`,
+        tgl: formatDate(tglYmd),
+        bukti: dp.id || dp.ref_no || '-',
+        ket: `Bayar / Cicilan Hutang (${dp.ref_id || '-'})`,
+        metode: dp.payment_method || 'TUNAI / CASH TOKO',
+        jumlah: 0,
+        bayar: amt
+      });
     });
 
     const rows = [];
-    Object.keys(bySupp).forEach(k => {
-      const group = bySupp[k];
+    let grandJumlah = 0, grandBayar = 0, grandSaldo = 0;
+
+    Object.values(bySupp).forEach(group => {
+      group.openingSaldo = Math.max(0, group.openingSaldo);
+      if (group.events.length === 0 && group.openingSaldo === 0) return;
+      group.events.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
       rows.push({
         isGroupHeader: true,
-        content: `<span class="font-mono text-gray-500 mr-2">IDR</span> <span class="font-mono font-bold mr-3 text-amber-800">${group.suppId}</span> <span class="font-bold">${group.suppName}</span>`
+        content: `<span class="text-slate-500 font-bold mr-2">SUPPLIER</span> <span class="font-bold text-amber-800">${group.suppName}</span>`
       });
-
-      group.items.forEach(itm => {
+      let rawSaldo = group.openingSaldo;
+      let subJumlah = group.openingSaldo;
+      let subBayar = 0;
+      if (group.openingSaldo > 0) {
         rows.push({
-          cells: [itm.invoice, itm.tgl, itm.jt, itm.nilai, itm.sisa, itm.umur]
+          cells: [
+            dateFrom ? formatDate(dateFrom) : '-',
+            'SALDO AWAL',
+            'Saldo Hutang Sebelum Periode Ini',
+            '-',
+            `<span class="text-slate-600 font-bold">${formatRp(group.openingSaldo)}</span>`,
+            formatRp(0),
+            formatRp(rawSaldo)
+          ]
+        });
+      }
+      group.events.forEach(ev => {
+        const jml = ev.jumlah || 0;
+        const byr = ev.bayar || 0;
+        subJumlah += jml;
+        subBayar += byr;
+        rawSaldo += (jml - byr);
+        const sisaDisp = Math.max(0, rawSaldo);
+        const jmlHtml = jml > 0 ? `<span class="text-rose-600 font-bold">${formatRp(jml)}</span>` : '0';
+        const byrHtml = byr > 0 ? `<span class="text-emerald-600 font-bold">${formatRp(byr)}</span>` : '0';
+        rows.push({
+          cells: [ev.tgl, ev.bukti, ev.ket, ev.metode, jmlHtml, byrHtml, formatRp(sisaDisp)]
         });
       });
-
+      const subSaldo = Math.max(0, rawSaldo);
+      grandJumlah += subJumlah;
+      grandBayar += subBayar;
+      grandSaldo += subSaldo;
       rows.push({
         isSubTotal: true,
         span: 4,
-        label: "Sub Total :",
-        value: `<span class="inline-block w-28 text-right font-mono">${formatRp(group.subNilai)}</span> <span class="inline-block w-28 text-right font-mono ml-4">${formatRp(group.subSisa)}</span>`
+        label: `Sub Total (${group.suppName}) :`,
+        values: [formatRp(subJumlah), formatRp(subBayar), formatRp(subSaldo)]
       });
     });
 
     reportData = {
-      title: "LAPORAN HUTANG BEREDAR SUPPLIER",
-      periode: `SAMPAI : ${nowDisplay}`,
+      title: "LAPORAN HUTANG BEREDAR & CICILAN",
+      periode: filterPeriodeStr || allPeriodeStr,
+      dept: activeDept,
+      columns: [
+        { label: "Tanggal", align: "left", width: "11%" },
+        { label: "No. Bukti / Faktur", align: "left", width: "17%" },
+        { label: "Keterangan", align: "left", width: "26%" },
+        { label: "Metode Bayar", align: "left", width: "13%" },
+        { label: "Jumlah", align: "right", width: "11%" },
+        { label: "Bayar", align: "right", width: "11%" },
+        { label: "Sisa", align: "right", width: "11%" }
+      ],
+      rows,
+      grandTotalRow: [
+        { value: "TOTAL KESELURUHAN :", align: "right", span: 4 },
+        { value: formatRp(grandJumlah), align: "right" },
+        { value: formatRp(grandBayar), align: "right" },
+        { value: formatRp(grandSaldo), align: "right" }
+      ]
+    };
+  }
+
+  // 2.3 Laporan Pembayaran Hutang Supplier
+  else if (repKey === 'bayar-hutang-lap' || repKey === 'beli-hutang-bayar') {
+    const payRows = debtPayments.filter(p => p.type === 'HUTANG_SUPPLIER' || p.type === 'HUTANG');
+    let totalBayar = 0;
+    const rows = payRows.map(p => {
+      const amt = parseInt(p.amount) || 0;
+      totalBayar += amt;
+      const party = p.contact_name || p.party_name || p.supplier_name || 'Supplier';
+      return {
+        cells: [
+          p.payment_no || p.ref_no || p.id || `BH-${p.id}`,
+          formatDate(p.created_at || p.payment_date),
+          party,
+          p.payment_method || 'Tunai',
+          p.ref_id || p.ref_invoice_no || '-',
+          '0',
+          formatRp(amt)
+        ]
+      };
+    });
+
+    reportData = {
+      title: "LAPORAN PEMBAYARAN HUTANG",
+      periode: filterPeriodeStr || allPeriodeStr,
       dept: "UTM",
       columns: [
-        { label: "No Transaksi", align: "left", width: "18%" },
-        { label: "Tanggal", align: "left", width: "14%" },
-        { label: "Tanggal JT", align: "left", width: "14%" },
-        { label: "Nilai Tagihan", align: "right", width: "18%" },
-        { label: "Sisa Hutang", align: "right", width: "18%" },
-        { label: "Umur dari JT", align: "right", width: "18%" }
+        { label: "No Transaksi", align: "left", width: "20%" },
+        { label: "Tanggal", align: "left", width: "12%" },
+        { label: "Supplier", align: "left", width: "26%" },
+        { label: "Cara Byr", align: "left", width: "10%" },
+        { label: "No Faktur Hutang", align: "left", width: "12%" },
+        { label: "Potongan", align: "right", width: "8%" },
+        { label: "Jumlah Bayar", align: "right", width: "12%" }
       ],
       rows: rows,
       grandTotalRow: [
-        { value: "TOTAL KESELURUHAN :", align: "right", span: 3 },
-        { value: formatRp(totalNilaiKredit), align: "right" },
-        { value: formatRp(totalSisaKredit), align: "right" },
-        { value: "-", align: "right" }
+        { value: "TOTAL :", align: "right", span: 5 },
+        { value: "0", align: "right" },
+        { value: formatRp(totalBayar), align: "right" }
       ]
     };
   }
@@ -899,6 +1385,49 @@ export function getDynamicReport(repKey, filterOpts = {}) {
   // ==========================================
 
   // 3.1 Daftar Item / Produk Toko (Sesuai DAFTAR ITEM.pdf)
+  else if (repKey === 'stok-saldo-awal') {
+    let sumSaldo = 0, sumNilai = 0;
+    const rows = itemList.map((it, idx) => {
+      const stk = parseInt(it.stock, 10) || 0;
+      const hpp = parseInt(it.buy_price, 10) || 0;
+      const val = stk * hpp;
+      sumSaldo += stk;
+      sumNilai += val;
+      return {
+        cells: [
+          idx + 1,
+          it.barcode || it.id,
+          it.name,
+          (it.base_uom || 'PCS').toUpperCase(),
+          stk,
+          formatRp(hpp),
+          formatRp(val)
+        ]
+      };
+    });
+    reportData = {
+      title: "LAPORAN SALDO AWAL ITEM",
+      periode: filterPeriodeStr || allPeriodeStr,
+      dept: activeDept,
+      columns: [
+        { label: "No", align: "center", width: "5%" },
+        { label: "Kode / Barcode", align: "left", width: "16%" },
+        { label: "Nama Item Produk", align: "left", width: "32%" },
+        { label: "Satuan", align: "center", width: "9%" },
+        { label: "Saldo Stok", align: "right", width: "10%" },
+        { label: "Harga Pokok (HPP)", align: "right", width: "13%" },
+        { label: "Total Nilai Saldo", align: "right", width: "15%" }
+      ],
+      rows,
+      grandTotalRow: [
+        { value: "TOTAL SALDO AWAL ITEM :", align: "right", span: 4 },
+        { value: `${sumSaldo} Unit`, align: "right" },
+        { value: "-", align: "center" },
+        { value: formatRp(sumNilai), align: "right" }
+      ]
+    };
+  }
+
   else if (repKey === 'daftar-item' || repKey === 'stok-posisi') {
     const rows = itemList.map(it => {
       const stok = parseInt(it.stock) || 0;
@@ -1032,7 +1561,7 @@ export function getDynamicReport(repKey, filterOpts = {}) {
 
     reportData = {
       title: "LAPORAN AUDIT STOK OPNAME FISIK",
-      periode: filterPeriodeStr || `${nowDisplay} - ${nowDisplay}`,
+      periode: filterPeriodeStr || allPeriodeStr,
       dept: activeDept,
       columns: [
         { label: "No", align: "center", width: "5%" },
@@ -1105,6 +1634,68 @@ export function getDynamicReport(repKey, filterOpts = {}) {
     };
   }
 
+  else if (repKey === 'stok-keluar-masuk') {
+    const canViewAdjReport = typeof window.hasMatrixPerm === 'function'
+      ? window.hasMatrixPerm('mat-l-keluar-masuk')
+      : (String(window.appState?.role || 'admin').toLowerCase() === 'admin');
+    if (!canViewAdjReport) {
+      reportData = {
+        title: "LAPORAN ITEM MASUK / KELUAR (KHUSUS ADMIN)",
+        periode: filterPeriodeStr || allPeriodeStr,
+        dept: activeDept,
+        columns: [{ label: "Akses Ditolak", align: "center", width: "100%" }],
+        rows: [{ cells: ["⚠️ Laporan Item Masuk / Keluar hanya dapat diakses oleh Admin."] }]
+      };
+    } else {
+      let sumMasuk = 0;
+      let sumKeluar = 0;
+      const rows = stockAdjustments.map((a, idx) => {
+        const isMasuk = String(a.type || '').toUpperCase() === 'MASUK';
+        const q = parseInt(a.qty, 10) || 0;
+        const eff = parseInt(a.effective_qty ?? q, 10) || 0;
+        if (isMasuk) sumMasuk += eff;
+        else sumKeluar += eff;
+        return {
+          cells: [
+            idx + 1,
+            a.adj_no || a.id || '-',
+            formatDate(a.date || a.created_at),
+            isMasuk ? 'MASUK (+)' : 'KELUAR (-)',
+            a.item_barcode || a.item_id || '-',
+            a.item_name || '-',
+            a.uom || 'PCS',
+            isMasuk ? `+${q}` : `-${q}`,
+            a.reason || '-',
+            a.user_name || 'Admin'
+          ]
+        };
+      });
+      reportData = {
+        title: "LAPORAN ITEM MASUK / KELUAR (NON-TRANSAKSI)",
+        periode: filterPeriodeStr || allPeriodeStr,
+        dept: activeDept,
+        columns: [
+          { label: "No", align: "center", width: "5%" },
+          { label: "No. Bukti", align: "left", width: "13%" },
+          { label: "Tanggal", align: "left", width: "10%" },
+          { label: "Jenis", align: "center", width: "9%" },
+          { label: "Kode Item", align: "left", width: "12%" },
+          { label: "Nama Barang", align: "left", width: "18%" },
+          { label: "Satuan", align: "center", width: "7%" },
+          { label: "Qty", align: "right", width: "6%" },
+          { label: "Alasan / Keterangan", align: "left", width: "13%" },
+          { label: "Admin", align: "center", width: "7%" }
+        ],
+        rows,
+        summaryBox: [
+          { label: "Total Item Masuk (+)", value: `+${sumMasuk} Unit` },
+          { label: "Total Item Keluar (-)", value: `-${sumKeluar} Unit` },
+          { label: "Selisih Bersih Stok", value: `${sumMasuk - sumKeluar >= 0 ? '+' : ''}${sumMasuk - sumKeluar} Unit` }
+        ]
+      };
+    }
+  }
+
   else if (repKey === 'stok-mutasi-nilai') {
     const matchItemLine = (line, itm) => {
       const lineId = String(line.item_id || line.barcode || line.productId || line.id || '').trim().toLowerCase();
@@ -1154,7 +1745,7 @@ export function getDynamicReport(repKey, filterOpts = {}) {
     });
     reportData = {
       title: "LAPORAN NILAI & MUTASI PERSEDIAAN ITEM",
-      periode: filterPeriodeStr || `PER : ${nowDisplay}`,
+      periode: filterPeriodeStr || allPeriodeStr,
       dept: activeDept,
       columns: [
         { label: "No", align: "center", width: "5%" },
@@ -1202,7 +1793,7 @@ export function getDynamicReport(repKey, filterOpts = {}) {
     });
     reportData = {
       title: 'LAPORAN PEMINDAHAN ANTAR GUDANG',
-      periode: filterPeriodeStr || `${nowDisplay} - ${nowDisplay}`,
+      periode: filterPeriodeStr || allPeriodeStr,
       dept: activeDept,
       columns: [
         { label: 'No', align: 'center', width: '6%' },
@@ -1226,7 +1817,8 @@ export function getDynamicReport(repKey, filterOpts = {}) {
     const rows = conversions.map((cv, idx) => {
       const bQty = parseInt(cv.box_qty, 10) || 0;
       const ratio = parseInt(cv.conversion_ratio, 10) || 1;
-      const pAdd = parseInt(cv.piece_added, 10) || (bQty * ratio);
+      const isGabung = String(cv.conversion_no || '').startsWith('GB-') || String(cv.mode || '').toLowerCase() === 'gabung';
+      const pAdd = parseInt(cv.piece_added, 10) || (isGabung ? Math.max(1, Math.round(bQty / ratio)) : (bQty * ratio));
       sumBox += bQty;
       sumAdded += pAdd;
       return {
@@ -1236,7 +1828,7 @@ export function getDynamicReport(repKey, filterOpts = {}) {
           formatDate(cv.created_at || cv.date),
           cv.box_item_name || cv.box_item_id || '-',
           `-${bQty} ${cv.box_uom || 'DUS'}`,
-          `1 : ${ratio}`,
+          isGabung ? `${ratio} : 1 (Gabung)` : `1 : ${ratio} (Pecah)`,
           cv.piece_item_name || cv.piece_item_id || '-',
           `+${pAdd} ${cv.piece_uom || 'PCS'}`
         ]
@@ -1244,17 +1836,17 @@ export function getDynamicReport(repKey, filterOpts = {}) {
     });
     reportData = {
       title: 'LAPORAN PEMECAHAN BARANG (KONVERSI SATUAN)',
-      periode: filterPeriodeStr || `${nowDisplay} - ${nowDisplay}`,
+      periode: filterPeriodeStr || allPeriodeStr,
       dept: activeDept,
       columns: [
         { label: 'No', align: 'center', width: '5%' },
         { label: 'No. Bukti', align: 'left', width: '14%' },
         { label: 'Tanggal', align: 'left', width: '11%' },
-        { label: 'Barang Asal (Kemasan)', align: 'left', width: '24%' },
-        { label: 'Jml Dipecah', align: 'right', width: '11%' },
-        { label: 'Rasio', align: 'center', width: '8%' },
-        { label: 'Barang Tujuan (Eceran)', align: 'left', width: '17%' },
-        { label: 'Hasil Masuk', align: 'right', width: '10%' }
+        { label: 'Barang Asal', align: 'left', width: '22%' },
+        { label: 'Jml Keluar (-)', align: 'right', width: '11%' },
+        { label: 'Rasio / Mode', align: 'center', width: '11%' },
+        { label: 'Barang Tujuan', align: 'left', width: '16%' },
+        { label: 'Hasil Masuk (+)', align: 'right', width: '10%' }
       ],
       rows,
       grandTotalRow: [
@@ -1378,6 +1970,17 @@ export function getDynamicReport(repKey, filterOpts = {}) {
         keluar: 0
       });
     });
+    stockAdjustments.forEach(a => {
+      const isMasuk = String(a.type || '').toUpperCase() === 'MASUK';
+      const q = parseInt(a.effective_qty ?? a.qty, 10) || 0;
+      logs.push({
+        tgl: formatDate(a.date || a.created_at),
+        bukti: a.adj_no || a.id,
+        ket: `${isMasuk ? 'Item Masuk' : 'Item Keluar'}: ${a.item_name || '-'} (${a.reason || '-'})`,
+        masuk: isMasuk ? q : 0,
+        keluar: isMasuk ? 0 : q
+      });
+    });
 
     let sumMasuk = 0, sumKeluar = 0;
     const rows = logs.map((l, idx) => {
@@ -1397,7 +2000,7 @@ export function getDynamicReport(repKey, filterOpts = {}) {
 
     reportData = {
       title: "KARTU MUTASI STOK BARANG (IN / OUT)",
-      periode: `01/${new Date().getMonth() + 1}/${new Date().getFullYear()} - ${nowDisplay}`,
+      periode: filterPeriodeStr || allPeriodeStr,
       dept: "UTM",
       columns: [
         { label: "No", align: "center", width: "6%" },
@@ -1420,59 +2023,271 @@ export function getDynamicReport(repKey, filterOpts = {}) {
   // KATEGORI 5: LAPORAN KAS & BANK
   // ==========================================
   else if (repKey === 'kas-ringkasan' || repKey === 'kas-tunai' || repKey === 'kas-bank-bca' || repKey === 'kas-qris' || repKey === 'kas-transfer') {
-    let cashIn = 0, cashOut = 0, bcaIn = 0, qrisIn = 0;
+    const classifyChannel = (pmRaw) => {
+      const s = String(pmRaw || 'CASH').toUpperCase();
+      if (s.includes('QRIS') || s.includes('DOMPET') || s.includes('GOPAY') || s.includes('OVO') || s.includes('DANA')) return 'QRIS';
+      if (s.includes('BCA') || s.includes('BANK') || s.includes('TRANSFER') || s.includes('DEBIT') || s.includes('KARTU')) return 'BCA';
+      return 'TUNAI';
+    };
 
+    const rawCashTransfers = window.cachedCashTransfers || [];
+    const cashTransfers = rawCashTransfers.filter(ct =>
+      inDateRange(ct.date || ct.created_at) &&
+      matchKw(ct.transfer_no, ct.from_account, ct.to_account, ct.notes)
+    );
+
+    const kasEntries = [];
     txList.forEach(t => {
-      const amt = parseInt(t.grand_total) || 0;
-      const pm = (t.payment_method || 'CASH').toUpperCase();
-      if (pm === 'CASH' || pm === 'TUNAI') cashIn += amt;
-      else if (pm === 'BCA' || pm === 'DEBIT' || pm === 'TRANSFER') bcaIn += amt;
-      else if (pm === 'QRIS') qrisIn += amt;
-      else cashIn += amt;
+      const pm = String(t.payment_method || 'CASH').toUpperCase();
+      const gTotal = parseInt(t.grand_total, 10) || 0;
+      const paid = parseInt(t.paid_amount, 10) || 0;
+      const inAmt = (pm === 'TEMPO' || pm === 'BON') ? paid : (paid > 0 ? Math.min(paid, gTotal) : gTotal);
+      if (inAmt > 0) {
+        kasEntries.push({
+          rawDate: toLocalYmd(t.created_at || t.invoice_date) || todayStr,
+          tgl: formatDate(t.created_at || t.invoice_date),
+          bukti: t.invoice_no || t.id || '-',
+          channel: classifyChannel(pm),
+          ket: `Penjualan Kasir (${getTxCustomerName(t)})`,
+          masuk: inAmt,
+          keluar: 0
+        });
+      }
     });
 
     purList.forEach(p => {
-      const amt = parseInt(p.grand_total) || 0;
-      const pm = (p.payment_method || 'CASH').toUpperCase();
-      if (pm !== 'TEMPO') cashOut += amt;
+      const pm = String(p.payment_method || 'CASH').toUpperCase();
+      const gTotal = parseInt(p.grand_total ?? p.total_amount, 10) || 0;
+      const paid = parseInt(p.paid_amount, 10) || 0;
+      const outAmt = (pm === 'TEMPO') ? paid : (paid > 0 ? Math.min(paid, gTotal) : gTotal);
+      if (outAmt > 0) {
+        kasEntries.push({
+          rawDate: toLocalYmd(p.invoice_date || p.created_at) || todayStr,
+          tgl: formatDate(p.invoice_date || p.created_at),
+          bukti: p.invoice_no || p.id || '-',
+          channel: classifyChannel(pm),
+          ket: `Pembelian Supplier (${p.supplier_name || 'Umum'})`,
+          masuk: 0,
+          keluar: outAmt
+        });
+      }
     });
 
-    const rows = (txList.length === 0 && purList.length === 0)
-      ? []
-      : [
-          {
-            cells: ['1', 'Kas Laci Kasir Utama (Tunai Fisik)', formatRp(cashIn), formatRp(cashOut), formatRp(cashIn - cashOut)]
-          },
-          {
-            cells: ['2', 'Rekening Bank BCA (Operasional Toko)', formatRp(bcaIn), '0', formatRp(bcaIn)]
-          },
-          {
-            cells: ['3', 'QRIS & Dompet Digital Toko', formatRp(qrisIn), '0', formatRp(qrisIn)]
-          }
-        ];
+    debtPayments.forEach(dp => {
+      const amt = parseInt(dp.amount, 10) || 0;
+      if (amt <= 0) return;
+      const isHutang = String(dp.type || '').toUpperCase() === 'HUTANG_SUPPLIER';
+      kasEntries.push({
+        rawDate: toLocalYmd(dp.payment_date || dp.created_at) || todayStr,
+        tgl: formatDate(dp.payment_date || dp.created_at),
+        bukti: dp.id || dp.ref_no || '-',
+        channel: classifyChannel(dp.payment_method),
+        ket: isHutang
+          ? `Bayar Hutang Supplier (${dp.contact_name || dp.party_name || '-'})`
+          : `Terima Cicilan Piutang (${dp.contact_name || dp.party_name || '-'})`,
+        masuk: isHutang ? 0 : amt,
+        keluar: isHutang ? amt : 0
+      });
+    });
 
-    const totalIn = cashIn + bcaIn + qrisIn;
-    const totalNet = (cashIn - cashOut) + bcaIn + qrisIn;
+    cashTransfers.forEach(ct => {
+      const amt = parseInt(ct.amount, 10) || 0;
+      if (amt <= 0) return;
+      const fromCh = classifyChannel(ct.from_account);
+      const toCh = classifyChannel(ct.to_account);
+      kasEntries.push({
+        rawDate: toLocalYmd(ct.date || ct.created_at) || todayStr,
+        tgl: formatDate(ct.date || ct.created_at),
+        bukti: ct.transfer_no || ct.id || '-',
+        channel: fromCh,
+        ket: `Setor / Transfer Keluar ke ${ct.to_account || '-'}`,
+        masuk: 0,
+        keluar: amt
+      });
+      kasEntries.push({
+        rawDate: toLocalYmd(ct.date || ct.created_at) || todayStr,
+        tgl: formatDate(ct.date || ct.created_at),
+        bukti: ct.transfer_no || ct.id || '-',
+        channel: toCh,
+        ket: `Terima Setoran dari ${ct.from_account || '-'}`,
+        masuk: amt,
+        keluar: 0
+      });
+    });
 
-    reportData = {
-      title: "LAPORAN ARUS KAS & SALDO BANK",
-      periode: `PER : ${nowDisplay}`,
-      dept: "KAS UTAMA",
-      columns: [
-        { label: "No", align: "center", width: "8%" },
-        { label: "Nama Akun Kas / Rekening Bank", align: "left", width: "42%" },
-        { label: "Penerimaan Kas (Masuk)", align: "right", width: "18%" },
-        { label: "Pengeluaran Kas (Keluar)", align: "right", width: "18%" },
-        { label: "Saldo Akhir Tersedia", align: "right", width: "18%" }
-      ],
-      rows: rows,
-      grandTotalRow: [
-        { value: "TOTAL KESELURUHAN DANA TOKO :", align: "right", span: 2 },
-        { value: formatRp(totalIn), align: "right" },
-        { value: formatRp(cashOut), align: "right" },
-        { value: formatRp(totalNet), align: "right" }
-      ]
-    };
+    if (repKey === 'kas-ringkasan') {
+      const totals = {
+        TUNAI: { in: 0, out: 0 },
+        BCA: { in: 0, out: 0 },
+        QRIS: { in: 0, out: 0 }
+      };
+      kasEntries.forEach(e => {
+        if (!totals[e.channel]) return;
+        totals[e.channel].in += e.masuk;
+        totals[e.channel].out += e.keluar;
+      });
+      const rows = kasEntries.length === 0 ? [] : [
+        { cells: ['1', 'Kas Laci Kasir Utama (Tunai Fisik)', formatRp(totals.TUNAI.in), formatRp(totals.TUNAI.out), formatRp(totals.TUNAI.in - totals.TUNAI.out)] },
+        { cells: ['2', 'Rekening Bank BCA (Operasional Toko)', formatRp(totals.BCA.in), formatRp(totals.BCA.out), formatRp(totals.BCA.in - totals.BCA.out)] },
+        { cells: ['3', 'QRIS & Dompet Digital Toko', formatRp(totals.QRIS.in), formatRp(totals.QRIS.out), formatRp(totals.QRIS.in - totals.QRIS.out)] }
+      ];
+      const totalIn = totals.TUNAI.in + totals.BCA.in + totals.QRIS.in;
+      const totalOut = totals.TUNAI.out + totals.BCA.out + totals.QRIS.out;
+      reportData = {
+        title: "LAPORAN ARUS KAS & SALDO BANK",
+        periode: filterPeriodeStr || allPeriodeStr,
+        dept: "KAS UTAMA",
+        columns: [
+          { label: "No", align: "center", width: "8%" },
+          { label: "Nama Akun Kas / Rekening Bank", align: "left", width: "42%" },
+          { label: "Penerimaan Kas (Masuk)", align: "right", width: "18%" },
+          { label: "Pengeluaran Kas (Keluar)", align: "right", width: "18%" },
+          { label: "Saldo Akhir Tersedia", align: "right", width: "18%" }
+        ],
+        rows,
+        grandTotalRow: [
+          { value: "TOTAL KESELURUHAN DANA TOKO :", align: "right", span: 2 },
+          { value: formatRp(totalIn), align: "right" },
+          { value: formatRp(totalOut), align: "right" },
+          { value: formatRp(totalIn - totalOut), align: "right" }
+        ]
+      };
+    } else if (repKey === 'kas-transfer') {
+      let sumAmt = 0;
+      const rows = cashTransfers.map((ct, idx) => {
+        const amt = parseInt(ct.amount, 10) || 0;
+        sumAmt += amt;
+        return {
+          cells: [
+            idx + 1,
+            ct.transfer_no || ct.id || '-',
+            formatDate(ct.date || ct.created_at),
+            ct.from_account || '-',
+            ct.to_account || '-',
+            ct.notes || '-',
+            formatRp(amt)
+          ]
+        };
+      });
+      reportData = {
+        title: "LAPORAN MUTASI SETOR ANTAR KAS & BANK",
+        periode: filterPeriodeStr || allPeriodeStr,
+        dept: "KAS UTAMA",
+        columns: [
+          { label: "No", align: "center", width: "6%" },
+          { label: "No. Bukti", align: "left", width: "16%" },
+          { label: "Tanggal", align: "left", width: "12%" },
+          { label: "Dari Akun", align: "left", width: "18%" },
+          { label: "Ke Akun", align: "left", width: "18%" },
+          { label: "Keterangan", align: "left", width: "16%" },
+          { label: "Nominal", align: "right", width: "14%" }
+        ],
+        rows,
+        grandTotalRow: [
+          { value: "TOTAL MUTASI SETOR ANTAR KAS :", align: "right", span: 6 },
+          { value: formatRp(sumAmt), align: "right" }
+        ]
+      };
+    } else {
+      const chMap = {
+        'kas-tunai': { ch: 'TUNAI', title: 'BUKU KAS TUNAI (LACI KASIR UTAMA)' },
+        'kas-bank-bca': { ch: 'BCA', title: 'BUKU MUTASI REKENING BANK BCA' },
+        'kas-qris': { ch: 'QRIS', title: 'BUKU MUTASI QRIS & DOMPET DIGITAL' }
+      };
+      const cfg = chMap[repKey] || chMap['kas-tunai'];
+      const filteredKas = kasEntries.filter(e => e.channel === cfg.ch);
+      let sumIn = 0, sumOut = 0;
+      const rows = filteredKas.map((e, idx) => {
+        sumIn += e.masuk;
+        sumOut += e.keluar;
+        return {
+          cells: [
+            idx + 1,
+            e.tgl,
+            e.bukti,
+            e.ket,
+            e.masuk > 0 ? formatRp(e.masuk) : '0',
+            e.keluar > 0 ? formatRp(e.keluar) : '0'
+          ]
+        };
+      });
+      reportData = {
+        title: cfg.title,
+        periode: filterPeriodeStr || allPeriodeStr,
+        dept: cfg.ch,
+        columns: [
+          { label: "No", align: "center", width: "6%" },
+          { label: "Tanggal", align: "left", width: "12%" },
+          { label: "No. Bukti", align: "left", width: "18%" },
+          { label: "Keterangan Transaksi", align: "left", width: "36%" },
+          { label: "Masuk (+)", align: "right", width: "14%" },
+          { label: "Keluar (-)", align: "right", width: "14%" }
+        ],
+        rows,
+        grandTotalRow: [
+          { value: `TOTAL ${cfg.ch} (SALDO BERSIH: Rp ${formatRp(sumIn - sumOut)}) :`, align: "right", span: 4 },
+          { value: formatRp(sumIn), align: "right" },
+          { value: formatRp(sumOut), align: "right" }
+        ]
+      };
+    }
+  }
+
+  // Ringkasan rekonsiliasi Kotor - Retur Aktual = Bersih (mendukung retur sebagian)
+  const salesReconcileKeys = ['jual-kasir', 'jual-harian', 'jual-bulanan', 'jual-tahunan', 'jual-pelanggan', 'jual-item'];
+  const purchaseReconcileKeys = ['beli-harian', 'beli-bulanan', 'beli-tahunan', 'beli-item'];
+  const sumReturnsByInv = (invNo, returnType, maxCap = 0) => {
+    const key = String(invNo || '').trim();
+    if (!key) return 0;
+    const sum = rawReturns
+      .filter(r => String(r.invoice_no || '').trim() === key && String(r.type || '').toUpperCase() === returnType)
+      .reduce((acc, r) => acc + (parseInt(r.total_amount, 10) || 0), 0);
+    return maxCap > 0 ? Math.min(sum, maxCap) : sum;
+  };
+  if (reportData && !reportData.summaryBox && salesReconcileKeys.includes(repKey)) {
+    let grossSales = 0, returnedSales = 0, returnedCount = 0;
+    txList.forEach(t => {
+      const amt = parseInt(t.grand_total ?? t.total_amount, 10) || 0;
+      grossSales += amt;
+      const st = String(t.status || '').toUpperCase();
+      const retAmt = (st === 'RETURNED' || st === 'RETUR' || st === 'VOID' || st === 'CANCELLED')
+        ? amt
+        : sumReturnsByInv(t.invoice_no || t.id, 'RETUR_JUAL', amt);
+      if (retAmt > 0) {
+        returnedSales += retAmt;
+        returnedCount += 1;
+      }
+    });
+    if (txList.length > 0 || returnedCount > 0) {
+      const netSales = Math.max(0, grossSales - returnedSales);
+      reportData.summaryBox = [
+        { label: `Penjualan Kotor (${txList.length} Faktur)`, value: `Rp ${formatRp(grossSales)}` },
+        { label: `(-) Retur Penjualan (${returnedCount} Faktur)`, value: `- Rp ${formatRp(returnedSales)}` },
+        { label: '(=) Total Penjualan Bersih', value: `Rp ${formatRp(netSales)}` }
+      ];
+    }
+  } else if (reportData && !reportData.summaryBox && purchaseReconcileKeys.includes(repKey)) {
+    let grossPur = 0, returnedPur = 0, returnedPurCount = 0;
+    purList.forEach(p => {
+      const amt = parseInt(p.grand_total ?? p.total_amount, 10) || 0;
+      grossPur += amt;
+      const st = String(p.status || '').toUpperCase();
+      const retAmt = (st === 'RETURNED' || st === 'RETUR' || st === 'VOID' || st === 'CANCELLED')
+        ? amt
+        : sumReturnsByInv(p.invoice_no || p.id, 'RETUR_BELI', amt);
+      if (retAmt > 0) {
+        returnedPur += retAmt;
+        returnedPurCount += 1;
+      }
+    });
+    if (purList.length > 0 || returnedPurCount > 0) {
+      const netPur = Math.max(0, grossPur - returnedPur);
+      reportData.summaryBox = [
+        { label: `Pembelian Kotor (${purList.length} Faktur)`, value: `Rp ${formatRp(grossPur)}` },
+        { label: `(-) Retur Pembelian (${returnedPurCount} Faktur)`, value: `- Rp ${formatRp(returnedPur)}` },
+        { label: '(=) Total Pembelian Bersih', value: `Rp ${formatRp(netPur)}` }
+      ];
+    }
   }
 
   // Fallback default jika tidak ada kunci yang cocok

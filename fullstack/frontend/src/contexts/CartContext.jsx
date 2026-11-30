@@ -1,7 +1,7 @@
 /**
  * CartContext.jsx
  * State management keranjang belanja kasir POS, kalkulasi Multi-UOM,
- * dan fitur antrean Hold/Recall nota ala iPOS 5.
+ * dan fitur antrean Hold/Recall nota ala F-POS26.
  */
 
 import React, { createContext, useContext, useState, useMemo } from 'react';
@@ -109,7 +109,7 @@ export const CartProvider = ({ children }) => {
   };
 
   /**
-   * Fitur iPOS 5: Tahan Nota (Hold Order)
+   * Fitur F-POS26: Tahan Nota (Hold Order)
    */
   const holdCurrentOrder = (note = '') => {
     if (cartItems.length === 0) return false;
@@ -131,7 +131,7 @@ export const CartProvider = ({ children }) => {
   };
 
   /**
-   * Fitur iPOS 5: Buka Kembali Nota Tertahan (Recall Order)
+   * Fitur F-POS26: Buka Kembali Nota Tertahan (Recall Order)
    */
   const recallPendingOrder = (orderId) => {
     const targetOrder = pendingOrders.find((o) => o.id === orderId);

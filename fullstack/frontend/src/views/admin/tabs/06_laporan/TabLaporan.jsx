@@ -1,6 +1,6 @@
 /**
  * TabLaporan.jsx
- * Pintu masuk Tab 6: Pusat Laporan Resmi iPOS 5 Toko Rina 2 (19 Laporan).
+ * Pintu masuk Tab 6: Pusat Laporan Resmi F-POS26 Toko Rina 2 (19 Laporan).
  */
 
 import React, { useState } from 'react';

@@ -34,6 +34,7 @@ function initSchema() {
         // Migrasi kolom tambahan (aman jika sudah ada)
         db.run('ALTER TABLE items ADD COLUMN min_stock INTEGER DEFAULT 2', () => {});
         db.run('ALTER TABLE items ADD COLUMN max_stock INTEGER DEFAULT 100', () => {});
+        db.run('ALTER TABLE items ADD COLUMN initial_stock INTEGER DEFAULT 0', () => {});
         db.run('ALTER TABLE item_uoms ADD COLUMN barcode TEXT', () => {});
         db.run('ALTER TABLE item_uoms ADD COLUMN buy_price INTEGER DEFAULT 0', () => {});
         db.run('ALTER TABLE items ADD COLUMN warehouse_id TEXT DEFAULT "WH_01"', () => {});
@@ -77,11 +78,15 @@ function initSchema() {
           item_name TEXT,
           from_warehouse_id TEXT,
           to_warehouse_id TEXT,
+          from_warehouse TEXT,
+          to_warehouse TEXT,
           qty INTEGER NOT NULL,
           uom TEXT,
           notes TEXT,
           date DATETIME DEFAULT CURRENT_TIMESTAMP
         )`);
+        db.run('ALTER TABLE stock_transfers ADD COLUMN from_warehouse TEXT', () => {});
+        db.run('ALTER TABLE stock_transfers ADD COLUMN to_warehouse TEXT', () => {});
 
         // Tabel Pembayaran Hutang / Piutang (Cicilan)
         db.run(`CREATE TABLE IF NOT EXISTS debt_payments (

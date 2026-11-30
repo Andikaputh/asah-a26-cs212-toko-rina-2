@@ -4,30 +4,30 @@ export function renderPenjualanTab() {
       <!-- ======================================================== -->
       <section id="content-tab-penjualan" class="hidden space-y-4">
         
-        <!-- SUB-VIEW 3.1: LAYAR TRANSAKSI PENJUALAN / KASIR ASLI iPOS 5 (FULL WORKSPACE, NO POPUP!) -->
+        <!-- SUB-VIEW 3.1: LAYAR TRANSAKSI PENJUALAN / KASIR ASLI F-POS26 (FULL WORKSPACE, NO POPUP!) -->
         <div id="subview-pj-kasir" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
           
-          <!-- BANNER NOTIFIKASI NOTA BON DARI HP PENCATAT (WI-FI DIRECT) -->
-          <div class="bg-amber-500/10 border border-amber-500/40 rounded-xl p-3 flex items-center justify-between">
+          <!-- BANNER NOTIFIKASI NOTA BON DARI HP PENCATAT (WI-FI DIRECT, DINAMIS) -->
+          <div id="banner-nota-masuk-pencatat" class="hidden bg-amber-500/10 border border-amber-500/40 rounded-xl p-3 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
               <span class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold text-sm">🔔</span>
               <div>
-                <p class="text-xs font-bold text-amber-200">Ada Nota Bon Masuk dari HP Pencatat (Andi - Salesman Lapangan)!</p>
-                <p class="text-[11px] text-slate-400">Pesanan Grosir: 5 Dus Kopi Kapal Api • Toko Berkah Pak Haji</p>
+                <p id="banner-nota-masuk-title" class="text-xs font-bold text-amber-200"></p>
+                <p id="banner-nota-masuk-desc" class="text-[11px] text-slate-400"></p>
               </div>
             </div>
-            <button onclick="tarikNotaSalesKeTransaksi()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-3.5 py-1.5 rounded-lg shadow">
+            <button id="banner-nota-masuk-btn" onclick="tarikNotaSalesKeTransaksi()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-3.5 py-1.5 rounded-lg shadow cursor-pointer shrink-0">
               Tarik ke Transaksi Kasir →
             </button>
           </div>
 
-          <!-- HEADER TRANSAKSI PENJUALAN iPOS 5 -->
+          <!-- HEADER TRANSAKSI PENJUALAN F-POS26 -->
           <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-3">
             <div>
               <h3 class="text-base font-bold text-white flex items-center gap-2">
-                <span>🛒</span> Layar Transaksi Penjualan (Kasir POS iPOS 5)
+                <span>🛒</span> Layar Transaksi Penjualan (Kasir POS F-POS26)
               </h3>
-              <p class="text-xs text-slate-400">Daftar item belanja tersusun dalam tabel grid iPOS 5. Setiap baris barang dapat diubah kuantiti, harga, potongan, atau langsung cetak pembayaran.</p>
+              <p class="text-xs text-slate-400">Daftar item belanja tersusun dalam tabel grid F-POS26. Setiap baris barang dapat diubah kuantiti, harga, potongan, atau langsung cetak pembayaran.</p>
             </div>
             <div class="flex items-center gap-2">
               <button onclick="switchPenjualanSubView('daftar')" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs px-3 py-1.5 rounded-lg border border-slate-700">
@@ -47,27 +47,18 @@ export function renderPenjualanTab() {
             </div>
             <div>
               <label class="text-slate-400 block mb-1">Tanggal Transaksi:</label>
-              <input type="date" value="2026-11-18" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white">
+              <input type="date" id="pj-f-tanggal" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white">
             </div>
             <div>
               <label class="text-slate-400 block mb-1">Pelanggan:</label>
               <div class="relative custom-combobox" id="combo-pj-pelanggan">
                 <div class="relative">
-                  <input type="text" id="pj-f-pelanggan-inp" value="Toko Berkah Pak Haji (Grosir)" placeholder="Ketik atau scroll cari pelanggan..." autocomplete="off" onfocus="bukaCombobox('combo-pj-pelanggan')" oninput="filterComboboxOptions('combo-pj-pelanggan', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-bold text-xs pr-7 focus:border-sky-500 focus:outline-none">
+                  <input type="text" id="pj-f-pelanggan-inp" value="Umum (Eceran Langsung)" placeholder="Ketik atau scroll cari pelanggan..." autocomplete="off" onfocus="bukaCombobox('combo-pj-pelanggan')" oninput="filterComboboxOptions('combo-pj-pelanggan', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-bold text-xs pr-7 focus:border-sky-500 focus:outline-none">
                   <button type="button" onclick="toggleCombobox('combo-pj-pelanggan')" tabindex="-1" class="absolute right-2.5 top-2.5 text-slate-400 hover:text-white text-xs">▼</button>
                 </div>
-                <input type="hidden" id="pj-f-pelanggan" value="berkah">
+                <input type="hidden" id="pj-f-pelanggan" value="umum">
                 <div id="combo-pj-pelanggan-list" class="combobox-list hidden absolute left-0 right-0 top-full mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl max-h-48 overflow-y-auto z-50 divide-y divide-slate-800 text-xs">
-                  <div class="p-2.5 hover:bg-sky-600/30 cursor-pointer transition text-white font-bold combo-opt" onclick="pilihComboboxItem('combo-pj-pelanggan', 'berkah', 'Toko Berkah Pak Haji (Grosir)', gantiPelangganKasir)">
-                    🏪 Toko Berkah Pak Haji (Grosir)
-                  </div>
-                  <div class="p-2.5 hover:bg-sky-600/30 cursor-pointer transition text-white font-bold combo-opt" onclick="pilihComboboxItem('combo-pj-pelanggan', 'makmur', 'Toko Makmur (Langganan)', gantiPelangganKasir)">
-                    🏪 Toko Makmur (Langganan)
-                  </div>
-                  <div class="p-2.5 hover:bg-sky-600/30 cursor-pointer transition text-white font-bold combo-opt" onclick="pilihComboboxItem('combo-pj-pelanggan', 'siti', 'Warung Bu Siti', gantiPelangganKasir)">
-                    🏪 Warung Bu Siti
-                  </div>
-                  <div class="p-2.5 hover:bg-sky-600/30 cursor-pointer transition text-white font-bold combo-opt" onclick="pilihComboboxItem('combo-pj-pelanggan', 'umum', 'Umum (Eceran Langsung)', gantiPelangganKasir)">
+                  <div class="p-2.5 hover:bg-sky-600/30 cursor-pointer transition font-bold combo-opt" style="color: var(--ipos-text, inherit)" onclick="pilihComboboxItem('combo-pj-pelanggan', 'umum', 'Umum (Eceran Langsung)', gantiPelangganKasir)">
                     👤 Umum (Eceran Langsung)
                   </div>
                 </div>
@@ -102,10 +93,10 @@ export function renderPenjualanTab() {
             </div>
           </div>
 
-          <!-- TABEL GRID TRANSAKSI PENJUALAN ASLI iPOS 5 (SETIAP BARIS DAPAT DIUBAH-UBAH!) -->
+          <!-- TABEL GRID TRANSAKSI PENJUALAN ASLI F-POS26 (SETIAP BARIS DAPAT DIUBAH-UBAH!) -->
           <div>
             <div class="flex justify-between items-center mb-1.5">
-              <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">Rincian Barang yang Dijual (Grid Asli iPOS 5):</span>
+              <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">Rincian Barang yang Dijual (Grid Asli F-POS26):</span>
               <span class="text-[11px] text-slate-400">Qty, Satuan, dan Harga dapat diedit bebas oleh kasir sebelum dibayar</span>
             </div>
             <div class="overflow-x-auto border border-slate-800 rounded-xl">
@@ -130,7 +121,7 @@ export function renderPenjualanTab() {
             </div>
           </div>
 
-          <!-- FOOTER PEMBAYARAN KASIR POS iPOS 5 -->
+          <!-- FOOTER PEMBAYARAN KASIR POS F-POS26 -->
           <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
             <div class="space-y-3">
               <div class="flex items-center gap-2">
@@ -175,7 +166,7 @@ export function renderPenjualanTab() {
 
         </div>
 
-        <!-- SUB-VIEW 3.2: DAFTAR FAKTUR PENJUALAN (iPOS 5 STANDARD) -->
+        <!-- SUB-VIEW 3.2: DAFTAR FAKTUR PENJUALAN (F-POS26) -->
         <div id="subview-pj-daftar" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
           <!-- HEADER & TOOLBAR AKSI (PERSIS MASTER DATA) -->
           <div class="border-b border-slate-800 pb-3 flex flex-wrap items-center justify-between gap-3">
@@ -187,7 +178,7 @@ export function renderPenjualanTab() {
             </div>
             <!-- TOOLBAR AKSI ATAS PERSIS MASTER DATA -->
             <div class="flex items-center gap-2 flex-wrap">
-              <button type="button" onclick="switchPenjualanSubView('kasir')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Buka transaksi kasir baru (F2)">
+              <button type="button" onclick="bukaFormPenjualanBaru()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Buka transaksi kasir baru (F2)">
                 <span>➕</span> Buka Layar Kasir POS (F2)
               </button>
               <button type="button" onclick="editSelectedFakturJual()" id="btn-pj-edit-top" class="bg-slate-800 hover:bg-slate-700 text-purple-300 hover:text-white border border-purple-500/30 font-bold text-xs px-3 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Pilih baris faktur dari tabel lalu klik Edit">
@@ -206,11 +197,13 @@ export function renderPenjualanTab() {
                 <span class="text-slate-400 font-bold">Cari:</span>
                 <input type="text" id="pj-search-keyword" oninput="filterDaftarPenjualan()" placeholder="Ketik no faktur / pelanggan / kasir..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white focus:outline-none focus:border-sky-500">
               </div>
-              <div class="flex items-center gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-slate-400 font-semibold">Periode:</span>
-                <input type="date" id="pj-filter-tgl-mulai" value="2026-11-01" onchange="filterDaftarPenjualan()" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-200 cursor-pointer">
+                <input type="date" id="pj-filter-tgl-mulai" onchange="window._pjDateFilterTouched=true; filterDaftarPenjualan(1)" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-200 cursor-pointer">
                 <span class="text-slate-500">s/d</span>
-                <input type="date" id="pj-filter-tgl-selesai" value="2026-11-30" onchange="filterDaftarPenjualan()" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-200 cursor-pointer">
+                <input type="date" id="pj-filter-tgl-selesai" onchange="window._pjDateFilterTouched=true; filterDaftarPenjualan(1)" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-200 cursor-pointer">
+                <button type="button" onclick="setDaftarJualHariIni()" class="bg-sky-900/60 hover:bg-sky-800 text-sky-300 border border-sky-700/60 px-2 py-1 rounded text-[11px] font-bold cursor-pointer">Hari Ini</button>
+                <button type="button" onclick="setDaftarJualSemuaTanggal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-2 py-1 rounded text-[11px] font-bold cursor-pointer">Semua</button>
               </div>
               <div class="flex items-center gap-1.5">
                 <span class="text-slate-400 font-semibold">Status:</span>
@@ -247,6 +240,7 @@ export function renderPenjualanTab() {
               </tbody>
             </table>
           </div>
+          <div id="pj-daftar-pagination" class="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-slate-400"></div>
         </div>
 
         <!-- SUB-VIEWS 3.3 & 3.4 -->
@@ -279,7 +273,7 @@ export function renderPenjualanTab() {
           </div>
         </div>
 
-        <!-- SUB-VIEW 3.4: PEMBAYARAN PIUTANG USAHA PELANGGAN (ASLI iPOS 5) -->
+        <!-- SUB-VIEW 3.4: PEMBAYARAN PIUTANG USAHA PELANGGAN (ASLI F-POS26) -->
         <div id="subview-pj-bayar" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
           
           <div id="pp-container-riwayat" class="space-y-4">
@@ -288,7 +282,7 @@ export function renderPenjualanTab() {
               <div>
                 <div class="flex items-center gap-2">
                   <span class="text-xl">💵</span>
-                  <h3 class="text-base font-bold text-white">Daftar Pembayaran Piutang Pelanggan (iPOS 5)</h3>
+                  <h3 class="text-base font-bold text-white">Daftar Pembayaran Piutang Pelanggan (F-POS26)</h3>
                   <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">BUKU PIUTANG</span>
                 </div>
                 <p class="text-xs text-slate-400 mt-0.5">Histori kuitansi pembayaran bon tempo dari warung/toko langganan yang masuk ke kas atau bank toko.</p>
@@ -325,11 +319,13 @@ export function renderPenjualanTab() {
                   <span class="font-bold text-slate-300">Cari:</span>
                   <input type="text" id="pp-search-keyword" oninput="filterDaftarPiutangPelanggan()" placeholder="Ketik no kuitansi / nama pelanggan..." class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-white text-xs focus:outline-none focus:border-sky-500">
                 </div>
-                <div class="flex items-center gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
                   <span class="font-semibold text-slate-300">Periode:</span>
-                  <input type="date" id="pp-filter-tgl-mulai" value="2026-11-01" onchange="filterDaftarPiutangPelanggan()" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-xs cursor-pointer">
+                  <input type="date" id="pp-filter-tgl-mulai" onchange="window._ppDateFilterTouched=true; filterDaftarPiutangPelanggan(1)" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-xs cursor-pointer">
                   <span class="text-slate-500">s/d</span>
-                  <input type="date" id="pp-filter-tgl-selesai" value="2026-11-30" onchange="filterDaftarPiutangPelanggan()" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-xs cursor-pointer">
+                  <input type="date" id="pp-filter-tgl-selesai" onchange="window._ppDateFilterTouched=true; filterDaftarPiutangPelanggan(1)" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-xs cursor-pointer">
+                  <button type="button" onclick="setPpHariIni()" class="bg-sky-900/60 hover:bg-sky-800 text-sky-300 border border-sky-700/60 px-2 py-1 rounded text-[11px] font-bold cursor-pointer">Hari Ini</button>
+                  <button type="button" onclick="setPpSemuaTanggal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-2 py-1 rounded text-[11px] font-bold cursor-pointer">Semua</button>
                 </div>
                 <div class="flex items-center gap-1.5">
                   <span class="font-semibold text-slate-300">Filter Pelanggan:</span>
@@ -361,9 +357,10 @@ export function renderPenjualanTab() {
                 </tbody>
               </table>
             </div>
+            <div id="pp-piutang-pagination" class="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-slate-400"></div>
           </div>
           
-          <!-- MODE 2: FORMULIR INPUT BAYAR PIUTANG BARU (ASLI iPOS 5)  -->
+          <!-- MODE 2: FORMULIR INPUT BAYAR PIUTANG BARU (ASLI F-POS26)  -->
           <!-- ======================================================== -->
           <div id="pp-container-form" class="hidden space-y-4">
             <!-- TOP BAR FORMULIR -->
@@ -371,7 +368,7 @@ export function renderPenjualanTab() {
               <div>
                 <div class="flex items-center gap-2">
                   <span class="text-xl">📝</span>
-                  <h3 class="text-base font-bold text-white">Formulir Penerimaan Pembayaran Piutang Baru (iPOS 5)</h3>
+                  <h3 class="text-base font-bold text-white">Formulir Penerimaan Pembayaran Piutang Baru (F-POS26)</h3>
                   <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">ENTRI PEMBAYARAN</span>
                 </div>
                 <p class="text-xs text-slate-400 mt-0.5">Pilih nama pelanggan untuk memuat daftar nota bon yang belum lunas, lalu atur jumlah pembayaran.</p>
@@ -391,7 +388,7 @@ export function renderPenjualanTab() {
               </div>
               <div>
                 <label class="text-slate-400 block mb-1">Tanggal Terima Uang:</label>
-                <input type="date" id="pp-tgl-terima" value="2026-11-18" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white">
+                <input type="date" id="pp-tgl-terima" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white">
               </div>
               <div>
                 <label class="text-slate-400 block mb-1">Pilih / Cari Pelanggan:</label>
@@ -419,7 +416,7 @@ export function renderPenjualanTab() {
               </div>
             </div>
 
-            <!-- CARA BAYAR KHAS iPOS 5 -->
+            <!-- CARA BAYAR KHAS F-POS26 -->
             <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
               <div class="flex items-center gap-3">
                 <span class="text-slate-400 font-bold">Metode / Cara Bayar:</span>
@@ -436,7 +433,7 @@ export function renderPenjualanTab() {
                   <input type="radio" name="pp-cara-bayar" class="text-sky-600 bg-slate-900 border-slate-700"> Saldo Deposit
                 </label>
               </div>
-              <!-- TOMBOL OPSI CEPAT iPOS 5: BAYAR SEMUA, CICIL, KOSONGKAN -->
+              <!-- TOMBOL OPSI CEPAT F-POS26: BAYAR SEMUA, CICIL, KOSONGKAN -->
               <div class="flex items-center gap-1.5">
                 <button onclick="bayarSemuaPiutangQuick()" class="bg-sky-600/30 hover:bg-sky-600/50 text-sky-300 font-bold px-3 py-1.5 rounded-lg border border-sky-500/40 text-[11px] flex items-center gap-1">
                   <span>⚡</span> Bayar Semua (Lunas)
@@ -477,7 +474,7 @@ export function renderPenjualanTab() {
               </div>
             </div>
 
-            <!-- FOOTER TOTAL & AKSI SIMPAN iPOS 5 -->
+            <!-- FOOTER TOTAL & AKSI SIMPAN F-POS26 -->
             <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-wrap justify-between items-center gap-4 text-xs">
               <div class="flex-1 min-w-[280px]">
                 <label class="text-slate-400 block mb-1">Keterangan / Catatan Bon:</label>
@@ -501,22 +498,22 @@ export function renderPenjualanTab() {
         </div>
 
         
-        <!-- SUB-VIEW 3.5: STATUS PIUTANG PELANGGAN (BELUM LUNAS) - iPOS 5 STANDARD -->
+        <!-- SUB-VIEW 3.5: STATUS PIUTANG PELANGGAN (BELUM LUNAS) - F-POS26 -->
         <div id="subview-pj-piutang" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
           <!-- HEADER & EXPORT TOOLBAR -->
           <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-3">
             <div>
               <div class="flex items-center gap-2">
                 <span class="text-xl">💳</span>
-                <h3 class="text-base font-bold text-white">Status Piutang Usaha Pelanggan Belum Lunas (iPOS 5)</h3>
+                <h3 class="text-base font-bold text-white">Status Piutang Usaha Pelanggan Belum Lunas (F-POS26)</h3>
                 <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">KARTU PIUTANG</span>
               </div>
               <p class="text-xs text-slate-400 mt-0.5">Monitoring seluruh bon penjualan tempo pelanggan / warung yang masih memiliki saldo piutang.</p>
             </div>
-            <!-- TOMBOL CETAK & EKSPOR (IPOS 5 STANDARD: PDF, EXCEL, CSV) -->
+            <!-- TOMBOL CETAK & EKSPOR (F-POS26: PDF, EXCEL, CSV) -->
             <div class="flex items-center gap-2 flex-wrap">
               <button type="button" onclick="cetakPiutangBeredar()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition">
-                <span>🖨️</span> Cetak Rekap (iPOS 5)
+                <span>🖨️</span> Cetak Rekap (F-POS26)
               </button>
               <button type="button" onclick="eksporExcelPiutangBeredar()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs px-3 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition">
                 <span>📊</span> Excel (.xlsx)
@@ -552,9 +549,9 @@ export function renderPenjualanTab() {
               </div>
               <div class="flex items-center gap-1.5">
                 <span class="font-semibold text-slate-300">Periode:</span>
-                <input type="date" id="pp-filter-tgl-mulai" onchange="filterPiutangBelumLunasLive()" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-xs cursor-pointer">
+                <input type="date" id="pp-unpaid-tgl-mulai" onchange="filterPiutangBelumLunasLive()" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-xs cursor-pointer">
                 <span>s/d</span>
-                <input type="date" id="pp-filter-tgl-selesai" onchange="filterPiutangBelumLunasLive()" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-xs cursor-pointer">
+                <input type="date" id="pp-unpaid-tgl-selesai" onchange="filterPiutangBelumLunasLive()" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-xs cursor-pointer">
               </div>
               <div class="flex items-center gap-1.5">
                 <span class="font-semibold text-slate-300">Status Tempo:</span>
@@ -597,18 +594,71 @@ export function renderPenjualanTab() {
           </div>
         </div>
 
-        <!-- SUB-VIEW 3.6: RETUR PENJUALAN KASIR (iPOS 5 STANDARD) -->
+        <!-- SUB-VIEW 3.6: DAFTAR & FORMULIR RETUR PENJUALAN KASIR (F-POS26) -->
         <div id="subview-pj-retur" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
-          <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-3">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="text-xl">↩️</span>
-                <h3 class="text-base font-bold text-white">Formulir Retur Penjualan dari Pelanggan (iPOS 5)</h3>
-                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">PENGEMBALIAN BARANG KASIR</span>
+          <!-- MODE 1: DAFTAR RIWAYAT RETUR PENJUALAN -->
+          <div id="rj-mode-riwayat" class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-3">
+              <div>
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                  <span>↩️</span> Daftar Riwayat Retur Penjualan (F-POS26)
+                </h3>
+                <p class="text-xs text-slate-400">Menampilkan seluruh transaksi retur penjualan dari pelanggan berdasarkan tanggal dilakukannya retur.</p>
               </div>
-              <p class="text-xs text-slate-400 mt-0.5">Retur barang dari pembeli: stok otomatis bertambah kembali ke toko dan uang kasir dikembalikan / piutang dipotong.</p>
+              <button type="button" onclick="toggleReturSubMode('RETUR_JUAL', 'form')" class="bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs px-4 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition">
+                <span>➕</span> Tambah Retur Baru
+              </button>
+            </div>
+
+            <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="text" id="rj-riwayat-search" oninput="renderRiwayatReturTable('RETUR_JUAL')" placeholder="Cari no retur / nota / pelanggan / barang..." class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white w-56">
+                <span class="text-slate-400 font-semibold">Tgl Retur:</span>
+                <input type="date" id="rj-riwayat-tgl-mulai" onchange="renderRiwayatReturTable('RETUR_JUAL')" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white cursor-pointer">
+                <span class="text-slate-500">s/d</span>
+                <input type="date" id="rj-riwayat-tgl-selesai" onchange="renderRiwayatReturTable('RETUR_JUAL')" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white cursor-pointer">
+                <button type="button" onclick="setReturRiwayatHariIni('RETUR_JUAL')" class="bg-sky-900/60 hover:bg-sky-800 text-sky-300 border border-sky-700/60 px-2 py-1 rounded text-[11px] font-bold cursor-pointer">Hari Ini</button>
+                <button type="button" onclick="setReturRiwayatSemua('RETUR_JUAL')" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-2 py-1 rounded text-[11px] font-bold cursor-pointer">Semua</button>
+              </div>
+              <span class="text-xs text-slate-400">Total: <strong class="text-sky-400" id="rj-riwayat-count">0 Retur</strong></span>
+            </div>
+
+            <div class="overflow-x-auto border border-slate-800 rounded-xl">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="bg-slate-850 text-slate-400 uppercase font-semibold border-b border-slate-800">
+                    <th class="p-2.5 w-10 text-center">No</th>
+                    <th class="p-2.5">No. Retur</th>
+                    <th class="p-2.5">Tgl Retur</th>
+                    <th class="p-2.5">No. Nota Asal</th>
+                    <th class="p-2.5">Pelanggan</th>
+                    <th class="p-2.5">Rincian Barang</th>
+                    <th class="p-2.5 text-right">Total Retur</th>
+                    <th class="p-2.5 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="rj-riwayat-tbody" class="divide-y divide-slate-800 text-slate-300">
+                  <tr><td colspan="8" class="p-6 text-center text-slate-500">Belum ada riwayat retur penjualan.</td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
+
+          <!-- MODE 2: FORMULIR INPUT RETUR PENJUALAN BARU -->
+          <div id="rj-mode-form" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xl">↩️</span>
+                  <h3 class="text-base font-bold text-white">Formulir Retur Penjualan dari Pelanggan (F-POS26)</h3>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">PENGEMBALIAN BARANG KASIR</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">Retur barang dari pembeli: stok otomatis bertambah kembali ke toko dan uang kasir dikembalikan / piutang dipotong.</p>
+              </div>
+              <button type="button" onclick="toggleReturSubMode('RETUR_JUAL', 'riwayat')" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs px-3 py-1.5 rounded-lg border border-slate-700 cursor-pointer">
+                ⬅️ Kembali ke Daftar Retur
+              </button>
+            </div>
 
           <!-- CARI NOTA TRANSAKSI ASAL -->
           <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
@@ -685,6 +735,7 @@ export function renderPenjualanTab() {
                 </button>
               </div>
             </div>
+          </div>
           </div>
         </div>
 

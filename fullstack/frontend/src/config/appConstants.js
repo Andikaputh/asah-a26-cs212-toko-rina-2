@@ -1,6 +1,6 @@
 /**
  * appConstants.js
- * Konfigurasi konstan & metadata default aplikasi Toko Rina 2 POS (iPOS 5 Style).
+ * Konfigurasi konstan & metadata default aplikasi Toko Rina 2 POS (F-POS26 Style).
  * Sesuai arsitektur Capstone Tim A26-CS212.
  */
 

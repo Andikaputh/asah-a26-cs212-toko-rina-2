@@ -10,24 +10,31 @@ const stockCalculationService = {
   /**
    * Pecah 1 Dus menjadi N Bungkus/Pcs eceran + catat riwayat konversi
    */
-  breakBoxToPieces: async (boxItemId, pieceItemId, boxQty, conversionRatio) => {
-    const qty = parseInt(boxQty) || 1;
-    const ratio = parseInt(conversionRatio) || 1;
+  breakBoxToPieces: async (boxItemId, pieceItemId, boxQty, conversionRatio, mode = 'pecah') => {
+    const qty = parseFloat(boxQty) || 1;
+    const ratio = parseFloat(conversionRatio) || 1;
+    const isGabung = String(mode || 'pecah').toLowerCase() === 'gabung';
 
     const boxItem = await itemRepository.findByBarcodeOrId(boxItemId);
-    if (!boxItem) throw new Error('Item kemasan asal (Dus) tidak ditemukan');
-    if (boxItem.stock < qty) {
-      throw new Error(`Stok kemasan asal (${boxItem.name}) tidak mencukupi! Sisa stok: ${boxItem.stock}, ingin dipecah: ${qty}`);
-    }
-
+    if (!boxItem) throw new Error('Item kemasan besar tidak ditemukan');
     const pieceItem = await itemRepository.findByBarcodeOrId(pieceItemId);
-    if (!pieceItem) throw new Error('Item pecahan tujuan tidak ditemukan');
+    if (!pieceItem) throw new Error('Item satuan kecil tidak ditemukan');
 
-    // 1. Kurangi stok satuan dus
-    await itemRepository.adjustStock(boxItem.id, -qty);
-    // 2. Tambah stok satuan eceran
-    const pieceAddition = qty * ratio;
-    await itemRepository.adjustStock(pieceItem.id, pieceAddition);
+    const pieceDelta = qty * ratio;
+    if (isGabung) {
+      if (pieceItem.stock < pieceDelta) {
+        throw new Error(`Stok ${pieceItem.name} tidak mencukupi untuk digabung! Sisa stok: ${pieceItem.stock}, butuh: ${pieceDelta}`);
+      }
+      await itemRepository.adjustStock(pieceItem.id, -pieceDelta);
+      await itemRepository.adjustStock(boxItem.id, qty);
+    } else {
+      if (boxItem.stock < qty) {
+        throw new Error(`Stok kemasan asal (${boxItem.name}) tidak mencukupi! Sisa stok: ${boxItem.stock}, ingin dipecah: ${qty}`);
+      }
+      await itemRepository.adjustStock(boxItem.id, -qty);
+      await itemRepository.adjustStock(pieceItem.id, pieceDelta);
+    }
+    const pieceAddition = isGabung ? qty : pieceDelta;
 
     // 3. Catat log konversi barang untuk Laporan Pemecahan Barang
     const convId = `CONV_${Date.now()}`;

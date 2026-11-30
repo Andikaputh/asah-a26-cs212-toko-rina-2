@@ -319,7 +319,8 @@ router.post('/restore-file', (req, res) => {
       return res.status(400).json({ success: false, message: 'Nama berkas cadangan wajib ditentukan.' });
     }
 
-    const backupFilePath = path.resolve(BACKUPS_DIR, fileName);
+    const safeFileName = path.basename(String(fileName));
+    const backupFilePath = path.resolve(BACKUPS_DIR, safeFileName);
     if (!fs.existsSync(backupFilePath)) {
       return res.status(404).json({ success: false, message: `Berkas cadangan "${fileName}" tidak ditemukan.` });
     }
@@ -404,10 +405,18 @@ router.post('/create-new', (req, res) => {
       try { fs.copyFileSync(DB_FILE, backupPath); } catch (e) {}
     }
 
-    // Tulis ulang skema bersih
+    // Kosongkan data operasional lalu tulis ulang skema bersih
     if (fs.existsSync(SCHEMA_FILE)) {
       const schemaSql = fs.readFileSync(SCHEMA_FILE, 'utf-8');
-      db.exec(schemaSql, (err) => {
+      const clearTables = [
+        'transaction_items', 'transactions', 'purchases', 'stock_opnames',
+        'stock_transfers', 'stock_conversions', 'return_items', 'returns',
+        'debt_payments', 'work_shifts', 'sync_queue', 'item_uoms',
+        'items', 'customers', 'suppliers'
+      ];
+      db.serialize(() => {
+        clearTables.forEach((tbl) => db.run(`DELETE FROM ${tbl}`, () => {}));
+        db.exec(schemaSql, (err) => {
         if (err) return res.status(500).json({ success: false, error: err.message });
 
         // Update profil toko jika disediakan
@@ -440,6 +449,7 @@ router.post('/create-new', (req, res) => {
           success: true,
           message: `Database baru berhasil dibuat untuk toko "${storeName || 'Toko Rina 2'}"!`,
         });
+      });
       });
     } else {
       res.status(500).json({ success: false, message: 'File schema.sql tidak ditemukan.' });

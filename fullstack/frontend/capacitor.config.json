@@ -1,6 +1,6 @@
 {
   "appId": "com.tokorina.pos",
-  "appName": "Toko Rina POS",
+  "appName": "F-POS26",
   "webDir": "dist",
   "server": {
     "androidScheme": "http",

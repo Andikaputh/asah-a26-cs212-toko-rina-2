@@ -109,8 +109,8 @@ router.post('/saldo-awal', async (req, res) => {
 // POST: Pecah Satuan Dus
 router.post('/break-box', async (req, res) => {
   try {
-    const { boxItemId, pieceItemId, boxQty, conversionRatio } = req.body;
-    const result = await stockService.breakBoxToPieces(boxItemId, pieceItemId, boxQty, conversionRatio);
+    const { boxItemId, pieceItemId, boxQty, conversionRatio, mode } = req.body;
+    const result = await stockService.breakBoxToPieces(boxItemId, pieceItemId, boxQty, conversionRatio, mode);
     res.json(result);
   } catch (err) {
     res.status(500).json({ error: err.message });

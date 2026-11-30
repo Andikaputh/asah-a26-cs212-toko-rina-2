@@ -1,6 +1,6 @@
 /**
  * keyboardShortcuts.js
- * Pemetaan tombol fisik keyboard ala kasir iPOS 5 desktop.
+ * Pemetaan tombol fisik keyboard ala kasir F-POS26 desktop.
  * Mempermudah kasir mengoperasikan POS di tablet/PC tanpa mouse.
  */
 

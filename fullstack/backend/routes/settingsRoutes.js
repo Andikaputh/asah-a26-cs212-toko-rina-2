@@ -74,7 +74,13 @@ router.get('/', (req, res) => {
         if (storeProfile.alamat === 'Alamat Toko Belum Diatur') {
           storeProfile.alamat = '';
         }
-        res.json({ success: true, storeProfile, posOptions, matrixPerms, adminSecurity });
+        res.json({
+          success: true,
+          storeProfile,
+          posOptions,
+          matrixPerms,
+          adminSecurity: { username: adminSecurity.username || 'admin', configured: true }
+        });
       }
     );
   });
@@ -134,13 +140,35 @@ router.post('/admin-security', (req, res) => {
           if (saveErr) return res.status(500).json({ success: false, error: saveErr.message });
           db.run(
             `UPDATE users SET pin = ? WHERE LOWER(username) = 'admin' OR id = 'usr_admin_01'`,
-            [updated.password],
+            [updated.pin],
             () => {
-              res.json({ success: true, adminSecurity: updated, message: 'Password & PIN Admin berhasil diperbarui!' });
+              res.json({
+                success: true,
+                adminSecurity: { username: 'admin', configured: true },
+                message: 'Password & PIN Admin berhasil diperbarui!'
+              });
             }
           );
         }
       );
+    });
+  });
+});
+
+// POST /api/settings/verify-admin - Verifikasi Password/PIN Admin secara lokal tanpa kirim secret ke browser
+router.post('/verify-admin', (req, res) => {
+  const secret = String((req.body && req.body.secret) || '').trim();
+  ensureMetadataTable((err) => {
+    if (err) return res.status(500).json({ success: false, error: err.message });
+    db.get(`SELECT value FROM app_metadata WHERE key = 'admin_security_json'`, (gErr, row) => {
+      let current = { ...DEFAULT_ADMIN_SECURITY };
+      if (!gErr && row && row.value) {
+        try { current = { ...current, ...JSON.parse(row.value) }; } catch (_) {}
+      }
+      if (!secret || (secret !== String(current.password) && secret !== String(current.pin))) {
+        return res.status(401).json({ success: false, message: 'Password atau PIN Admin salah!' });
+      }
+      res.json({ success: true });
     });
   });
 });

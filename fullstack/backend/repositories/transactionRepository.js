@@ -28,13 +28,15 @@ const transactionRepository = {
         else if (pm === 'QRIS') pm = 'QRIS';
         else pm = 'CASH';
 
-        const status = (pm === 'TEMPO') ? 'PENDING_TEMPO' : 'PAID';
         const subtotal = parseInt(txData.subtotal ?? txData.total_amount ?? 0) || 0;
         const discount_percent = parseInt(txData.discount_percent ?? 0) || 0;
         const discount_amount = parseInt(txData.discount_amount ?? 0) || 0;
         const grand_total = parseInt(txData.grand_total ?? txData.total_amount ?? subtotal) || 0;
         const cash_given = parseInt(txData.cash_given ?? txData.paid_amount ?? (pm === 'TEMPO' ? 0 : grand_total)) || 0;
         const change_amount = parseInt(txData.change_amount ?? 0) || 0;
+        const sisa_piutang = parseInt(txData.sisa_piutang ?? (pm === 'TEMPO' ? Math.max(0, grand_total - cash_given) : 0)) || 0;
+        if (sisa_piutang > 0 && pm !== 'TEMPO') pm = 'TEMPO';
+        const status = (pm === 'TEMPO' || sisa_piutang > 0) ? 'PENDING_TEMPO' : 'PAID';
 
         // 1. Simpan Header Transaksi
         const txSql = `
@@ -47,7 +49,7 @@ const transactionRepository = {
         `;
         db.run(
           txSql,
-          [id, invoice_no, cashier_id, cashier_name, salesman_name, customer_id, pm, subtotal, discount_percent, discount_amount, grand_total, cash_given, change_amount, status, parseInt(txData.paid_amount) || cash_given || grand_total, parseInt(txData.sisa_piutang) || 0, txData.due_date || ''],
+          [id, invoice_no, cashier_id, cashier_name, salesman_name, customer_id, pm, subtotal, discount_percent, discount_amount, grand_total, cash_given, change_amount, status, parseInt(txData.paid_amount ?? cash_given) || 0, sisa_piutang, txData.due_date || ''],
           function (err) {
             if (err) return reject(err);
 
@@ -69,8 +71,8 @@ const transactionRepository = {
             `);
 
             items.forEach((item) => {
-              const q = parseInt(item.qty) || 1;
-              const p = parseInt(item.price) || 0;
+              const q = parseFloat(item.qty) || 1;
+              const p = parseFloat(item.price) || 0;
               const bc = (item.barcode || item.item_id || item.productId || item.id || '').trim();
               const nm = (item.item_name || item.name || '').trim();
               const sat = (item.uom || 'PCS').toUpperCase();
@@ -90,11 +92,12 @@ const transactionRepository = {
               stockStmt.finalize((stockErr) => {
                 if (stockErr) return reject(stockErr);
 
-                // 3. Jika bayar Tempo / Bon, tambahkan hutang pelanggan
-                if (pm === 'TEMPO' && customer_id && customer_id !== 'Umum / Walk-in') {
+                // 3. Jika bayar Tempo / Kurang Bayar, tambahkan sisa piutang ke pelanggan
+                if ((pm === 'TEMPO' || sisa_piutang > 0) && customer_id && customer_id !== 'Umum / Walk-in') {
+                  const debtAdd = sisa_piutang > 0 ? sisa_piutang : grand_total;
                   db.run(
                     'UPDATE customers SET current_debt = current_debt + ? WHERE name = ? OR id = ?',
-                    [grand_total, customer_id, customer_id],
+                    [debtAdd, customer_id, customer_id],
                     (debtErr) => {
                       if (debtErr) return reject(debtErr);
                       resolve({ id, invoice_no, grand_total });
@@ -154,16 +157,15 @@ const transactionRepository = {
     });
   },
 
-  getRecentTransactions: (limit = 100) => {
+  getRecentTransactions: () => {
     return new Promise((resolve, reject) => {
       const sql = `
         SELECT t.*, COALESCE(NULLIF(t.cashier_name, ''), u.name) as cashier_name 
         FROM transactions t
         LEFT JOIN users u ON t.cashier_id = u.id
         ORDER BY t.created_at DESC
-        LIMIT ?
       `;
-      db.all(sql, [limit], (err, rows) => {
+      db.all(sql, [], (err, rows) => {
         if (err) return reject(err);
         const list = rows || [];
         if (list.length === 0) return resolve([]);
@@ -210,6 +212,17 @@ const transactionRepository = {
           db.all(`SELECT * FROM transaction_items WHERE transaction_id = ?`, [tx.id], (err2, items = []) => {
             if (err2) return reject(err2);
 
+            const isReturned = String(tx.status || '').toUpperCase() === 'RETURNED';
+            if (isReturned) {
+              db.run(`DELETE FROM transaction_items WHERE transaction_id = ?`, [tx.id], () => {
+                db.run(`DELETE FROM transactions WHERE id = ?`, [tx.id], (err4) => {
+                  if (err4) return reject(err4);
+                  resolve({ success: true, invoice_no: tx.invoice_no, restoredItems: [], skippedRestockBecauseReturned: true });
+                });
+              });
+              return;
+            }
+
             // 2. Kembalikan stok barang yang terjual (RESTORE STOCK)
             const restoreStmt = db.prepare(`
               UPDATE items 
@@ -222,7 +235,7 @@ const transactionRepository = {
             `);
 
             items.forEach((itm) => {
-              const q = parseInt(itm.qty) || 0;
+              const q = parseFloat(itm.qty) || 0;
               const bc = (itm.item_id || itm.barcode || '').trim();
               const nm = (itm.item_name || itm.name || '').trim();
               const sat = (itm.uom || 'PCS').toUpperCase();
@@ -234,11 +247,12 @@ const transactionRepository = {
             restoreStmt.finalize((err3) => {
               if (err3) return reject(err3);
 
-              // 3. Jika tempo, kurangi piutang pelanggan
-              if (tx.payment_method === 'TEMPO' && tx.customer_id && tx.customer_id !== 'Umum / Walk-in') {
+              // 3. Jika tempo / ada sisa piutang, kurangi piutang pelanggan
+              if ((tx.payment_method === 'TEMPO' || (tx.sisa_piutang || 0) > 0) && tx.customer_id && tx.customer_id !== 'Umum / Walk-in') {
+                const debtSub = (tx.sisa_piutang || 0) > 0 ? tx.sisa_piutang : tx.grand_total;
                 db.run(
                   `UPDATE customers SET current_debt = MAX(0, current_debt - ?) WHERE name = ? OR id = ?`,
-                  [tx.grand_total, tx.customer_id, tx.customer_id]
+                  [debtSub, tx.customer_id, tx.customer_id]
                 );
               }
 

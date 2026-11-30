@@ -34,11 +34,13 @@ router.post('/purchases', async (req, res) => {
       supplier_name, 
       payment_method = 'CASH', 
       due_date = '-', 
+      warehouse_id = 'WH_01',
       total_amount = 0, 
       paid_amount = 0, 
       debt_amount = 0, 
       items = [] 
     } = req.body;
+    const whId = (warehouse_id || 'WH_01').trim() || 'WH_01';
     
     await new Promise((resolve, reject) => {
       db.serialize(() => {
@@ -65,38 +67,54 @@ router.post('/purchases', async (req, res) => {
         );
         purStmt.finalize();
 
-        // 2. Tambah stok barang (Hanya menambah stock, Saldo Awal initial_stock TIDAK tersentuh)
-        const updateStmt = db.prepare(`
-          UPDATE items 
-          SET stock = stock + ?,
-              buy_price = CASE WHEN ? > 0 THEN ? ELSE buy_price END,
-              updated_at = CURRENT_TIMESTAMP
-          WHERE barcode = ? 
-             OR id = ? 
-             OR LOWER(name) = LOWER(?)
-             OR (LOWER(name) LIKE ? AND UPPER(base_uom) = ?)
-        `);
-
-        items.forEach(itm => {
-          const q = parseInt(itm.qty) || 0;
-          const p = parseInt(itm.price) || 0;
+        // 2. Tambah stok barang & sinkronkan lokasi gudang
+        items.forEach((itm, idx) => {
+          const q = parseFloat(itm.qty) || 0;
+          const p = parseFloat(itm.price) || 0;
           const bc = (itm.barcode || itm.id || '').trim();
           const nm = (itm.name || '').trim();
           const sat = (itm.uom || 'DUS').toUpperCase();
           const firstWord = nm.split(' ')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
           const pattern = `%${firstWord}%`;
 
-          updateStmt.run(q, p, p, bc, bc, nm, pattern, sat, function (err) {
-            if (!err && this.changes === 0 && bc) {
-              db.run(
-                'INSERT OR IGNORE INTO items (id, barcode, name, base_uom, stock, initial_stock, buy_price, sell_price, category) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?)',
-                [`ITM_${Date.now()}_${Math.floor(Math.random()*1000)}`, bc, nm, sat, q, p, Math.round(p * 1.15), 'Umum']
-              );
+          db.get(
+            `SELECT id, stock, warehouse_id, name FROM items WHERE barcode = ? OR id = ? OR LOWER(name) = LOWER(?) OR (LOWER(name) LIKE ? AND UPPER(base_uom) = ?) LIMIT 1`,
+            [bc, bc, nm, pattern, sat],
+            (findErr, row) => {
+              if (findErr) return;
+              if (row) {
+                const prevStock = parseFloat(row.stock) || 0;
+                const curWh = (row.warehouse_id || 'WH_01').trim() || 'WH_01';
+                if (prevStock <= 0 || curWh.toUpperCase() === whId.toUpperCase()) {
+                  db.run(
+                    `UPDATE items SET stock = stock + ?, buy_price = CASE WHEN ? > 0 THEN ? ELSE buy_price END, warehouse_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+                    [q, p, p, whId, row.id]
+                  );
+                } else {
+                  db.run(
+                    `UPDATE items SET stock = stock + ?, buy_price = CASE WHEN ? > 0 THEN ? ELSE buy_price END, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+                    [q, p, p, row.id]
+                  );
+                  if (q > 0) {
+                    const trfId = `TRF_BELI_${Date.now()}_${idx}`;
+                    const trfNo = `TRF-BELI-${invoice_no}-${idx + 1}`;
+                    db.run(
+                      `INSERT OR REPLACE INTO stock_transfers (id, transfer_no, item_id, item_name, from_warehouse_id, to_warehouse_id, from_warehouse, to_warehouse, qty, uom, notes, date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
+                      [trfId, trfNo, row.id, row.name || nm, curWh, whId, curWh, whId, q, sat, `Pembelian Masuk ${invoice_no}`]
+                    );
+                  }
+                }
+              } else if (bc) {
+                db.run(
+                  'INSERT OR IGNORE INTO items (id, barcode, name, base_uom, stock, initial_stock, buy_price, sell_price, category, warehouse_id) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?)',
+                  [`ITM_${Date.now()}_${Math.floor(Math.random()*1000)}`, bc, nm, sat, q, p, Math.round(p * 1.15), 'Umum', whId]
+                );
+              }
             }
-          });
+          );
         });
 
-        updateStmt.finalize((err) => {
+        db.run('SELECT 1', (err) => {
           if (err) return reject(err);
 
           // 3. Update hutang supplier jika tempo
@@ -154,7 +172,7 @@ router.delete('/purchases/:invoiceNo', async (req, res) => {
                OR (LOWER(name) LIKE ? AND UPPER(base_uom) = ?)
           `);
           items.forEach(itm => {
-            const q = parseInt(itm.qty) || 0;
+            const q = parseFloat(itm.qty) || 0;
             const bc = (itm.barcode || itm.id || '').trim();
             const nm = (itm.name || '').trim();
             const sat = (itm.uom || 'DUS').toUpperCase();
@@ -240,7 +258,7 @@ router.post('/stock-opnames', async (req, res) => {
           status,
           JSON.stringify(items),
           (opErr) => {
-            if (opErr) console.warn('Gagal simpan ke stock_opnames:', opErr.message);
+            if (opErr) return reject(opErr);
           }
         );
         opStmt.finalize();
@@ -254,7 +272,7 @@ router.post('/stock-opnames', async (req, res) => {
             WHERE id = ? OR barcode = ?
           `);
           items.forEach(itm => {
-            const fisik = parseInt(itm.stok_fisik ?? itm.qty_fisik) || 0;
+            const fisik = parseFloat(itm.stok_fisik ?? itm.qty_fisik) || 0;
             const itemId = itm.id || itm.barcode || '';
             adjustStmt.run(fisik, itemId, itemId);
           });
