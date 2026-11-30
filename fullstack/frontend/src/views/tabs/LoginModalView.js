@@ -5,8 +5,15 @@ export function renderLoginModal() {
       
       <!-- HEADER AUTH TOKO -->
       <div class="text-center space-y-1.5 border-b border-slate-800 pb-3">
-        <div class="inline-flex items-center gap-2 bg-slate-950 px-3 py-1 rounded-xl border border-sky-500/30 text-sky-400 font-bold text-xs">
-          <span>🛒</span> iPOS 5 STANDARD ANDROID
+        <div class="flex items-center justify-between gap-2">
+          <div class="inline-flex items-center gap-2 bg-slate-950 px-2.5 py-1 rounded-xl border border-sky-500/30 text-sky-400 font-bold text-xs">
+            <img src="./icon-192.png" alt="F-POS26" class="w-5 h-5 rounded-md object-cover" /> F-POS26
+          </div>
+          <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg overflow-hidden text-xs shadow" title="Atur Ukuran Tampilan Layar">
+            <button type="button" onclick="adjustUiZoom(-10)" class="px-2 py-1 font-bold text-slate-200 hover:bg-slate-800 cursor-pointer transition" title="Perkecil Tampilan">A-</button>
+            <button type="button" onclick="adjustUiZoom(0)" class="ui-zoom-pct-label px-2 py-1 font-mono font-bold text-sky-300 border-x border-slate-700 hover:bg-slate-800 cursor-pointer transition" title="Reset ke 100%">100%</button>
+            <button type="button" onclick="adjustUiZoom(10)" class="px-2 py-1 font-bold text-slate-200 hover:bg-slate-800 cursor-pointer transition" title="Perbesar Tampilan">A+</button>
+          </div>
         </div>
         <h2 class="text-lg font-black text-white">Portal Masuk &amp; Pendaftaran Toko</h2>
         <p class="text-xs text-slate-400">Sistem Kasir POS &amp; Manajemen Toko Offline</p>
@@ -42,29 +49,6 @@ export function renderLoginModal() {
         <button type="button" onclick="authSubmitLogin()" class="w-full py-2.5 bg-gradient-to-r from-sky-600 to-emerald-600 hover:from-sky-500 hover:to-emerald-500 text-white font-black rounded-xl text-xs shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
           <span>🚀</span> Masuk ke Aplikasi Toko
         </button>
-
-        <!-- TOMBOL PINTAS DEMO / QUICK LOGIN -->
-        <div class="pt-2 border-t border-slate-800 space-y-1.5">
-          <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block text-center">Akun Demo Cepat (Klik untuk Tes):</span>
-          <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-            <button type="button" onclick="quickFillLogin('admin', 'admin')" class="p-2 bg-slate-950 hover:bg-slate-850 border border-amber-500/30 text-amber-300 rounded-lg font-bold text-left cursor-pointer transition shadow">
-              <span class="block text-[10px] text-slate-500">Default Superuser</span>
-              👑 Admin (admin/admin)
-            </button>
-            <button type="button" onclick="quickFillLogin('budi', '1234')" class="p-2 bg-slate-950 hover:bg-slate-850 border border-emerald-500/30 text-emerald-300 rounded-lg font-bold text-left cursor-pointer transition shadow">
-              <span class="block text-[10px] text-slate-500">Kasir Toko Aktif</span>
-              💳 Kasir (budi/1234)
-            </button>
-            <button type="button" onclick="quickFillLogin('andi', '1234')" class="p-2 bg-slate-950 hover:bg-slate-850 border border-sky-500/30 text-sky-300 rounded-lg font-bold text-left cursor-pointer transition shadow">
-              <span class="block text-[10px] text-slate-500">Salesman HP Aktif</span>
-              📱 Pencatat (andi/1234)
-            </button>
-            <button type="button" onclick="quickFillLogin('rian', '1234')" class="p-2 bg-slate-950 hover:bg-slate-850 border border-rose-500/30 text-rose-300 rounded-lg font-bold text-left cursor-pointer transition shadow">
-              <span class="block text-[10px] text-slate-500">Tes Belum Disetujui</span>
-              ⏳ Rian (Pending Approval)
-            </button>
-          </div>
-        </div>
 
         <!-- STATUS / KONFIGURASI SERVER LAPTOP (KHUSUS APK OFFLINE) -->
         <div id="auth-apk-server-bar" class="pt-2 border-t border-slate-800 flex items-center justify-between gap-2 text-[11px]">
@@ -119,7 +103,7 @@ export function renderLoginModal() {
         </div>
 
         <div class="space-y-1">
-          <label class="text-[11px] font-bold text-slate-300 block">Permohonan Posisi / Tugas:</label>
+          <label class="text-[11px] font-bold text-slate-300 block">Permohonan Posisi / Tugas (Admin hanya 1 akun utama):</label>
           <select id="auth-reg-role" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-bold focus:border-sky-500">
             <option value="kasir">💳 Kasir POS (Layar Transaksi Meja Kasir Toko)</option>
             <option value="pencatat">📱 Pencatat / Salesman Lapangan (HP Android)</option>
@@ -135,14 +119,14 @@ export function renderLoginModal() {
   </div>
 
   <!-- ======================================================== -->
-  <!-- MODAL: TAMBAH USER KASIR BARU (iPOS 5 SECURITY)          -->
+  <!-- MODAL: TAMBAH USER KASIR BARU (F-POS26 SECURITY)          -->
   <!-- ======================================================== -->
   <div id="modal-tambah-user" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-3 z-50 overflow-y-auto">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl text-xs text-slate-200 my-8">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <div class="flex items-center gap-2">
           <span class="text-xl">➕</span>
-          <h4 class="font-bold text-white text-sm" id="modal-user-title">Tambah Akun Pengguna Baru (iPOS 5)</h4>
+          <h4 class="font-bold text-white text-sm" id="modal-user-title">Tambah Akun Pengguna Baru (F-POS26)</h4>
         </div>
         <button type="button" onclick="tutupModalTambahUser()" class="text-slate-400 hover:text-white font-bold text-lg cursor-pointer">✕</button>
       </div>

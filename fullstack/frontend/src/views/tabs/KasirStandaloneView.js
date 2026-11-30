@@ -270,7 +270,6 @@ export function renderKasirStandalone() {
           </div>
           <div>
             <h2 id="pencatat-header-title" class="text-xs font-bold text-white">HP Pencatat / Salesman</h2>
-            <p class="text-[10px] text-slate-400">2 Fitur: Master Item (Tanpa Modal) &amp; Input Penjualan Kasir</p>
           </div>
         </div>
         <button onclick="setMainRole('login')" class="text-[10px] bg-slate-800 text-slate-300 hover:text-white px-2 py-1 rounded border border-slate-700 cursor-pointer">
@@ -328,9 +327,16 @@ export function renderKasirStandalone() {
 
         <input type="text" id="p-search-stok" oninput="filterKatalogPencatat(this.value)" placeholder="🔍 Cari nama item / barcode barang..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white focus:ring-1 focus:ring-sky-500">
 
+        <div class="flex items-center justify-between text-[11px] px-1">
+          <span class="text-slate-400">Daftar Barang Toko</span>
+          <span class="text-slate-300 font-semibold">Total: <span id="p-katalog-total-count" class="text-sky-400 font-bold">0 Item</span> Terdaftar</span>
+        </div>
+
         <div class="space-y-2 text-xs" id="p-katalog-list">
           <div class="p-8 text-center text-slate-500">Memuat katalog barang toko...</div>
         </div>
+
+        <div id="p-katalog-pagination" class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-400"></div>
       </div>
 
       <div class="pt-2 border-t border-slate-800 text-center">
@@ -338,10 +344,10 @@ export function renderKasirStandalone() {
       </div>
     </div>
 
-    <!-- FITUR 2: INPUT PENJUALAN KASIR (PORTRAIT iPOS 5 POS WORKSPACE) -->
+    <!-- FITUR 2: INPUT PENJUALAN KASIR (PORTRAIT F-POS26 POS WORKSPACE) -->
     <div id="pencatat-content-nota" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3.5 flex-1 flex flex-col justify-between shadow">
       <div class="space-y-3">
-        <!-- 1. HEADER FAKTUR TRANSAKSI PENJUALAN KASIR (iPOS 5 STANDARD PORTRAIT) -->
+        <!-- 1. HEADER FAKTUR TRANSAKSI PENJUALAN KASIR (F-POS26 PORTRAIT) -->
         <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2.5 text-xs shadow-inner">
           <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
             <div>
@@ -354,9 +360,9 @@ export function renderKasirStandalone() {
             </div>
           </div>
 
-          <!-- Pelanggan Combobox iPOS 5 -->
+          <!-- Pelanggan Combobox F-POS26 -->
           <div class="space-y-1">
-            <label class="text-[11px] text-slate-400 font-bold block">Pelanggan / Customer (iPOS 5):</label>
+            <label class="text-[11px] text-slate-400 font-bold block">Pelanggan / Customer (F-POS26):</label>
             <div class="relative custom-combobox" id="combo-nota-toko">
               <div class="relative">
                 <input type="text" id="nota-nama-toko-inp" value="Toko Berkah Pak Haji (Grosir)" placeholder="Ketik atau scroll cari pelanggan..." autocomplete="off" onfocus="bukaCombobox('combo-nota-toko')" oninput="filterComboboxOptions('combo-nota-toko', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white font-bold pr-7 focus:border-sky-500 focus:outline-none">
@@ -398,7 +404,7 @@ export function renderKasirStandalone() {
           </div>
         </div>
 
-        <!-- 2. SCAN BARCODE & INPUT CARI ITEM (ALA KASIR iPOS 5) -->
+        <!-- 2. SCAN BARCODE & INPUT CARI ITEM (ALA KASIR F-POS26) -->
         <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 space-y-2 text-xs">
           <div class="flex items-center justify-between text-[11px]">
             <span class="font-bold text-slate-300 flex items-center gap-1.5">
@@ -412,7 +418,7 @@ export function renderKasirStandalone() {
           <div class="flex items-center gap-1.5">
             <div class="relative flex-1" id="p-barcode-container">
               <input type="text" id="p-barcode-input" placeholder="Scan Barcode (899...) / Ketik 'kopi', 'sania'..." autocomplete="off" oninput="cariItemPencatatDropdown(this.value)" onfocus="cariItemPencatatDropdown(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 font-medium" onkeydown="handleBarcodeKeydown(event)">
-              <!-- AUTOCOMPLETE DROPDOWN HASIL PENCARIAN ITEM (iPOS 5) -->
+              <!-- AUTOCOMPLETE DROPDOWN HASIL PENCARIAN ITEM (F-POS26) -->
               <div id="p-item-dropdown-list" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-slate-950 border border-slate-700 rounded-xl shadow-2xl max-h-56 overflow-y-auto z-50 divide-y divide-slate-800 text-xs">
                 <!-- Diisi otomatis saat user mengetik -->
               </div>
@@ -444,7 +450,7 @@ export function renderKasirStandalone() {
           </div>
         </div>
 
-        <!-- 3. TABEL DATA GRID RINCIAN TRANSAKSI PENJUALAN (iPOS 5 PORTRAIT) -->
+        <!-- 3. TABEL DATA GRID RINCIAN TRANSAKSI PENJUALAN (F-POS26 PORTRAIT) -->
         <div class="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden text-xs shadow-inner">
           <div class="bg-slate-850 px-3 py-2 border-b border-slate-800 flex items-center justify-between text-[11px] font-bold text-slate-300 uppercase tracking-wider">
             <span class="flex items-center gap-1.5">
@@ -459,9 +465,9 @@ export function renderKasirStandalone() {
         </div>
       </div>
 
-      <!-- 4. FOOTER FINANSIAL, PEMBAYARAN KASIR & ACTION BUTTONS (iPOS 5) -->
+      <!-- 4. FOOTER FINANSIAL, PEMBAYARAN KASIR & ACTION BUTTONS (F-POS26) -->
       <div class="space-y-2.5 pt-2 border-t border-slate-800">
-        <!-- Panel Perhitungan Kasir iPOS 5 -->
+        <!-- Panel Perhitungan Kasir F-POS26 -->
         <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2 text-xs">
           <!-- Total Akhir Display -->
           <div class="flex justify-between items-center pb-2 border-b border-slate-800">
@@ -472,7 +478,7 @@ export function renderKasirStandalone() {
             <span class="text-2xl font-black text-emerald-400 font-mono" id="p-nota-total-txt">Rp 630.000</span>
           </div>
 
-          <!-- Metode Pembayaran iPOS 5 -->
+          <!-- Metode Pembayaran F-POS26 -->
           <div>
             <span class="text-[10px] text-slate-400 font-bold block mb-1">Metode Pembayaran:</span>
             <div class="grid grid-cols-4 gap-1 text-[11px]">
@@ -535,7 +541,7 @@ export function renderKasirStandalone() {
             <span>📡</span> KIRIM KE KASIR (WI-FI DIRECT)
           </button>
         </div>
-        <p class="text-[10px] text-slate-500 text-center">Tersinkronisasi otomatis dengan server tablet kasir iPOS 5</p>
+        <p class="text-[10px] text-slate-500 text-center">Tersinkronisasi otomatis dengan server tablet kasir F-POS26</p>
       </div>
     </div>
   </main>

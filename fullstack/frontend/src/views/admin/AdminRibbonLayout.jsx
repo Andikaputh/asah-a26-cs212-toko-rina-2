@@ -134,13 +134,6 @@ export const AdminRibbonLayout = () => {
         <div className="flex items-center justify-between px-8 pt-6">
           <div className="flex items-center gap-3">
             <span className="text-[13px] text-[var(--ipos-text-muted)]">{formatDateIndo(new Date(), true, true)}</span>
-            <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-              isAdmin
-                ? 'bg-[var(--ipos-bg-panel)] text-[var(--ipos-accent)] border border-[var(--ipos-accent)]/40'
-                : 'bg-[var(--ipos-bg-panel)] text-[var(--pastel-lavender)] border border-[var(--pastel-lavender)]/30'
-            }`}>
-              {isAdmin ? '👑 Mode: ADMINISTRATOR' : '💳 Mode: KASIR POS'}
-            </span>
           </div>
           <div className="flex items-center gap-2">
             <span className="flex items-center gap-2 bg-[var(--ipos-bg-card)] border border-[var(--ipos-border)] text-[var(--ipos-text)] rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors">

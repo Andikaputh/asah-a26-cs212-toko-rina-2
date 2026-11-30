@@ -1,14 +1,14 @@
 export function renderLaporanTab() {
   return `
-      <!-- TAB 6: LAPORAN (HUB LAPORAN RESMI iPOS 5)                -->
+      <!-- TAB 6: LAPORAN (HUB LAPORAN RESMI F-POS26)                -->
       <!-- ======================================================== -->
       <section id="content-tab-laporan" class="hidden space-y-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
-          <!-- HEADER & PUSAT DROPDOWN SELECTOR LAPORAN (iPOS 5) -->
+          <!-- HEADER & PUSAT DROPDOWN SELECTOR LAPORAN (F-POS26) -->
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3">
             <div>
               <h3 class="text-base font-bold text-white flex items-center gap-2">
-                <span>📑</span> Pusat Modul Laporan Toko (iPOS 5 Hub)
+                <span>📑</span> Pusat Modul Laporan Toko (F-POS26 Hub)
               </h3>
               <p class="text-xs text-slate-400">Pilih laporan langsung melalui Dropdown Selector di bawah atau melalui menu kategori folder.</p>
             </div>
@@ -17,9 +17,12 @@ export function renderLaporanTab() {
                 <span id="btn-toggle-sidebar-icon">📐</span>
                 <span id="btn-toggle-sidebar-txt">Buka Lebar Penuh (Tutup Sidebar)</span>
               </button>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="cetakLaporanAktif()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg shadow flex items-center gap-1.5 cursor-pointer transition">
-                  <span>🖨️</span> Cetak / PDF (F7)
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="cetakLaporanLangsungAktif()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-3 py-1.5 rounded-lg shadow flex items-center gap-1.5 cursor-pointer transition" title="Cetak langsung sesuai ukuran kertas & printer di Profil Toko (USB/Bluetooth/Printer Biasa)">
+                  <span>🖨️</span> Cetak
+                </button>
+                <button type="button" onclick="cetakLaporanAktif()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs px-3 py-1.5 rounded-lg shadow flex items-center gap-1.5 cursor-pointer transition" title="Pratinjau & Simpan PDF (A4)">
+                  <span>📄</span> PDF (F7)
                 </button>
                 <button type="button" onclick="eksporExcelLaporanAktif()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg shadow flex items-center gap-1.5 cursor-pointer transition" title="Ekspor data ke Microsoft Excel (.xls)">
                   <span>📊</span> Excel
@@ -40,9 +43,9 @@ export function renderLaporanTab() {
                   <span>📂</span> Kategori:
                 </span>
                 <select id="sel-kategori-laporan" onchange="gantiKategoriLaporan(this.value)" class="bg-slate-900 border border-slate-700 hover:border-sky-500 rounded-lg px-2.5 py-1.5 text-white font-bold text-xs focus:ring-2 focus:ring-sky-500 cursor-pointer">
-                  <option value="penjualan" selected>🛒 1. LAPORAN PENJUALAN (8 Laporan)</option>
-                  <option value="pembelian">🚚 2. LAPORAN PEMBELIAN (6 Laporan)</option>
-                  <option value="persediaan">🔄 3. LAPORAN PERSEDIAAN (7 Laporan)</option>
+                  <option value="penjualan" selected>🛒 1. LAPORAN PENJUALAN (9 Laporan)</option>
+                  <option value="pembelian">🚚 2. LAPORAN PEMBELIAN (9 Laporan)</option>
+                  <option value="persediaan">🔄 3. LAPORAN PERSEDIAAN (10 Laporan)</option>
                   <option value="master">📦 4. MASTER DATA (3 Laporan)</option>
                   <option value="kas">🏦 5. KAS & BANK (5 Akun Terpisah)</option>
                 </select>
@@ -53,7 +56,7 @@ export function renderLaporanTab() {
                 <span class="text-sky-400 font-bold flex items-center gap-1">
                   <span>📑</span> Jenis Laporan:
                 </span>
-                <select id="sel-jenis-laporan" onchange="bukaLaporanFormal(this.value)" class="bg-slate-900 border border-sky-500 hover:border-sky-400 rounded-lg px-3 py-1.5 text-sky-300 font-bold text-xs focus:ring-2 focus:ring-sky-500 cursor-pointer min-w-[300px]">
+                <select id="sel-jenis-laporan" onchange="bukaLaporanFormal(this.value)" class="bg-slate-900 border border-sky-500 hover:border-sky-400 rounded-lg px-3 py-1.5 text-sky-300 font-bold text-xs focus:ring-2 focus:ring-sky-500 cursor-pointer w-full sm:w-auto sm:min-w-[260px] max-w-full">
                   <!-- Terisi otomatis lewat JavaScript sesuai kategori -->
                 </select>
               </div>
@@ -80,12 +83,15 @@ export function renderLaporanTab() {
                     <span id="acc-icon-penjualan">▼</span>
                     <span>🛒 1. LAPORAN PENJUALAN</span>
                   </span>
-                  <span class="text-[10px] bg-sky-500/20 text-sky-300 px-1.5 py-0.5 rounded font-mono font-bold">6 Laporan</span>
+                  <span class="text-[10px] bg-sky-500/20 text-sky-300 px-1.5 py-0.5 rounded font-mono font-bold">9 Laporan</span>
                 </button>
                 <div id="acc-body-penjualan" class="p-1 space-y-1 bg-slate-950">
                   <button onclick="bukaLaporanFormal('jual-kasir')" id="rlink-jual-kasir" class="w-full text-left p-1.5 rounded report-item-active transition flex items-center justify-between text-xs cursor-pointer">
                     <span>• 📅 Laporan Penjualan Harian</span>
                     <span class="text-[9px] bg-sky-500/20 text-sky-300 px-1 py-0.5 rounded font-bold">HARIAN</span>
+                  </button>
+                  <button onclick="bukaLaporanFormal('jual-pelanggan')" id="rlink-jual-pelanggan" class="w-full text-left p-1.5 rounded hover:bg-slate-800 text-slate-300 transition text-xs cursor-pointer">
+                    • 👥 Laporan Jual per Pelanggan
                   </button>
                   <button onclick="bukaLaporanFormal('jual-bulanan')" id="rlink-jual-bulanan" class="w-full text-left p-1.5 rounded hover:bg-slate-800 text-slate-300 transition flex items-center justify-between text-xs cursor-pointer">
                     <span>• 📆 Laporan Penjualan Bulanan</span>
@@ -101,8 +107,14 @@ export function renderLaporanTab() {
                   <button onclick="bukaLaporanFormal('jual-piutang')" id="rlink-jual-piutang" class="w-full text-left p-1.5 rounded hover:bg-slate-800 text-slate-300 transition text-xs cursor-pointer">
                     • 📑 Laporan Piutang Beredar & Cicilan
                   </button>
+                  <button onclick="bukaLaporanFormal('bayar-piutang-lap')" id="rlink-bayar-piutang-lap" class="w-full text-left p-1.5 rounded hover:bg-slate-800 text-slate-300 transition text-xs cursor-pointer">
+                    • 💵 Laporan Pembayaran Piutang
+                  </button>
                   <button onclick="bukaLaporanFormal('retur-jual-lap')" id="rlink-retur-jual-lap" class="w-full text-left p-1.5 rounded hover:bg-slate-800 text-slate-300 transition text-xs cursor-pointer">
                     • ↩️ Laporan Retur Penjualan (Kasir)
+                  </button>
+                  <button onclick="bukaLaporanFormal('retur-jual-item')" id="rlink-retur-jual-item" class="w-full text-left p-1.5 rounded hover:bg-slate-800 text-slate-300 transition text-xs cursor-pointer">
+                    • 📦 Laporan Retur Penjualan per Item
                   </button>
                 </div>
               </div>
@@ -114,7 +126,7 @@ export function renderLaporanTab() {
                     <span id="acc-icon-pembelian">▶</span>
                     <span>🚚 2. LAPORAN PEMBELIAN</span>
                   </span>
-                  <span class="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded font-mono font-bold">6 Laporan</span>
+                  <span class="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded font-mono font-bold">9 Laporan</span>
                 </button>
                 <div id="acc-body-pembelian" class="hidden p-1 space-y-1 bg-slate-950">
                   <button onclick="bukaLaporanFormal('beli-harian')" id="rlink-beli-harian" class="w-full text-left p-1.5 rounded hover:bg-slate-800 text-slate-300 transition flex items-center justify-between text-xs cursor-pointer">
@@ -129,14 +141,23 @@ export function renderLaporanTab() {
                     <span>• 📊 Laporan Pembelian Tahunan</span>
                     <span class="text-[9px] bg-yellow-500/20 text-yellow-300 px-1 py-0.5 rounded font-bold">TAHUNAN</span>
                   </button>
+                  <button onclick="bukaLaporanFormal('beli-item')" id="rlink-beli-item" class="w-full text-left p-1.5 rounded hover:bg-slate-800 text-slate-300 transition text-xs cursor-pointer">
+                    • 📦 Laporan Pembelian per Item Barang
+                  </button>
                   <button onclick="bukaLaporanFormal('beli-rekap')" id="rlink-beli-rekap" class="w-full text-left p-1.5 rounded hover:bg-slate-800 text-slate-300 transition text-xs cursor-pointer">
                     • 📋 Rekap Faktur Pembelian Supplier
                   </button>
                   <button onclick="bukaLaporanFormal('beli-hutang')" id="rlink-beli-hutang" class="w-full text-left p-1.5 rounded hover:bg-slate-800 text-slate-300 transition text-xs cursor-pointer">
                     • 💳 Laporan Hutang Beredar & Cicilan
                   </button>
+                  <button onclick="bukaLaporanFormal('bayar-hutang-lap')" id="rlink-bayar-hutang-lap" class="w-full text-left p-1.5 rounded hover:bg-slate-800 text-slate-300 transition text-xs cursor-pointer">
+                    • 💵 Laporan Pembayaran Hutang
+                  </button>
                   <button onclick="bukaLaporanFormal('retur-beli-lap')" id="rlink-retur-beli-lap" class="w-full text-left p-1.5 rounded hover:bg-slate-800 text-slate-300 transition text-xs cursor-pointer">
                     • ↩️ Laporan Retur Pembelian (Distributor)
+                  </button>
+                  <button onclick="bukaLaporanFormal('retur-beli-item')" id="rlink-retur-beli-item" class="w-full text-left p-1.5 rounded hover:bg-slate-800 text-slate-300 transition text-xs cursor-pointer">
+                    • 📦 Laporan Retur Pembelian per Item
                   </button>
                 </div>
               </div>
@@ -148,9 +169,16 @@ export function renderLaporanTab() {
                     <span id="acc-icon-persediaan">▶</span>
                     <span>🔄 3. LAPORAN PERSEDIAAN</span>
                   </span>
-                  <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded font-mono font-bold">7 Laporan</span>
+                  <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded font-mono font-bold">10 Laporan</span>
                 </button>
                 <div id="acc-body-persediaan" class="hidden p-1 space-y-1 bg-slate-950">
+                  <button onclick="bukaLaporanFormal('stok-saldo-awal')" id="rlink-stok-saldo-awal" class="w-full text-left p-1.5 rounded hover:bg-slate-800 text-slate-300 transition flex items-center justify-between text-xs font-bold text-sky-300 cursor-pointer">
+                    <span>• 📦 Laporan Saldo Awal Item</span>
+                    <span class="text-[9px] bg-sky-500/20 text-sky-300 px-1 py-0.5 rounded font-bold">SETUP AWAL</span>
+                  </button>
+                  <button onclick="bukaLaporanFormal('stok-posisi')" id="rlink-stok-posisi" class="w-full text-left p-1.5 rounded hover:bg-slate-800 text-slate-300 transition text-xs cursor-pointer">
+                    • 📋 Daftar Posisi Stok Item
+                  </button>
                   <button onclick="bukaLaporanFormal('stok-mutasi-nilai')" id="rlink-stok-mutasi-nilai" class="w-full text-left p-1.5 rounded hover:bg-slate-800 text-slate-300 transition flex items-center justify-between text-xs font-bold text-purple-300 cursor-pointer">
                     <span>• 📊 Laporan Nilai & Mutasi Item</span>
                     <span class="text-[9px] bg-purple-500/20 text-purple-300 px-1 py-0.5 rounded font-bold">VALUASI</span>
@@ -175,15 +203,41 @@ export function renderLaporanTab() {
                   <button onclick="bukaLaporanFormal('stok-valuasi')" id="rlink-stok-valuasi" class="w-full text-left p-1.5 rounded hover:bg-slate-800 text-slate-300 transition text-xs cursor-pointer">
                     • 💰 Nilai Aset Stok Fisik Toko
                   </button>
+                  <button onclick="bukaLaporanFormal('stok-keluar-masuk')" id="rlink-stok-keluar-masuk" class="admin-only-laporan w-full text-left p-1.5 rounded hover:bg-slate-800 text-amber-300 font-bold transition flex items-center justify-between text-xs cursor-pointer">
+                    <span>• 📥📤 Laporan Item Masuk / Keluar</span>
+                    <span class="text-[9px] bg-amber-500/20 text-amber-300 px-1 py-0.5 rounded font-bold">ADMIN</span>
+                  </button>
                 </div>
               </div>
 
-              <!-- FOLDER 4: KAS & BANK (ACCORDION DROPDOWN) -->
+              <!-- FOLDER 4: MASTER DATA (ACCORDION DROPDOWN) -->
+              <div class="border border-slate-800/80 rounded-lg overflow-hidden bg-slate-900/40">
+                <button type="button" onclick="toggleLaporanAccordion('master')" class="w-full flex items-center justify-between p-2 bg-slate-900 hover:bg-slate-850 text-cyan-400 font-bold text-xs transition text-left cursor-pointer">
+                  <span class="flex items-center gap-1.5">
+                    <span id="acc-icon-master">▶</span>
+                    <span>📦 4. MASTER DATA</span>
+                  </span>
+                  <span class="text-[10px] bg-cyan-500/20 text-cyan-300 px-1.5 py-0.5 rounded font-mono font-bold">3 Laporan</span>
+                </button>
+                <div id="acc-body-master" class="hidden p-1 space-y-1 bg-slate-950">
+                  <button onclick="bukaLaporanFormal('daftar-item')" id="rlink-daftar-item" class="w-full text-left p-1.5 rounded hover:bg-slate-800 text-slate-300 transition text-xs cursor-pointer">
+                    • 📋 Daftar Master Item / Produk
+                  </button>
+                  <button onclick="bukaLaporanFormal('daftar-pelanggan')" id="rlink-daftar-pelanggan" class="w-full text-left p-1.5 rounded hover:bg-slate-800 text-slate-300 transition text-xs cursor-pointer">
+                    • 👥 Daftar Kontak Pelanggan
+                  </button>
+                  <button onclick="bukaLaporanFormal('daftar-supplier')" id="rlink-daftar-supplier" class="w-full text-left p-1.5 rounded hover:bg-slate-800 text-slate-300 transition text-xs cursor-pointer">
+                    • 🏭 Daftar Distributor / Supplier
+                  </button>
+                </div>
+              </div>
+
+              <!-- FOLDER 5: KAS & BANK (ACCORDION DROPDOWN) -->
               <div class="border border-slate-800/80 rounded-lg overflow-hidden bg-slate-900/40">
                 <button type="button" onclick="toggleLaporanAccordion('kas')" class="w-full flex items-center justify-between p-2 bg-slate-900 hover:bg-slate-850 text-purple-400 font-bold text-xs transition text-left cursor-pointer">
                   <span class="flex items-center gap-1.5">
                     <span id="acc-icon-kas">▶</span>
-                    <span>🏦 4. KAS & BANK (TERPISAH)</span>
+                    <span>🏦 5. KAS & BANK (TERPISAH)</span>
                   </span>
                   <span class="text-[10px] bg-purple-500/20 text-purple-300 px-1.5 py-0.5 rounded font-mono font-bold">5 Akun</span>
                 </button>
@@ -208,16 +262,19 @@ export function renderLaporanTab() {
               </div>
             </div>
 
-            <!-- PANEL KANAN: DOKUMEN LAPORAN RESMI iPOS 5 -->
+            <!-- PANEL KANAN: DOKUMEN LAPORAN RESMI F-POS26 -->
             <div id="panel-kanan-laporan" class="md:col-span-8 bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3 transition-all">
               <div class="flex flex-wrap justify-between items-center border-b border-slate-800 pb-2 gap-2">
                 <div>
                   <h4 class="font-bold text-white text-sm" id="report-sheet-title">LAPORAN PENJUALAN HARIAN</h4>
                   <p class="text-[11px] text-slate-400" id="report-sheet-subtitle">Periode: Semua Tanggal • Petugas: Semua Kasir</p>
                 </div>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="cetakLaporanAktif()" class="bg-sky-600/30 hover:bg-sky-600 text-sky-300 hover:text-white border border-sky-500/40 text-[11px] font-bold px-2 py-1 rounded-lg flex items-center gap-1 cursor-pointer transition">
-                    <span>🖨️</span> Cetak / PDF
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" onclick="cetakLaporanLangsungAktif()" class="bg-indigo-600/30 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/40 text-[11px] font-bold px-2 py-1 rounded-lg flex items-center gap-1 cursor-pointer transition" title="Cetak sesuai ukuran kertas & printer di Profil Toko">
+                    <span>🖨️</span> Cetak
+                  </button>
+                  <button type="button" onclick="cetakLaporanAktif()" class="bg-sky-600/30 hover:bg-sky-600 text-sky-300 hover:text-white border border-sky-500/40 text-[11px] font-bold px-2 py-1 rounded-lg flex items-center gap-1 cursor-pointer transition" title="Pratinjau & Simpan PDF (A4)">
+                    <span>📄</span> PDF
                   </button>
                   <button type="button" onclick="eksporExcelLaporanAktif()" class="bg-emerald-600/30 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 text-[11px] font-bold px-2 py-1 rounded-lg flex items-center gap-1 cursor-pointer transition">
                     <span>📊</span> Excel
@@ -228,25 +285,25 @@ export function renderLaporanTab() {
                 </div>
               </div>
 
-              <!-- PARAMETER FILTER PER TANGGAL & PERIODE (KHAS iPOS 5 STANDARD) -->
+              <!-- PARAMETER FILTER PER TANGGAL & PERIODE (KHAS F-POS26) -->
               <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 flex flex-wrap items-end gap-2 text-[11px]">
-                <div>
+                <div class="lap-date-only">
                   <label class="text-slate-400 font-bold block mb-0.5">Filter Periode:</label>
                   <select id="lap-filter-preset" onchange="terapkanPresetTanggalLaporan(this.value)" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-white font-semibold cursor-pointer">
-                    <option value="all" selected>📅 Semua Tanggal</option>
-                    <option value="today">Hari Ini</option>
+                    <option value="all">📅 Semua Tanggal</option>
+                    <option value="today" selected>☀️ Hari Ini</option>
                     <option value="7days">7 Hari Terakhir</option>
                     <option value="month">Bulan Ini</option>
                     <option value="year">Tahun Ini</option>
                   </select>
                 </div>
-                <div>
+                <div class="lap-date-only">
                   <label class="text-slate-400 font-bold block mb-0.5">Dari Tgl:</label>
-                  <input type="date" id="lap-filter-tgl-mulai" onclick="try{if(this.showPicker)this.showPicker()}catch(_){}" onchange="bukaLaporanFormal(appState.currentReportType || 'jual-kasir')" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-white cursor-pointer">
+                  <input type="date" id="lap-filter-tgl-mulai" onclick="try{if(this.showPicker)this.showPicker()}catch(_){}" onchange="window._lapDateFilterTouched=true; bukaLaporanFormal(appState.currentReportType || 'jual-kasir')" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-white cursor-pointer">
                 </div>
-                <div>
+                <div class="lap-date-only">
                   <label class="text-slate-400 font-bold block mb-0.5">Sampai Tgl:</label>
-                  <input type="date" id="lap-filter-tgl-selesai" onclick="try{if(this.showPicker)this.showPicker()}catch(_){}" onchange="bukaLaporanFormal(appState.currentReportType || 'jual-kasir')" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-white cursor-pointer">
+                  <input type="date" id="lap-filter-tgl-selesai" onclick="try{if(this.showPicker)this.showPicker()}catch(_){}" onchange="window._lapDateFilterTouched=true; bukaLaporanFormal(appState.currentReportType || 'jual-kasir')" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-white cursor-pointer">
                 </div>
                 <div>
                   <label class="text-slate-400 font-bold block mb-0.5">Departemen:</label>

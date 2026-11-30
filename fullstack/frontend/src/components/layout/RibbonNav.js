@@ -1,6 +1,6 @@
 export function renderRibbonNav() {
   return `
-    <!-- RIBBON MENU BAR 7 TAB RESMI iPOS 5 -->
+    <!-- RIBBON MENU BAR 7 TAB RESMI F-POS26 -->
     <nav id="app-ribbon-nav" class="bg-slate-900 border-b border-slate-800 px-3 flex items-center gap-1 overflow-x-auto text-xs font-medium">
       <button onclick="switchRibbonTab('master')" id="rtab-master" class="px-4 py-2.5 ribbon-tab-active flex items-center gap-1.5 whitespace-nowrap">
         <span>📦</span> 1. Master Data

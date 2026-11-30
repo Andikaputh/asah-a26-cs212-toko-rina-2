@@ -69,9 +69,9 @@ const itemRepository = {
 
           // Masukkan tingkatan Multi-UOM jika ada
           if (uomList.length > 0) {
-            const uomStmt = db.prepare('INSERT INTO item_uoms (item_id, uom_code, conversion_rate, price) VALUES (?, ?, ?, ?)');
+            const uomStmt = db.prepare('INSERT INTO item_uoms (item_id, uom_code, conversion_rate, price, barcode, buy_price) VALUES (?, ?, ?, ?, ?, ?)');
             uomList.forEach((u) => {
-              uomStmt.run(id, u.code, u.conversion || 1, u.price || 0);
+              uomStmt.run(id, u.code, u.conversion || 1, u.price || 0, u.barcode || null, u.buy_price || 0);
             });
             uomStmt.finalize();
           }
@@ -109,9 +109,9 @@ const itemRepository = {
               const realId = itemRow.id;
               db.run('DELETE FROM item_uoms WHERE item_id = ?', [realId], () => {
                 if (uomList.length > 0) {
-                  const uomStmt = db.prepare('INSERT INTO item_uoms (item_id, uom_code, conversion_rate, price) VALUES (?, ?, ?, ?)');
+                  const uomStmt = db.prepare('INSERT INTO item_uoms (item_id, uom_code, conversion_rate, price, barcode, buy_price) VALUES (?, ?, ?, ?, ?, ?)');
                   uomList.forEach((u) => {
-                    uomStmt.run(realId, u.code, u.conversion || 1, u.price || 0);
+                    uomStmt.run(realId, u.code, u.conversion || 1, u.price || 0, u.barcode || null, u.buy_price || 0);
                   });
                   uomStmt.finalize(() => {
                     resolve({ success: true, updated: 1, idOrBarcode });

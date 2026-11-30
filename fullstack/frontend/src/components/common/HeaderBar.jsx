@@ -1,6 +1,6 @@
 /**
  * HeaderBar.jsx
- * Bar atas layar kasir iPOS 5 Toko Rina 2: pil krem dengan status sinkronisasi dan akun.
+ * Bar atas layar kasir F-POS26 Toko Rina 2: pil krem dengan status sinkronisasi dan akun.
  */
 
 import React, { useState, useEffect } from 'react';

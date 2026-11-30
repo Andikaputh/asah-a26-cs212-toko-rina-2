@@ -1,6 +1,6 @@
 /**
  * router.js
- * Parameter-driven Router untuk iPOS 5 Standar Android POS.
+ * Parameter-driven Router untuk F-POS26 POS.
  * Mengatur pergantian Tab dan Sub-Menu berdasarkan parameter URL atau fungsi navigasi langsung.
  */
 

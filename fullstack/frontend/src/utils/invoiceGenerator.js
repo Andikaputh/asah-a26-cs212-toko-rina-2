@@ -1,6 +1,6 @@
 /**
  * invoiceGenerator.js
- * Generator nomor faktur unik ala iPOS 5 dengan prefix terstruktur.
+ * Generator nomor faktur unik ala F-POS26 dengan prefix terstruktur.
  * Format: #[PREFIX]-[YYYYMMDD]-[RANDOM/URUTAN]
  */
 

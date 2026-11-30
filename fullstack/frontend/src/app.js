@@ -1,6 +1,6 @@
 /**
  * app.js
- * Entry point aplikasi frontend Toko Rina 2 POS (iPOS 5 Standar Android).
+ * Entry point aplikasi frontend Toko Rina 2 POS (F-POS26).
  * Menerapkan Clean Architecture: Menggabungkan Layout, Views, Services, dan Parameter Router.
  */
 

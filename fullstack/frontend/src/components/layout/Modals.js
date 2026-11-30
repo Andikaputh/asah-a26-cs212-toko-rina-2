@@ -1,6 +1,6 @@
 export function renderModals() {
   return `
-  <!-- MODAL: DAFTAR PERINGATAN STOK MINIMUM (iPOS 5) -->
+  <!-- MODAL: DAFTAR PERINGATAN STOK MINIMUM (F-POS26) -->
   <div id="modal-warning-stok-min" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-amber-500/50 rounded-2xl max-w-4xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
       <!-- HEADER -->
@@ -11,7 +11,7 @@ export function renderModals() {
           </div>
           <div>
             <h3 class="text-base font-bold text-white flex items-center gap-2">
-              Peringatan Stok Minimum / Reorder Point (iPOS 5)
+              Peringatan Stok Minimum / Reorder Point (F-POS26)
               <span id="badge-modal-count-min" class="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs px-2 py-0.5 rounded-full font-bold">0 Item</span>
             </h3>
             <p class="text-xs text-slate-400">Daftar barang yang stok fisiknya sudah mencapai atau berada di bawah batas minimum yang ditentukan di Master Data.</p>
@@ -69,7 +69,7 @@ export function renderModals() {
     <div class="bg-slate-900 border border-amber-500/50 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <span>💰</span> Pembayaran Cicilan Hutang Supplier (iPOS 5)
+          <span>💰</span> Pembayaran Cicilan Hutang Supplier (F-POS26)
         </h3>
         <button onclick="tutupModalBayarHutang()" class="text-slate-400 hover:text-white font-bold p-1">✕</button>
       </div>
@@ -120,7 +120,7 @@ export function renderModals() {
     <div class="bg-slate-900 border border-sky-500/50 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <span>💵</span> Penerimaan Cicilan Bon Piutang Pelanggan (iPOS 5)
+          <span>💵</span> Penerimaan Cicilan Bon Piutang Pelanggan (F-POS26)
         </h3>
         <button onclick="tutupModalTerimaPiutang()" class="text-slate-400 hover:text-white font-bold p-1">✕</button>
       </div>
@@ -166,7 +166,7 @@ export function renderModals() {
     </div>
   </div>
   <!-- ======================================================== -->
-  <!-- MODAL PENGELOLA DATABASE & MIGRASI DATA (iPOS 5 STANDARD) -->
+  <!-- MODAL PENGELOLA DATABASE & MIGRASI DATA (F-POS26) -->
   <!-- ======================================================== -->
   <div id="modal-pengelola-db" class="hidden fixed inset-0 bg-black/85 items-center justify-center p-3 z-50 overflow-y-auto" style="display: none;">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl text-xs text-slate-200 my-8">
@@ -176,7 +176,7 @@ export function renderModals() {
         <div class="flex items-center gap-2">
           <span class="text-2xl">??</span>
           <div>
-            <h4 class="font-bold text-white text-base">Pengelola Database Toko Rina 2 (iPOS 5 Standard)</h4>
+            <h4 class="font-bold text-white text-base">Pengelola Database Toko Rina 2 (F-POS26)</h4>
             <p class="text-[11px] text-slate-400">Database SQLite Lokal Offline (pos_tokorina2.sqlite). Cadangkan berkas atau pindahkan ke laptop lain dengan mudah.</p>
           </div>
         </div>
@@ -232,7 +232,7 @@ export function renderModals() {
             </p>
           </div>
           <div>
-            <input type="file" id="inp-restore-sqlite" accept=".sqlite,.db,*" class="hidden" onchange="prosesRestoreDatabaseFile(this)">
+            <input type="file" id="inp-restore-sqlite" accept="*/*" class="hidden" onchange="prosesRestoreDatabaseFile(this)">
             <button type="button" onclick="document.getElementById('inp-restore-sqlite').click()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 shadow transition cursor-pointer">
               <span>??</span> Pilih Berkas Backup
             </button>

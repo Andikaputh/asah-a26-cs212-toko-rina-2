@@ -70,7 +70,7 @@ router.put('/:id/pin', async (req, res) => {
   try {
     const { pin } = req.body;
     if (!pin) return res.status(400).json({ success: false, message: 'PIN baru wajib diisi' });
-    const db = require('../database/db');
+    const db = require('../database/dbConnection');
     db.run(
       'UPDATE users SET pin = ? WHERE id = ? OR username = ?',
       [pin, req.params.id, req.params.id],

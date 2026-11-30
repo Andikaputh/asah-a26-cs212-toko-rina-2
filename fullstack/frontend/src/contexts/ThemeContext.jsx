@@ -1,6 +1,6 @@
 /**
  * ThemeContext.jsx
- * Toggle tema Gelap / Terang untuk seluruh aplikasi iPOS 5.
+ * Toggle tema Gelap / Terang untuk seluruh aplikasi F-POS26.
  * Menyimpan preferensi di localStorage agar persisten antar sesi.
  *
  * Gelap: Charcoal hitam (#2c2a2e) + purple muted (#7a6e8a) + golden yellow (#e8b84b)

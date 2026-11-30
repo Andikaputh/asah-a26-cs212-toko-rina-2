@@ -1,6 +1,6 @@
 /**
  * UserDanApproval.jsx
- * Data User & Hak Akses — iPOS 5 Security
+ * Data User & Hak Akses — F-POS26 Security
  * Inner tabs:
  *   1. Daftar Akun Pengguna
  *   2. Matrix Hak Akses Kelompok (Role Matrix)
@@ -183,7 +183,7 @@ export const UserDanApproval = ({ onOpenApprovalModal }) => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[var(--ipos-border)] pb-3">
           <div>
             <h3 className="text-base font-bold text-[var(--ipos-text)] flex items-center gap-2">
-              <span>👥</span> Data Pengguna & Kelompok Akses (iPOS 5 Security)
+              <span>👥</span> Data Pengguna & Kelompok Akses (F-POS26 Security)
             </h3>
             <p className="text-xs text-[var(--ipos-text-muted)] mt-0.5">
               Pengaturan akun kasir, salesman, supervisor, serta matrix wewenang akses per menu sistem.

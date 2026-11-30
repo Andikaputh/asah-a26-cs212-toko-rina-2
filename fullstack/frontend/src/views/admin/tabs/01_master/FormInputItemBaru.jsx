@@ -1,6 +1,6 @@
 /**
  * FormInputItemBaru.jsx
- * Form input barang baru (F2) dengan dukungan Multi-UOM ala iPOS 5.
+ * Form input barang baru (F2) dengan dukungan Multi-UOM ala F-POS26.
  */
 
 import React, { useState } from 'react';

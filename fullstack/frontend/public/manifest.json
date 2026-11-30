@@ -1,16 +1,20 @@
 {
-  "short_name": "Toko Rina 2",
-  "name": "Toko Rina 2 - POS & Salesman Mobile",
+  "short_name": "F-POS26",
+  "name": "F-POS26 - Sistem Kasir & Manajemen Toko",
   "icons": [
     {
-      "src": "/favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
     }
   ],
   "start_url": "/",
-  "background_color": "#070c1b",
+  "background_color": "#0b1329",
   "theme_color": "#0b1329",
-  "display": "standalone",
-  "orientation": "portrait"
+  "display": "standalone"
 }

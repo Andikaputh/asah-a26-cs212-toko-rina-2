@@ -74,6 +74,8 @@ public class PosLocalServer {
         // Pastikan database & tabel siap saat aplikasi dibuka
         try {
             this.dbHelper.getWritableDatabase();
+            loadPendingOrdersFromDb();
+            runWeeklyAutoBackupIfNeeded();
         } catch (Exception e) {
             Log.e(TAG, "Init DB warning: " + e.getMessage());
         }
@@ -333,17 +335,65 @@ public class PosLocalServer {
                 if (order != null) recordAndBroadcastOrder(order);
             } else if ("SALES_ORDER_PULLED".equals(type)) {
                 String inv = data.optString("invoice", "");
-                if (!inv.isEmpty()) pendingOrders.remove(inv);
+                if (!inv.isEmpty()) removePendingOrder(inv);
             }
         } catch (Exception e) {
             Log.w(TAG, "WS JSON parse warn: " + e.getMessage());
         }
     }
 
+    private void loadPendingOrdersFromDb() {
+        try {
+            synchronized (dbLock) {
+                SQLiteDatabase db = getDb();
+                Cursor c = db.rawQuery(
+                        "SELECT id, payload_json FROM sync_queue WHERE status = 'pending_kasir' ORDER BY created_at ASC",
+                        null);
+                try {
+                    synchronized (pendingOrders) {
+                        while (c.moveToNext()) {
+                            String id = c.getString(0);
+                            String jsonStr = c.getString(1);
+                            if (id != null && !id.isEmpty() && jsonStr != null && !jsonStr.isEmpty()) {
+                                try {
+                                    pendingOrders.put(id, new JSONObject(jsonStr));
+                                } catch (Exception ignored) {}
+                            }
+                        }
+                    }
+                } finally {
+                    c.close();
+                }
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Load sync_queue warn: " + e.getMessage());
+        }
+    }
+
+    private boolean removePendingOrder(String inv) {
+        if (inv == null || inv.isEmpty()) return false;
+        boolean removed;
+        synchronized (pendingOrders) {
+            removed = pendingOrders.remove(inv) != null;
+        }
+        try {
+            synchronized (dbLock) {
+                SQLiteDatabase db = getDb();
+                int del = db.delete("sync_queue", "id = ?", new String[]{inv});
+                if (del > 0) removed = true;
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Delete sync_queue warn: " + e.getMessage());
+        }
+        return removed;
+    }
+
     private void recordAndBroadcastOrder(JSONObject order) {
         String inv = order.optString("invoice", "");
         if (inv.isEmpty()) return;
+        boolean isDuplicate;
         synchronized (pendingOrders) {
+            isDuplicate = pendingOrders.containsKey(inv);
             pendingOrders.put(inv, order);
             if (pendingOrders.size() > 200) {
                 String firstKey = pendingOrders.keySet().iterator().next();
@@ -351,10 +401,34 @@ public class PosLocalServer {
             }
         }
         try {
+            synchronized (dbLock) {
+                SQLiteDatabase db = getDb();
+                db.execSQL(
+                        "INSERT OR REPLACE INTO sync_queue (id, salesman_name, customer_name, payload_json, status) VALUES (?, ?, ?, ?, 'pending_kasir')",
+                        new Object[]{inv, order.optString("salesman", "Sales"), order.optString("customer", "Pelanggan"), order.toString()});
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Save sync_queue warn: " + e.getMessage());
+        }
+        if (isDuplicate) return;
+        try {
             JSONObject msg = new JSONObject();
             msg.put("type", "NEW_SALES_ORDER_ARRIVED");
             msg.put("order", order);
             String json = msg.toString();
+            for (WsClient client : wsClients) {
+                try {
+                    client.sendText(json);
+                } catch (Exception err) {
+                    wsClients.remove(client);
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void broadcastStockUpdated() {
+        try {
+            String json = "{\"type\":\"STOCK_UPDATED\"}";
             for (WsClient client : wsClients) {
                 try {
                     client.sendText(json);
@@ -423,7 +497,7 @@ public class PosLocalServer {
             }
             if ("DELETE".equals(method) && path.startsWith("/api/sales-orders/")) {
                 String inv = urlDecode(path.substring("/api/sales-orders/".length()));
-                boolean removed = pendingOrders.remove(inv) != null;
+                boolean removed = removePendingOrder(inv);
                 JSONObject r = new JSONObject();
                 r.put("success", true);
                 r.put("removed", removed);
@@ -475,7 +549,7 @@ public class PosLocalServer {
 
             // REPORTS
             if (path.startsWith("/api/reports")) {
-                handleReports(path, out);
+                handleReports(method, path, bodyBytes, out);
                 return;
             }
 
@@ -600,7 +674,12 @@ public class PosLocalServer {
             String id = "usr_" + System.currentTimeMillis();
             String name = body.optString("name", username);
             String pin = body.optString("pin", "1234");
-            String role = body.optString("role", "kasir");
+            String rawRole = body.optString("role", "kasir").trim().toLowerCase(Locale.US);
+            if ("admin".equals(rawRole)) {
+                sendJsonStatus(out, 400, false, "Pendaftaran sebagai Admin tidak diperbolehkan. Admin hanya boleh 1 akun utama!");
+                return;
+            }
+            String role = "pencatat".equals(rawRole) || "sales".equals(rawRole) ? "pencatat" : "kasir";
             db.execSQL("INSERT INTO users (id, name, username, pin, role, status) VALUES (?, ?, ?, ?, ?, 'pending')",
                     new Object[]{id, name, username, pin, role});
             JSONObject user = new JSONObject();
@@ -618,7 +697,13 @@ public class PosLocalServer {
             String id = urlDecode(segs[3]);
             JSONObject body = parseJsonBody(bodyBytes);
             String status = body.optString("status", "active");
-            db.execSQL("UPDATE users SET status = ? WHERE id = ?", new Object[]{status, id});
+            String role = body.optString("role", "").trim().toLowerCase(Locale.US);
+            if ("admin".equals(role)) role = "kasir";
+            if (!role.isEmpty()) {
+                db.execSQL("UPDATE users SET status = ?, role = ? WHERE id = ?", new Object[]{status, role, id});
+            } else {
+                db.execSQL("UPDATE users SET status = ? WHERE id = ?", new Object[]{status, id});
+            }
             JSONObject r = new JSONObject();
             r.put("success", true);
             r.put("message", "Status user diperbarui menjadi " + status);
@@ -635,6 +720,36 @@ public class PosLocalServer {
             db.execSQL("UPDATE users SET pin = ? WHERE id = ? OR username = ?", new Object[]{newPin, userId, userId});
             JSONObject r = new JSONObject();
             r.put("success", true);
+            sendJson(out, 200, r);
+        } else if ("DELETE".equals(method) && path.matches("^/api/users/[^/]+$")) {
+            String[] segs = path.split("/");
+            String userId = urlDecode(segs[3]);
+            Cursor chk = db.rawQuery("SELECT id, role FROM users WHERE id = ? OR username = ?", new String[]{userId, userId});
+            boolean found = false;
+            boolean isAdmin = false;
+            try {
+                if (chk.moveToFirst()) {
+                    found = true;
+                    String rRole = chk.getString(1);
+                    if ("admin".equalsIgnoreCase(rRole) || "usr_admin_01".equals(chk.getString(0))) {
+                        isAdmin = true;
+                    }
+                }
+            } finally {
+                chk.close();
+            }
+            if (!found) {
+                sendJsonStatus(out, 404, false, "Akun pengguna tidak ditemukan");
+                return;
+            }
+            if (isAdmin) {
+                sendJsonStatus(out, 403, false, "Akun Admin utama tidak boleh dihapus");
+                return;
+            }
+            db.execSQL("DELETE FROM users WHERE id = ? OR username = ?", new Object[]{userId, userId});
+            JSONObject r = new JSONObject();
+            r.put("success", true);
+            r.put("message", "Akun pengguna berhasil dihapus");
             sendJson(out, 200, r);
         } else {
             sendError(out, 404, "Route users tidak ditemukan");
@@ -671,13 +786,27 @@ public class PosLocalServer {
                         int bp = it.optInt("buy_price", 0);
                         String idOrBc = it.optString("id", it.optString("barcode", ""));
                         String bc = it.optString("barcode", idOrBc);
-                        ContentValues cv = new ContentValues();
-                        cv.put("initial_stock", s);
-                        cv.put("stock", s);
-                        cv.put("buy_price", bp);
-                        cv.put("updated_at", nowSqlTime());
-                        int ch = db.update("items", cv, "id = ? OR barcode = ?", new String[]{idOrBc, bc});
-                        if (ch > 0) count++;
+
+                        Cursor cur = db.rawQuery("SELECT id, stock, initial_stock FROM items WHERE id = ? OR barcode = ? LIMIT 1", new String[]{idOrBc, bc});
+                        if (cur.moveToFirst()) {
+                            String realId = cur.getString(0);
+                            int oldStock = cur.getInt(1);
+                            int oldInit = cur.isNull(2) ? 0 : cur.getInt(2);
+                            cur.close();
+
+                            int diff = s - oldInit;
+                            int newStock = Math.max(0, oldStock + diff);
+
+                            ContentValues cv = new ContentValues();
+                            cv.put("initial_stock", s);
+                            cv.put("stock", newStock);
+                            if (bp > 0) cv.put("buy_price", bp);
+                            cv.put("updated_at", nowSqlTime());
+                            int ch = db.update("items", cv, "id = ?", new String[]{realId});
+                            if (ch > 0) count++;
+                        } else {
+                            cur.close();
+                        }
                     }
                     db.setTransactionSuccessful();
                 } finally {
@@ -697,46 +826,90 @@ public class PosLocalServer {
             String pieceId = body.optString("pieceItemId", "");
             int boxQty = Math.max(1, body.optInt("boxQty", 1));
             int ratio = Math.max(1, body.optInt("conversionRatio", 1));
+            boolean isGabung = "gabung".equalsIgnoreCase(body.optString("mode", "pecah"));
 
             synchronized (dbLock) {
                 Cursor cb = db.rawQuery("SELECT * FROM items WHERE id = ? OR barcode = ? LIMIT 1", new String[]{boxId, boxId});
                 JSONArray ba = PosDatabaseHelper.cursorToJsonArray(cb);
-                if (ba.length() == 0) { sendError(out, 404, "Item kemasan asal (Dus) tidak ditemukan"); return; }
+                if (ba.length() == 0) { sendError(out, 404, "Item kemasan besar tidak ditemukan"); return; }
                 JSONObject box = ba.getJSONObject(0);
-                if (box.optInt("stock", 0) < boxQty) {
-                    sendError(out, 400, "Stok kemasan asal (" + box.optString("name") + ") tidak mencukupi!");
-                    return;
-                }
                 Cursor cp = db.rawQuery("SELECT * FROM items WHERE id = ? OR barcode = ? LIMIT 1", new String[]{pieceId, pieceId});
                 JSONArray pa = PosDatabaseHelper.cursorToJsonArray(cp);
-                if (pa.length() == 0) { sendError(out, 404, "Item pecahan tujuan tidak ditemukan"); return; }
+                if (pa.length() == 0) { sendError(out, 404, "Item satuan kecil tidak ditemukan"); return; }
                 JSONObject piece = pa.getJSONObject(0);
 
-                int added = boxQty * ratio;
-                db.execSQL("UPDATE items SET stock = stock - ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", new Object[]{boxQty, box.optString("id")});
-                db.execSQL("UPDATE items SET stock = stock + ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", new Object[]{added, piece.optString("id")});
-
-                String convId = "CONV_" + System.currentTimeMillis();
-                String ymd = new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
-                String convNo = "KV-" + ymd + "-" + (100 + (int) (Math.random() * 900));
+                int pieceAmount = boxQty * ratio;
+                int added;
+                int newBoxStock;
+                int newPieceStock;
+                db.beginTransaction();
                 try {
-                    db.execSQL("INSERT INTO stock_conversions (id, conversion_no, box_item_id, box_item_name, box_uom, piece_item_id, piece_item_name, piece_uom, box_qty, conversion_ratio, piece_added) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                            new Object[]{
-                                    convId, convNo,
-                                    box.optString("id"), box.optString("name", "-"), box.optString("base_uom", "DUS"),
-                                    piece.optString("id"), piece.optString("name", "-"), piece.optString("base_uom", "PCS"),
-                                    boxQty, ratio, added
-                            });
-                } catch (Exception ignored) {}
+                    if (isGabung) {
+                        if (piece.optInt("stock", 0) < pieceAmount) {
+                            sendError(out, 400, "Stok " + piece.optString("name") + " tidak mencukupi untuk digabung!");
+                            return;
+                        }
+                        db.execSQL("UPDATE items SET stock = stock - ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", new Object[]{pieceAmount, piece.optString("id")});
+                        db.execSQL("UPDATE items SET stock = stock + ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", new Object[]{boxQty, box.optString("id")});
+                        added = boxQty;
+                        newBoxStock = box.optInt("stock") + boxQty;
+                        newPieceStock = piece.optInt("stock") - pieceAmount;
+                    } else {
+                        if (box.optInt("stock", 0) < boxQty) {
+                            sendError(out, 400, "Stok kemasan asal (" + box.optString("name") + ") tidak mencukupi!");
+                            return;
+                        }
+                        db.execSQL("UPDATE items SET stock = stock - ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", new Object[]{boxQty, box.optString("id")});
+                        db.execSQL("UPDATE items SET stock = stock + ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", new Object[]{pieceAmount, piece.optString("id")});
+                        added = pieceAmount;
+                        newBoxStock = box.optInt("stock") - boxQty;
+                        newPieceStock = piece.optInt("stock") + pieceAmount;
+                    }
 
-                JSONObject res = new JSONObject();
-                res.put("success", true);
-                res.put("conversionNo", convNo);
-                res.put("deductedBox", boxQty);
-                res.put("addedPieces", added);
-                res.put("newBoxStock", box.optInt("stock") - boxQty);
-                res.put("newPieceStock", piece.optInt("stock") + added);
-                sendJson(out, 200, res);
+                    String convId = "CONV_" + System.currentTimeMillis();
+                    String convDate = body.optString("date", body.optString("conversion_date", "")).trim();
+                    String convCreatedAtUtc = resolveCreatedAtUtcSql(convDate);
+                    String ymd = convDate.matches("^\\d{4}-\\d{2}-\\d{2}$")
+                            ? convDate.replace("-", "")
+                            : new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
+                    String convNo = (isGabung ? "GB-" : "KV-") + ymd + "-" + (100 + (int) (Math.random() * 900));
+                    JSONObject srcItem = isGabung ? piece : box;
+                    JSONObject dstItem = isGabung ? box : piece;
+                    int srcQty = isGabung ? pieceAmount : boxQty;
+                    int dstQty = isGabung ? boxQty : added;
+                    try {
+                        if (convCreatedAtUtc != null) {
+                            db.execSQL("INSERT INTO stock_conversions (id, conversion_no, box_item_id, box_item_name, box_uom, piece_item_id, piece_item_name, piece_uom, box_qty, conversion_ratio, piece_added, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                                    new Object[]{
+                                            convId, convNo,
+                                            srcItem.optString("id"), srcItem.optString("name", "-"), srcItem.optString("base_uom", isGabung ? "PCS" : "DUS"),
+                                            dstItem.optString("id"), dstItem.optString("name", "-"), dstItem.optString("base_uom", isGabung ? "DUS" : "PCS"),
+                                            srcQty, ratio, dstQty, convCreatedAtUtc
+                                    });
+                        } else {
+                            db.execSQL("INSERT INTO stock_conversions (id, conversion_no, box_item_id, box_item_name, box_uom, piece_item_id, piece_item_name, piece_uom, box_qty, conversion_ratio, piece_added) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                                    new Object[]{
+                                            convId, convNo,
+                                            srcItem.optString("id"), srcItem.optString("name", "-"), srcItem.optString("base_uom", isGabung ? "PCS" : "DUS"),
+                                            dstItem.optString("id"), dstItem.optString("name", "-"), dstItem.optString("base_uom", isGabung ? "DUS" : "PCS"),
+                                            srcQty, ratio, dstQty
+                                    });
+                        }
+                    } catch (Exception ignored) {}
+                    db.setTransactionSuccessful();
+
+                    JSONObject res = new JSONObject();
+                    res.put("success", true);
+                    res.put("conversionNo", convNo);
+                    res.put("deductedBox", boxQty);
+                    res.put("addedPieces", added);
+                    res.put("newBoxStock", newBoxStock);
+                    res.put("newPieceStock", newPieceStock);
+                    sendJson(out, 200, res);
+                    broadcastStockUpdated();
+                } finally {
+                    db.endTransaction();
+                }
             }
         } else if ("GET".equals(method) && path.startsWith("/api/items/")) {
             String key = urlDecode(path.substring("/api/items/".length()));
@@ -999,8 +1172,15 @@ public class PosLocalServer {
                     : b.optString("transfer_no");
             String fWh = b.optString("from_warehouse_id", b.optString("from_warehouse", ""));
             String tWh = b.optString("to_warehouse_id", b.optString("to_warehouse", ""));
-            db.execSQL("INSERT INTO stock_transfers (id, transfer_no, item_id, item_name, from_warehouse, to_warehouse, qty, uom, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    new Object[]{tid, no, b.optString("item_id", ""), b.optString("item_name", ""), fWh, tWh, b.optInt("qty", 1), b.optString("uom", "PCS"), b.optString("notes", "")});
+            String trfDate = b.optString("date", b.optString("transfer_date", "")).trim();
+            String trfCreatedAtUtc = resolveCreatedAtUtcSql(trfDate);
+            if (trfCreatedAtUtc != null) {
+                db.execSQL("INSERT INTO stock_transfers (id, transfer_no, item_id, item_name, from_warehouse, to_warehouse, qty, uom, notes, date, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        new Object[]{tid, no, b.optString("item_id", ""), b.optString("item_name", ""), fWh, tWh, b.optInt("qty", 1), b.optString("uom", "PCS"), b.optString("notes", ""), trfCreatedAtUtc, trfCreatedAtUtc});
+            } else {
+                db.execSQL("INSERT INTO stock_transfers (id, transfer_no, item_id, item_name, from_warehouse, to_warehouse, qty, uom, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        new Object[]{tid, no, b.optString("item_id", ""), b.optString("item_name", ""), fWh, tWh, b.optInt("qty", 1), b.optString("uom", "PCS"), b.optString("notes", "")});
+            }
             JSONObject tr = new JSONObject();
             tr.put("id", tid); tr.put("transfer_no", no);
             JSONObject r = new JSONObject(); r.put("success", true); r.put("transfer", tr);
@@ -1038,12 +1218,96 @@ public class PosLocalServer {
     }
 
     // =========================================================================
+    // HELPERS: EXACT ITEM RESOLUTION & MULTI-UOM CONVERSION
+    // =========================================================================
+    private static final class ResolvedItem {
+        final String id;
+        final String name;
+        final String baseUom;
+        final int stock;
+        final String warehouseId;
+
+        ResolvedItem(String id, String name, String baseUom, int stock, String warehouseId) {
+            this.id = id;
+            this.name = name;
+            this.baseUom = baseUom;
+            this.stock = stock;
+            this.warehouseId = warehouseId;
+        }
+    }
+
+    private ResolvedItem resolveItemExact(SQLiteDatabase db, String bcOrId, String name) {
+        String bc = bcOrId != null ? bcOrId.trim() : "";
+        String nm = name != null ? name.trim() : "";
+        if (!bc.isEmpty()) {
+            Cursor c = db.rawQuery(
+                    "SELECT id, name, base_uom, stock, warehouse_id FROM items WHERE barcode = ? OR id = ? LIMIT 1",
+                    new String[]{bc, bc});
+            try {
+                if (c.moveToFirst()) {
+                    String wh = c.isNull(4) || c.getString(4).trim().isEmpty() ? "WH_01" : c.getString(4);
+                    return new ResolvedItem(c.getString(0), c.getString(1), c.isNull(2) ? "PCS" : c.getString(2), c.getInt(3), wh);
+                }
+            } finally {
+                c.close();
+            }
+        }
+        if (!nm.isEmpty()) {
+            Cursor c = db.rawQuery(
+                    "SELECT id, name, base_uom, stock, warehouse_id FROM items WHERE LOWER(name) = LOWER(?) LIMIT 1",
+                    new String[]{nm});
+            try {
+                if (c.moveToFirst()) {
+                    String wh = c.isNull(4) || c.getString(4).trim().isEmpty() ? "WH_01" : c.getString(4);
+                    return new ResolvedItem(c.getString(0), c.getString(1), c.isNull(2) ? "PCS" : c.getString(2), c.getInt(3), wh);
+                }
+            } finally {
+                c.close();
+            }
+        }
+        return null;
+    }
+
+    private int resolveUomConversionRate(SQLiteDatabase db, String itemId, String baseUom, String uomCode) {
+        if (itemId == null || itemId.isEmpty() || uomCode == null || uomCode.trim().isEmpty()) return 1;
+        if (baseUom != null && uomCode.trim().equalsIgnoreCase(baseUom.trim())) return 1;
+        Cursor uc = db.rawQuery(
+                "SELECT conversion_rate FROM item_uoms WHERE item_id = ? AND UPPER(uom_code) = UPPER(?) LIMIT 1",
+                new String[]{itemId, uomCode.trim()});
+        try {
+            if (uc.moveToFirst()) {
+                return Math.max(1, uc.getInt(0));
+            }
+        } finally {
+            uc.close();
+        }
+        return 1;
+    }
+
+    private String resolveCreatedAtUtcSql(String invoiceDate) {
+        if (invoiceDate == null) return null;
+        String d = invoiceDate.trim();
+        if (!d.matches("^\\d{4}-\\d{2}-\\d{2}$")) return null;
+        try {
+            String nowTime = new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date());
+            SimpleDateFormat localFmt = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
+            Date parsed = localFmt.parse(d + " " + nowTime);
+            if (parsed == null) return null;
+            SimpleDateFormat utcFmt = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
+            utcFmt.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+            return utcFmt.format(parsed);
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    // =========================================================================
     // TRANSACTIONS (PENJUALAN KASIR POS)
     // =========================================================================
     private void handleTransactions(String method, String path, byte[] bodyBytes, OutputStream out) throws Exception {
         SQLiteDatabase db = getDb();
         if ("GET".equals(method) && "/api/transactions".equals(path)) {
-            Cursor c = db.rawQuery("SELECT t.*, COALESCE(NULLIF(t.cashier_name, ''), u.name) as cashier_name FROM transactions t LEFT JOIN users u ON t.cashier_id = u.id ORDER BY t.created_at DESC LIMIT 100", null);
+            Cursor c = db.rawQuery("SELECT t.*, COALESCE(NULLIF(t.cashier_name, ''), u.name) as cashier_name FROM transactions t LEFT JOIN users u ON t.cashier_id = u.id ORDER BY t.created_at DESC", null);
             JSONArray txArr = PosDatabaseHelper.cursorToJsonArray(c);
             for (int i = 0; i < txArr.length(); i++) {
                 JSONObject txObj = txArr.getJSONObject(i);
@@ -1073,7 +1337,6 @@ public class PosLocalServer {
             else if ("TRANSFER".equals(rawPm) || "BCA".equals(rawPm) || "BANK".equals(rawPm)) pm = "BCA";
             else if ("QRIS".equals(rawPm)) pm = "QRIS";
 
-            String status = "TEMPO".equals(pm) ? "PENDING_TEMPO" : "PAID";
             int subtotal = tx.optInt("subtotal", tx.optInt("total_amount", 0));
             int discPct = tx.optInt("discount_percent", 0);
             int discAmt = tx.optInt("discount_amount", 0);
@@ -1081,13 +1344,17 @@ public class PosLocalServer {
             int cashGiven = tx.optInt("cash_given", tx.optInt("paid_amount", "TEMPO".equals(pm) ? 0 : grandTotal));
             int changeAmt = tx.optInt("change_amount", 0);
             int paidAmt = tx.has("paid_amount") ? tx.optInt("paid_amount", cashGiven) : cashGiven;
-            int sisaPiutang = tx.optInt("sisa_piutang", 0);
+            int sisaPiutang = tx.optInt("sisa_piutang", "TEMPO".equals(pm) ? Math.max(0, grandTotal - paidAmt) : 0);
+            if (sisaPiutang > 0 && !"TEMPO".equals(pm)) pm = "TEMPO";
+            String status = ("TEMPO".equals(pm) || sisaPiutang > 0) ? "PENDING_TEMPO" : "PAID";
             String dueDate = tx.optString("due_date", "");
             JSONArray items = tx.optJSONArray("items");
             boolean allowNegative = tx.optBoolean("allow_negative_stock", false) || tx.optBoolean("allowNegativeStock", false);
 
             synchronized (dbLock) {
-                if (!allowNegative && items != null) {
+                List<String> resolvedItemIds = new ArrayList<>();
+                List<Integer> effectiveQtys = new ArrayList<>();
+                if (items != null) {
                     Map<String, Integer> reqByItemId = new HashMap<>();
                     Map<String, Integer> stockByItemId = new HashMap<>();
                     Map<String, String> nameByItemId = new HashMap<>();
@@ -1097,37 +1364,66 @@ public class PosLocalServer {
                         String bc = it.optString("barcode", it.optString("item_id", it.optString("productId", it.optString("id", "")))).trim();
                         String nm = it.optString("item_name", it.optString("name", "")).trim();
                         String sat = it.optString("uom", "PCS").toUpperCase(Locale.US);
-                        String firstWord = firstAlnumWord(nm);
-                        Cursor sc = db.rawQuery(
-                                "SELECT id, name, stock FROM items WHERE barcode = ? OR id = ? OR LOWER(name) = LOWER(?) OR (LOWER(name) LIKE ? AND UPPER(base_uom) = ?) LIMIT 1",
-                                new String[]{bc, bc, nm, "%" + firstWord + "%", sat});
-                        if (sc.moveToFirst()) {
-                            String dbId = sc.getString(0);
-                            String dbNm = sc.getString(1);
-                            int dbStock = sc.getInt(2);
-                            stockByItemId.put(dbId, dbStock);
-                            nameByItemId.put(dbId, dbNm);
-                            Integer prev = reqByItemId.get(dbId);
-                            reqByItemId.put(dbId, (prev != null ? prev : 0) + q);
-                        }
-                        sc.close();
-                    }
-                    for (Map.Entry<String, Integer> entry : reqByItemId.entrySet()) {
-                        String dbId = entry.getKey();
-                        int reqQty = entry.getValue();
-                        int availStock = stockByItemId.containsKey(dbId) ? stockByItemId.get(dbId) : 0;
-                        if (availStock <= 0 || availStock < reqQty) {
-                            String itemLabel = nameByItemId.get(dbId);
-                            sendError(out, 400, "Stok barang \"" + itemLabel + "\" tidak mencukupi (tersedia: " + availStock + ", diminta: " + reqQty + ").");
+                        ResolvedItem resolved = resolveItemExact(db, bc, nm);
+                        if (resolved == null) {
+                            String label = !nm.isEmpty() ? nm : (!bc.isEmpty() ? bc : "-");
+                            String codeInfo = !bc.isEmpty() ? bc : "-";
+                            sendError(out, 400, "Item \"" + label + "\" (kode: " + codeInfo + ") tidak ditemukan secara eksak di Master Barang. Cek barcode atau nama item.");
                             return;
+                        }
+                        int rate = resolveUomConversionRate(db, resolved.id, resolved.baseUom, sat);
+                        int effectiveQty = q * rate;
+                        resolvedItemIds.add(resolved.id);
+                        effectiveQtys.add(effectiveQty);
+                        stockByItemId.put(resolved.id, resolved.stock);
+                        nameByItemId.put(resolved.id, resolved.name);
+                        Integer prev = reqByItemId.get(resolved.id);
+                        reqByItemId.put(resolved.id, (prev != null ? prev : 0) + effectiveQty);
+                    }
+                    if (!allowNegative) {
+                        for (Map.Entry<String, Integer> entry : reqByItemId.entrySet()) {
+                            String dbId = entry.getKey();
+                            int reqQty = entry.getValue();
+                            int availStock = stockByItemId.containsKey(dbId) ? stockByItemId.get(dbId) : 0;
+                            if (availStock <= 0 || availStock < reqQty) {
+                                String itemLabel = nameByItemId.get(dbId);
+                                sendError(out, 400, "Stok barang \"" + itemLabel + "\" tidak mencukupi (tersedia: " + availStock + ", diminta: " + reqQty + ").");
+                                return;
+                            }
                         }
                     }
                 }
                 db.beginTransaction();
                 try {
-                    db.execSQL("INSERT INTO transactions (id, invoice_no, cashier_id, cashier_name, salesman_name, customer_id, payment_method, subtotal, discount_percent, discount_amount, grand_total, cash_given, change_amount, status, paid_amount, sisa_piutang, due_date) " +
-                                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                            new Object[]{id, invoiceNo, cashierId, cashierName, salesmanName, customerId, pm, subtotal, discPct, discAmt, grandTotal, cashGiven, changeAmt, status, paidAmt, sisaPiutang, dueDate});
+                    // Pastikan invoice_no belum dipakai agar tidak kena SQLITE_CONSTRAINT_UNIQUE
+                    String basePrefix = invoiceNo;
+                    int seq = 1;
+                    int dashIdx = invoiceNo.lastIndexOf('-');
+                    if (dashIdx > 0) {
+                        basePrefix = invoiceNo.substring(0, dashIdx + 1);
+                        try { seq = Integer.parseInt(invoiceNo.substring(dashIdx + 1)); } catch (Exception ignored) {}
+                    } else {
+                        basePrefix = invoiceNo + "-";
+                    }
+                    for (int attempt = 0; attempt < 100; attempt++) {
+                        Cursor chkInv = db.rawQuery("SELECT COUNT(*) FROM transactions WHERE invoice_no = ?", new String[]{invoiceNo});
+                        int existsCnt = chkInv.moveToFirst() ? chkInv.getInt(0) : 0;
+                        chkInv.close();
+                        if (existsCnt == 0) break;
+                        seq++;
+                        invoiceNo = basePrefix + String.format(Locale.US, "%04d", seq);
+                    }
+
+                    String createdAtUtc = resolveCreatedAtUtcSql(tx.optString("invoice_date", tx.optString("created_at", "")));
+                    if (createdAtUtc != null) {
+                        db.execSQL("INSERT INTO transactions (id, invoice_no, cashier_id, cashier_name, salesman_name, customer_id, payment_method, subtotal, discount_percent, discount_amount, grand_total, cash_given, change_amount, status, paid_amount, sisa_piutang, due_date, created_at) " +
+                                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                                new Object[]{id, invoiceNo, cashierId, cashierName, salesmanName, customerId, pm, subtotal, discPct, discAmt, grandTotal, cashGiven, changeAmt, status, paidAmt, sisaPiutang, dueDate, createdAtUtc});
+                    } else {
+                        db.execSQL("INSERT INTO transactions (id, invoice_no, cashier_id, cashier_name, salesman_name, customer_id, payment_method, subtotal, discount_percent, discount_amount, grand_total, cash_given, change_amount, status, paid_amount, sisa_piutang, due_date) " +
+                                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                                new Object[]{id, invoiceNo, cashierId, cashierName, salesmanName, customerId, pm, subtotal, discPct, discAmt, grandTotal, cashGiven, changeAmt, status, paidAmt, sisaPiutang, dueDate});
+                    }
 
                     if (items != null) {
                         for (int i = 0; i < items.length(); i++) {
@@ -1137,22 +1433,23 @@ public class PosLocalServer {
                             String bc = it.optString("barcode", it.optString("item_id", it.optString("productId", it.optString("id", "")))).trim();
                             String nm = it.optString("item_name", it.optString("name", "")).trim();
                             String sat = it.optString("uom", "PCS").toUpperCase(Locale.US);
-                            String firstWord = firstAlnumWord(nm);
+                            String targetItemId = resolvedItemIds.get(i);
+                            int effectiveQty = effectiveQtys.get(i);
                             int lineSub = it.has("subtotal") ? it.optInt("subtotal") : (q * p);
                             int hpp = it.optInt("modalPrice", it.optInt("buy_price_at_sale", 0));
 
                             db.execSQL("INSERT INTO transaction_items (transaction_id, item_id, item_name, uom, qty, price, subtotal, buy_price_at_sale) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                                    new Object[]{id, bc.isEmpty() ? id : bc, nm, sat, q, p, lineSub, hpp});
+                                    new Object[]{id, bc.isEmpty() ? targetItemId : bc, nm, sat, q, p, lineSub, hpp});
 
-                            db.execSQL("UPDATE items SET stock = MAX(0, stock - ?), updated_at = CURRENT_TIMESTAMP " +
-                                            "WHERE barcode = ? OR id = ? OR LOWER(name) = LOWER(?) OR (LOWER(name) LIKE ? AND UPPER(base_uom) = ?)",
-                                    new Object[]{q, bc, bc, nm, "%" + firstWord + "%", sat});
+                            db.execSQL("UPDATE items SET stock = MAX(0, stock - ?), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                                    new Object[]{effectiveQty, targetItemId});
                         }
                     }
 
-                    if ("TEMPO".equals(pm) && !customerId.isEmpty() && !"Umum / Walk-in".equals(customerId)) {
+                    if (("TEMPO".equals(pm) || sisaPiutang > 0) && !customerId.isEmpty() && !"Umum / Walk-in".equals(customerId)) {
+                        int debtAdd = (sisaPiutang > 0) ? sisaPiutang : grandTotal;
                         db.execSQL("UPDATE customers SET current_debt = current_debt + ? WHERE name = ? OR id = ?",
-                                new Object[]{grandTotal, customerId, customerId});
+                                new Object[]{debtAdd, customerId, customerId});
                     }
                     db.setTransactionSuccessful();
                 } finally {
@@ -1163,6 +1460,7 @@ public class PosLocalServer {
             txRes.put("id", id); txRes.put("invoice_no", invoiceNo); txRes.put("grand_total", grandTotal);
             JSONObject r = new JSONObject(); r.put("success", true); r.put("transaction", txRes);
             sendJson(out, 200, r);
+            broadcastStockUpdated();
         } else if ("GET".equals(method) && path.startsWith("/api/transactions/")) {
             String inv = urlDecode(path.substring("/api/transactions/".length()));
             JSONArray a = PosDatabaseHelper.cursorToJsonArray(db.rawQuery("SELECT * FROM transactions WHERE invoice_no = ? OR id = ? LIMIT 1", new String[]{inv, inv}));
@@ -1181,6 +1479,7 @@ public class PosLocalServer {
                 }
                 JSONObject tx = a.getJSONObject(0);
                 String txId = tx.optString("id");
+                String txInvNo = tx.optString("invoice_no", inv);
                 JSONArray items = PosDatabaseHelper.cursorToJsonArray(db.rawQuery("SELECT * FROM transaction_items WHERE transaction_id = ?", new String[]{txId}));
                 db.beginTransaction();
                 try {
@@ -1190,16 +1489,39 @@ public class PosLocalServer {
                         String bc = it.optString("item_id", it.optString("barcode", "")).trim();
                         String nm = it.optString("item_name", it.optString("name", "")).trim();
                         String sat = it.optString("uom", "PCS").toUpperCase(Locale.US);
-                        String firstWord = firstAlnumWord(nm);
-                        db.execSQL("UPDATE items SET stock = stock + ?, updated_at = CURRENT_TIMESTAMP " +
-                                        "WHERE barcode = ? OR id = ? OR LOWER(name) = LOWER(?) OR (LOWER(name) LIKE ? AND UPPER(base_uom) = ?)",
-                                new Object[]{q, bc, bc, nm, "%" + firstWord + "%", sat});
+                        ResolvedItem resolved = resolveItemExact(db, bc, nm);
+                        if (resolved != null) {
+                            int rate = resolveUomConversionRate(db, resolved.id, resolved.baseUom, sat);
+                            int effectiveQty = q * rate;
+                            db.execSQL("UPDATE items SET stock = stock + ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                                    new Object[]{effectiveQty, resolved.id});
+                        }
                     }
                     String pm = tx.optString("payment_method");
                     String cust = tx.optString("customer_id");
-                    if ("TEMPO".equals(pm) && !cust.isEmpty() && !"Umum / Walk-in".equals(cust)) {
+                    int sisaTx = tx.optInt("sisa_piutang", 0);
+                    if (("TEMPO".equals(pm) || sisaTx > 0) && !cust.isEmpty() && !"Umum / Walk-in".equals(cust)) {
+                        int debtSub = (sisaTx > 0) ? sisaTx : tx.optInt("grand_total", 0);
                         db.execSQL("UPDATE customers SET current_debt = MAX(0, current_debt - ?) WHERE name = ? OR id = ?",
-                                new Object[]{tx.optInt("grand_total", 0), cust, cust});
+                                new Object[]{debtSub, cust, cust});
+                    }
+                    if (!txInvNo.isEmpty()) {
+                        JSONArray linkedRetItems = PosDatabaseHelper.cursorToJsonArray(db.rawQuery(
+                                "SELECT ri.item_name, ri.qty, ri.uom FROM return_items ri JOIN returns r ON r.id = ri.return_id WHERE r.type = 'RETUR_JUAL' AND r.invoice_no = ?",
+                                new String[]{txInvNo}));
+                        for (int ri = 0; ri < linkedRetItems.length(); ri++) {
+                            JSONObject rit = linkedRetItems.getJSONObject(ri);
+                            int rq = rit.optInt("qty", 0);
+                            ResolvedItem rRes = resolveItemExact(db, "", rit.optString("item_name", "").trim());
+                            if (rRes != null && rq > 0) {
+                                int rRate = resolveUomConversionRate(db, rRes.id, rRes.baseUom, rit.optString("uom", "PCS").toUpperCase(Locale.US));
+                                db.execSQL("UPDATE items SET stock = MAX(0, stock - ?), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                                        new Object[]{rq * rRate, rRes.id});
+                            }
+                        }
+                        db.execSQL("DELETE FROM return_items WHERE return_id IN (SELECT id FROM returns WHERE type = 'RETUR_JUAL' AND invoice_no = ?)", new Object[]{txInvNo});
+                        db.execSQL("DELETE FROM returns WHERE type = 'RETUR_JUAL' AND invoice_no = ?", new Object[]{txInvNo});
+                        db.execSQL("DELETE FROM debt_payments WHERE type = 'PIUTANG_PELANGGAN' AND ref_id = ?", new Object[]{txInvNo});
                     }
                     db.execSQL("DELETE FROM transaction_items WHERE transaction_id = ?", new Object[]{txId});
                     db.execSQL("DELETE FROM transactions WHERE id = ?", new Object[]{txId});
@@ -1239,6 +1561,8 @@ public class PosLocalServer {
             String supp = b.optString("supplier_name", "");
             String pm = b.optString("payment_method", "CASH").toUpperCase(Locale.US);
             String due = b.optString("due_date", "-");
+            String whId = b.optString("warehouse_id", "WH_01").trim();
+            if (whId.isEmpty()) whId = "WH_01";
             int tot = b.optInt("total_amount", 0);
             int paid = b.optInt("paid_amount", 0);
             int debt = b.optInt("debt_amount", 0);
@@ -1246,12 +1570,48 @@ public class PosLocalServer {
             if (items == null) items = new JSONArray();
 
             synchronized (dbLock) {
+                for (int i = 0; i < items.length(); i++) {
+                    JSONObject it = items.getJSONObject(i);
+                    String bc = it.optString("barcode", it.optString("id", "")).trim();
+                    String nm = it.optString("name", "").trim();
+                    if (resolveItemExact(db, bc, nm) == null && bc.isEmpty()) {
+                        String label = !nm.isEmpty() ? nm : "-";
+                        sendError(out, 400, "Item pembelian \"" + label + "\" tidak ditemukan secara eksak di Master Barang dan tidak memiliki barcode untuk dibuat sebagai item baru.");
+                        return;
+                    }
+                }
                 db.beginTransaction();
                 try {
+                    // Pastikan invoice_no pembelian belum dipakai agar tidak pernah menimpa faktur lama
+                    String basePrefix = inv;
+                    int seq = 1;
+                    int dashIdx = inv.lastIndexOf('-');
+                    if (dashIdx > 0) {
+                        basePrefix = inv.substring(0, dashIdx + 1);
+                        try { seq = Integer.parseInt(inv.substring(dashIdx + 1)); } catch (Exception ignored) {}
+                    } else {
+                        basePrefix = inv + "-";
+                    }
+                    for (int attempt = 0; attempt < 100; attempt++) {
+                        Cursor chkInv = db.rawQuery("SELECT COUNT(*) FROM purchases WHERE invoice_no = ?", new String[]{inv});
+                        int existsCnt = chkInv.moveToFirst() ? chkInv.getInt(0) : 0;
+                        chkInv.close();
+                        if (existsCnt == 0) break;
+                        seq++;
+                        inv = basePrefix + String.format(Locale.US, "%04d", seq);
+                    }
+
                     String purId = "PUR_" + System.currentTimeMillis();
-                    db.execSQL("INSERT OR REPLACE INTO purchases (id, invoice_no, supplier_name, payment_method, due_date, total_amount, paid_amount, debt_amount, items_json, created_at) " +
-                                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)",
-                            new Object[]{purId, inv, supp, pm, due, tot, paid, debt, items.toString()});
+                    String purCreatedAtUtc = resolveCreatedAtUtcSql(b.optString("invoice_date", b.optString("created_at", "")));
+                    if (purCreatedAtUtc != null) {
+                        db.execSQL("INSERT INTO purchases (id, invoice_no, supplier_name, payment_method, due_date, warehouse_id, total_amount, paid_amount, debt_amount, items_json, created_at) " +
+                                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                                new Object[]{purId, inv, supp, pm, due, whId, tot, paid, debt, items.toString(), purCreatedAtUtc});
+                    } else {
+                        db.execSQL("INSERT INTO purchases (id, invoice_no, supplier_name, payment_method, due_date, warehouse_id, total_amount, paid_amount, debt_amount, items_json, created_at) " +
+                                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)",
+                                new Object[]{purId, inv, supp, pm, due, whId, tot, paid, debt, items.toString()});
+                    }
 
                     for (int i = 0; i < items.length(); i++) {
                         JSONObject it = items.getJSONObject(i);
@@ -1260,19 +1620,34 @@ public class PosLocalServer {
                         String bc = it.optString("barcode", it.optString("id", "")).trim();
                         String nm = it.optString("name", "").trim();
                         String sat = it.optString("uom", "DUS").toUpperCase(Locale.US);
-                        String firstWord = firstAlnumWord(nm);
 
-                        ContentValues cv = new ContentValues();
-                        cv.put("updated_at", nowSqlTime());
-                        db.execSQL("UPDATE items SET stock = stock + ?, buy_price = CASE WHEN ? > 0 THEN ? ELSE buy_price END, updated_at = CURRENT_TIMESTAMP " +
-                                        "WHERE barcode = ? OR id = ? OR LOWER(name) = LOWER(?) OR (LOWER(name) LIKE ? AND UPPER(base_uom) = ?)",
-                                new Object[]{q, p, p, bc, bc, nm, "%" + firstWord + "%", sat});
-                        Cursor cnt = db.rawQuery("SELECT changes()", null);
-                        int changes = cnt.moveToFirst() ? cnt.getInt(0) : 0;
-                        cnt.close();
-                        if (changes == 0 && !bc.isEmpty()) {
-                            db.execSQL("INSERT OR IGNORE INTO items (id, barcode, name, base_uom, stock, initial_stock, buy_price, sell_price, category) VALUES (?, ?, ?, ?, ?, 0, ?, ?, 'Umum')",
-                                    new Object[]{"ITM_" + System.currentTimeMillis() + "_" + i, bc, nm, sat, q, p, Math.round(p * 1.15f)});
+                        ResolvedItem resolved = resolveItemExact(db, bc, nm);
+                        if (resolved != null) {
+                            String matchedId = resolved.id;
+                            int prevStock = resolved.stock;
+                            String curWh = resolved.warehouseId;
+                            String matchedName = (resolved.name == null || resolved.name.isEmpty()) ? nm : resolved.name;
+                            int rate = resolveUomConversionRate(db, matchedId, resolved.baseUom, sat);
+                            int effectiveQty = q * rate;
+                            int effectiveBuyPrice = (rate > 1 && p > 0) ? Math.round((float) p / rate) : p;
+
+                            if (prevStock <= 0 || curWh.equalsIgnoreCase(whId)) {
+                                db.execSQL("UPDATE items SET stock = stock + ?, buy_price = CASE WHEN ? > 0 THEN ? ELSE buy_price END, warehouse_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                                        new Object[]{effectiveQty, effectiveBuyPrice, effectiveBuyPrice, whId, matchedId});
+                            } else {
+                                db.execSQL("UPDATE items SET stock = stock + ?, buy_price = CASE WHEN ? > 0 THEN ? ELSE buy_price END, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                                        new Object[]{effectiveQty, effectiveBuyPrice, effectiveBuyPrice, matchedId});
+                                if (q > 0) {
+                                    String trfId = "TRF_BELI_" + System.currentTimeMillis() + "_" + i;
+                                    String trfNo = "TRF-BELI-" + inv + "-" + (i + 1);
+                                    db.execSQL("INSERT OR REPLACE INTO stock_transfers (id, transfer_no, item_id, item_name, from_warehouse_id, to_warehouse_id, from_warehouse, to_warehouse, qty, uom, notes, date) " +
+                                                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)",
+                                            new Object[]{trfId, trfNo, matchedId, matchedName, curWh, whId, curWh, whId, q, sat, "Pembelian Masuk " + inv});
+                                }
+                            }
+                        } else if (!bc.isEmpty()) {
+                            db.execSQL("INSERT OR IGNORE INTO items (id, barcode, name, base_uom, stock, initial_stock, buy_price, sell_price, category, warehouse_id) VALUES (?, ?, ?, ?, ?, 0, ?, ?, 'Umum', ?)",
+                                    new Object[]{"ITM_" + System.currentTimeMillis() + "_" + i, bc, nm, sat, q, p, Math.round(p * 1.15f), whId});
                         }
                     }
 
@@ -1312,16 +1687,39 @@ public class PosLocalServer {
                         String bc = it.optString("barcode", it.optString("id", "")).trim();
                         String nm = it.optString("name", "").trim();
                         String sat = it.optString("uom", "DUS").toUpperCase(Locale.US);
-                        String firstWord = firstAlnumWord(nm);
-                        db.execSQL("UPDATE items SET stock = MAX(0, stock - ?), updated_at = CURRENT_TIMESTAMP " +
-                                        "WHERE barcode = ? OR id = ? OR LOWER(name) = LOWER(?) OR (LOWER(name) LIKE ? AND UPPER(base_uom) = ?)",
-                                new Object[]{q, bc, bc, nm, "%" + firstWord + "%", sat});
+                        ResolvedItem resolved = resolveItemExact(db, bc, nm);
+                        if (resolved != null) {
+                            int rate = resolveUomConversionRate(db, resolved.id, resolved.baseUom, sat);
+                            int effectiveQty = q * rate;
+                            db.execSQL("UPDATE items SET stock = MAX(0, stock - ?), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                                    new Object[]{effectiveQty, resolved.id});
+                        }
                     }
                     int debt = pur.optInt("debt_amount", 0);
                     String supp = pur.optString("supplier_name", "");
                     if (debt > 0 && !supp.isEmpty()) {
                         db.execSQL("UPDATE suppliers SET current_debt = MAX(0, current_debt - ?) WHERE name = ? OR id = ?", new Object[]{debt, supp, supp});
                     }
+                    String purInvNo = pur.optString("invoice_no", "");
+                    if (!purInvNo.isEmpty()) {
+                        JSONArray linkedRetItems = PosDatabaseHelper.cursorToJsonArray(db.rawQuery(
+                                "SELECT ri.item_name, ri.qty, ri.uom FROM return_items ri JOIN returns r ON r.id = ri.return_id WHERE r.type = 'RETUR_BELI' AND r.invoice_no = ?",
+                                new String[]{purInvNo}));
+                        for (int ri = 0; ri < linkedRetItems.length(); ri++) {
+                            JSONObject rit = linkedRetItems.getJSONObject(ri);
+                            int rq = rit.optInt("qty", 0);
+                            ResolvedItem rRes = resolveItemExact(db, "", rit.optString("item_name", "").trim());
+                            if (rRes != null && rq > 0) {
+                                int rRate = resolveUomConversionRate(db, rRes.id, rRes.baseUom, rit.optString("uom", "PCS").toUpperCase(Locale.US));
+                                db.execSQL("UPDATE items SET stock = stock + ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                                        new Object[]{rq * rRate, rRes.id});
+                            }
+                        }
+                        db.execSQL("DELETE FROM return_items WHERE return_id IN (SELECT id FROM returns WHERE type = 'RETUR_BELI' AND invoice_no = ?)", new Object[]{purInvNo});
+                        db.execSQL("DELETE FROM returns WHERE type = 'RETUR_BELI' AND invoice_no = ?", new Object[]{purInvNo});
+                        db.execSQL("DELETE FROM debt_payments WHERE type = 'HUTANG_SUPPLIER' AND ref_id = ?", new Object[]{purInvNo});
+                    }
+                    db.execSQL("DELETE FROM stock_transfers WHERE transfer_no LIKE ?", new Object[]{"TRF-BELI-" + pur.optString("invoice_no") + "-%"});
                     db.execSQL("DELETE FROM purchases WHERE id = ? OR invoice_no = ?", new Object[]{pur.optString("id"), pur.optString("invoice_no")});
                     db.setTransactionSuccessful();
                 } finally {
@@ -1388,13 +1786,32 @@ public class PosLocalServer {
             int amount = b.optInt("amount", 0);
             String pm = b.optString("payment_method", "CASH");
             String notes = b.optString("notes", "");
+            String payDate = b.optString("payment_date", b.optString("date", "")).trim();
+            String payCreatedAtUtc = resolveCreatedAtUtcSql(payDate);
             synchronized (dbLock) {
-                db.execSQL("INSERT INTO debt_payments (id, type, ref_no, party_name, ref_id, contact_name, amount, payment_method, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                        new Object[]{pId, type, refId, contact, refId, contact, amount, pm, notes});
-                if ("HUTANG_SUPPLIER".equals(type) && !contact.isEmpty()) {
-                    db.execSQL("UPDATE suppliers SET current_debt = MAX(0, current_debt - ?) WHERE name = ? OR id = ?", new Object[]{amount, contact, refId});
-                } else if ("PIUTANG_PELANGGAN".equals(type) && !contact.isEmpty()) {
-                    db.execSQL("UPDATE customers SET current_debt = MAX(0, current_debt - ?) WHERE name = ? OR id = ?", new Object[]{amount, contact, refId});
+                if (payCreatedAtUtc != null) {
+                    db.execSQL("INSERT INTO debt_payments (id, type, ref_no, party_name, ref_id, contact_name, amount, payment_method, notes, payment_date, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                            new Object[]{pId, type, refId, contact, refId, contact, amount, pm, notes, payCreatedAtUtc, payCreatedAtUtc});
+                } else {
+                    db.execSQL("INSERT INTO debt_payments (id, type, ref_no, party_name, ref_id, contact_name, amount, payment_method, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                            new Object[]{pId, type, refId, contact, refId, contact, amount, pm, notes});
+                }
+                if ("HUTANG_SUPPLIER".equals(type)) {
+                    if (!contact.isEmpty()) {
+                        db.execSQL("UPDATE suppliers SET current_debt = MAX(0, current_debt - ?) WHERE name = ? OR id = ?", new Object[]{amount, contact, refId});
+                    }
+                    if (!refId.isEmpty()) {
+                        db.execSQL("UPDATE purchases SET paid_amount = paid_amount + ?, debt_amount = MAX(0, debt_amount - ?) WHERE invoice_no = ? OR id = ?",
+                                new Object[]{amount, amount, refId, refId});
+                    }
+                } else if ("PIUTANG_PELANGGAN".equals(type)) {
+                    if (!contact.isEmpty()) {
+                        db.execSQL("UPDATE customers SET current_debt = MAX(0, current_debt - ?) WHERE name = ? OR id = ?", new Object[]{amount, contact, refId});
+                    }
+                    if (!refId.isEmpty()) {
+                        db.execSQL("UPDATE transactions SET paid_amount = paid_amount + ?, sisa_piutang = MAX(0, sisa_piutang - ?), status = CASE WHEN MAX(0, sisa_piutang - ?) <= 0 THEN 'PAID' ELSE status END WHERE invoice_no = ? OR id = ?",
+                                new Object[]{amount, amount, amount, refId, refId});
+                    }
                 }
             }
             JSONObject p = new JSONObject();
@@ -1409,6 +1826,78 @@ public class PosLocalServer {
                     ? db.rawQuery(sql + " WHERE type = ? ORDER BY created_at DESC", new String[]{type})
                     : db.rawQuery(sql + " ORDER BY created_at DESC", null);
             sendJsonArray(out, 200, PosDatabaseHelper.cursorToJsonArray(c));
+        } else if ("DELETE".equals(method) && path.startsWith("/api/operations/debt-payments/")) {
+            String payId = urlDecode(path.substring("/api/operations/debt-payments/".length()));
+            synchronized (dbLock) {
+                JSONArray found = PosDatabaseHelper.cursorToJsonArray(
+                        db.rawQuery("SELECT id, type, COALESCE(ref_id, ref_no) as ref_id, COALESCE(contact_name, party_name) as contact_name, amount FROM debt_payments WHERE id = ? OR ref_no = ? LIMIT 1", new String[]{payId, payId}));
+                if (found.length() == 0) { sendError(out, 404, "Bukti pembayaran tidak ditemukan"); return; }
+                JSONObject dp = found.getJSONObject(0);
+                String type = dp.optString("type", "").toUpperCase(Locale.US);
+                String refId = dp.optString("ref_id", "");
+                String contact = dp.optString("contact_name", "");
+                int amount = dp.optInt("amount", 0);
+                db.beginTransaction();
+                try {
+                    if ("HUTANG_SUPPLIER".equals(type) && amount > 0) {
+                        if (!contact.isEmpty()) {
+                            db.execSQL("UPDATE suppliers SET current_debt = current_debt + ? WHERE name = ? OR id = ?", new Object[]{amount, contact, refId});
+                        }
+                        if (!refId.isEmpty()) {
+                            db.execSQL("UPDATE purchases SET paid_amount = MAX(0, paid_amount - ?), debt_amount = debt_amount + ? WHERE invoice_no = ? OR id = ?",
+                                    new Object[]{amount, amount, refId, refId});
+                        }
+                    } else if ("PIUTANG_PELANGGAN".equals(type) && amount > 0) {
+                        if (!contact.isEmpty()) {
+                            db.execSQL("UPDATE customers SET current_debt = current_debt + ? WHERE name = ? OR id = ?", new Object[]{amount, contact, refId});
+                        }
+                        if (!refId.isEmpty()) {
+                            db.execSQL("UPDATE transactions SET paid_amount = MAX(0, paid_amount - ?), sisa_piutang = sisa_piutang + ?, status = 'PENDING_TEMPO' WHERE invoice_no = ? OR id = ?",
+                                    new Object[]{amount, amount, refId, refId});
+                        }
+                    }
+                    db.execSQL("DELETE FROM debt_payments WHERE id = ?", new Object[]{dp.optString("id", payId)});
+                    db.setTransactionSuccessful();
+                } finally {
+                    db.endTransaction();
+                }
+                JSONObject r = new JSONObject();
+                r.put("success", true);
+                r.put("message", "Bukti pembayaran " + payId + " berhasil dihapus dan saldo dikembalikan.");
+                sendJson(out, 200, r);
+            }
+        } else if ("GET".equals(method) && "/api/operations/cash-transfers".equals(path)) {
+            Cursor c = db.rawQuery("SELECT * FROM cash_transfers ORDER BY created_at DESC LIMIT 200", null);
+            sendJsonArray(out, 200, PosDatabaseHelper.cursorToJsonArray(c));
+        } else if ("POST".equals(method) && "/api/operations/cash-transfers".equals(path)) {
+            JSONObject b = parseJsonBody(bodyBytes);
+            String id = "TRF_KAS_" + System.currentTimeMillis();
+            String trfNo = b.optString("transfer_no", "").isEmpty()
+                    ? ("MK-" + new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date()) + "-" + (100 + (int) (Math.random() * 900)))
+                    : b.optString("transfer_no");
+            String dt = b.optString("date", PosDatabaseHelper.todayIso());
+            String fromAcc = b.optString("from_account", "CASH");
+            String toAcc = b.optString("to_account", "BCA");
+            int amt = b.optInt("amount", 0);
+            String notes = b.optString("notes", "");
+            if (amt <= 0 || fromAcc.equalsIgnoreCase(toAcc)) {
+                sendError(out, 400, "Akun asal/tujuan tidak boleh sama dan nominal harus > 0");
+                return;
+            }
+            synchronized (dbLock) {
+                db.execSQL("INSERT INTO cash_transfers (id, transfer_no, date, from_account, to_account, amount, notes) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                        new Object[]{id, trfNo, dt, fromAcc, toAcc, amt, notes});
+            }
+            JSONObject r = new JSONObject();
+            r.put("success", true);
+            r.put("id", id);
+            r.put("transfer_no", trfNo);
+            sendJson(out, 200, r);
+        } else if ("DELETE".equals(method) && path.startsWith("/api/operations/cash-transfers/")) {
+            String key = urlDecode(path.substring("/api/operations/cash-transfers/".length()));
+            int del = db.delete("cash_transfers", "id = ? OR transfer_no = ?", new String[]{key, key});
+            JSONObject r = new JSONObject(); r.put("success", del > 0);
+            sendJson(out, 200, r);
         } else if ("POST".equals(method) && "/api/operations/returns".equals(path)) {
             JSONObject b = parseJsonBody(bodyBytes);
             String retId = "RET_" + System.currentTimeMillis();
@@ -1424,10 +1913,157 @@ public class PosLocalServer {
             if (items == null) items = new JSONArray();
 
             synchronized (dbLock) {
+                int prevReturnedTotalAmt = 0;
+                int prevReturnedTotalQty = 0;
+                Map<String, Integer> prevRetByItem = new HashMap<>();
+                int origTotalQty = 0;
+                int origGrandTotal = 0;
+                int origRemainingDebt = 0;
+                String origPm = "";
+                Map<String, Integer> origQtyByItem = new HashMap<>();
+
+                if (!invNo.isEmpty()) {
+                    // Hitung qty & nominal yang sudah pernah diretur sebelumnya pada faktur ini
+                    Cursor prevRc = db.rawQuery(
+                            "SELECT r.total_amount, ri.item_id, ri.item_name, ri.qty FROM returns r " +
+                                    "LEFT JOIN return_items ri ON ri.return_id = r.id WHERE r.type = ? AND r.invoice_no = ?",
+                            new String[]{type, invNo});
+                    Set<String> seenRetIds = new java.util.HashSet<>();
+                    try {
+                        while (prevRc.moveToNext()) {
+                            int rAmt = prevRc.getInt(0);
+                            String rItemId = prevRc.isNull(1) ? "" : prevRc.getString(1).trim().toLowerCase(Locale.US);
+                            String rItemNm = prevRc.isNull(2) ? "" : prevRc.getString(2).trim().toLowerCase(Locale.US);
+                            int rQty = prevRc.getInt(3);
+                            String keyPair = rItemId + "|" + rItemNm + "|" + rAmt;
+                            if (!seenRetIds.contains(invNo + "_" + rAmt + "_" + prevReturnedTotalQty)) {
+                                // Akumulasi total nominal retur per header dengan query terpisah agar akurat
+                            }
+                            if (rQty > 0) {
+                                prevReturnedTotalQty += rQty;
+                                if (!rItemId.isEmpty()) {
+                                    prevRetByItem.put(rItemId, (prevRetByItem.containsKey(rItemId) ? prevRetByItem.get(rItemId) : 0) + rQty);
+                                }
+                                if (!rItemNm.isEmpty()) {
+                                    prevRetByItem.put("nm:" + rItemNm, (prevRetByItem.containsKey("nm:" + rItemNm) ? prevRetByItem.get("nm:" + rItemNm) : 0) + rQty);
+                                }
+                            }
+                        }
+                    } finally {
+                        prevRc.close();
+                    }
+                    Cursor sumRc = db.rawQuery("SELECT COALESCE(SUM(total_amount), 0) FROM returns WHERE type = ? AND invoice_no = ?", new String[]{type, invNo});
+                    try {
+                        if (sumRc.moveToFirst()) prevReturnedTotalAmt = sumRc.getInt(0);
+                    } finally {
+                        sumRc.close();
+                    }
+
+                    if ("RETUR_JUAL".equals(type)) {
+                        Cursor tc = db.rawQuery("SELECT id, grand_total, payment_method, sisa_piutang FROM transactions WHERE invoice_no = ? OR id = ? LIMIT 1", new String[]{invNo, invNo});
+                        String origTxId = "";
+                        try {
+                            if (tc.moveToFirst()) {
+                                origTxId = tc.getString(0);
+                                origGrandTotal = tc.getInt(1);
+                                origPm = tc.isNull(2) ? "CASH" : tc.getString(2).toUpperCase(Locale.US);
+                                origRemainingDebt = tc.getInt(3);
+                            }
+                        } finally {
+                            tc.close();
+                        }
+                        if (!origTxId.isEmpty()) {
+                            Cursor tic = db.rawQuery("SELECT item_id, item_name, qty FROM transaction_items WHERE transaction_id = ?", new String[]{origTxId});
+                            try {
+                                while (tic.moveToNext()) {
+                                    String oid = tic.isNull(0) ? "" : tic.getString(0).trim().toLowerCase(Locale.US);
+                                    String onm = tic.isNull(1) ? "" : tic.getString(1).trim().toLowerCase(Locale.US);
+                                    int oq = tic.getInt(2);
+                                    origTotalQty += oq;
+                                    if (!oid.isEmpty()) origQtyByItem.put(oid, (origQtyByItem.containsKey(oid) ? origQtyByItem.get(oid) : 0) + oq);
+                                    if (!onm.isEmpty()) origQtyByItem.put("nm:" + onm, (origQtyByItem.containsKey("nm:" + onm) ? origQtyByItem.get("nm:" + onm) : 0) + oq);
+                                }
+                            } finally {
+                                tic.close();
+                            }
+                        }
+                    } else if ("RETUR_BELI".equals(type)) {
+                        Cursor pc = db.rawQuery("SELECT total_amount, payment_method, debt_amount, items_json FROM purchases WHERE invoice_no = ? OR id = ? LIMIT 1", new String[]{invNo, invNo});
+                        try {
+                            if (pc.moveToFirst()) {
+                                origGrandTotal = pc.getInt(0);
+                                origPm = pc.isNull(1) ? "CASH" : pc.getString(1).toUpperCase(Locale.US);
+                                origRemainingDebt = pc.getInt(2);
+                                String itemsJson = pc.isNull(3) ? "[]" : pc.getString(3);
+                                try {
+                                    JSONArray pArr = new JSONArray(itemsJson);
+                                    for (int pi = 0; pi < pArr.length(); pi++) {
+                                        JSONObject pit = pArr.getJSONObject(pi);
+                                        String oid = pit.optString("barcode", pit.optString("item_id", pit.optString("id", ""))).trim().toLowerCase(Locale.US);
+                                        String onm = pit.optString("name", pit.optString("item_name", "")).trim().toLowerCase(Locale.US);
+                                        int oq = pit.optInt("qty", 0);
+                                        origTotalQty += oq;
+                                        if (!oid.isEmpty()) origQtyByItem.put(oid, (origQtyByItem.containsKey(oid) ? origQtyByItem.get(oid) : 0) + oq);
+                                        if (!onm.isEmpty()) origQtyByItem.put("nm:" + onm, (origQtyByItem.containsKey("nm:" + onm) ? origQtyByItem.get("nm:" + onm) : 0) + oq);
+                                    }
+                                } catch (Exception ignored) {}
+                            }
+                        } finally {
+                            pc.close();
+                        }
+                    }
+                }
+
+                int currentRetTotalQty = 0;
+                List<String> resolvedReturnIds = new ArrayList<>();
+                List<Integer> effectiveReturnQtys = new ArrayList<>();
+                for (int i = 0; i < items.length(); i++) {
+                    JSONObject it = items.getJSONObject(i);
+                    int q = Math.max(1, it.optInt("qty", 1));
+                    currentRetTotalQty += q;
+                    String iid = it.optString("item_id", it.optString("id", it.optString("barcode", ""))).trim();
+                    String inm = it.optString("item_name", it.optString("name", "")).trim();
+                    String uom = it.optString("uom", "PCS");
+                    ResolvedItem resolved = resolveItemExact(db, iid, inm);
+                    if (resolved == null) {
+                        String label = !inm.isEmpty() ? inm : (!iid.isEmpty() ? iid : "-");
+                        String codeInfo = !iid.isEmpty() ? iid : "-";
+                        sendError(out, 400, "Item retur \"" + label + "\" (kode: " + codeInfo + ") tidak ditemukan secara eksak di Master Barang.");
+                        return;
+                    }
+                    if (!origQtyByItem.isEmpty()) {
+                        String keyId = iid.toLowerCase(Locale.US);
+                        String keyNm = "nm:" + inm.toLowerCase(Locale.US);
+                        int maxOrig = origQtyByItem.containsKey(keyId) ? origQtyByItem.get(keyId) : (origQtyByItem.containsKey(keyNm) ? origQtyByItem.get(keyNm) : 0);
+                        int prevRet = prevRetByItem.containsKey(keyId) ? prevRetByItem.get(keyId) : (prevRetByItem.containsKey(keyNm) ? prevRetByItem.get(keyNm) : 0);
+                        if (maxOrig > 0 && (prevRet + q) > maxOrig) {
+                            sendError(out, 400, "Jumlah retur \"" + (inm.isEmpty() ? iid : inm) + "\" (" + q + ") melebihi sisa qty yang belum diretur (sisa: " + Math.max(0, maxOrig - prevRet) + ").");
+                            return;
+                        }
+                    }
+                    int rate = resolveUomConversionRate(db, resolved.id, resolved.baseUom, uom);
+                    resolvedReturnIds.add(resolved.id);
+                    effectiveReturnQtys.add(q * rate);
+                }
+
+                boolean isFullReturn = true;
+                if (origTotalQty > 0) {
+                    isFullReturn = (prevReturnedTotalQty + currentRetTotalQty) >= origTotalQty;
+                } else if (origGrandTotal > 0) {
+                    isFullReturn = (prevReturnedTotalAmt + totalAmt) >= origGrandTotal;
+                }
+                String newTxStatus = isFullReturn ? "RETURNED" : "PARTIAL_RETURN";
+
                 db.beginTransaction();
                 try {
-                    db.execSQL("INSERT INTO returns (id, type, return_no, invoice_no, contact_name, total_amount, reason) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                            new Object[]{retId, type, retNo, invNo, contact, totalAmt, reason});
+                    String retCreatedAtUtc = resolveCreatedAtUtcSql(b.optString("return_date", b.optString("date", b.optString("created_at", ""))));
+                    if (retCreatedAtUtc != null) {
+                        db.execSQL("INSERT INTO returns (id, type, return_no, invoice_no, contact_name, total_amount, reason, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                                new Object[]{retId, type, retNo, invNo, contact, totalAmt, reason, retCreatedAtUtc});
+                    } else {
+                        db.execSQL("INSERT INTO returns (id, type, return_no, invoice_no, contact_name, total_amount, reason) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                                new Object[]{retId, type, retNo, invNo, contact, totalAmt, reason});
+                    }
                     for (int i = 0; i < items.length(); i++) {
                         JSONObject it = items.getJSONObject(i);
                         int q = Math.max(1, it.optInt("qty", 1));
@@ -1435,10 +2071,34 @@ public class PosLocalServer {
                         String iid = it.optString("item_id", it.optString("id", ""));
                         String inm = it.optString("item_name", it.optString("name", ""));
                         String uom = it.optString("uom", "PCS");
+                        String targetItemId = resolvedReturnIds.get(i);
+                        int effectiveQty = effectiveReturnQtys.get(i);
                         db.execSQL("INSERT INTO return_items (return_id, item_id, item_name, qty, uom, price, subtotal) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                                new Object[]{retId, iid, inm, q, uom, p, q * p});
-                        int delta = "RETUR_JUAL".equals(type) ? q : -q;
-                        db.execSQL("UPDATE items SET stock = MAX(0, stock + ?) WHERE id = ? OR barcode = ?", new Object[]{delta, iid, iid});
+                                new Object[]{retId, iid.isEmpty() ? targetItemId : iid, inm, q, uom, p, q * p});
+                        int delta = "RETUR_JUAL".equals(type) ? effectiveQty : -effectiveQty;
+                        db.execSQL("UPDATE items SET stock = MAX(0, stock + ?) WHERE id = ?", new Object[]{delta, targetItemId});
+                    }
+                    if (!invNo.isEmpty() && "RETUR_JUAL".equals(type)) {
+                        db.execSQL("UPDATE transactions SET status = ? WHERE invoice_no = ? OR id = ?", new Object[]{newTxStatus, invNo, invNo});
+                    }
+                    // Hanya kurangi hutang/piutang jika faktur asal memang masih memiliki sisa hutang/piutang (TEMPO), maksimal sebesar sisa hutang faktur tersebut
+                    if (totalAmt > 0 && origRemainingDebt > 0) {
+                        int debtDeduct = Math.min(totalAmt, origRemainingDebt);
+                        if ("RETUR_JUAL".equals(type)) {
+                            if (!contact.isEmpty()) {
+                                db.execSQL("UPDATE customers SET current_debt = MAX(0, current_debt - ?) WHERE name = ? OR id = ?", new Object[]{debtDeduct, contact, contact});
+                            }
+                            if (!invNo.isEmpty()) {
+                                db.execSQL("UPDATE transactions SET sisa_piutang = MAX(0, sisa_piutang - ?) WHERE invoice_no = ? OR id = ?", new Object[]{debtDeduct, invNo, invNo});
+                            }
+                        } else if ("RETUR_BELI".equals(type)) {
+                            if (!contact.isEmpty()) {
+                                db.execSQL("UPDATE suppliers SET current_debt = MAX(0, current_debt - ?) WHERE name = ? OR id = ?", new Object[]{debtDeduct, contact, contact});
+                            }
+                            if (!invNo.isEmpty()) {
+                                db.execSQL("UPDATE purchases SET debt_amount = MAX(0, debt_amount - ?) WHERE invoice_no = ? OR id = ?", new Object[]{debtDeduct, invNo, invNo});
+                            }
+                        }
                     }
                     db.setTransactionSuccessful();
                 } finally {
@@ -1462,6 +2122,169 @@ public class PosLocalServer {
                 r.put("items", PosDatabaseHelper.cursorToJsonArray(ic));
             }
             sendJsonArray(out, 200, rows);
+        } else if ("DELETE".equals(method) && path.startsWith("/api/operations/returns/")) {
+            String retKey = urlDecode(path.substring("/api/operations/returns/".length()));
+            synchronized (dbLock) {
+                JSONArray found = PosDatabaseHelper.cursorToJsonArray(
+                        db.rawQuery("SELECT * FROM returns WHERE return_no = ? OR id = ? LIMIT 1", new String[]{retKey, retKey}));
+                if (found.length() == 0) { sendError(out, 404, "Data retur tidak ditemukan"); return; }
+                JSONObject retObj = found.getJSONObject(0);
+                String retId = retObj.optString("id");
+                String rType = retObj.optString("type", "").toUpperCase(Locale.US);
+                JSONArray rItems = PosDatabaseHelper.cursorToJsonArray(
+                        db.rawQuery("SELECT * FROM return_items WHERE return_id = ?", new String[]{retId}));
+                db.beginTransaction();
+                try {
+                    for (int i = 0; i < rItems.length(); i++) {
+                        JSONObject it = rItems.getJSONObject(i);
+                        int q = it.optInt("qty", 0);
+                        String nm = it.optString("item_name", "").trim();
+                        String bc = it.optString("item_id", "").trim();
+                        String sat = it.optString("uom", "PCS").toUpperCase(Locale.US);
+                        ResolvedItem resolved = resolveItemExact(db, bc, nm);
+                        if (resolved != null && q > 0) {
+                            int rate = resolveUomConversionRate(db, resolved.id, resolved.baseUom, sat);
+                            int effectiveQty = q * rate;
+                            if ("RETUR_JUAL".equals(rType)) {
+                                db.execSQL("UPDATE items SET stock = MAX(0, stock - ?), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                                        new Object[]{effectiveQty, resolved.id});
+                            } else if ("RETUR_BELI".equals(rType)) {
+                                db.execSQL("UPDATE items SET stock = stock + ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                                        new Object[]{effectiveQty, resolved.id});
+                            }
+                        }
+                    }
+                    db.execSQL("DELETE FROM return_items WHERE return_id = ?", new Object[]{retId});
+                    db.execSQL("DELETE FROM returns WHERE id = ?", new Object[]{retId});
+                    db.setTransactionSuccessful();
+                } finally {
+                    db.endTransaction();
+                }
+                JSONObject r = new JSONObject();
+                r.put("success", true);
+                r.put("message", "Retur " + retObj.optString("return_no", retId) + " berhasil dihapus.");
+                sendJson(out, 200, r);
+            }
+        } else if ("GET".equals(method) && "/api/operations/stock-adjustments".equals(path)) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS stock_adjustments (" +
+                    "id TEXT PRIMARY KEY, adj_no TEXT UNIQUE NOT NULL, date TEXT NOT NULL, " +
+                    "type TEXT NOT NULL, item_id TEXT NOT NULL, item_barcode TEXT, " +
+                    "item_name TEXT NOT NULL, uom TEXT NOT NULL, qty INTEGER NOT NULL DEFAULT 0, " +
+                    "effective_qty INTEGER NOT NULL DEFAULT 0, warehouse_id TEXT DEFAULT 'WH_01', " +
+                    "reason TEXT, user_name TEXT DEFAULT 'Admin', created_at DATETIME DEFAULT CURRENT_TIMESTAMP)");
+            JSONArray rows = PosDatabaseHelper.cursorToJsonArray(
+                    db.rawQuery("SELECT * FROM stock_adjustments ORDER BY date DESC, created_at DESC", null));
+            sendJsonArray(out, 200, rows);
+        } else if ("POST".equals(method) && "/api/operations/stock-adjustments".equals(path)) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS stock_adjustments (" +
+                    "id TEXT PRIMARY KEY, adj_no TEXT UNIQUE NOT NULL, date TEXT NOT NULL, " +
+                    "type TEXT NOT NULL, item_id TEXT NOT NULL, item_barcode TEXT, " +
+                    "item_name TEXT NOT NULL, uom TEXT NOT NULL, qty INTEGER NOT NULL DEFAULT 0, " +
+                    "effective_qty INTEGER NOT NULL DEFAULT 0, warehouse_id TEXT DEFAULT 'WH_01', " +
+                    "reason TEXT, user_name TEXT DEFAULT 'Admin', created_at DATETIME DEFAULT CURRENT_TIMESTAMP)");
+            JSONObject b = parseJsonBody(bodyBytes);
+            String type = b.optString("type", "MASUK").trim().toUpperCase(Locale.US);
+            if (!"MASUK".equals(type) && !"KELUAR".equals(type)) type = "MASUK";
+            String adjNo = b.optString("adj_no", "").trim();
+            if (adjNo.isEmpty()) {
+                adjNo = ("MASUK".equals(type) ? "IM-" : "IK-") + new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date()) + "-" + (100 + (int) (Math.random() * 900));
+            }
+            String date = b.optString("date", PosDatabaseHelper.todayIso()).trim();
+            if (date.isEmpty()) date = PosDatabaseHelper.todayIso();
+            String itemIdIn = b.optString("item_id", "").trim();
+            String itemBcIn = b.optString("item_barcode", "").trim();
+            String itemNmIn = b.optString("item_name", "").trim();
+            String uom = b.optString("uom", "PCS").trim().toUpperCase(Locale.US);
+            int qty = b.optInt("qty", 0);
+            String whId = b.optString("warehouse_id", "WH_01").trim();
+            String reason = b.optString("reason", "").trim();
+            String userName = b.optString("user_name", "Admin").trim();
+            if (qty <= 0) {
+                sendError(out, 400, "Qty harus lebih dari 0.");
+                return;
+            }
+            synchronized (dbLock) {
+                ResolvedItem resolved = resolveItemExact(db, itemIdIn.isEmpty() ? itemBcIn : itemIdIn, itemNmIn);
+                if (resolved == null) {
+                    sendError(out, 400, "Item produk tidak ditemukan di Master Barang.");
+                    return;
+                }
+                int rate = resolveUomConversionRate(db, resolved.id, resolved.baseUom, uom);
+                int effectiveQty = qty * rate;
+                String adjId = "ADJ_" + System.currentTimeMillis();
+                db.beginTransaction();
+                try {
+                    if ("MASUK".equals(type)) {
+                        db.execSQL("UPDATE items SET stock = stock + ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                                new Object[]{effectiveQty, resolved.id});
+                    } else {
+                        db.execSQL("UPDATE items SET stock = MAX(0, stock - ?), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                                new Object[]{effectiveQty, resolved.id});
+                    }
+                    db.execSQL("INSERT INTO stock_adjustments (id, adj_no, date, type, item_id, item_barcode, item_name, uom, qty, effective_qty, warehouse_id, reason, user_name) " +
+                                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                            new Object[]{adjId, adjNo, date, type, resolved.id, itemBcIn.isEmpty() ? resolved.id : itemBcIn, itemNmIn.isEmpty() ? resolved.id : itemNmIn, uom, qty, effectiveQty, whId, reason, userName});
+                    db.setTransactionSuccessful();
+                } finally {
+                    db.endTransaction();
+                }
+                JSONObject resObj = new JSONObject();
+                resObj.put("id", adjId);
+                resObj.put("adj_no", adjNo);
+                resObj.put("date", date);
+                resObj.put("type", type);
+                resObj.put("item_id", resolved.id);
+                resObj.put("item_barcode", itemBcIn.isEmpty() ? resolved.id : itemBcIn);
+                resObj.put("item_name", itemNmIn);
+                resObj.put("uom", uom);
+                resObj.put("qty", qty);
+                resObj.put("effective_qty", effectiveQty);
+                resObj.put("warehouse_id", whId);
+                resObj.put("reason", reason);
+                resObj.put("user_name", userName);
+                JSONObject r = new JSONObject();
+                r.put("success", true);
+                r.put("adjustment", resObj);
+                sendJson(out, 200, r);
+            }
+        } else if ("DELETE".equals(method) && path.startsWith("/api/operations/stock-adjustments/")) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS stock_adjustments (" +
+                    "id TEXT PRIMARY KEY, adj_no TEXT UNIQUE NOT NULL, date TEXT NOT NULL, " +
+                    "type TEXT NOT NULL, item_id TEXT NOT NULL, item_barcode TEXT, " +
+                    "item_name TEXT NOT NULL, uom TEXT NOT NULL, qty INTEGER NOT NULL DEFAULT 0, " +
+                    "effective_qty INTEGER NOT NULL DEFAULT 0, warehouse_id TEXT DEFAULT 'WH_01', " +
+                    "reason TEXT, user_name TEXT DEFAULT 'Admin', created_at DATETIME DEFAULT CURRENT_TIMESTAMP)");
+            String adjKey = urlDecode(path.substring("/api/operations/stock-adjustments/".length()));
+            synchronized (dbLock) {
+                JSONArray found = PosDatabaseHelper.cursorToJsonArray(
+                        db.rawQuery("SELECT * FROM stock_adjustments WHERE adj_no = ? OR id = ? LIMIT 1", new String[]{adjKey, adjKey}));
+                if (found.length() == 0) { sendError(out, 404, "Data item masuk/keluar tidak ditemukan"); return; }
+                JSONObject adj = found.getJSONObject(0);
+                String adjId = adj.optString("id");
+                String type = adj.optString("type", "MASUK").toUpperCase(Locale.US);
+                String itemId = adj.optString("item_id", "");
+                int effQty = adj.optInt("effective_qty", adj.optInt("qty", 0));
+                db.beginTransaction();
+                try {
+                    if (!itemId.isEmpty() && effQty > 0) {
+                        if ("MASUK".equals(type)) {
+                            db.execSQL("UPDATE items SET stock = MAX(0, stock - ?), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                                    new Object[]{effQty, itemId});
+                        } else {
+                            db.execSQL("UPDATE items SET stock = stock + ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                                    new Object[]{effQty, itemId});
+                        }
+                    }
+                    db.execSQL("DELETE FROM stock_adjustments WHERE id = ?", new Object[]{adjId});
+                    db.setTransactionSuccessful();
+                } finally {
+                    db.endTransaction();
+                }
+                JSONObject r = new JSONObject();
+                r.put("success", true);
+                r.put("message", "Data " + adj.optString("adj_no", adjId) + " berhasil dihapus.");
+                sendJson(out, 200, r);
+            }
         } else {
             sendError(out, 404, "Route operations tidak ditemukan");
         }
@@ -1470,10 +2293,38 @@ public class PosLocalServer {
     // =========================================================================
     // REPORTS SUMMARY
     // =========================================================================
-    private void handleReports(String path, OutputStream out) throws Exception {
+    private void handleReports(String method, String path, byte[] bodyBytes, OutputStream out) throws Exception {
         SQLiteDatabase db = getDb();
+        if ("POST".equals(method) && "/api/reports/export-save".equals(path)) {
+            JSONObject body = parseJsonBody(bodyBytes);
+            String rawName = body.optString("filename", "Laporan_" + System.currentTimeMillis() + ".csv");
+            String safeName = rawName.replaceAll("[^a-zA-Z0-9._-]", "_");
+            String content = body.optString("content", "");
+            java.io.File outDir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS);
+            java.io.File outFile = new java.io.File(outDir, safeName);
+            try {
+                if (!outDir.exists()) outDir.mkdirs();
+                java.io.FileOutputStream fos = new java.io.FileOutputStream(outFile);
+                fos.write(content.getBytes("UTF-8"));
+                fos.close();
+            } catch (Exception e) {
+                java.io.File fallbackDir = appContext.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS);
+                if (fallbackDir == null) fallbackDir = appContext.getFilesDir();
+                if (!fallbackDir.exists()) fallbackDir.mkdirs();
+                outFile = new java.io.File(fallbackDir, safeName);
+                java.io.FileOutputStream fos = new java.io.FileOutputStream(outFile);
+                fos.write(content.getBytes("UTF-8"));
+                fos.close();
+            }
+            JSONObject r = new JSONObject();
+            r.put("success", true);
+            r.put("filename", safeName);
+            r.put("path", outFile.getAbsolutePath());
+            sendJson(out, 200, r);
+            return;
+        }
         if ("/api/reports/financial-summary".equals(path)) {
-            Cursor c = db.rawQuery("SELECT COALESCE(SUM(t.grand_total), 0) as total_omset, COALESCE(SUM(ti.buy_price_at_sale * ti.qty), 0) as total_hpp, COUNT(DISTINCT t.id) as total_transactions FROM transactions t LEFT JOIN transaction_items ti ON t.id = ti.transaction_id", null);
+            Cursor c = db.rawQuery("SELECT MAX(0, COALESCE((SELECT SUM(grand_total) FROM transactions), 0) - COALESCE((SELECT SUM(total_amount) FROM returns WHERE type = 'RETUR_JUAL'), 0)) as total_omset, COALESCE((SELECT SUM(buy_price_at_sale * qty) FROM transaction_items), 0) as total_hpp, (SELECT COUNT(id) FROM transactions) as total_transactions", null);
             JSONArray a = PosDatabaseHelper.cursorToJsonArray(c);
             JSONObject row = a.length() > 0 ? a.getJSONObject(0) : new JSONObject();
             long omset = row.optLong("total_omset", 0);
@@ -1578,12 +2429,15 @@ public class PosLocalServer {
             if ("Alamat Toko Belum Diatur".equals(storeProfile.optString("alamat"))) {
                 storeProfile.put("alamat", "");
             }
+            JSONObject safeAdminSec = new JSONObject();
+            safeAdminSec.put("username", adminSecurity.optString("username", "admin"));
+            safeAdminSec.put("configured", true);
             JSONObject r = new JSONObject();
             r.put("success", true);
             r.put("storeProfile", storeProfile);
             r.put("posOptions", posOptions);
             r.put("matrixPerms", matrixPerms);
-            r.put("adminSecurity", adminSecurity);
+            r.put("adminSecurity", safeAdminSec);
             sendJson(out, 200, r);
         } else if ("POST".equals(method) && "/api/settings/profile".equals(path)) {
             JSONObject body = parseJsonBody(bodyBytes);
@@ -1666,11 +2520,40 @@ public class PosLocalServer {
             if (!newPassword.isEmpty()) current.put("password", newPassword);
             if (!newPin.isEmpty()) current.put("pin", newPin);
             db.execSQL("INSERT OR REPLACE INTO app_metadata (key, value) VALUES ('admin_security_json', ?)", new Object[]{current.toString()});
-            db.execSQL("UPDATE users SET pin = ? WHERE LOWER(username) = 'admin' OR id = 'usr_admin_01'", new Object[]{current.optString("password")});
+            db.execSQL("UPDATE users SET pin = ? WHERE LOWER(username) = 'admin' OR id = 'usr_admin_01'", new Object[]{current.optString("pin")});
+            JSONObject safeSec = new JSONObject();
+            safeSec.put("username", "admin");
+            safeSec.put("configured", true);
             JSONObject r = new JSONObject();
             r.put("success", true);
-            r.put("adminSecurity", current);
+            r.put("adminSecurity", safeSec);
             r.put("message", "Password & PIN Admin berhasil diperbarui!");
+            sendJson(out, 200, r);
+        } else if ("POST".equals(method) && "/api/settings/verify-admin".equals(path)) {
+            JSONObject body = parseJsonBody(bodyBytes);
+            String secret = body.optString("secret", "").trim();
+            JSONObject current = new JSONObject();
+            current.put("password", "admin");
+            current.put("pin", "8888");
+            Cursor ac = db.rawQuery("SELECT value FROM app_metadata WHERE key = 'admin_security_json' LIMIT 1", null);
+            try {
+                if (ac.moveToFirst()) {
+                    String av = ac.getString(0);
+                    if (av != null && !av.isEmpty()) {
+                        JSONObject saved = new JSONObject(av);
+                        if (saved.has("password")) current.put("password", saved.getString("password"));
+                        if (saved.has("pin")) current.put("pin", saved.getString("pin"));
+                    }
+                }
+            } finally {
+                ac.close();
+            }
+            if (secret.isEmpty() || (!secret.equals(current.optString("password")) && !secret.equals(current.optString("pin")))) {
+                sendJsonStatus(out, 401, false, "Password atau PIN Admin salah!");
+                return;
+            }
+            JSONObject r = new JSONObject();
+            r.put("success", true);
             sendJson(out, 200, r);
         } else {
             sendError(out, 404, "Route settings tidak ditemukan");
@@ -1730,8 +2613,17 @@ public class PosLocalServer {
                 sendError(out, 400, "Data user tidak lengkap");
                 return;
             }
-            String today = PosDatabaseHelper.todayIso();
-            String loginTime = new SimpleDateFormat("HH:mm", Locale.US).format(new Date());
+            String today = b.optString("date", "").trim();
+            if (today.isEmpty()) today = PosDatabaseHelper.todayIso();
+            SimpleDateFormat timeFmt = new SimpleDateFormat("HH:mm", Locale.US);
+            timeFmt.setTimeZone(java.util.TimeZone.getDefault());
+            String loginTime = b.optString("login_time", "").trim();
+            if (loginTime.isEmpty()) loginTime = timeFmt.format(new Date());
+
+            // Tutup shift aktif sebelumnya jika berbeda hari agar tidak menimpa sesi lama
+            db.execSQL("UPDATE work_shifts SET logout_time = ?, status = 'Selesai Shift' WHERE user_name = ? AND date <> ? AND status = 'Aktif Bertugas'",
+                    new Object[]{loginTime, userName, today});
+
             Cursor c = db.rawQuery("SELECT id FROM work_shifts WHERE user_name = ? AND date = ? AND status = 'Aktif Bertugas' LIMIT 1", new String[]{userName, today});
             String existingId = c.moveToFirst() ? c.getString(0) : null;
             c.close();
@@ -1750,7 +2642,10 @@ public class PosLocalServer {
             JSONObject b = parseJsonBody(bodyBytes);
             String userName = b.optString("user_name", "");
             String userId = b.optString("user_id", "");
-            String logoutTime = new SimpleDateFormat("HH:mm", Locale.US).format(new Date());
+            SimpleDateFormat timeFmt = new SimpleDateFormat("HH:mm", Locale.US);
+            timeFmt.setTimeZone(java.util.TimeZone.getDefault());
+            String logoutTime = b.optString("logout_time", "").trim();
+            if (logoutTime.isEmpty()) logoutTime = timeFmt.format(new Date());
             db.execSQL("UPDATE work_shifts SET logout_time = ?, status = 'Selesai Shift' WHERE (user_name = ? OR user_id = ?) AND status = 'Aktif Bertugas'",
                     new Object[]{logoutTime, userName, userId});
             JSONObject r = new JSONObject(); r.put("success", true); r.put("logout_time", logoutTime);
@@ -1772,6 +2667,37 @@ public class PosLocalServer {
     // =========================================================================
     // DATABASE MANAGER (LOCAL TABLET SQLITE + BACKUPS + EXPORT + RESTORE)
     // =========================================================================
+    private void runWeeklyAutoBackupIfNeeded() {
+        try {
+            File dbFile = dbHelper.getDatabaseFile();
+            if (dbFile == null || !dbFile.exists() || dbFile.length() == 0) return;
+            File dir = dbHelper.getBackupsDir();
+            File[] autoFiles = dir.listFiles((d, name) -> name.startsWith("pos_toko_auto_weekly_") && name.endsWith(".sqlite"));
+            long now = System.currentTimeMillis();
+            long sevenDaysMs = 7L * 24L * 60L * 60L * 1000L;
+            if (autoFiles != null && autoFiles.length > 0) {
+                Arrays.sort(autoFiles, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
+                if ((now - autoFiles[0].lastModified()) < sevenDaysMs) {
+                    return;
+                }
+                // Sisakan maksimal 7 berkas auto-backup lama (+1 baru = 8 berkas)
+                for (int i = 7; i < autoFiles.length; i++) {
+                    try { autoFiles[i].delete(); } catch (Exception ignored) {}
+                }
+            }
+            SimpleDateFormat df = new SimpleDateFormat("yyyyMMdd_HHmm", Locale.US);
+            df.setTimeZone(java.util.TimeZone.getDefault());
+            String name = "pos_toko_auto_weekly_" + df.format(new Date(now)) + ".sqlite";
+            File target = new File(dir, name);
+            synchronized (dbLock) {
+                PosDatabaseHelper.copyFile(dbFile, target);
+            }
+            Log.i(TAG, "Auto-backup mingguan berhasil dibuat: " + name);
+        } catch (Exception e) {
+            Log.w(TAG, "Auto-backup mingguan warning: " + e.getMessage());
+        }
+    }
+
     private JSONArray listBackupFiles() {
         File dir = dbHelper.getBackupsDir();
         File[] files = dir.listFiles((d, name) -> (name.endsWith(".sqlite") || name.endsWith(".db")) && !name.startsWith("temp_"));
@@ -1785,10 +2711,11 @@ public class PosLocalServer {
             try {
                 long kb = Math.max(1, Math.round(f.length() / 1024.0));
                 String sizeFmt = kb >= 1024 ? String.format(Locale.US, "%.1f MB", kb / 1024.0) : (kb + " KB");
+                boolean isAutoWeekly = f.getName().startsWith("pos_toko_auto_weekly_");
                 JSONObject o = new JSONObject();
                 o.put("fileName", f.getName());
                 o.put("filePath", f.getAbsolutePath());
-                o.put("storageLocation", "backups/ (Internal Tablet)");
+                o.put("storageLocation", isAutoWeekly ? "backups/ (Internal Tablet Otomatis)" : "backups/ (Internal Tablet)");
                 o.put("valid", f.length() > 0);
                 o.put("sizeBytes", f.length());
                 o.put("sizeFormatted", sizeFmt);
@@ -1817,6 +2744,7 @@ public class PosLocalServer {
         File dbFile = dbHelper.getDatabaseFile();
 
         if ("GET".equals(method) && "/api/database/info".equals(path)) {
+            runWeeklyAutoBackupIfNeeded();
             long bytes = dbFile.exists() ? dbFile.length() : 0;
             long kb = Math.round(bytes / 1024.0);
             String sizeFmt = kb >= 1024 ? String.format(Locale.US, "%.1f MB", kb / 1024.0) : (kb + " KB");
@@ -1840,11 +2768,54 @@ public class PosLocalServer {
             }
 
             JSONObject storage = new JSONObject();
-            storage.put("otgDetected", false);
-            storage.put("title", "Penyimpanan Internal Tablet");
-            storage.put("device", "Folder Cadangan Lokal: backups/ (Internal Tablet)");
-            storage.put("badgeColor", "sky");
-            storage.put("type", "Penyimpanan Internal Tablet Android");
+            boolean usbFound = false;
+            String usbTitle = "Penyimpanan Internal Tablet";
+            String usbDesc = "Folder Cadangan Lokal: backups/ (Internal Tablet)";
+            String usbType = "Penyimpanan Internal Tablet Android";
+            String badgeClr = "sky";
+
+            try {
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+                    android.os.storage.StorageManager sm = (android.os.storage.StorageManager) appContext.getSystemService(Context.STORAGE_SERVICE);
+                    if (sm != null) {
+                        for (android.os.storage.StorageVolume vol : sm.getStorageVolumes()) {
+                            if (vol.isRemovable() && android.os.Environment.MEDIA_MOUNTED.equals(vol.getState())) {
+                                usbFound = true;
+                                String desc = vol.getDescription(appContext);
+                                usbTitle = "USB Flashdisk / OTG Terdeteksi";
+                                usbDesc = (desc != null && !desc.isEmpty()) ? ("Siap Simpan ke: " + desc) : "Penyimpanan Eksternal USB / SD Terpasang";
+                                usbType = "Penyimpanan Eksternal / USB OTG";
+                                badgeClr = "emerald";
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (!usbFound) {
+                    android.hardware.usb.UsbManager um = (android.hardware.usb.UsbManager) appContext.getSystemService(Context.USB_SERVICE);
+                    if (um != null && !um.getDeviceList().isEmpty()) {
+                        for (android.hardware.usb.UsbDevice dev : um.getDeviceList().values()) {
+                            for (int i = 0; i < dev.getInterfaceCount(); i++) {
+                                if (dev.getInterface(i).getInterfaceClass() == android.hardware.usb.UsbConstants.USB_CLASS_MASS_STORAGE) {
+                                    usbFound = true;
+                                    usbTitle = "Flashdisk USB OTG Terdeteksi";
+                                    usbDesc = "Perangkat USB Mass Storage tersambung ke port OTG";
+                                    usbType = "USB OTG Mass Storage";
+                                    badgeClr = "emerald";
+                                    break;
+                                }
+                            }
+                            if (usbFound) break;
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
+
+            storage.put("otgDetected", usbFound);
+            storage.put("title", usbTitle);
+            storage.put("device", usbDesc);
+            storage.put("badgeColor", badgeClr);
+            storage.put("type", usbType);
             storage.put("path", dbFile.getAbsolutePath());
             storage.put("isUsb", false);
             storage.put("statusText", "Penyimpanan Lokal Tablet (Offline)");
@@ -1967,7 +2938,7 @@ public class PosLocalServer {
         String[] tables = new String[]{
                 "items", "item_uoms", "customers", "suppliers", "transactions",
                 "transaction_items", "purchases", "stock_opnames", "stock_transfers",
-                "stock_conversions", "debt_payments", "returns", "return_items", "work_shifts"
+                "stock_conversions", "debt_payments", "cash_transfers", "returns", "return_items", "work_shifts"
         };
         int itemCount;
         synchronized (dbLock) {
@@ -1978,10 +2949,11 @@ public class PosLocalServer {
             db.execSQL("ATTACH DATABASE '" + escaped + "' AS backup_db");
             try {
                 for (String t : tables) {
-                    try {
-                        db.execSQL("DELETE FROM " + t);
-                        db.execSQL("INSERT INTO " + t + " SELECT * FROM backup_db." + t);
-                    } catch (Exception ignored) {}
+                    copyTableCommonColumns(db, t, false);
+                }
+                String[] metaTables = new String[]{"warehouses", "users", "app_metadata"};
+                for (String mt : metaTables) {
+                    copyTableCommonColumns(db, mt, true);
                 }
             } finally {
                 try { db.execSQL("DETACH DATABASE backup_db"); } catch (Exception ignored) {}
@@ -1997,9 +2969,50 @@ public class PosLocalServer {
         sendJson(out, 200, r);
     }
 
+    private void copyTableCommonColumns(SQLiteDatabase db, String tableName, boolean onlyIfNonEmpty) {
+        try {
+            if (onlyIfNonEmpty) {
+                Cursor cntCur = db.rawQuery("SELECT COUNT(*) FROM backup_db." + tableName, null);
+                int cnt = cntCur.moveToFirst() ? cntCur.getInt(0) : 0;
+                cntCur.close();
+                if (cnt <= 0) return;
+            }
+            java.util.LinkedHashSet<String> targetCols = new java.util.LinkedHashSet<>();
+            Cursor tc = db.rawQuery("PRAGMA main.table_info(" + tableName + ")", null);
+            while (tc.moveToNext()) {
+                String col = tc.getString(1);
+                if (col != null && !col.isEmpty()) targetCols.add(col);
+            }
+            tc.close();
+
+            java.util.HashSet<String> backupCols = new java.util.HashSet<>();
+            Cursor bc = db.rawQuery("PRAGMA backup_db.table_info(" + tableName + ")", null);
+            while (bc.moveToNext()) {
+                String col = bc.getString(1);
+                if (col != null && !col.isEmpty()) backupCols.add(col);
+            }
+            bc.close();
+
+            java.util.List<String> common = new java.util.ArrayList<>();
+            for (String col : targetCols) {
+                if (backupCols.contains(col)) common.add(col);
+            }
+            if (common.isEmpty()) return;
+
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < common.size(); i++) {
+                if (i > 0) sb.append(", ");
+                sb.append('"').append(common.get(i).replace("\"", "\"\"")).append('"');
+            }
+            String colList = sb.toString();
+            db.execSQL("DELETE FROM " + tableName);
+            db.execSQL("INSERT INTO " + tableName + " (" + colList + ") SELECT " + colList + " FROM backup_db." + tableName);
+        } catch (Exception ignored) {}
+    }
+
     private void wipeTablesInternal(SQLiteDatabase db) {
         String[] tables = new String[]{
-                "transaction_items", "transactions", "purchases", "debt_payments",
+                "transaction_items", "transactions", "purchases", "debt_payments", "cash_transfers",
                 "stock_transfers", "stock_opnames", "stock_conversions", "return_items", "returns",
                 "item_uoms", "items", "customers", "suppliers", "work_shifts", "sync_queue"
         };

@@ -135,9 +135,10 @@ public class PosDatabaseHelper extends SQLiteOpenHelper {
 
         db.execSQL("CREATE TABLE IF NOT EXISTS purchases (" +
                 "id TEXT PRIMARY KEY, invoice_no TEXT UNIQUE NOT NULL, supplier_name TEXT NOT NULL, " +
-                "payment_method TEXT NOT NULL DEFAULT 'CASH', due_date TEXT, " +
+                "payment_method TEXT NOT NULL DEFAULT 'CASH', due_date TEXT, warehouse_id TEXT DEFAULT 'WH_01', " +
                 "total_amount INTEGER NOT NULL DEFAULT 0, paid_amount INTEGER NOT NULL DEFAULT 0, " +
                 "debt_amount INTEGER NOT NULL DEFAULT 0, items_json TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)");
+        try { db.execSQL("ALTER TABLE purchases ADD COLUMN warehouse_id TEXT DEFAULT 'WH_01'"); } catch (Exception ignored) {}
 
         db.execSQL("CREATE TABLE IF NOT EXISTS stock_opnames (" +
                 "id TEXT PRIMARY KEY, opname_no TEXT UNIQUE NOT NULL, date TEXT NOT NULL, " +
@@ -156,6 +157,18 @@ public class PosDatabaseHelper extends SQLiteOpenHelper {
                 "piece_item_id TEXT NOT NULL, piece_item_name TEXT, piece_uom TEXT, " +
                 "box_qty INTEGER NOT NULL, conversion_ratio INTEGER NOT NULL, piece_added INTEGER NOT NULL, " +
                 "created_at DATETIME DEFAULT CURRENT_TIMESTAMP)");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS cash_transfers (" +
+                "id TEXT PRIMARY KEY, transfer_no TEXT UNIQUE NOT NULL, date TEXT NOT NULL, " +
+                "from_account TEXT NOT NULL, to_account TEXT NOT NULL, amount INTEGER NOT NULL DEFAULT 0, " +
+                "notes TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS stock_adjustments (" +
+                "id TEXT PRIMARY KEY, adj_no TEXT UNIQUE NOT NULL, date TEXT NOT NULL, " +
+                "type TEXT NOT NULL, item_id TEXT NOT NULL, item_barcode TEXT, " +
+                "item_name TEXT NOT NULL, uom TEXT NOT NULL, qty INTEGER NOT NULL DEFAULT 0, " +
+                "effective_qty INTEGER NOT NULL DEFAULT 0, warehouse_id TEXT DEFAULT 'WH_01', " +
+                "reason TEXT, user_name TEXT DEFAULT 'Admin', created_at DATETIME DEFAULT CURRENT_TIMESTAMP)");
 
         db.execSQL("CREATE TABLE IF NOT EXISTS app_metadata (key TEXT PRIMARY KEY, value TEXT)");
     }
@@ -176,6 +189,22 @@ public class PosDatabaseHelper extends SQLiteOpenHelper {
             if (wc != null) wc.close();
         }
 
+        // Bersihkan akun demo lama (budi/andi/rian) sekali saja pada DB existing
+        boolean demoCleaned = false;
+        Cursor dc = null;
+        try {
+            dc = db.rawQuery("SELECT value FROM app_metadata WHERE key = 'demo_users_cleaned'", null);
+            if (dc.moveToFirst() && "1".equals(dc.getString(0))) {
+                demoCleaned = true;
+            }
+        } finally {
+            if (dc != null) dc.close();
+        }
+        if (!demoCleaned) {
+            db.execSQL("DELETE FROM users WHERE id IN ('usr_kasir_01', 'usr_pencatat_01', 'usr_pending_01')");
+            db.execSQL("INSERT OR REPLACE INTO app_metadata (key, value) VALUES ('demo_users_cleaned', '1')");
+        }
+
         // Seed akun default sekali saja saat instalasi pertama
         boolean alreadySeeded = false;
         Cursor mc = null;
@@ -194,10 +223,7 @@ public class PosDatabaseHelper extends SQLiteOpenHelper {
             uc = db.rawQuery("SELECT COUNT(*) FROM users", null);
             if (uc.moveToFirst() && uc.getInt(0) == 0) {
                 db.execSQL("INSERT OR IGNORE INTO users (id, name, username, pin, role, status) VALUES " +
-                        "('usr_admin_01', 'Ibu Rina (Owner)', 'admin', 'admin', 'admin', 'active')," +
-                        "('usr_kasir_01', 'Budi Santoso', 'budi', '1234', 'kasir', 'active')," +
-                        "('usr_pencatat_01', 'Andi Saputra', 'andi', '1234', 'pencatat', 'active')," +
-                        "('usr_pending_01', 'Rian Pratama', 'rian', '1234', 'kasir', 'pending')");
+                        "('usr_admin_01', 'Admin', 'admin', 'admin', 'admin', 'active')");
             }
         } finally {
             if (uc != null) uc.close();

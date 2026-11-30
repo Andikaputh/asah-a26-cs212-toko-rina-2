@@ -1,6 +1,6 @@
 /**
  * PaymentModal.jsx
- * Pop-up modal pembayaran POS iPOS 5 (Tunai, QRIS, BCA, Tempo/Piutang).
+ * Pop-up modal pembayaran POS F-POS26 (Tunai, QRIS, BCA, Tempo/Piutang).
  */
 
 import React, { useState, useEffect } from 'react';

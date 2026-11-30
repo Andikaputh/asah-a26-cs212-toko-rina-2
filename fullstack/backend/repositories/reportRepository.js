@@ -10,11 +10,9 @@ const reportRepository = {
     return new Promise((resolve, reject) => {
       const sql = `
         SELECT 
-          COALESCE(SUM(t.grand_total), 0) as total_omset,
-          COALESCE(SUM(ti.buy_price_at_sale * ti.qty), 0) as total_hpp,
-          COUNT(DISTINCT t.id) as total_transactions
-        FROM transactions t
-        LEFT JOIN transaction_items ti ON t.id = ti.transaction_id
+          COALESCE((SELECT SUM(grand_total) FROM transactions), 0) as total_omset,
+          COALESCE((SELECT SUM(buy_price_at_sale * qty) FROM transaction_items), 0) as total_hpp,
+          (SELECT COUNT(id) FROM transactions) as total_transactions
       `;
       db.get(sql, [], (err, row) => {
         if (err) reject(err);
