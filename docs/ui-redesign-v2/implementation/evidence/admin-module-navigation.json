@@ -1,0 +1,230 @@
+[
+  {
+    "id": "rtab-master",
+    "submenus": [
+      {
+        "hidden": false,
+        "id": "sbtn-m-item",
+        "label": "Daftar Item / Produk"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-m-form",
+        "label": "Input Item Baru (F2)"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-m-satuan",
+        "label": "Satuan & Multi-UOM"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-m-gudang",
+        "label": "Data Gudang & Rak"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-m-pelanggan",
+        "label": "Data Pelanggan"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-m-supplier",
+        "label": "Data Supplier"
+      }
+    ],
+    "title": "Master Data",
+    "visibleSections": [
+      "content-tab-master"
+    ]
+  },
+  {
+    "id": "rtab-pembelian",
+    "submenus": [
+      {
+        "hidden": false,
+        "id": "sbtn-b-form",
+        "label": "Formulir Faktur Pembelian (F2)"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-b-daftar",
+        "label": "Daftar Faktur Pembelian"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-b-bayar",
+        "label": "Pembayaran Hutang"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-b-hutang",
+        "label": "Status Hutang (Belum Lunas)"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-b-retur",
+        "label": "Retur Pembelian"
+      }
+    ],
+    "title": "Pembelian",
+    "visibleSections": [
+      "content-tab-pembelian"
+    ]
+  },
+  {
+    "id": "rtab-penjualan",
+    "submenus": [
+      {
+        "hidden": false,
+        "id": "sbtn-p-kasir",
+        "label": "Kasir"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-p-daftar",
+        "label": "Riwayat penjualan"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-p-antrean",
+        "label": "Pesanan masuk"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-p-bayar",
+        "label": "Terima pembayaran piutang"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-p-piutang",
+        "label": "Piutang pelanggan"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-p-retur",
+        "label": "Retur penjualan"
+      }
+    ],
+    "title": "Penjualan & Kasir",
+    "visibleSections": [
+      "content-tab-penjualan"
+    ]
+  },
+  {
+    "id": "rtab-persediaan",
+    "submenus": [
+      {
+        "hidden": false,
+        "id": "sbtn-s-saldo-awal",
+        "label": "Saldo Awal Item (F-POS26)"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-s-lokasi",
+        "label": "Lokasi Item"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-s-transfer",
+        "label": "Transfer Antar Gudang"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-s-mutasi-nilai",
+        "label": "Nilai & Mutasi Item"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-s-pecah",
+        "label": "Pemecahan Satuan (Dus → Renceng)"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-s-opname",
+        "label": "Stok Opname"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-s-mutasi",
+        "label": "Log Mutasi Stok Toko"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-s-keluar-masuk",
+        "label": "Item Masuk / Keluar (Admin)"
+      }
+    ],
+    "title": "Persediaan",
+    "visibleSections": [
+      "content-tab-persediaan"
+    ]
+  },
+  {
+    "id": "rtab-dashboard",
+    "submenus": [
+      {
+        "hidden": false,
+        "id": "sbtn-d-overview",
+        "label": "Diagram Time Series Penjualan & Laba"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-d-kas-mutasi",
+        "label": "Mutasi Setor Antar Kas & Bank"
+      }
+    ],
+    "title": "Ringkasan toko",
+    "visibleSections": [
+      "content-tab-dashboard"
+    ]
+  },
+  {
+    "id": "rtab-laporan",
+    "submenus": [
+      {
+        "hidden": false,
+        "id": "",
+        "label": "Pusat Modul Laporan Toko (F-POS26 Hub)"
+      }
+    ],
+    "title": "Laporan",
+    "visibleSections": [
+      "content-tab-laporan"
+    ]
+  },
+  {
+    "id": "rtab-admin-sys",
+    "submenus": [
+      {
+        "hidden": false,
+        "id": "sbtn-a-user",
+        "label": "Data User & Hak Akses"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-a-toko",
+        "label": "Profil Toko & Struk POS"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-a-pos-opt",
+        "label": "Opsi Transaksi & Kasir"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-a-log",
+        "label": "Log Histori Jam Kerja"
+      },
+      {
+        "hidden": false,
+        "id": "sbtn-a-backup",
+        "label": "Backup & Restore Database"
+      }
+    ],
+    "title": "Pengaturan",
+    "visibleSections": [
+      "content-tab-admin-sys"
+    ]
+  }
+]

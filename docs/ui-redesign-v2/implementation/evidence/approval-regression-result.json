@@ -1,0 +1,12 @@
+{
+  "deniedChecks": {
+    "transactionsRemainFive": true,
+    "stockRemains146": true
+  },
+  "approvedChecks": {
+    "transactionsSix": true,
+    "stock145": true,
+    "total55000": true,
+    "cashierBudi": true
+  }
+}

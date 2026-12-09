@@ -4,60 +4,66 @@ export function renderLoginModal() {
     <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 my-auto">
       
       <!-- HEADER AUTH TOKO -->
-      <div class="text-center space-y-1.5 border-b border-slate-800 pb-3">
+      <div class="text-center space-y-2 border-b border-slate-800 pb-4">
         <div class="flex items-center justify-between gap-2">
-          <div class="inline-flex items-center gap-2 bg-slate-950 px-2.5 py-1 rounded-xl border border-sky-500/30 text-sky-400 font-bold text-xs">
-            <img src="./icon-192.png" alt="F-POS26" class="w-5 h-5 rounded-md object-cover" /> F-POS26
+          <div class="inline-flex items-center gap-2 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800 text-sky-400 font-bold text-xs">
+            <img src="./icon-192.png" alt="Toko Rina 2" class="w-5 h-5 rounded object-cover" />
+            <span>Toko Rina 2</span>
           </div>
-          <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg overflow-hidden text-xs shadow" title="Atur Ukuran Tampilan Layar">
-            <button type="button" onclick="adjustUiZoom(-10)" class="px-2 py-1 font-bold text-slate-200 hover:bg-slate-800 cursor-pointer transition" title="Perkecil Tampilan">A-</button>
-            <button type="button" onclick="adjustUiZoom(0)" class="ui-zoom-pct-label px-2 py-1 font-mono font-bold text-sky-300 border-x border-slate-700 hover:bg-slate-800 cursor-pointer transition" title="Reset ke 100%">100%</button>
-            <button type="button" onclick="adjustUiZoom(10)" class="px-2 py-1 font-bold text-slate-200 hover:bg-slate-800 cursor-pointer transition" title="Perbesar Tampilan">A+</button>
+          <div class="flex items-center gap-1.5">
+            <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg overflow-hidden text-xs" role="group" aria-label="Ukuran Tampilan">
+              <button type="button" onclick="adjustUiZoom(-10)" class="px-2 py-1 font-semibold text-slate-200 hover:bg-slate-800 cursor-pointer transition" title="Perkecil Tampilan" aria-label="Perkecil tampilan">A-</button>
+              <button type="button" onclick="adjustUiZoom(0)" class="ui-zoom-pct-label px-2 py-1 font-mono font-semibold text-sky-300 border-x border-slate-700 hover:bg-slate-800 cursor-pointer transition" title="Reset ke 100%" aria-label="Reset zoom ke 100 persen">100%</button>
+              <button type="button" onclick="adjustUiZoom(10)" class="px-2 py-1 font-semibold text-slate-200 hover:bg-slate-800 cursor-pointer transition" title="Perbesar Tampilan" aria-label="Perbesar tampilan">A+</button>
+            </div>
+            <button type="button" onclick="toggleAppTheme()" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 hover:bg-slate-800 text-xs font-semibold cursor-pointer transition" title="Ganti Tema Terang / Gelap" aria-label="Ganti tema terang atau gelap">
+              Tema
+            </button>
           </div>
         </div>
-        <h2 class="text-lg font-black text-white">Portal Masuk &amp; Pendaftaran Toko</h2>
-        <p class="text-xs text-slate-400">Sistem Kasir POS &amp; Manajemen Toko Offline</p>
+        <h1 class="text-xl font-bold text-white tracking-tight">Portal Masuk Toko Rina 2</h1>
+        <p class="text-xs text-slate-400">Sistem Kasir POS &amp; Operasional Toko Offline</p>
       </div>
 
       <!-- TAB PILIHAN: MASUK vs DAFTAR BARU -->
-      <div class="grid grid-cols-2 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-bold">
-        <button type="button" onclick="switchAuthTab('login')" id="auth-tab-btn-login" class="py-2 rounded-lg bg-sky-600 text-white shadow transition cursor-pointer flex items-center justify-center gap-1.5">
-          <span>🔑</span> Masuk (Login)
+      <div class="grid grid-cols-2 bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs font-semibold gap-1">
+        <button type="button" onclick="switchAuthTab('login')" id="auth-tab-btn-login" class="py-2 rounded-md bg-sky-600 text-white transition cursor-pointer flex items-center justify-center gap-1.5">
+          <span>Masuk (Login)</span>
         </button>
-        <button type="button" onclick="switchAuthTab('register')" id="auth-tab-btn-register" class="py-2 rounded-lg text-slate-400 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5">
-          <span>📝</span> Daftar Karyawan Baru
+        <button type="button" onclick="switchAuthTab('register')" id="auth-tab-btn-register" class="py-2 rounded-md text-slate-400 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5">
+          <span>Daftar Karyawan</span>
         </button>
       </div>
 
       <!-- TAB 1: FORM LOGIN -->
-      <div id="auth-panel-login" class="space-y-3.5 text-xs">
-        <div class="space-y-1">
-          <label class="text-[11px] font-bold text-slate-300 block">Username / ID Karyawan:</label>
+      <div id="auth-panel-login" class="space-y-4 text-sm">
+        <div class="space-y-1.5">
+          <label for="auth-login-username" class="text-xs font-semibold text-slate-300 block">Username / ID Karyawan</label>
           <div class="relative">
-            <input type="text" id="auth-login-username" value="admin" placeholder="Ketik username (admin, budi, andi, rian)..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-bold focus:border-sky-500 focus:outline-none" onkeydown="if(event.key==='Enter') authSubmitLogin()">
+            <input type="text" id="auth-login-username" value="admin" placeholder="Ketik username (admin, budi, doni)..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-white text-sm font-medium focus:border-sky-500 focus:outline-none" onkeydown="if(event.key==='Enter') authSubmitLogin()">
           </div>
         </div>
 
-        <div class="space-y-1">
-          <label class="text-[11px] font-bold text-slate-300 block">Password / PIN:</label>
+        <div class="space-y-1.5">
+          <label for="auth-login-password" class="text-xs font-semibold text-slate-300 block">Password / PIN</label>
           <div class="relative">
-            <input type="password" id="auth-login-password" value="admin" placeholder="Masukkan password / PIN..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-bold focus:border-sky-500 focus:outline-none pr-8" onkeydown="if(event.key==='Enter') authSubmitLogin()">
-            <button type="button" onclick="togglePasswordVisibility('auth-login-password', this)" class="absolute right-2.5 top-2 text-slate-400 hover:text-white text-xs cursor-pointer">👁️</button>
+            <input type="password" id="auth-login-password" value="admin" placeholder="Masukkan password / PIN..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-white text-sm font-medium focus:border-sky-500 focus:outline-none pr-10" onkeydown="if(event.key==='Enter') authSubmitLogin()">
+            <button type="button" onclick="togglePasswordVisibility('auth-login-password', this)" aria-label="Tampilkan atau sembunyikan password" class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 text-slate-400 hover:text-white text-xs cursor-pointer rounded">👁️</button>
           </div>
         </div>
 
-        <button type="button" onclick="authSubmitLogin()" class="w-full py-2.5 bg-gradient-to-r from-sky-600 to-emerald-600 hover:from-sky-500 hover:to-emerald-500 text-white font-black rounded-xl text-xs shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
-          <span>🚀</span> Masuk ke Aplikasi Toko
+        <button type="button" onclick="authSubmitLogin()" class="tr-btn-primary w-full py-2.5 text-white font-semibold rounded-lg text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+          <span>Masuk ke Aplikasi Toko</span>
         </button>
 
         <!-- STATUS / KONFIGURASI SERVER LAPTOP (KHUSUS APK OFFLINE) -->
-        <div id="auth-apk-server-bar" class="pt-2 border-t border-slate-800 flex items-center justify-between gap-2 text-[11px]">
+        <div id="auth-apk-server-bar" class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-1.5 min-w-0">
-            <span id="auth-server-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+            <span id="auth-server-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0" aria-hidden="true"></span>
             <span class="text-slate-400 truncate">Server: <b id="auth-server-label" class="text-slate-200 font-mono">localhost:5001</b></span>
           </div>
-          <button type="button" onclick="bukaModalKoneksiQRPencatat()" class="shrink-0 bg-slate-800 hover:bg-slate-700 text-sky-400 font-bold px-2.5 py-1 rounded-lg border border-slate-700 cursor-pointer transition">
-            📶 Scan QR / Atur IP
+          <button type="button" onclick="bukaModalKoneksiQRPencatat()" class="shrink-0 bg-slate-800 hover:bg-slate-700 text-sky-400 font-semibold px-2.5 py-1.5 rounded-lg border border-slate-700 cursor-pointer transition text-xs">
+            Scan QR / Atur IP
           </button>
         </div>
       </div>

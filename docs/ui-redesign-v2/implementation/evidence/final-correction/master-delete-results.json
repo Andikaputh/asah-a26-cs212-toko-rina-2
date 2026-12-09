@@ -1,0 +1,34 @@
+[
+  {
+    "product": {
+      "code": "899473708535",
+      "name": "QA-Produk uji workspace revisi (DUS)"
+    },
+    "feedback": [
+      {
+        "type": "confirm",
+        "message": "Apakah Anda yakin ingin menghapus item \"QA-Produk uji workspace revisi (DUS)\" (899473708535) dari master data?"
+      },
+      {
+        "type": "alert",
+        "message": "✅ Berhasil! Item \"QA-Produk uji workspace revisi (DUS)\" telah dihapus dari database."
+      }
+    ]
+  },
+  {
+    "product": {
+      "code": "899617242909",
+      "name": "QA-Produk uji workspace revisi (DUS) (Copy)"
+    },
+    "feedback": [
+      {
+        "type": "confirm",
+        "message": "Apakah Anda yakin ingin menghapus item \"QA-Produk uji workspace revisi (DUS) (Copy)\" (899617242909) dari master data?"
+      },
+      {
+        "type": "alert",
+        "message": "✅ Berhasil! Item \"QA-Produk uji workspace revisi (DUS) (Copy)\" telah dihapus dari database."
+      }
+    ]
+  }
+]

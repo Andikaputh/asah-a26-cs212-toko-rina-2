@@ -1,0 +1,14 @@
+{
+  "scope": "Disposable database only; UI received 100000 and showed change 22000; ledger stores sale amount 78000",
+  "checks": {
+    "oneNewSale": true,
+    "saleTotal78000": true,
+    "saleCash": true,
+    "paidLedger78000": true,
+    "stock85to84": true,
+    "otherFixtureStockUnchanged": true,
+    "productCountRestored12": true,
+    "crudInterim14": true
+  },
+  "invoice": "JL-20261209-0008"
+}

@@ -1,0 +1,46 @@
+[
+  {
+    "cursor": 52,
+    "events": [
+      {
+        "sequence": 52,
+        "source": {
+          "tabId": 1008768765
+        },
+        "method": "Page.javascriptDialogOpening",
+        "params": {
+          "defaultPrompt": "",
+          "frameId": "861AB4B43BD1030A8D5EA8084A20E8D9",
+          "hasBrowserHandler": true,
+          "message": "🔐 Diskon 15.4% pada \"QA-Semen Portland 50 kg\" melebihi batas kasir (10%).\nMasukkan PIN Admin untuk menyetujui:",
+          "type": "prompt",
+          "url": "http://127.0.0.1:5173/"
+        }
+      }
+    ],
+    "hasMore": false,
+    "truncated": false
+  },
+  {
+    "cursor": 54,
+    "events": [
+      {
+        "sequence": 54,
+        "source": {
+          "tabId": 1008768765
+        },
+        "method": "Page.javascriptDialogOpening",
+        "params": {
+          "defaultPrompt": "",
+          "frameId": "861AB4B43BD1030A8D5EA8084A20E8D9",
+          "hasBrowserHandler": true,
+          "message": "✅ Transaksi JL-20261209-0006 (Rp 55.000) BERHASIL DISIMPAN KE SQLITE!\n\nPengurangan Stok Fisik:\n• QA-Semen Portland 50 kg: -1 SAK (Sisa stok: 145)\n\nSisa stok telah otomatis diperbarui di Master Data!",
+          "type": "alert",
+          "url": "http://127.0.0.1:5173/"
+        }
+      }
+    ],
+    "hasMore": false,
+    "truncated": false
+  }
+]

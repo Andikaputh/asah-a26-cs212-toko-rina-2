@@ -1,0 +1,20 @@
+{
+  "budiInitial": {
+    "active": "rtab-persediaan",
+    "nav": false,
+    "opening": false,
+    "openingInert": "",
+    "opname": true,
+    "overflow": false
+  },
+  "opnameConfidential": {
+    "finance": false,
+    "hppHeaders": [
+      {
+        "text": "HPP Satuan",
+        "visible": false
+      }
+    ],
+    "renderedHpp": true
+  }
+}

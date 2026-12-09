@@ -1,0 +1,25 @@
+{
+  "bodyOverflow": "hidden",
+  "focus": "dup-tab-btn-cancel",
+  "overlay": {
+    "bottom": 900,
+    "height": 900,
+    "left": 0,
+    "right": 1440,
+    "top": 0,
+    "width": 1440,
+    "x": 0,
+    "y": 0
+  },
+  "panel": {
+    "bottom": 572.5500183105469,
+    "height": 245.1000061035156,
+    "left": 20,
+    "right": 1420,
+    "top": 327.45001220703125,
+    "width": 1400,
+    "x": 20,
+    "y": 327.45001220703125
+  },
+  "size": "confirm"
+}

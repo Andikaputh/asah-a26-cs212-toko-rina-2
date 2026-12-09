@@ -1,0 +1,14 @@
+{
+  "modal": {
+    "focus": "dup-tab-btn-cancel",
+    "height": 264.6000061035156,
+    "overflow": "hidden",
+    "width": 448
+  },
+  "focusWrap": "dup-tab-btn-focus",
+  "afterEscape": {
+    "focus": "pj-barcode-input",
+    "overflow": "hidden auto",
+    "visible": false
+  }
+}

@@ -1,7 +1,7 @@
 export function renderModals() {
   return `
   <!-- MODAL: DAFTAR PERINGATAN STOK MINIMUM (F-POS26) -->
-  <div id="modal-warning-stok-min" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+  <div id="modal-warning-stok-min" role="dialog" aria-modal="true" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-amber-500/50 rounded-2xl max-w-4xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
       <!-- HEADER -->
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -65,7 +65,7 @@ export function renderModals() {
   </div>
 
   <!-- MODAL: PEMBAYARAN CICILAN HUTANG SUPPLIER -->
-  <div id="modal-bayar-cicilan-hutang" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+  <div id="modal-bayar-cicilan-hutang" role="dialog" aria-modal="true" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-amber-500/50 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <h3 class="text-base font-bold text-white flex items-center gap-2">
@@ -116,7 +116,7 @@ export function renderModals() {
   </div>
 
   <!-- MODAL: PENERIMAAN CICILAN PIUTANG PELANGGAN -->
-  <div id="modal-terima-cicilan-piutang" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+  <div id="modal-terima-cicilan-piutang" role="dialog" aria-modal="true" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-sky-500/50 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <h3 class="text-base font-bold text-white flex items-center gap-2">
@@ -168,38 +168,40 @@ export function renderModals() {
   <!-- ======================================================== -->
   <!-- MODAL PENGELOLA DATABASE & MIGRASI DATA (F-POS26) -->
   <!-- ======================================================== -->
-  <div id="modal-pengelola-db" class="hidden fixed inset-0 bg-black/85 items-center justify-center p-3 z-50 overflow-y-auto" style="display: none;">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl text-xs text-slate-200 my-8">
+  <div id="modal-pengelola-db" role="dialog" aria-modal="true" aria-labelledby="db-manager-heading" class="hidden fixed inset-0 bg-black/85 items-center justify-center p-3 z-50 overflow-y-auto" style="display: none;">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-2xl w-full p-6 space-y-5 shadow-2xl text-xs text-slate-200 my-8">
       
       <!-- HEADER MODAL -->
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">??</span>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center border border-sky-500/30 shrink-0" aria-hidden="true">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+          </div>
           <div>
-            <h4 class="font-bold text-white text-base">Pengelola Database Toko Rina 2 (F-POS26)</h4>
-            <p class="text-[11px] text-slate-400">Database SQLite Lokal Offline (pos_tokorina2.sqlite). Cadangkan berkas atau pindahkan ke laptop lain dengan mudah.</p>
+            <h4 id="db-manager-heading" class="font-bold text-white text-base">Pengelola Database Toko Rina 2</h4>
+            <p class="text-xs text-slate-400">Database SQLite lokal offline (pos_tokorina2.sqlite). Cadangkan atau pulihkan berkas dengan aman.</p>
           </div>
         </div>
-        <button type="button" onclick="tutupModalPengelolaDatabase()" class="text-slate-400 hover:text-white font-bold text-xl cursor-pointer">?</button>
+        <button type="button" onclick="tutupModalPengelolaDatabase()" aria-label="Tutup Pengelola Database" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 font-bold text-base cursor-pointer transition">✕</button>
       </div>
 
       <!-- KARTU STATUS DATABASE AKTIF SAAT INI -->
-      <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-        <div class="p-2 bg-slate-900/60 rounded-lg border border-slate-800/80">
-          <span class="text-slate-400 block text-[10px] uppercase font-bold">Berkas Database</span>
+      <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+        <div class="p-2.5 bg-slate-900/60 rounded-lg border border-slate-800/80">
+          <span class="text-slate-400 block text-[11px] uppercase font-semibold">Berkas Database</span>
           <span class="font-mono font-bold text-sky-400 text-xs" id="db-stat-name">pos_tokorina2.sqlite</span>
         </div>
-        <div class="p-2 bg-slate-900/60 rounded-lg border border-slate-800/80">
-          <span class="text-slate-400 block text-[10px] uppercase font-bold">Ukuran File</span>
+        <div class="p-2.5 bg-slate-900/60 rounded-lg border border-slate-800/80">
+          <span class="text-slate-400 block text-[11px] uppercase font-semibold">Ukuran File</span>
           <span class="font-mono font-bold text-emerald-400 text-xs" id="db-stat-size">Memuat...</span>
         </div>
-        <div class="p-2 bg-slate-900/60 rounded-lg border border-slate-800/80">
-          <span class="text-slate-400 block text-[10px] uppercase font-bold">Total Produk</span>
+        <div class="p-2.5 bg-slate-900/60 rounded-lg border border-slate-800/80">
+          <span class="text-slate-400 block text-[11px] uppercase font-semibold">Total Produk</span>
           <span class="font-bold text-amber-400 text-xs" id="db-stat-items">- Item</span>
         </div>
-        <div class="p-2 bg-slate-900/60 rounded-lg border border-slate-800/80">
-          <span class="text-slate-400 block text-[10px] uppercase font-bold">Relasi Kontak</span>
-          <span class="font-bold text-purple-400 text-xs" id="db-stat-relations">- Pelanggan & Supp</span>
+        <div class="p-2.5 bg-slate-900/60 rounded-lg border border-slate-800/80">
+          <span class="text-slate-400 block text-[11px] uppercase font-semibold">Relasi Kontak</span>
+          <span class="font-bold text-purple-400 text-xs" id="db-stat-relations">- Pelanggan &amp; Supp</span>
         </div>
       </div>
 
@@ -207,60 +209,66 @@ export function renderModals() {
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         
         <!-- OPSI 1: EKSPOR / BACKUP -->
-        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between space-y-3 hover:border-emerald-500/50 transition">
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between space-y-3 transition">
           <div>
             <div class="flex items-center gap-2 text-emerald-400 font-bold text-sm mb-1.5">
-              <span>??</span> 1. Ekspor Database
+              <svg class="tr-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>1. Ekspor Database</span>
             </div>
-            <p class="text-slate-400 text-[11px] leading-relaxed">
-              Unduh salinan database utuh ke komputer atau Flashdisk. Berkas ini siap dipindahkan dan dibuka di laptop lain.
+            <p class="text-slate-400 text-xs leading-relaxed">
+              Unduh salinan database utuh ke komputer atau Flashdisk agar siap dipindahkan ke perangkat lain.
             </p>
           </div>
-          <button type="button" onclick="eksporDatabaseSQLite()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 shadow transition cursor-pointer">
-            <span>??</span> Ekspor ke File (.sqlite)
+          <button type="button" onclick="eksporDatabaseSQLite()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 px-3 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <svg class="tr-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Ekspor (.sqlite)</span>
           </button>
         </div>
 
         <!-- OPSI 2: IMPOR / RESTORE DARI LAPTOP LAIN -->
-        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between space-y-3 hover:border-sky-500/50 transition">
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between space-y-3 transition">
           <div>
             <div class="flex items-center gap-2 text-sky-400 font-bold text-sm mb-1.5">
-              <span>??</span> 2. Pulihkan / Restore
+              <svg class="tr-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>2. Pulihkan / Restore</span>
             </div>
-            <p class="text-slate-400 text-[11px] leading-relaxed">
-              Pilih berkas cadangan (<code class="text-sky-300">.sqlite</code> / <code class="text-sky-300">.db</code>) dari laptop lama atau Flashdisk. Data toko langsung berpindah utuh!
+            <p class="text-slate-400 text-xs leading-relaxed">
+              Pilih berkas cadangan (<code class="font-mono text-sky-300">.sqlite</code> / <code class="font-mono text-sky-300">.db</code>) dari perangkat lama atau Flashdisk.
             </p>
           </div>
           <div>
             <input type="file" id="inp-restore-sqlite" accept="*/*" class="hidden" onchange="prosesRestoreDatabaseFile(this)">
-            <button type="button" onclick="document.getElementById('inp-restore-sqlite').click()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 shadow transition cursor-pointer">
-              <span>??</span> Pilih Berkas Backup
+            <button type="button" onclick="document.getElementById('inp-restore-sqlite').click()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-semibold py-2.5 px-3 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <svg class="tr-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Pilih Berkas Backup</span>
             </button>
           </div>
         </div>
 
         <!-- OPSI 3: BUAT DATABASE BARU -->
-        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between space-y-3 hover:border-amber-500/50 transition">
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between space-y-3 transition">
           <div>
             <div class="flex items-center gap-2 text-amber-400 font-bold text-sm mb-1.5">
-              <span>?</span> 3. Database Baru
+              <svg class="tr-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+              <span>3. Database Baru</span>
             </div>
-            <p class="text-slate-400 text-[11px] leading-relaxed">
-              Buat pembukuan toko baru atau reset bersih. Database saat ini akan otomatis diamankan terlebih dahulu sebagai arsip.
+            <p class="text-slate-400 text-xs leading-relaxed">
+              Buat pembukuan toko baru atau reset bersih. Database saat ini akan otomatis diarsipkan dahulu.
             </p>
           </div>
-          <button type="button" onclick="bukaFormDatabaseBaru()" class="w-full bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 font-bold py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 shadow transition cursor-pointer">
-            <span>?</span> Buat Database Baru
+          <button type="button" onclick="bukaFormDatabaseBaru()" class="w-full bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 font-semibold py-2.5 px-3 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <svg class="tr-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            <span>Buat Database Baru</span>
           </button>
         </div>
 
       </div>
 
       <!-- FOOTER INFO -->
-      <div class="border-t border-slate-800 pt-3 flex items-center justify-between text-[11px] text-slate-500">
-        <span>?? Seluruh data tersimpan 100% di perangkat Anda tanpa ketergantungan internet.</span>
-        <button type="button" onclick="tutupModalPengelolaDatabase()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 font-bold cursor-pointer">
-          Tutup (ESC)
+      <div class="border-t border-slate-800 pt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <span>Seluruh data tersimpan 100% di perangkat Anda tanpa ketergantungan internet.</span>
+        <button type="button" onclick="tutupModalPengelolaDatabase()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3.5 py-2 rounded-lg border border-slate-700 font-semibold cursor-pointer">
+          Tutup
         </button>
       </div>
 
@@ -270,7 +278,7 @@ export function renderModals() {
   <!-- ======================================================== -->
   <!-- MODAL: QR CODE PAIRING SERVER KASIR (UNTUK DISCAN HP SALES) -->
   <!-- ======================================================== -->
-  <div id="modal-pairing-kasir" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+  <div id="modal-pairing-kasir" role="dialog" aria-modal="true" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-sky-500/50 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 text-center">
       <!-- HEADER -->
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -294,7 +302,7 @@ export function renderModals() {
       <!-- KONTEN QR CODE -->
       <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 flex flex-col items-center justify-center space-y-3">
         <div id="qr-kasir-container" class="p-3 bg-white rounded-2xl shadow-xl flex items-center justify-center min-w-[220px] min-h-[220px]">
-          <div class="text-xs text-slate-500 animate-pulse">Menghasilkan QR Code Offline...</div>
+          <div class="text-xs text-slate-500">Menghasilkan QR Code Offline...</div>
         </div>
         <div class="space-y-1">
           <span class="text-[11px] text-slate-400 block">Alamat IP Server Kasir:</span>
@@ -302,7 +310,7 @@ export function renderModals() {
           <div id="qr-kasir-ip-pills" class="flex flex-wrap items-center justify-center gap-1 pt-1"></div>
         </div>
         <span class="inline-flex items-center gap-1.5 text-emerald-400 text-[11px] font-bold">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true"></span>
           WebSocket Server Siap Menerima Sambungan
         </span>
       </div>
@@ -332,7 +340,7 @@ export function renderModals() {
   <!-- ======================================================== -->
   <!-- MODAL: KONEKSI SCAN QR PADA HP PENCATAT (SALESMAN)      -->
   <!-- ======================================================== -->
-  <div id="modal-koneksi-qr-pencatat" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4">
+  <div id="modal-koneksi-qr-pencatat" role="dialog" aria-modal="true" class="fixed inset-0 z-50 bg-black/85 hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-sky-500/50 rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-3.5 my-auto">
       <!-- HEADER -->
       <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
@@ -381,7 +389,7 @@ export function renderModals() {
           <video id="pencatat-qr-video" autoplay muted playsinline class="w-full h-full object-cover hidden"></video>
           <!-- Frame Bidik Scanner (hanya tampil saat kamera aktif) -->
           <div id="scanner-frame-overlay" class="hidden absolute inset-0 flex items-center justify-center p-6 pointer-events-none z-20">
-            <div class="w-40 h-40 border-2 border-dashed border-sky-400 rounded-2xl flex items-center justify-center bg-sky-500/10 animate-pulse">
+            <div class="w-40 h-40 border-2 border-dashed border-sky-400 rounded-2xl flex items-center justify-center bg-sky-500/10">
               <span class="text-[10px] text-sky-200 font-bold bg-slate-950/80 px-2 py-0.5 rounded shadow">Arahkan ke QR</span>
             </div>
           </div>

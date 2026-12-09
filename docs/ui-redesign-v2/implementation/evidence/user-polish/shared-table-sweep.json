@@ -1,0 +1,140 @@
+[
+  {
+    "overflow": false,
+    "rows": [
+      {
+        "aligned": true,
+        "buttons": 3
+      },
+      {
+        "aligned": true,
+        "buttons": 3
+      },
+      {
+        "aligned": true,
+        "buttons": 3
+      },
+      {
+        "aligned": true,
+        "buttons": 3
+      }
+    ],
+    "title": "Satuan & konversi"
+  },
+  {
+    "overflow": false,
+    "rows": [
+      {
+        "aligned": true,
+        "buttons": 2
+      },
+      {
+        "aligned": true,
+        "buttons": 2
+      },
+      {
+        "aligned": true,
+        "buttons": 2
+      },
+      {
+        "aligned": true,
+        "buttons": 2
+      }
+    ],
+    "title": "Gudang & rak"
+  },
+  {
+    "overflow": false,
+    "rows": [
+      {
+        "aligned": true,
+        "buttons": 1
+      },
+      {
+        "aligned": true,
+        "buttons": 1
+      },
+      {
+        "aligned": true,
+        "buttons": 1
+      }
+    ],
+    "title": "Pelanggan"
+  },
+  {
+    "overflow": false,
+    "rows": [
+      {
+        "aligned": true,
+        "buttons": 1
+      },
+      {
+        "aligned": true,
+        "buttons": 1
+      }
+    ],
+    "title": "Supplier"
+  },
+  {
+    "overflow": false,
+    "rows": [
+      {
+        "aligned": true,
+        "buttons": 2
+      },
+      {
+        "aligned": true,
+        "buttons": 2
+      },
+      {
+        "aligned": true,
+        "buttons": 2
+      },
+      {
+        "aligned": true,
+        "buttons": 2
+      },
+      {
+        "aligned": true,
+        "buttons": 2
+      },
+      {
+        "aligned": true,
+        "buttons": 2
+      },
+      {
+        "aligned": true,
+        "buttons": 2
+      },
+      {
+        "aligned": true,
+        "buttons": 2
+      },
+      {
+        "aligned": true,
+        "buttons": 2
+      }
+    ],
+    "title": "Riwayat penjualan"
+  },
+  {
+    "overflow": false,
+    "rows": [
+      {
+        "aligned": true,
+        "buttons": 0
+      }
+    ],
+    "title": "Riwayat pembelian"
+  },
+  {
+    "overflow": false,
+    "rows": [
+      {
+        "aligned": true,
+        "buttons": 0
+      }
+    ],
+    "title": "Stok opname"
+  }
+]

@@ -78,7 +78,7 @@ export function renderPengaturanTab() {
                           👑 Administrator
                         </span>
                       </td>
-                      <td class="p-3 text-center font-mono text-slate-400">•••• (8888)</td>
+                      <td class="p-3 text-center font-mono text-slate-400">••••</td>
                       <td class="p-3 text-center text-emerald-400 font-bold">Bebas (100%)</td>
                       <td class="p-3 text-center text-emerald-400 font-bold">✓ Penuh</td>
                       <td class="p-3 text-center">

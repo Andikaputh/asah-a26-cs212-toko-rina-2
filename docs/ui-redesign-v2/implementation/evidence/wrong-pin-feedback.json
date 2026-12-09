@@ -1,0 +1,22 @@
+{
+  "cursor": 750,
+  "events": [
+    {
+      "sequence": 750,
+      "source": {
+        "tabId": 7
+      },
+      "method": "Page.javascriptDialogOpening",
+      "params": {
+        "defaultPrompt": "",
+        "frameId": "EC530C5E40C789B03DFF4F36CB2D78DB",
+        "hasBrowserHandler": true,
+        "message": "❌ Password / PIN untuk user \"budi\" salah!",
+        "type": "alert",
+        "url": "http://127.0.0.1:5173/"
+      }
+    }
+  ],
+  "hasMore": false,
+  "truncated": false
+}

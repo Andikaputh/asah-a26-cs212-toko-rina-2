@@ -1,0 +1,110 @@
+{
+  "a-dashboard-desktop.jpg": [
+    1440,
+    900
+  ],
+  "a-mobile-recorder.jpg": [
+    390,
+    844
+  ],
+  "a-pos-tablet.jpg": [
+    1024,
+    768
+  ],
+  "antigravity-dashboard-desktop.jpg": [
+    1440,
+    900
+  ],
+  "antigravity-inventory-desktop.jpg": [
+    1440,
+    900
+  ],
+  "antigravity-login-desktop.jpg": [
+    1440,
+    900
+  ],
+  "antigravity-login-mobile.jpg": [
+    390,
+    844
+  ],
+  "antigravity-login-tablet.jpg": [
+    1024,
+    768
+  ],
+  "antigravity-mobile-catalog.jpg": [
+    390,
+    844
+  ],
+  "antigravity-mobile-draft.jpg": [
+    390,
+    844
+  ],
+  "antigravity-pos-tablet.jpg": [
+    1024,
+    768
+  ],
+  "b-dashboard-desktop.jpg": [
+    1440,
+    900
+  ],
+  "b-mobile-recorder.jpg": [
+    390,
+    844
+  ],
+  "b-payment-validation.jpg": [
+    1024,
+    768
+  ],
+  "b-pos-tablet.jpg": [
+    1024,
+    768
+  ],
+  "c-dashboard-desktop.jpg": [
+    1440,
+    900
+  ],
+  "c-mobile-recorder.jpg": [
+    390,
+    844
+  ],
+  "c-pos-tablet.jpg": [
+    1024,
+    768
+  ],
+  "concept-selection.jpg": [
+    1440,
+    900
+  ],
+  "fs-dashboard-desktop.jpg": [
+    1440,
+    900
+  ],
+  "fs-inventory-desktop.jpg": [
+    1440,
+    900
+  ],
+  "fs-login-desktop.jpg": [
+    1440,
+    900
+  ],
+  "fs-login-mobile.jpg": [
+    390,
+    844
+  ],
+  "fs-login-tablet.jpg": [
+    1024,
+    768
+  ],
+  "fs-mobile-catalog.jpg": [
+    390,
+    844
+  ],
+  "fs-mobile-draft.jpg": [
+    390,
+    844
+  ],
+  "fs-pos-tablet.jpg": [
+    1024,
+    768
+  ]
+}
