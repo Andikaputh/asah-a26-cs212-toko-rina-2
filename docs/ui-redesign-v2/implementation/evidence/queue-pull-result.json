@@ -1,0 +1,39 @@
+{
+  "feedback": {
+    "cursor": 372,
+    "events": [
+      {
+        "sequence": 372,
+        "source": {
+          "tabId": 1008768765
+        },
+        "method": "Page.javascriptDialogOpening",
+        "params": {
+          "defaultPrompt": "",
+          "frameId": "861AB4B43BD1030A8D5EA8084A20E8D9",
+          "hasBrowserHandler": true,
+          "message": "✅ Berhasil Menarik Pesanan #ORD-3575!\n\nPelanggan: Toko Berkah Pak Haji (Grosir)\nTotal: Rp 8.500\n\nBarang otomatis terisi di keranjang kasir! Kasir tinggal tekan [F12] Bayar dan cetak struk.",
+          "type": "alert",
+          "url": "http://127.0.0.1:5173/"
+        }
+      }
+    ],
+    "hasMore": false,
+    "truncated": false
+  },
+  "observed": {
+    "mode": [
+      "Grosir"
+    ],
+    "rows": [
+      {
+        "barcode": "QA-BAT",
+        "price": "8500",
+        "qty": "1"
+      }
+    ],
+    "submittedCustomer": "<redacted>",
+    "total": "Rp 8.500",
+    "visibleCustomer": "Umum (Eceran Langsung)"
+  }
+}

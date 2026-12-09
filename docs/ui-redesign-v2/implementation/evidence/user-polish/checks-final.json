@@ -1,0 +1,24 @@
+{
+  "build": {
+    "passed": true,
+    "modules": 125,
+    "existingLargeChunkWarning": true
+  },
+  "domContract": {
+    "originalCategories": 9,
+    "missingBaselineContracts": 0,
+    "baselineRegenerated": false,
+    "fullControls": 650,
+    "fullHandlerExpressions": 459,
+    "relationshipReferences": 378,
+    "businessServiceHashesUnchanged": true
+  },
+  "automatedTests": {
+    "passed": 17,
+    "failed": 0,
+    "routingCache": 9,
+    "userPresentationAndMockedControllers": 8
+  },
+  "browserScope": "Search, menu keyboard, masked form validation/cancel, Admin protections, native delete confirmation/cancel, 62 permission checkbox roles, responsive/shared-table checks. Actual credential writes and permanent deletion not exercised.",
+  "releaseStatus": "Restricted visual review on disposable data; backend auth and credential logging FS blockers remain"
+}

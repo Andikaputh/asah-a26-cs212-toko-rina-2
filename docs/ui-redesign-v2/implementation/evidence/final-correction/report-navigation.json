@@ -1,0 +1,17 @@
+{
+  "count": "10 laporan · 36 diizinkan",
+  "listScroll": false,
+  "overflow": false,
+  "visibleReports": [
+    "rlink-stok-saldo-awal",
+    "rlink-stok-posisi",
+    "rlink-stok-mutasi-nilai",
+    "rlink-stok-transfer-lap",
+    "rlink-stok-pecah-lap",
+    "rlink-stok-opname-lap",
+    "rlink-stok-tanggal",
+    "rlink-stok-kartu",
+    "rlink-stok-valuasi",
+    "rlink-stok-keluar-masuk"
+  ]
+}

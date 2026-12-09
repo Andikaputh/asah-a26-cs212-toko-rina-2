@@ -1,0 +1,38 @@
+{
+  "productionBuild": {
+    "passed": true,
+    "modules": 121,
+    "existingChunkWarning": true
+  },
+  "originalDomContract": {
+    "passed": true,
+    "categories": 9,
+    "baselineMissing": 0
+  },
+  "extendedContracts": {
+    "passed": true,
+    "controls": 650,
+    "fullHandlerExpressions": 459,
+    "relationshipReferences": 378,
+    "businessServiceHashesUnchanged": true,
+    "freeze": "60c2a0d92082d0547caf94e105a19da282563861",
+    "baselineRewritten": false
+  },
+  "nodeTests": {
+    "passed": 8,
+    "failed": 0
+  },
+  "browserGeometryCases": {
+    "admin": 28,
+    "cashierOpname": 4,
+    "recorder": 4,
+    "allExpectedPrimaryModulesMatched": true,
+    "pageOverflowCases": 0,
+    "ordinaryDuplicateDialogs": 0
+  },
+  "limitations": [
+    "Not every operational subview or business permutation was tested",
+    "No physical-device validation",
+    "No unrestricted-team-testing clearance: backend auth P0"
+  ]
+}

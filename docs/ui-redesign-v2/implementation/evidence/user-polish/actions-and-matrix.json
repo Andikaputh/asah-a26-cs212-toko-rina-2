@@ -1,0 +1,28 @@
+{
+  "adminActions": "Informasi akun Admin",
+  "deletion": {
+    "confirmationShown": true,
+    "cancelled": true,
+    "rowsAfter": 3
+  },
+  "matrix": [
+    {
+      "checked": 14,
+      "disabled": 2,
+      "role": "kasir",
+      "total": 62
+    },
+    {
+      "checked": 3,
+      "disabled": 2,
+      "role": "sales",
+      "total": 62
+    },
+    {
+      "checked": 62,
+      "disabled": 62,
+      "role": "admin",
+      "total": 62
+    }
+  ]
+}

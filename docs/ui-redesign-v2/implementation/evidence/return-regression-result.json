@@ -1,0 +1,36 @@
+{
+  "expected": {
+    "stockBefore": 35,
+    "stockAfter": 36,
+    "returnAmount": 28000
+  },
+  "observed": {
+    "before": 35,
+    "after": 36,
+    "returns": [
+      {
+        "id": "RET_1796771204065",
+        "type": "RETUR_JUAL",
+        "return_no": "RJ-20261209-276",
+        "invoice_no": "JL-20261209-0003",
+        "contact_name": "umum",
+        "total_amount": 28000,
+        "reason": "QA disposable return validation",
+        "created_at": "2026-12-08 23:06:44"
+      }
+    ],
+    "returnItems": [
+      {
+        "id": 1,
+        "return_id": "RET_1796771204065",
+        "item_id": "QA-PAK",
+        "item_name": "QA-Paku beton 5 cm",
+        "qty": 1,
+        "uom": "KG",
+        "price": 28000,
+        "subtotal": 28000
+      }
+    ]
+  },
+  "pass": true
+}

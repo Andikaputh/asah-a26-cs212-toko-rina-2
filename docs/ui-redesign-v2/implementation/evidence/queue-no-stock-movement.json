@@ -1,0 +1,5 @@
+{
+  "items": true,
+  "transactions": true,
+  "transaction_items": true
+}

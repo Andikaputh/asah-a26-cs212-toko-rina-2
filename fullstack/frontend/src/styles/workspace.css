@@ -1,0 +1,810 @@
+/**
+ * workspace.css
+ * Toko Rina 2 — Concept A shared foundations and legacy utility bridge
+ *
+ * Architecture:
+ *  1. Root typography & browser surface craft (16px root invariant, tabular-nums,
+ *     themed selection, scrollbars, focus-visible rings, reduced-motion).
+ *  2. Pure CSS role-isolation & overflow fixes (no legacyLogic.js state changes).
+ *  3. Reusable semantic classes (.tr-btn-*, .tr-card, .tr-badge-*, .tr-input).
+ *  4. Tokenized legacy-utility bridge covering ALL views (Login, Admin/Cashier 7 tabs,
+ *     Mobile Pencatat, Modals, dynamic innerHTML rows) in Light & Dark modes.
+ */
+
+/* =====================================================================
+   1. ROOT INVARIANTS, TYPOGRAPHY & BROWSER SURFACE CRAFT
+   ===================================================================== */
+html {
+  font-size: 16px;
+  font-family: var(--tr-font-sans);
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Neutralize legacy inline JS 10px/11px tablet-landscape collapse (legacyLogic.js:15927)
+   purely via CSS without touching legacyLogic.js zoom state */
+@media (min-width: 600px) and (max-width: 1180px) and (orientation: landscape) {
+  html[style*="font-size: 8."],
+  html[style*="font-size: 9."],
+  html[style*="font-size: 10."],
+  html[style*="font-size: 11."],
+  html[style*="font-size: 12."],
+  html[style*="font-size: 13."],
+  html[style*="font-size: 10px"],
+  html[style*="font-size: 11px"] {
+    font-size: 16px !important;
+  }
+}
+
+body {
+  background-color: var(--tr-bg);
+  color: var(--tr-text);
+  font-family: var(--tr-font-sans);
+  font-size: var(--tr-text-body);
+  line-height: 1.5;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+::selection {
+  background-color: var(--tr-accent);
+  color: var(--tr-text);
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--tr-primary);
+  max-width: 100%;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+/* Scope user-select: none strictly to interactive chrome, never body */
+button,
+nav,
+#subtoolbar-container,
+#app-open-tabs-bar,
+.pos-date-wrap {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Tabular numerals for monetary values, barcodes, stock & invoice counts */
+table,
+td,
+th,
+input[type="number"],
+.font-mono,
+#pj-f-grand-total,
+#pj-f-kembali-txt,
+#p-nota-total-txt,
+#p-kembali-txt,
+#kasir-only-total,
+#k-kembalian-txt,
+#dash-omzet-val,
+#dash-hpp-val,
+#dash-beban-val,
+#dash-laba-val {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.font-mono {
+  font-family: var(--tr-font-mono);
+}
+
+/* Themed Scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: var(--tr-scroll-track);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--tr-scroll-thumb);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--tr-scroll-thumb-hover);
+}
+
+/* Accessible Keyboard Focus Indicator (replaces invisible outline-none) */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: none !important;
+  box-shadow: var(--tr-focus-ring) !important;
+}
+
+/* Legibility Floor — eliminates sub-11px micro-text across all viewports */
+.text-\[9px\] {
+  font-size: var(--tr-text-micro) !important;
+  line-height: 1.35 !important;
+}
+.text-\[10px\] {
+  font-size: var(--tr-text-micro) !important;
+  line-height: 1.35 !important;
+}
+.text-\[11px\] {
+  font-size: var(--tr-text-label) !important;
+  line-height: 1.4 !important;
+}
+button.text-\[10px\],
+button.text-\[11px\],
+input.text-\[11px\],
+select.text-\[11px\] {
+  font-size: var(--tr-text-label) !important;
+}
+
+/* Disable decorative pulsing dots everywhere; honor reduced motion cleanly */
+.animate-pulse {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 100ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* =====================================================================
+   2. PURE CSS ROLE-ISOLATION & RESPONSIVE LAYOUT GUARDRAILS
+   ===================================================================== */
+#app-content,
+#app-content > section,
+#role-view-pencatat,
+#role-view-login,
+.grid > *,
+.flex > * {
+  min-width: 0;
+}
+
+img,
+svg,
+canvas,
+video {
+  max-width: 100%;
+}
+
+.overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+  width: 100%;
+}
+
+/* FIX P0-2a: Only flex-display #subtoolbar-container when NOT hidden */
+#subtoolbar-container:not(.hidden) {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  align-items: center;
+  gap: 0.375rem;
+}
+#subtoolbar-container > button,
+#subtoolbar-container > span {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* FIX P0-2b: Prevent desktop MDI tabs & subtoolbar leaking into Login or Pencatat
+   Pure CSS sibling + :has() rule — zero changes to legacyLogic.js MDI/role logic */
+#app-ribbon-nav.hidden ~ #subtoolbar-container,
+#app-ribbon-nav.hidden ~ #app-open-tabs-bar,
+body:has(#role-view-login:not(.hidden)) #app-header-bar,
+body:has(#role-view-login:not(.hidden)) #app-ribbon-nav,
+body:has(#role-view-login:not(.hidden)) #subtoolbar-container,
+body:has(#role-view-login:not(.hidden)) #app-open-tabs-bar,
+body:has(#role-view-pencatat:not(.hidden)) #subtoolbar-container,
+body:has(#role-view-pencatat:not(.hidden)) #app-open-tabs-bar {
+  display: none !important;
+}
+
+/* Ensure modals stay within viewport bounds */
+[id^="modal-"] > div,
+#offline-internet-lock-overlay > div {
+  max-width: calc(100vw - 24px);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+/* Date picker wrapper (preserved from legacyLogic.js Android WebView support) */
+input[type="date"] {
+  cursor: pointer;
+}
+.pos-date-wrap {
+  position: relative;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  min-width: 118px;
+}
+.pos-date-wrap .pos-date-text {
+  white-space: nowrap;
+  line-height: 1.25;
+  pointer-events: none;
+}
+.pos-date-wrap[data-date-empty="1"] .pos-date-text {
+  opacity: 0.6;
+}
+.pos-date-wrap .pos-date-icon {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.75;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+.pos-date-wrap > input[type="date"].pos-date-native {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  cursor: pointer !important;
+  z-index: 2 !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}
+html[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  filter: invert(0.85) brightness(1.2);
+  opacity: 0.9;
+  padding: 2px;
+}
+html[data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  filter: none;
+  opacity: 0.75;
+  padding: 2px;
+}
+
+/* =====================================================================
+   3. REUSABLE SEMANTIC PRIMITIVES (.tr-*)
+   ===================================================================== */
+.tr-btn-primary {
+  background-color: var(--tr-primary) !important;
+  background-image: none !important;
+  color: var(--tr-primary-fg) !important;
+  border: 1px solid var(--tr-primary) !important;
+  border-radius: var(--tr-radius-md);
+  font-weight: 600;
+  transition: background-color var(--tr-ease), border-color var(--tr-ease);
+}
+.tr-btn-primary:hover {
+  background-color: var(--tr-primary-hover) !important;
+  border-color: var(--tr-primary-hover) !important;
+}
+.tr-btn-primary:active {
+  background-color: var(--tr-primary-active) !important;
+}
+
+.tr-btn-secondary {
+  background-color: var(--tr-surface);
+  color: var(--tr-text);
+  border: 1px solid var(--tr-border-strong);
+  border-radius: var(--tr-radius-md);
+  font-weight: 600;
+  transition: background-color var(--tr-ease), border-color var(--tr-ease);
+}
+.tr-btn-secondary:hover {
+  background-color: var(--tr-panel);
+}
+
+.tr-icon-svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* =====================================================================
+   4. GLOBAL CHROME: HEADER, RIBBON, SUB-TOOLBAR, MDI TABS
+   ===================================================================== */
+#app-header-bar {
+  background-color: var(--tr-header-bg) !important;
+  border-bottom: 1px solid var(--tr-header-border) !important;
+  color: var(--tr-header-text) !important;
+  box-shadow: none !important;
+  padding: 0.5rem 1rem !important;
+  gap: 0.5rem 0.75rem !important;
+}
+
+#app-header-bar .text-white,
+#app-header-bar #header-user-name {
+  color: var(--tr-header-text) !important;
+}
+#app-header-bar .text-slate-400,
+#app-header-bar .text-slate-300,
+#app-header-bar .text-slate-200 {
+  color: var(--tr-header-muted) !important;
+}
+#app-header-bar .text-sky-400,
+#app-header-bar .text-sky-300,
+#app-header-bar #header-user-role {
+  color: var(--tr-primary) !important;
+}
+html[data-theme="dark"] #app-header-bar .text-sky-400,
+html[data-theme="dark"] #app-header-bar .text-sky-300,
+html[data-theme="dark"] #app-header-bar #header-user-role {
+  color: var(--tr-success-text) !important;
+}
+#app-header-bar .text-emerald-400,
+#app-header-bar .text-emerald-300 {
+  color: var(--tr-success-text) !important;
+}
+#app-header-bar .bg-emerald-400 {
+  background-color: var(--tr-success-solid) !important;
+}
+html[data-theme="dark"] #app-header-bar .bg-emerald-400 {
+  background-color: var(--tr-success-text) !important;
+}
+#app-header-bar .bg-slate-950,
+#app-header-bar .bg-slate-800\/80 {
+  background-color: var(--tr-panel) !important;
+  border-color: var(--tr-border) !important;
+  box-shadow: none !important;
+}
+#app-header-bar .border-slate-700,
+#app-header-bar .border-slate-800 {
+  border-color: var(--tr-border) !important;
+}
+#app-header-bar #header-user-avatar {
+  background-color: var(--tr-accent) !important;
+  color: var(--tr-primary) !important;
+  border: 1px solid var(--tr-accent-border) !important;
+  box-shadow: none !important;
+}
+#app-header-bar [class*="bg-sky-500/20"] {
+  background-color: var(--tr-accent) !important;
+  color: var(--tr-primary) !important;
+  border-color: var(--tr-accent-border) !important;
+}
+html[data-theme="dark"] #app-header-bar [class*="bg-sky-500/20"] {
+  color: var(--tr-success-text) !important;
+}
+#app-header-bar #header-warning-stok-min {
+  background-color: var(--tr-warning-bg) !important;
+  border-color: var(--tr-warning-bg-border) !important;
+  color: var(--tr-warning-text) !important;
+  box-shadow: none !important;
+}
+#app-header-bar #header-btn-shift {
+  background-color: var(--tr-warning-solid) !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+#app-header-bar #header-btn-shift:hover {
+  background-color: var(--tr-warning-solid-hover) !important;
+}
+#app-header-bar [class*="bg-rose-950"] {
+  background-color: var(--tr-danger-bg) !important;
+  border-color: var(--tr-danger-border) !important;
+  color: var(--tr-danger-text) !important;
+  box-shadow: none !important;
+}
+#app-header-bar [class*="bg-rose-950"]:hover {
+  background-color: var(--tr-danger-solid) !important;
+  border-color: var(--tr-danger-solid) !important;
+  color: #FFFFFF !important;
+}
+#app-header-bar #btn-theme-toggle:hover,
+#app-header-bar button[onclick^="adjustUiZoom"]:hover {
+  background-color: var(--tr-panel-hover) !important;
+  color: var(--tr-text) !important;
+}
+
+/* Ribbon Navigation Bar */
+#app-ribbon-nav {
+  background-color: var(--tr-surface) !important;
+  border-bottom: 1px solid var(--tr-border) !important;
+  padding: 0 0.75rem !important;
+  gap: 0.25rem !important;
+}
+#app-ribbon-nav button {
+  color: var(--tr-text-secondary) !important;
+  background: transparent !important;
+  border-bottom: 2px solid transparent !important;
+  font-size: var(--tr-text-compact) !important;
+  font-weight: 500 !important;
+  padding: 0.625rem 0.875rem !important;
+  transition: color var(--tr-ease), background-color var(--tr-ease), border-color var(--tr-ease);
+}
+#app-ribbon-nav button:hover {
+  color: var(--tr-text) !important;
+  background-color: var(--tr-panel) !important;
+}
+#app-ribbon-nav button.ribbon-tab-active {
+  background: var(--tr-accent) !important;
+  color: var(--tr-primary) !important;
+  font-weight: 700 !important;
+  border-bottom: 2px solid var(--tr-primary) !important;
+}
+html[data-theme="dark"] #app-ribbon-nav button.ribbon-tab-active {
+  color: var(--tr-success-text) !important;
+  border-bottom-color: var(--tr-success-text) !important;
+}
+
+/* Sub-Toolbar */
+#subtoolbar-container {
+  background-color: var(--tr-panel) !important;
+  border-bottom: 1px solid var(--tr-border) !important;
+  padding: 0.4rem 0.875rem !important;
+  font-size: var(--tr-text-compact) !important;
+}
+#subtoolbar-container > span {
+  color: var(--tr-text-muted) !important;
+  font-weight: 600;
+}
+#subtoolbar-container button:not(.sub-btn-active) {
+  background-color: var(--tr-surface) !important;
+  color: var(--tr-text-secondary) !important;
+  border: 1px solid var(--tr-border) !important;
+  border-radius: var(--tr-radius-sm) !important;
+  padding: 0.375rem 0.75rem !important;
+  font-weight: 500 !important;
+  transition: background-color var(--tr-ease), color var(--tr-ease), border-color var(--tr-ease);
+}
+#subtoolbar-container button:not(.sub-btn-active):hover {
+  background-color: var(--tr-panel-hover) !important;
+  color: var(--tr-text) !important;
+  border-color: var(--tr-border-strong) !important;
+}
+#subtoolbar-container button.sub-btn-active {
+  background-color: var(--tr-primary) !important;
+  color: var(--tr-primary-fg) !important;
+  border: 1px solid var(--tr-primary) !important;
+  border-radius: var(--tr-radius-sm) !important;
+  padding: 0.375rem 0.75rem !important;
+  font-weight: 600 !important;
+}
+
+/* MDI Open Tabs Bar (preserved for Admin/Cashier, styled cleanly) */
+#app-open-tabs-bar {
+  background-color: var(--tr-bg) !important;
+  border-bottom: 1px solid var(--tr-border) !important;
+  padding: 0.35rem 0.875rem !important;
+}
+#app-open-tabs-bar .open-tab-inactive {
+  background-color: var(--tr-surface) !important;
+  color: var(--tr-text-secondary) !important;
+  border-color: var(--tr-border) !important;
+}
+#app-open-tabs-bar .open-tab-active {
+  background-color: var(--tr-primary) !important;
+  color: var(--tr-primary-fg) !important;
+  border-color: var(--tr-primary) !important;
+}
+#app-open-tabs-bar button {
+  min-width: 22px;
+  min-height: 22px;
+}
+
+/* =====================================================================
+   5. UNIFIED SURFACE, TABLE, FORM & BUTTON TOKENIZATION
+      Covers #app-content, #role-view-login, #role-view-pencatat,
+      #role-view-kasir, [id^="modal-"], #offline-internet-lock-overlay
+   ===================================================================== */
+
+/* Backdrop overrides (clean solid alpha, no heavy blur lag; scoped strictly to fixed modal overlays) */
+#role-view-login {
+  background-color: var(--tr-bg) !important;
+}
+div.fixed[id^="modal-"],
+#modal-duplicate-tab-prompt,
+#offline-internet-lock-overlay {
+  background-color: var(--tr-backdrop) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Main workspace cards & panels (mapped to semantic tokens) */
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"], #modal-duplicate-tab-prompt, #offline-internet-lock-overlay) [class*="bg-slate-900"] {
+  background-color: var(--tr-surface) !important;
+  border-color: var(--tr-border) !important;
+  box-shadow: var(--tr-shadow-card);
+}
+
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"], #modal-duplicate-tab-prompt, #offline-internet-lock-overlay) [class*="bg-slate-950"] {
+  background-color: var(--tr-panel) !important;
+  border-color: var(--tr-border) !important;
+  box-shadow: none !important;
+}
+
+:is(#app-content, #role-view-pencatat, #role-view-kasir, [id^="modal-"]) .bg-slate-850,
+:is(#app-content, #role-view-pencatat, #role-view-kasir, [id^="modal-"]) thead tr {
+  background-color: var(--tr-panel) !important;
+  color: var(--tr-text-secondary) !important;
+}
+
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"], #modal-duplicate-tab-prompt) [class*="bg-slate-800"],
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"], #modal-duplicate-tab-prompt) [class*="bg-slate-700"] {
+  background-color: var(--tr-panel) !important;
+  color: var(--tr-text) !important;
+  border-color: var(--tr-border-strong) !important;
+}
+
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"]) button:is([class*="bg-slate-800"], [class*="bg-slate-700"]):hover {
+  background-color: var(--tr-panel-hover) !important;
+  color: var(--tr-text) !important;
+}
+
+/* Eliminate decorative gradients: buttons -> solid Primary; container divs -> clean Panel */
+:is(#role-view-login, #role-view-pencatat, #role-view-kasir, #app-content, [id^="modal-"]) button[class*="bg-gradient-to-r"] {
+  background-image: none !important;
+  background-color: var(--tr-primary) !important;
+  color: var(--tr-primary-fg) !important;
+  border-color: var(--tr-primary) !important;
+  box-shadow: none !important;
+}
+:is(#role-view-login, #role-view-pencatat, #role-view-kasir, #app-content, [id^="modal-"]) button[class*="bg-gradient-to-r"]:hover {
+  background-color: var(--tr-primary-hover) !important;
+}
+:is(#role-view-login, #role-view-pencatat, #role-view-kasir, #app-content, [id^="modal-"]) div[class*="bg-gradient-to-r"] {
+  background-image: none !important;
+  background-color: var(--tr-panel) !important;
+  border-color: var(--tr-border) !important;
+  box-shadow: none !important;
+}
+
+/* Primary action buttons (legacy bg-sky-600 / bg-emerald-600 unified under Precision Spruce) */
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"], #modal-duplicate-tab-prompt) button:is(.bg-sky-600, .bg-emerald-600, .bg-indigo-600) {
+  background-color: var(--tr-primary) !important;
+  color: var(--tr-primary-fg) !important;
+  border-color: var(--tr-primary) !important;
+  box-shadow: none !important;
+}
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"], #modal-duplicate-tab-prompt) button:is(.bg-sky-600, .bg-emerald-600, .bg-indigo-600):hover {
+  background-color: var(--tr-primary-hover) !important;
+  border-color: var(--tr-primary-hover) !important;
+}
+
+/* Warning action buttons (WCAG AA solid amber #B45309 with white text) */
+:is(#app-content, #role-view-pencatat, #role-view-kasir, [id^="modal-"]) button:is(.bg-amber-600, .bg-amber-500) {
+  background-color: var(--tr-warning-solid) !important;
+  color: #FFFFFF !important;
+  border-color: var(--tr-warning-solid) !important;
+  box-shadow: none !important;
+}
+:is(#app-content, #role-view-pencatat, #role-view-kasir, [id^="modal-"]) button:is(.bg-amber-600, .bg-amber-500):hover {
+  background-color: var(--tr-warning-solid-hover) !important;
+}
+
+/* Danger / Destructive surfaces & buttons (fixes bg-red-950 Batal Transaksi contrast bug) */
+:is(#app-content, #role-view-pencatat, #role-view-kasir, [id^="modal-"]) [class*="bg-rose-950"],
+:is(#app-content, #role-view-pencatat, #role-view-kasir, [id^="modal-"]) [class*="bg-rose-900"],
+:is(#app-content, #role-view-pencatat, #role-view-kasir, [id^="modal-"]) [class*="bg-red-950"],
+:is(#app-content, #role-view-pencatat, #role-view-kasir, [id^="modal-"]) [class*="bg-red-900"] {
+  background-color: var(--tr-danger-bg) !important;
+  border-color: var(--tr-danger-border) !important;
+  color: var(--tr-danger-text) !important;
+}
+:is(#app-content, #role-view-pencatat, #role-view-kasir, [id^="modal-"]) button:is([class*="bg-red-950"], [class*="bg-rose-950"]):hover {
+  background-color: var(--tr-danger-solid) !important;
+  border-color: var(--tr-danger-solid) !important;
+  color: #FFFFFF !important;
+}
+
+/* Semantic Soft Tints */
+:is(#app-content, #role-view-login, #role-view-pencatat, [id^="modal-"]) [class*="bg-emerald-950"],
+:is(#app-content, #role-view-login, #role-view-pencatat, [id^="modal-"]) [class*="bg-emerald-900"],
+:is(#app-content, #role-view-login, #role-view-pencatat, [id^="modal-"]) [class*="bg-emerald-500/"] {
+  background-color: var(--tr-success-bg) !important;
+  border-color: var(--tr-success-border) !important;
+}
+
+:is(#app-content, #role-view-login, #role-view-pencatat, [id^="modal-"]) [class*="bg-amber-950"],
+:is(#app-content, #role-view-login, #role-view-pencatat, [id^="modal-"]) [class*="bg-amber-900"],
+:is(#app-content, #role-view-login, #role-view-pencatat, [id^="modal-"]) [class*="bg-amber-500/"] {
+  background-color: var(--tr-warning-bg) !important;
+  border-color: var(--tr-warning-bg-border) !important;
+}
+
+:is(#app-content, #role-view-login, #role-view-pencatat, [id^="modal-"]) [class*="bg-sky-950"],
+:is(#app-content, #role-view-login, #role-view-pencatat, [id^="modal-"]) [class*="bg-sky-900"],
+:is(#app-content, #role-view-login, #role-view-pencatat, [id^="modal-"]) [class*="bg-sky-500/"] {
+  background-color: var(--tr-accent) !important;
+  border-color: var(--tr-accent-border) !important;
+}
+
+:is(#app-content, #role-view-login, #role-view-pencatat, [id^="modal-"]) [class*="bg-indigo-950"],
+:is(#app-content, #role-view-login, #role-view-pencatat, [id^="modal-"]) [class*="bg-purple-950"],
+:is(#app-content, #role-view-login, #role-view-pencatat, [id^="modal-"]) [class*="bg-purple-500/"] {
+  background-color: var(--tr-info-bg) !important;
+  border-color: var(--tr-info-border) !important;
+}
+
+/* Borders & Dividers */
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"], #modal-duplicate-tab-prompt, #offline-internet-lock-overlay) .border-slate-800,
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"], #modal-duplicate-tab-prompt, #offline-internet-lock-overlay) .border-slate-700,
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"]) .divide-slate-800 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--tr-border) !important;
+}
+
+/* Text Colors (High-Contrast Token Mapping) */
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"], #modal-duplicate-tab-prompt, #offline-internet-lock-overlay) :not(button):not(.bg-sky-600):not(.bg-emerald-600):not(.bg-indigo-600):not(.bg-rose-600):not(.bg-amber-600):not(.bg-amber-500):not(.bg-purple-600):not(.bg-purple-700):not(.bg-blue-600):not(.report-item-active):not([class*="bg-gradient"]).text-white,
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"], #modal-duplicate-tab-prompt, #offline-internet-lock-overlay) .text-slate-100,
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"], #modal-duplicate-tab-prompt, #offline-internet-lock-overlay) .text-slate-200 {
+  color: var(--tr-text) !important;
+}
+
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"], #modal-duplicate-tab-prompt, #offline-internet-lock-overlay) .text-slate-300,
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"], #modal-duplicate-tab-prompt, #offline-internet-lock-overlay) .text-slate-400 {
+  color: var(--tr-text-secondary) !important;
+}
+
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"], #offline-internet-lock-overlay) .text-slate-500 {
+  color: var(--tr-text-muted) !important;
+}
+
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"]) :not(button.bg-sky-600):not(button.bg-emerald-600):is(.text-sky-400, .text-sky-300, .text-sky-200, .text-emerald-400, .text-emerald-300, .text-emerald-200) {
+  color: var(--tr-success-text) !important;
+}
+
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"], #offline-internet-lock-overlay) :is(.text-amber-400, .text-amber-300, .text-amber-200) {
+  color: var(--tr-warning-text) !important;
+}
+
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"], #offline-internet-lock-overlay) :is(.text-rose-400, .text-rose-300, .text-rose-200, .text-red-400, .text-red-300) {
+  color: var(--tr-danger-text) !important;
+}
+
+:is(#app-content, #role-view-login, #role-view-pencatat, [id^="modal-"]) :is(.text-indigo-300, .text-purple-300, .text-purple-400, .text-cyan-400) {
+  color: var(--tr-info-text) !important;
+}
+
+/* Active report item & row selection (replaces 3px side-tab stripe with full-row Mineral Mint wash) */
+.report-item-active {
+  background-color: var(--tr-primary) !important;
+  color: var(--tr-primary-fg) !important;
+  font-weight: 700 !important;
+}
+.report-item-active span {
+  color: var(--tr-primary-fg) !important;
+}
+
+.row-selected {
+  background-color: var(--tr-accent) !important;
+  border-left: none !important;
+  box-shadow: inset 0 0 0 1px var(--tr-accent-border);
+}
+
+/* Inputs, Selects & Textareas */
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"]) input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"]) select,
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"]) textarea {
+  background-color: var(--tr-surface) !important;
+  border: 1px solid var(--tr-border-strong) !important;
+  color: var(--tr-text) !important;
+  border-radius: var(--tr-radius-md);
+  font-size: var(--tr-text-body);
+  transition: border-color var(--tr-ease), box-shadow var(--tr-ease);
+}
+
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"]) input::placeholder,
+:is(#app-content, #role-view-login, #role-view-pencatat, #role-view-kasir, [id^="modal-"]) textarea::placeholder {
+  color: var(--tr-text-muted) !important;
+  opacity: 0.9;
+}
+
+/* Data Tables — crisp Operate readability */
+#app-content table th,
+[id^="modal-"] table th {
+  font-size: var(--tr-text-label);
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  color: var(--tr-text-secondary);
+}
+#app-content table td,
+[id^="modal-"] table td {
+  font-size: var(--tr-text-compact);
+  line-height: 1.45;
+}
+#app-content tbody tr:hover,
+[id^="modal-"] tbody tr:hover {
+  background-color: var(--tr-surface-subtle) !important;
+}
+
+/* Modal Containers — crisp elevation, clean corner radii (12px max) */
+[id^="modal-"] > div,
+#offline-internet-lock-overlay > div,
+#role-view-login > div {
+  border-radius: var(--tr-radius-lg) !important;
+  box-shadow: var(--tr-shadow-modal) !important;
+  border: 1px solid var(--tr-border) !important;
+}
+
+/* Login Portal Refinement */
+#role-view-login #auth-panel-login input,
+#role-view-login #auth-panel-register input,
+#role-view-login #auth-panel-register select {
+  min-height: 44px;
+  padding: 0.625rem 0.75rem;
+}
+#role-view-login #auth-tab-btn-login,
+#role-view-login #auth-tab-btn-register,
+#role-view-login button[onclick="authSubmitLogin()"],
+#role-view-login button[onclick="authSubmitRegister()"] {
+  min-height: 44px;
+  font-size: var(--tr-text-body);
+}
+
+/* POS & Mobile Pencatat Touch-Target Comfort */
+#subview-pj-kasir button[onclick^="simpanFakturJualAction"],
+#subview-pj-kasir button[onclick^="setMetodeBayarKasir"],
+#subview-pj-kasir button[onclick^="setModeKasir"],
+#subview-pj-kasir #pj-barcode-input,
+#subview-pj-kasir #pj-f-bayar {
+  min-height: 42px;
+}
+
+#role-view-pencatat button:not([onclick*="adjustUiZoom"]),
+#role-view-pencatat input:not([type="checkbox"]):not([type="radio"]),
+#role-view-pencatat select {
+  min-height: 40px;
+}
+#role-view-pencatat #ptab-stok,
+#role-view-pencatat #ptab-nota,
+#role-view-pencatat button[onclick="kirimNotaSales()"],
+#role-view-pencatat button[onclick="kosongkanPencatatCart()"],
+#role-view-pencatat button[onclick="bukaModalKoneksiQRPencatat()"] {
+  min-height: 44px;
+}
+
+/* =====================================================================
+   6. RESPONSIVE BREAKPOINTS (MOBILE <=640px, TABLET 768-1279px)
+   ===================================================================== */
+@media (max-width: 640px) {
+  #app-header-bar {
+    padding: 0.5rem 0.625rem !important;
+  }
+  #app-ribbon-nav button {
+    padding: 0.5rem 0.625rem !important;
+    font-size: var(--tr-text-label) !important;
+  }
+  #subtoolbar-container:not(.hidden) {
+    padding: 0.375rem 0.625rem !important;
+  }
+  #app-content {
+    padding: 0.5rem !important;
+  }
+  #role-view-pencatat {
+    padding: 0.625rem !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+  #app-content table th,
+  #app-content table td {
+    padding: 0.5rem 0.625rem !important;
+    font-size: var(--tr-text-label) !important;
+  }
+  #app-content .w-48,
+  #app-content .w-56,
+  #app-content .w-64,
+  #app-content .w-72,
+  #app-content .w-80,
+  #app-content .w-96,
+  #app-content .sm\:min-w-\[260px\],
+  #role-view-pencatat .w-48,
+  #role-view-pencatat .w-56 {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}

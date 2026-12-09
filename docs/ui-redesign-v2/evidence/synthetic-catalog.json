@@ -1,0 +1,66 @@
+[
+  [
+    "SEM-001",
+    "Semen Portland 50 kg",
+    "Semen",
+    "sak",
+    148,
+    65000
+  ],
+  [
+    "BES-010",
+    "Besi beton ulir 10 mm",
+    "Besi",
+    "btg",
+    86,
+    78000
+  ],
+  [
+    "CAT-005",
+    "Cat tembok putih 5 kg",
+    "Cat",
+    "pail",
+    23,
+    165000
+  ],
+  [
+    "PIP-003",
+    "Pipa PVC 3 inci",
+    "Pipa",
+    "btg",
+    8,
+    89000
+  ],
+  [
+    "PAS-001",
+    "Pasir pasang",
+    "Agregat",
+    "m3",
+    12,
+    245000
+  ],
+  [
+    "PAK-005",
+    "Paku beton 5 cm",
+    "Perkakas",
+    "kg",
+    36,
+    28000
+  ],
+  [
+    "KER-040",
+    "Keramik abu 40 x 40",
+    "Keramik",
+    "dus",
+    42,
+    68000
+  ],
+  [
+    "BAT-001",
+    "Bata ringan 60 x 20",
+    "Bata",
+    "pcs",
+    420,
+    8500
+  ]
+]

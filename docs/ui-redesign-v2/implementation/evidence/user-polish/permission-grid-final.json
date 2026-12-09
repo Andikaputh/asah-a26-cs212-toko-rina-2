@@ -1,0 +1,26 @@
+[
+  {
+    "checkboxes": 62,
+    "columns": "431px 431px",
+    "overflow": false,
+    "width": 1440
+  },
+  {
+    "checkboxes": 62,
+    "columns": "671px 671px",
+    "overflow": false,
+    "width": 1920
+  },
+  {
+    "checkboxes": 62,
+    "columns": "650px",
+    "overflow": false,
+    "width": 1024
+  },
+  {
+    "checkboxes": 62,
+    "columns": "326.4px",
+    "overflow": false,
+    "width": 390
+  }
+]

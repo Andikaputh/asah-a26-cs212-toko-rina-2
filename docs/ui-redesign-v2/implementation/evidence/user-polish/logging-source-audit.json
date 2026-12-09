@@ -1,0 +1,25 @@
+{
+  "scope": "Source-level probe using synthetic canary only; no actual credential logged and no backend mutation.",
+  "results": [
+    {
+      "method": "PUT",
+      "endpoint": "/api/users/qa-fixture/pin",
+      "syntheticCredentialReachesLogDetails": true
+    },
+    {
+      "method": "POST",
+      "endpoint": "/api/settings/verify-admin",
+      "syntheticCredentialReachesLogDetails": true
+    },
+    {
+      "method": "POST",
+      "endpoint": "/api/settings/admin-security",
+      "syntheticCredentialReachesLogDetails": true
+    },
+    {
+      "method": "POST",
+      "endpoint": "/api/users/register",
+      "syntheticCredentialReachesLogDetails": false
+    }
+  ]
+}

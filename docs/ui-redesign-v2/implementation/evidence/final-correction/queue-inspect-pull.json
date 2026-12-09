@@ -1,0 +1,9 @@
+{
+  "scope": "Direct API fixture inspected and pulled through original handler; no payment performed",
+  "feedback": [
+    {
+      "type": "alert",
+      "message": "✅ Berhasil Menarik Pesanan #QA-UX-QUEUE-02!\n\nPelanggan: Toko Berkah Pak Haji (Grosir)\nTotal: Rp 8.500\n\nBarang otomatis terisi di keranjang kasir! Kasir tinggal tekan [F12] Bayar dan cetak struk."
+    }
+  ]
+}

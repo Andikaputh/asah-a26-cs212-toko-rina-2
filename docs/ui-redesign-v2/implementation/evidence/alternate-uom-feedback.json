@@ -1,0 +1,22 @@
+{
+  "cursor": 239,
+  "events": [
+    {
+      "sequence": 239,
+      "source": {
+        "tabId": 1008768765
+      },
+      "method": "Page.javascriptDialogOpening",
+      "params": {
+        "defaultPrompt": "",
+        "frameId": "861AB4B43BD1030A8D5EA8084A20E8D9",
+        "hasBrowserHandler": true,
+        "message": "✅ Transaksi JL-20261209-0007 (Rp 1.250.000) BERHASIL DISIMPAN KE SQLITE!\n\nPengurangan Stok Fisik:\n• QA-Semen Portland 50 kg: -20 SAK (Sisa stok: 125)\n\nSisa stok telah otomatis diperbarui di Master Data!",
+        "type": "alert",
+        "url": "http://127.0.0.1:5173/"
+      }
+    }
+  ],
+  "hasMore": false,
+  "truncated": false
+}

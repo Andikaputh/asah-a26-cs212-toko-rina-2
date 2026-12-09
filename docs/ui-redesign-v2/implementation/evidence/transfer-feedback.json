@@ -1,0 +1,22 @@
+{
+  "cursor": 607,
+  "events": [
+    {
+      "sequence": 607,
+      "source": {
+        "tabId": 7
+      },
+      "method": "Page.javascriptDialogOpening",
+      "params": {
+        "defaultPrompt": "",
+        "frameId": "EC530C5E40C789B03DFF4F36CB2D78DB",
+        "hasBrowserHandler": true,
+        "message": "✅ Transaksi JL-20261209-0002 (Rp 78.000) BERHASIL DISIMPAN KE SQLITE!\n\nPengurangan Stok Fisik:\n• QA-Besi beton ulir 10 mm: -1 BTG (Sisa stok: 85)\n\nSisa stok telah otomatis diperbarui di Master Data!",
+        "type": "alert",
+        "url": "http://127.0.0.1:5173/"
+      }
+    }
+  ],
+  "hasMore": false,
+  "truncated": false
+}

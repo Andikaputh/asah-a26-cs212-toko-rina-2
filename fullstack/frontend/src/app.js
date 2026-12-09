@@ -1,3 +1,12 @@
+import './styles/tokens.css';
+import './styles/workspace.css';
+import './styles/concept-a.css';
+import './styles/cashier-workspace.css';
+import './styles/operational-workspaces.css';
+import './styles/review-corrections.css';
+import './styles/user-workspace.css';
+import {initConceptA} from './ui/conceptA.js';
+import {installUserDataProjection} from './ui/userPresentation.js';
 /**
  * app.js
  * Entry point aplikasi frontend Toko Rina 2 POS (F-POS26).
@@ -68,9 +77,11 @@ function bootstrapApp() {
   }
 
   // 6. Jalankan Logika Bisnis & Controller
+  installUserDataProjection();
   initLegacyLogic();
 
   // 7. Inisialisasi Parameter Router
+  initConceptA();
   AppRouter.init();
 
   console.log('✅ Inisialisasi Toko Rina 2 POS (Clean Architecture) Selesai!');

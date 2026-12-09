@@ -1,0 +1,12 @@
+{
+  "blank": {
+    "rows": 0,
+    "total": "Rp 195.000"
+  },
+  "restored": {
+    "payment": "200000",
+    "qty": "3",
+    "total": "Rp 195.000"
+  },
+  "pass": true
+}

@@ -1,0 +1,46 @@
+[
+  {
+    "cursor": 47,
+    "events": [
+      {
+        "sequence": 47,
+        "source": {
+          "tabId": 1008768765
+        },
+        "method": "Page.javascriptDialogOpening",
+        "params": {
+          "defaultPrompt": "",
+          "frameId": "861AB4B43BD1030A8D5EA8084A20E8D9",
+          "hasBrowserHandler": true,
+          "message": "🔐 Diskon 15.4% pada \"QA-Semen Portland 50 kg\" melebihi batas kasir (10%).\nMasukkan PIN Admin untuk menyetujui:",
+          "type": "prompt",
+          "url": "http://127.0.0.1:5173/"
+        }
+      }
+    ],
+    "hasMore": false,
+    "truncated": false
+  },
+  {
+    "cursor": 49,
+    "events": [
+      {
+        "sequence": 49,
+        "source": {
+          "tabId": 1008768765
+        },
+        "method": "Page.javascriptDialogOpening",
+        "params": {
+          "defaultPrompt": "",
+          "frameId": "861AB4B43BD1030A8D5EA8084A20E8D9",
+          "hasBrowserHandler": true,
+          "message": "❌ Potongan diskon melebihi batas izin kasir dibatalkan.",
+          "type": "alert",
+          "url": "http://127.0.0.1:5173/"
+        }
+      }
+    ],
+    "hasMore": false,
+    "truncated": false
+  }
+]

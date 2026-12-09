@@ -1,0 +1,9 @@
+{
+  "protectedCheckoutsUnchanged": true,
+  "differences": [],
+  "stash": "d088d6ea209d82926f31e21090ffacc05626936a",
+  "head": "60c2a0d92082d0547caf94e105a19da282563861",
+  "branch": "feat/ui-reference-driven-redesign",
+  "backendDiff": "",
+  "noCommitPushMergeDeployment": true
+}

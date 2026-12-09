@@ -1,0 +1,28 @@
+{
+  "afterNavigate": {
+    "rows": 1,
+    "text": "1\tQA-SEM\tQA-Semen Portland 50 kg\t\nSAK\nDUS\nRENCENG\nPCS\nKARTON\nPOUCH\nPACK\nSLOP\nBOTOL\n\t\t\t\tRp 104.000\t",
+    "values": [
+      "2",
+      "52000",
+      "0"
+    ]
+  },
+  "freshInstanceRows": 0,
+  "restoredOriginal": {
+    "rows": 1,
+    "text": "1\tQA-SEM\tQA-Semen Portland 50 kg\t\nSAK\nDUS\nRENCENG\nPCS\nKARTON\nPOUCH\nPACK\nSLOP\nBOTOL\n\t\t\t\tRp 104.000\t",
+    "values": [
+      "2",
+      "52000",
+      "0"
+    ]
+  },
+  "mobileConfirmation": {
+    "focus": "dup-tab-btn-cancel",
+    "height": 252.6000061035156,
+    "overflow": false,
+    "viewport": 390,
+    "width": 360
+  }
+}

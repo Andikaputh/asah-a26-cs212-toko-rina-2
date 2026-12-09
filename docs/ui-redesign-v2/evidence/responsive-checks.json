@@ -1,0 +1,362 @@
+[
+  {
+    "concept": "a",
+    "screen": "dashboard",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 900,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1440
+  },
+  {
+    "concept": "a",
+    "screen": "dashboard",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 768,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1024
+  },
+  {
+    "concept": "a",
+    "screen": "dashboard",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 844,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 390
+  },
+  {
+    "concept": "a",
+    "screen": "pos",
+    "checkoutVisible": true,
+    "h1": 1,
+    "height": 900,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1440
+  },
+  {
+    "concept": "a",
+    "screen": "pos",
+    "checkoutVisible": true,
+    "h1": 1,
+    "height": 768,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1024
+  },
+  {
+    "concept": "a",
+    "screen": "pos",
+    "checkoutVisible": false,
+    "h1": 1,
+    "height": 844,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 390
+  },
+  {
+    "concept": "a",
+    "screen": "mobile",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 900,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1440
+  },
+  {
+    "concept": "a",
+    "screen": "mobile",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 768,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1024
+  },
+  {
+    "concept": "a",
+    "screen": "mobile",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 844,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 390
+  },
+  {
+    "concept": "a",
+    "screen": "inventory",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 900,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1440
+  },
+  {
+    "concept": "a",
+    "screen": "inventory",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 768,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1024
+  },
+  {
+    "concept": "a",
+    "screen": "inventory",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 844,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 390
+  },
+  {
+    "concept": "b",
+    "screen": "dashboard",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 900,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1440
+  },
+  {
+    "concept": "b",
+    "screen": "dashboard",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 768,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1024
+  },
+  {
+    "concept": "b",
+    "screen": "dashboard",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 844,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 390
+  },
+  {
+    "concept": "b",
+    "screen": "pos",
+    "checkoutVisible": true,
+    "h1": 1,
+    "height": 900,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1440
+  },
+  {
+    "concept": "b",
+    "screen": "pos",
+    "checkoutVisible": true,
+    "h1": 1,
+    "height": 768,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1024
+  },
+  {
+    "concept": "b",
+    "screen": "pos",
+    "checkoutVisible": false,
+    "h1": 1,
+    "height": 844,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 390
+  },
+  {
+    "concept": "b",
+    "screen": "mobile",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 900,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1440
+  },
+  {
+    "concept": "b",
+    "screen": "mobile",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 768,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1024
+  },
+  {
+    "concept": "b",
+    "screen": "mobile",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 844,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 390
+  },
+  {
+    "concept": "b",
+    "screen": "inventory",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 900,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1440
+  },
+  {
+    "concept": "b",
+    "screen": "inventory",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 768,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1024
+  },
+  {
+    "concept": "b",
+    "screen": "inventory",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 844,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 390
+  },
+  {
+    "concept": "c",
+    "screen": "dashboard",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 900,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1440
+  },
+  {
+    "concept": "c",
+    "screen": "dashboard",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 768,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1024
+  },
+  {
+    "concept": "c",
+    "screen": "dashboard",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 844,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 390
+  },
+  {
+    "concept": "c",
+    "screen": "pos",
+    "checkoutVisible": true,
+    "h1": 1,
+    "height": 900,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1440
+  },
+  {
+    "concept": "c",
+    "screen": "pos",
+    "checkoutVisible": true,
+    "h1": 1,
+    "height": 768,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1024
+  },
+  {
+    "concept": "c",
+    "screen": "pos",
+    "checkoutVisible": false,
+    "h1": 1,
+    "height": 844,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 390
+  },
+  {
+    "concept": "c",
+    "screen": "mobile",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 900,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1440
+  },
+  {
+    "concept": "c",
+    "screen": "mobile",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 768,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1024
+  },
+  {
+    "concept": "c",
+    "screen": "mobile",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 844,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 390
+  },
+  {
+    "concept": "c",
+    "screen": "inventory",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 900,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1440
+  },
+  {
+    "concept": "c",
+    "screen": "inventory",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 768,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 1024
+  },
+  {
+    "concept": "c",
+    "screen": "inventory",
+    "checkoutVisible": null,
+    "h1": 1,
+    "height": 844,
+    "overflow": 0,
+    "unnamed": 0,
+    "width": 390
+  }
+]

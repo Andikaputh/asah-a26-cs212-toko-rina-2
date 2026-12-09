@@ -1,0 +1,47 @@
+{
+  "scope": "Disposable server only. GET requests only; no unauthorized mutations attempted. A 200 response without credentials is not a role authorization pass.",
+  "results": [
+    {
+      "endpoint": "/api/items",
+      "httpStatus": 200,
+      "authenticationSent": false,
+      "recordCount": 12,
+      "containsBuyPrice": true,
+      "containsCredentialField": false,
+      "topLevelFields": []
+    },
+    {
+      "endpoint": "/api/users",
+      "httpStatus": 200,
+      "authenticationSent": false,
+      "recordCount": 3,
+      "containsBuyPrice": false,
+      "containsCredentialField": false,
+      "topLevelFields": []
+    },
+    {
+      "endpoint": "/api/settings",
+      "httpStatus": 200,
+      "authenticationSent": false,
+      "recordCount": 1,
+      "containsBuyPrice": false,
+      "containsCredentialField": false,
+      "topLevelFields": [
+        "adminSecurity",
+        "matrixPerms",
+        "posOptions",
+        "storeProfile",
+        "success"
+      ]
+    },
+    {
+      "endpoint": "/api/operations/stock-opnames",
+      "httpStatus": 200,
+      "authenticationSent": false,
+      "recordCount": 0,
+      "containsBuyPrice": false,
+      "containsCredentialField": false,
+      "topLevelFields": []
+    }
+  ]
+}

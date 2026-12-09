@@ -1,0 +1,5 @@
+{
+  "codeSearch": "1 dari 3 pengguna",
+  "emptySearch": "0 dari 3 pengguna",
+  "approval": "ℹ️\n\nVerifikasi & Penetapan Hak Akses Pendaftar Karyawan Toko\n\nKaryawan yang baru mendaftar dari layar login tidak dapat masuk sebelum Anda (Admin) menyetujui akun mereka dan menetapkan perannya sebagai Kasir POS atau Pencatat (Sales HP).\n\nNo\tNama Karyawan\tUsername & No. HP\tTanggal Daftar\tPengajuan Awal\tTetapkan Peran / Role (Admin)\tStatus Pendaftaran\tAksi Verifikasi\n\n✅\n\nTidak ada pendaftaran karyawan baru yang menunggu persetujuan.\n\nSemua pendaftar telah diverifikasi atau belum ada registrasi baru dari layar login."
+}

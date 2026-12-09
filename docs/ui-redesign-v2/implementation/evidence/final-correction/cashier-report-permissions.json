@@ -1,0 +1,25 @@
+{
+  "count": "7 laporan · 7 diizinkan",
+  "exportsVisible": true,
+  "legacyDropdownsVisible": [
+    {
+      "id": "lap-cat-select",
+      "visible": false
+    },
+    {
+      "id": "lap-jenis-select",
+      "visible": false
+    }
+  ],
+  "purchasingVisible": false,
+  "settingsVisible": false,
+  "visibleReports": [
+    "rlink-jual-kasir",
+    "rlink-jual-pelanggan",
+    "rlink-jual-bulanan",
+    "rlink-jual-tahunan",
+    "rlink-jual-item",
+    "rlink-retur-jual-lap",
+    "rlink-retur-jual-item"
+  ]
+}
