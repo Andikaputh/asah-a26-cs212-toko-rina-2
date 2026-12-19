@@ -6,6 +6,9 @@ import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from vector_store import RinaFlowVectorStore
+
+vector_store = RinaFlowVectorStore()
 
 app = FastAPI(
     title="RinaFlow AI Service (A26-CS212)",
@@ -241,6 +244,36 @@ SENSITIVE_OR_INJECTION_RE = re.compile(
 )
 
 
+@app.get("/api/v1/vector-status")
+def vector_status() -> Dict[str, Any]:
+    return {
+        "success": True,
+        "backend": vector_store.backend,
+        "indexed_documents": len(vector_store.docs),
+    }
+
+
+@app.post("/api/v1/predict-sentiment")
+def predict_sentiment(payload: IntentRequest) -> Dict[str, Any]:
+    text = normalize_text(payload.text)
+    neg_words = ("kecewa", "rusak", "bocor", "kurang", "salah kirim", "lambat", "parah", "komplain", "refund", "lama", "mahal", "penyok")
+    pos_words = ("makasih", "terima kasih", "mantap", "ramah", "cepat", "bagus", "puas", "keren", "aman", "rapi", "top")
+    neg_hit = sum(1 for w in neg_words if w in text)
+    pos_hit = sum(1 for w in pos_words if w in text)
+    if neg_hit > pos_hit:
+        label = "NEGATIF"
+    elif pos_hit > neg_hit:
+        label = "POSITIF"
+    else:
+        label = "NETRAL"
+    return {
+        "success": True,
+        "sentiment": label,
+        "is_complaint": label == "NEGATIF",
+        "normalized_text": text,
+    }
+
+
 @app.post("/api/v1/rag-answer")
 async def rag_answer(payload: RagQueryRequest) -> Dict[str, Any]:
     norm = normalize_text(payload.query)
@@ -251,18 +284,29 @@ async def rag_answer(payload: RagQueryRequest) -> Dict[str, Any]:
             "answer": "Maaf Kak, saya hanya asisten layanan pelanggan Toko Rina 2 untuk informasi produk, harga jual, stok, dan pemesanan.",
         }
 
+    retrieved_docs = list(payload.context_docs or [])
+    if not retrieved_docs:
+        hits = vector_store.search(payload.query, top_k=4)
+        retrieved_docs = [f"{h.get('title', 'Info')}: {h.get('content', '')}" for h in hits]
+
     grounded_fallback = (
-        payload.context_docs[0]
-        if payload.context_docs
+        retrieved_docs[0]
+        if retrieved_docs
         else "Silakan lihat katalog atau sebutkan nama barang untuk cek harga & stok di Toko Rina 2."
     )
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
-        return {"success": True, "blocked": False, "source": "grounded_fallback", "answer": grounded_fallback}
+        return {
+            "success": True,
+            "blocked": False,
+            "source": "grounded_fallback",
+            "vector_backend": vector_store.backend,
+            "answer": grounded_fallback,
+        }
 
     prompt = (
         "Anda Pelayan Digital Toko Rina 2. Jawab HANYA berdasarkan konteks berikut, tanpa mengarang angka atau menyebut HPP/modal:\n"
-        f"Konteks:\n" + "\n".join(payload.context_docs[:6]) + f"\n\nPertanyaan: {payload.query}"
+        f"Konteks:\n" + "\n".join(retrieved_docs[:6]) + f"\n\nPertanyaan: {payload.query}"
     )
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
     try:

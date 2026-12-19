@@ -70,16 +70,19 @@ app.post('/api/activity-log', (req, res) => {
 // Inisialisasi WebSocket Sync Server (Port 8080 bersamaan dengan HTTP)
 initWebSocket(server);
 
-// Health Check & Info Sistem
-app.get('/api/health', (req, res) => {
+// Health Check & Info Sistem (tersedia di /api/health & /api/v1/health)
+const healthHandler = (req, res) => {
   res.json({
     status: 'ONLINE_OFFLINE_READY',
     store: 'Toko Rina 2 POS',
     team: 'A26-CS212',
+    apiVersion: 'v1',
     mode: process.env.VITE_APP_MODE || 'OFFLINE',
     time: new Date().toISOString(),
   });
-});
+};
+app.get('/api/health', healthHandler);
+app.get('/api/v1/health', healthHandler);
 
 // Endpoint Info Jaringan & QR Code Pairing Wi-Fi Direct Kasir (Offline)
 const os = require('os');
@@ -186,21 +189,30 @@ app.get('/download-apk', (req, res) => {
   res.status(404).send('File APK belum di-generate. Gunakan fitur Install Web-APK dari Chrome HP atau jalankan build APK Android.');
 });
 
-// Mount REST API Routes
-app.use('/api/users', require('./routes/userRoutes'));
-app.use('/api/items', require('./routes/itemRoutes'));
-app.use('/api/customers', require('./routes/customerRoutes'));
-app.use('/api/suppliers', require('./routes/supplierRoutes'));
-app.use('/api/transactions', require('./routes/transactionRoutes'));
-app.use('/api/reports', require('./routes/reportRoutes'));
-app.use('/api/database', require('./routes/databaseRoutes'));
-app.use('/api/warehouses', require('./routes/warehouseRoutes'));
-app.use('/api/operations', require('./routes/operationRoutes'));
-app.use('/api/shifts', require('./routes/shiftRoutes'));
-app.use('/api/settings', require('./routes/settingsRoutes'));
-app.use('/api/mode', require('./routes/modeRoutes'));
-app.use('/api/market-radar', require('./routes/marketRadarRoutes'));
-app.use('/api/telegram-orders', require('./routes/telegramOrderRoutes'));
+// Mount REST API Routes (/api/* dan konvensi standar /api/v1/*)
+const routeMounts = [
+  ['/users', require('./routes/userRoutes')],
+  ['/items', require('./routes/itemRoutes')],
+  ['/customers', require('./routes/customerRoutes')],
+  ['/suppliers', require('./routes/supplierRoutes')],
+  ['/transactions', require('./routes/transactionRoutes')],
+  ['/reports', require('./routes/reportRoutes')],
+  ['/database', require('./routes/databaseRoutes')],
+  ['/warehouses', require('./routes/warehouseRoutes')],
+  ['/operations', require('./routes/operationRoutes')],
+  ['/shifts', require('./routes/shiftRoutes')],
+  ['/settings', require('./routes/settingsRoutes')],
+  ['/mode', require('./routes/modeRoutes')],
+  ['/market-radar', require('./routes/marketRadarRoutes')],
+  ['/telegram-orders', require('./routes/telegramOrderRoutes')],
+  ['/ai-logs', require('./routes/aiLogRoutes')],
+  ['/analytics', require('./routes/analyticsRoutes')],
+];
+
+for (const [subPath, router] of routeMounts) {
+  app.use(`/api${subPath}`, router);
+  app.use(`/api/v1${subPath}`, router);
+}
 
 // Start Server
 server.listen(PORT, '0.0.0.0', () => {

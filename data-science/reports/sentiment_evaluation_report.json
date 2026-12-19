@@ -1,0 +1,62 @@
+{
+  "dataset": {
+    "path": "data-science/data/tokorina_sentiment_dataset.csv",
+    "total_rows": 360,
+    "train_rows": 288,
+    "test_rows": 72,
+    "class_distribution": {
+      "NETRAL": 120,
+      "POSITIF": 120,
+      "NEGATIF": 120
+    }
+  },
+  "models": {
+    "multinomial_naive_bayes": {
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "per_class": {
+        "POSITIF": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "NETRAL": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "NEGATIF": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "unseen_accuracy": 1.0,
+      "avg_latency_ms": 0.1317
+    },
+    "softmax_logistic_regression": {
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "per_class": {
+        "POSITIF": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "NETRAL": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "NEGATIF": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "unseen_accuracy": 1.0,
+      "avg_latency_ms": 0.2186
+    }
+  },
+  "selected_model": "softmax_logistic_regression"
+}

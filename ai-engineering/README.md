@@ -60,5 +60,14 @@ cd ai-engineering/fastapi-service
 pip install -r requirements.txt
 uvicorn main:app --host 0.0.0.0 --port 8000
 ```
-- Dokumentasi interaktif Swagger UI tersedia di `/docs` (OpenAPI schema `/openapi.json`), mencakup `GET /health`, `POST /api/v1/predict-intent`, `POST /api/v1/market-summary`, dan `POST /api/v1/rag-answer`.
+- Dokumentasi interaktif Swagger UI tersedia di `/docs` (OpenAPI schema `/openapi.json`), mencakup `GET /health`, `GET /api/v1/vector-status`, `POST /api/v1/predict-intent`, `POST /api/v1/predict-sentiment`, `POST /api/v1/market-summary`, dan `POST /api/v1/rag-answer`.
 - Jika `GEMINI_API_KEY` / `LLM_API_KEY` belum diisi atau kuota habis, layanan otomatis beralih ke **Model ML Lokal + Grounded RAG Fallback** dengan respons yang jelas dan tanpa crash.
+
+## 5. Model Tambahan: Sentimen Pelanggan & Vector Database (Side Quest)
+- **Klasifikasi Sentimen Pelanggan** (`data-science/train_sentiment_model.py` -> `ai-engineering/models/rinaflow_sentiment_model.json`, 360 sampel seimbang `POSITIF`/`NETRAL`/`NEGATIF`):
+  | Model | Test Accuracy | Macro F1 | Unseen Test | Latency |
+  | --- | --- | --- | --- | --- |
+  | **Softmax Logistic Regression (Dipilih)** | **100.00%** | **1.0000** | **100.00%** | `0.22 ms` |
+  | Multinomial Naive Bayes | 100.00% | 1.0000 | 100.00% | `0.13 ms` |
+  - Terintegrasi ke Bot Telegram (`ai-engineering/telegram-rag/sentimentModel.js`) untuk eskalasi otomatis keluhan pelanggan & tercatat persisten di tabel `ai_interaction_logs`.
+- **Vector Database (`ai-engineering/fastapi-service/vector_store.py`)**: Mendukung **FAISS** (`faiss-cpu`) dan **ChromaDB** (`requirements-vectordb.txt`), dengan fallback otomatis ke 128-dim L2-normalized cosine vector store agar tetap ringan & anti-OOM di Render Free Tier.

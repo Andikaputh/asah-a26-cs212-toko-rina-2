@@ -9,6 +9,8 @@ const crypto = require('node:crypto');
 const { processTelegramChat } = require('../integration-ds-ai/telegram-nlp/telegramNlpPipeline');
 const { checkRateLimit, inspectIncomingGuardrails } = require('../ai-engineering/telegram-rag/ragGuardrails');
 const { answerWithStoreRag } = require('../ai-engineering/telegram-rag/ragEngine');
+const { predictSentiment } = require('../ai-engineering/telegram-rag/sentimentModel');
+const { logAiInteraction } = require('../fullstack/backend/services/aiLogService');
 
 function dbAllAsync(db, sql, params = []) {
   return new Promise((resolve, reject) => {
@@ -168,14 +170,31 @@ async function handleTelegramIncoming({ db, chatId, senderName, text }) {
     };
   }
 
+  const startedAt = Date.now();
+  const sentiment = predictSentiment(text);
+
   const rateCheck = checkRateLimit(chatId);
   if (!rateCheck.allowed) {
+    logAiInteraction(db, {
+      service_type: 'telegram_rag',
+      channel: 'telegram',
+      user_identifier: senderName || chatId,
+      query_text: text,
+      intent: 'rate_limited',
+      sentiment: sentiment.label,
+      sentiment_confidence: sentiment.confidence,
+      response_preview: rateCheck.replyText,
+      model_source: 'guardrail_rate_limit',
+      latency_ms: Date.now() - startedAt,
+      blocked: true,
+    });
     return {
       enabled: true,
       mode: modeStatus.mode,
       engine: modeStatus.engine,
       action: 'GUARDRAIL_BLOCKED',
       blocked: true,
+      sentiment,
       reason: rateCheck.reason,
       replyText: rateCheck.replyText,
     };
@@ -183,12 +202,26 @@ async function handleTelegramIncoming({ db, chatId, senderName, text }) {
 
   const guardCheck = inspectIncomingGuardrails(text);
   if (guardCheck.blocked) {
+    logAiInteraction(db, {
+      service_type: 'telegram_rag',
+      channel: 'telegram',
+      user_identifier: senderName || chatId,
+      query_text: text,
+      intent: 'guardrail_blocked',
+      sentiment: sentiment.label,
+      sentiment_confidence: sentiment.confidence,
+      response_preview: guardCheck.replyText,
+      model_source: 'guardrail_security',
+      latency_ms: Date.now() - startedAt,
+      blocked: true,
+    });
     return {
       enabled: true,
       mode: modeStatus.mode,
       engine: modeStatus.engine,
       action: 'GUARDRAIL_BLOCKED',
       blocked: true,
+      sentiment,
       reason: guardCheck.reason,
       replyText: guardCheck.replyText,
     };
@@ -196,6 +229,19 @@ async function handleTelegramIncoming({ db, chatId, senderName, text }) {
 
   const fastApiRes = await queryFastApiIntent(text, senderName);
   if (fastApiRes && fastApiRes.out_of_context) {
+    logAiInteraction(db, {
+      service_type: 'telegram_rag',
+      channel: 'telegram',
+      user_identifier: senderName || chatId,
+      query_text: text,
+      intent: 'out_of_context',
+      sentiment: sentiment.label,
+      sentiment_confidence: sentiment.confidence,
+      response_preview: fastApiRes.reply_suggestion,
+      model_source: 'fastapi_guardrail',
+      latency_ms: Date.now() - startedAt,
+      blocked: true,
+    });
     return {
       enabled: true,
       mode: modeStatus.mode,
@@ -203,6 +249,7 @@ async function handleTelegramIncoming({ db, chatId, senderName, text }) {
       action: 'OUT_OF_CONTEXT',
       intent: 'out_of_context',
       blocked: true,
+      sentiment,
       fastApiUsed: true,
       replyText: fastApiRes.reply_suggestion,
     };
@@ -225,6 +272,25 @@ async function handleTelegramIncoming({ db, chatId, senderName, text }) {
   }
 
   nlpResult.fastApiUsed = Boolean(fastApiRes);
+  nlpResult.sentiment = sentiment;
+
+  if (sentiment.label === 'NEGATIF' && sentiment.isComplaint && nlpResult.action !== 'CREATE_DRAFT') {
+    nlpResult.replyText = `${nlpResult.replyText || ''}\n\n🙏 Mohon maaf atas ketidaknyamanan yang Kakak alami. Keluhan ini sudah kami tandai prioritas untuk diteruskan langsung ke Pemilik Toko Rina 2 agar segera ditindaklanjuti.`.trim();
+  }
+
+  logAiInteraction(db, {
+    service_type: nlpResult.action === 'CREATE_DRAFT' ? 'telegram_order_nlp' : 'telegram_rag',
+    channel: 'telegram',
+    user_identifier: senderName || chatId,
+    query_text: text,
+    intent: nlpResult.intent || nlpResult.action || '',
+    sentiment: sentiment.label,
+    sentiment_confidence: sentiment.confidence,
+    response_preview: nlpResult.replyText || '',
+    model_source: nlpResult.ragUsed ? 'hybrid_rag_v2' : 'nlp_pipeline_v2',
+    latency_ms: Date.now() - startedAt,
+    blocked: Boolean(nlpResult.blocked),
+  });
 
   if (nlpResult.action === 'CREATE_DRAFT' && nlpResult.draft) {
     const d = nlpResult.draft;

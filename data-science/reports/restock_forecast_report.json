@@ -1,0 +1,69 @@
+{
+  "dataset": {
+    "path": "data-science/data/tokorina_daily_sales_60d.csv",
+    "total_rows": 480,
+    "skus": 8,
+    "split": "chronological (Days 1-46 train, Days 47-60 test, zero data leakage)",
+    "data_origin": "synthetic_tokorina_pos_60d"
+  },
+  "model_comparison": {
+    "moving_average_7d": {
+      "avg_mae": 3.808,
+      "avg_rmse": 4.397,
+      "avg_mape_pct": 12.56
+    },
+    "simple_exponential_smoothing": {
+      "avg_mae": 3.789,
+      "avg_rmse": 4.437,
+      "avg_mape_pct": 12.38
+    },
+    "linear_trend_regression": {
+      "avg_mae": 4.114,
+      "avg_rmse": 4.713,
+      "avg_mape_pct": 13.93
+    }
+  },
+  "selected_model": "moving_average_7d",
+  "sample_7d_forecasts": [
+    {
+      "item_name": "Minyak Goreng Sania 2L",
+      "avg_daily_last_14d": 24.36,
+      "forecast_7d_qty": 172
+    },
+    {
+      "item_name": "Beras Pandan Wangi 5kg",
+      "avg_daily_last_14d": 15.57,
+      "forecast_7d_qty": 104
+    },
+    {
+      "item_name": "Gula Pasir Gulaku 1kg",
+      "avg_daily_last_14d": 27.36,
+      "forecast_7d_qty": 184
+    },
+    {
+      "item_name": "Kopi Kapal Api Special Mix",
+      "avg_daily_last_14d": 43.93,
+      "forecast_7d_qty": 283
+    },
+    {
+      "item_name": "Indomie Goreng Spesial",
+      "avg_daily_last_14d": 60.5,
+      "forecast_7d_qty": 429
+    },
+    {
+      "item_name": "Telur Ayam Negeri 1kg",
+      "avg_daily_last_14d": 33.5,
+      "forecast_7d_qty": 232
+    },
+    {
+      "item_name": "Sabun Lifebuoy Merah",
+      "avg_daily_last_14d": 17.29,
+      "forecast_7d_qty": 118
+    },
+    {
+      "item_name": "Teh Pucuk Harum 350ml",
+      "avg_daily_last_14d": 37.07,
+      "forecast_7d_qty": 243
+    }
+  ]
+}

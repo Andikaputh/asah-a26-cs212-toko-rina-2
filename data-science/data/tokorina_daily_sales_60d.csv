@@ -1,0 +1,481 @@
+date,day_index,item_name,category,qty_sold,is_weekend,data_origin
+2026-10-20,1,Minyak Goreng Sania 2L,Sembako,18,0,synthetic_tokorina_pos_60d
+2026-10-21,2,Minyak Goreng Sania 2L,Sembako,18,0,synthetic_tokorina_pos_60d
+2026-10-22,3,Minyak Goreng Sania 2L,Sembako,18,0,synthetic_tokorina_pos_60d
+2026-10-23,4,Minyak Goreng Sania 2L,Sembako,20,0,synthetic_tokorina_pos_60d
+2026-10-24,5,Minyak Goreng Sania 2L,Sembako,23,1,synthetic_tokorina_pos_60d
+2026-10-25,6,Minyak Goreng Sania 2L,Sembako,24,1,synthetic_tokorina_pos_60d
+2026-10-26,7,Minyak Goreng Sania 2L,Sembako,23,0,synthetic_tokorina_pos_60d
+2026-10-27,8,Minyak Goreng Sania 2L,Sembako,22,0,synthetic_tokorina_pos_60d
+2026-10-28,9,Minyak Goreng Sania 2L,Sembako,18,0,synthetic_tokorina_pos_60d
+2026-10-29,10,Minyak Goreng Sania 2L,Sembako,19,0,synthetic_tokorina_pos_60d
+2026-10-30,11,Minyak Goreng Sania 2L,Sembako,19,0,synthetic_tokorina_pos_60d
+2026-10-31,12,Minyak Goreng Sania 2L,Sembako,26,1,synthetic_tokorina_pos_60d
+2026-11-01,13,Minyak Goreng Sania 2L,Sembako,30,1,synthetic_tokorina_pos_60d
+2026-11-02,14,Minyak Goreng Sania 2L,Sembako,23,0,synthetic_tokorina_pos_60d
+2026-11-03,15,Minyak Goreng Sania 2L,Sembako,21,0,synthetic_tokorina_pos_60d
+2026-11-04,16,Minyak Goreng Sania 2L,Sembako,17,0,synthetic_tokorina_pos_60d
+2026-11-05,17,Minyak Goreng Sania 2L,Sembako,20,0,synthetic_tokorina_pos_60d
+2026-11-06,18,Minyak Goreng Sania 2L,Sembako,22,0,synthetic_tokorina_pos_60d
+2026-11-07,19,Minyak Goreng Sania 2L,Sembako,24,1,synthetic_tokorina_pos_60d
+2026-11-08,20,Minyak Goreng Sania 2L,Sembako,24,1,synthetic_tokorina_pos_60d
+2026-11-09,21,Minyak Goreng Sania 2L,Sembako,21,0,synthetic_tokorina_pos_60d
+2026-11-10,22,Minyak Goreng Sania 2L,Sembako,17,0,synthetic_tokorina_pos_60d
+2026-11-11,23,Minyak Goreng Sania 2L,Sembako,19,0,synthetic_tokorina_pos_60d
+2026-11-12,24,Minyak Goreng Sania 2L,Sembako,21,0,synthetic_tokorina_pos_60d
+2026-11-13,25,Minyak Goreng Sania 2L,Sembako,22,0,synthetic_tokorina_pos_60d
+2026-11-14,26,Minyak Goreng Sania 2L,Sembako,24,1,synthetic_tokorina_pos_60d
+2026-11-15,27,Minyak Goreng Sania 2L,Sembako,26,1,synthetic_tokorina_pos_60d
+2026-11-16,28,Minyak Goreng Sania 2L,Sembako,21,0,synthetic_tokorina_pos_60d
+2026-11-17,29,Minyak Goreng Sania 2L,Sembako,22,0,synthetic_tokorina_pos_60d
+2026-11-18,30,Minyak Goreng Sania 2L,Sembako,18,0,synthetic_tokorina_pos_60d
+2026-11-19,31,Minyak Goreng Sania 2L,Sembako,22,0,synthetic_tokorina_pos_60d
+2026-11-20,32,Minyak Goreng Sania 2L,Sembako,17,0,synthetic_tokorina_pos_60d
+2026-11-21,33,Minyak Goreng Sania 2L,Sembako,20,1,synthetic_tokorina_pos_60d
+2026-11-22,34,Minyak Goreng Sania 2L,Sembako,24,1,synthetic_tokorina_pos_60d
+2026-11-23,35,Minyak Goreng Sania 2L,Sembako,19,0,synthetic_tokorina_pos_60d
+2026-11-24,36,Minyak Goreng Sania 2L,Sembako,23,0,synthetic_tokorina_pos_60d
+2026-11-25,37,Minyak Goreng Sania 2L,Sembako,26,0,synthetic_tokorina_pos_60d
+2026-11-26,38,Minyak Goreng Sania 2L,Sembako,23,0,synthetic_tokorina_pos_60d
+2026-11-27,39,Minyak Goreng Sania 2L,Sembako,27,0,synthetic_tokorina_pos_60d
+2026-11-28,40,Minyak Goreng Sania 2L,Sembako,24,1,synthetic_tokorina_pos_60d
+2026-11-29,41,Minyak Goreng Sania 2L,Sembako,26,1,synthetic_tokorina_pos_60d
+2026-11-30,42,Minyak Goreng Sania 2L,Sembako,21,0,synthetic_tokorina_pos_60d
+2026-12-01,43,Minyak Goreng Sania 2L,Sembako,26,0,synthetic_tokorina_pos_60d
+2026-12-02,44,Minyak Goreng Sania 2L,Sembako,27,0,synthetic_tokorina_pos_60d
+2026-12-03,45,Minyak Goreng Sania 2L,Sembako,27,0,synthetic_tokorina_pos_60d
+2026-12-04,46,Minyak Goreng Sania 2L,Sembako,22,0,synthetic_tokorina_pos_60d
+2026-12-05,47,Minyak Goreng Sania 2L,Sembako,29,1,synthetic_tokorina_pos_60d
+2026-12-06,48,Minyak Goreng Sania 2L,Sembako,28,1,synthetic_tokorina_pos_60d
+2026-12-07,49,Minyak Goreng Sania 2L,Sembako,20,0,synthetic_tokorina_pos_60d
+2026-12-08,50,Minyak Goreng Sania 2L,Sembako,20,0,synthetic_tokorina_pos_60d
+2026-12-09,51,Minyak Goreng Sania 2L,Sembako,21,0,synthetic_tokorina_pos_60d
+2026-12-10,52,Minyak Goreng Sania 2L,Sembako,23,0,synthetic_tokorina_pos_60d
+2026-12-11,53,Minyak Goreng Sania 2L,Sembako,22,0,synthetic_tokorina_pos_60d
+2026-12-12,54,Minyak Goreng Sania 2L,Sembako,33,1,synthetic_tokorina_pos_60d
+2026-12-13,55,Minyak Goreng Sania 2L,Sembako,26,1,synthetic_tokorina_pos_60d
+2026-12-14,56,Minyak Goreng Sania 2L,Sembako,20,0,synthetic_tokorina_pos_60d
+2026-12-15,57,Minyak Goreng Sania 2L,Sembako,24,0,synthetic_tokorina_pos_60d
+2026-12-16,58,Minyak Goreng Sania 2L,Sembako,26,0,synthetic_tokorina_pos_60d
+2026-12-17,59,Minyak Goreng Sania 2L,Sembako,24,0,synthetic_tokorina_pos_60d
+2026-12-18,60,Minyak Goreng Sania 2L,Sembako,25,0,synthetic_tokorina_pos_60d
+2026-10-20,1,Beras Pandan Wangi 5kg,Sembako,14,0,synthetic_tokorina_pos_60d
+2026-10-21,2,Beras Pandan Wangi 5kg,Sembako,12,0,synthetic_tokorina_pos_60d
+2026-10-22,3,Beras Pandan Wangi 5kg,Sembako,10,0,synthetic_tokorina_pos_60d
+2026-10-23,4,Beras Pandan Wangi 5kg,Sembako,11,0,synthetic_tokorina_pos_60d
+2026-10-24,5,Beras Pandan Wangi 5kg,Sembako,17,1,synthetic_tokorina_pos_60d
+2026-10-25,6,Beras Pandan Wangi 5kg,Sembako,16,1,synthetic_tokorina_pos_60d
+2026-10-26,7,Beras Pandan Wangi 5kg,Sembako,15,0,synthetic_tokorina_pos_60d
+2026-10-27,8,Beras Pandan Wangi 5kg,Sembako,15,0,synthetic_tokorina_pos_60d
+2026-10-28,9,Beras Pandan Wangi 5kg,Sembako,12,0,synthetic_tokorina_pos_60d
+2026-10-29,10,Beras Pandan Wangi 5kg,Sembako,13,0,synthetic_tokorina_pos_60d
+2026-10-30,11,Beras Pandan Wangi 5kg,Sembako,13,0,synthetic_tokorina_pos_60d
+2026-10-31,12,Beras Pandan Wangi 5kg,Sembako,19,1,synthetic_tokorina_pos_60d
+2026-11-01,13,Beras Pandan Wangi 5kg,Sembako,20,1,synthetic_tokorina_pos_60d
+2026-11-02,14,Beras Pandan Wangi 5kg,Sembako,14,0,synthetic_tokorina_pos_60d
+2026-11-03,15,Beras Pandan Wangi 5kg,Sembako,14,0,synthetic_tokorina_pos_60d
+2026-11-04,16,Beras Pandan Wangi 5kg,Sembako,12,0,synthetic_tokorina_pos_60d
+2026-11-05,17,Beras Pandan Wangi 5kg,Sembako,14,0,synthetic_tokorina_pos_60d
+2026-11-06,18,Beras Pandan Wangi 5kg,Sembako,12,0,synthetic_tokorina_pos_60d
+2026-11-07,19,Beras Pandan Wangi 5kg,Sembako,16,1,synthetic_tokorina_pos_60d
+2026-11-08,20,Beras Pandan Wangi 5kg,Sembako,17,1,synthetic_tokorina_pos_60d
+2026-11-09,21,Beras Pandan Wangi 5kg,Sembako,12,0,synthetic_tokorina_pos_60d
+2026-11-10,22,Beras Pandan Wangi 5kg,Sembako,13,0,synthetic_tokorina_pos_60d
+2026-11-11,23,Beras Pandan Wangi 5kg,Sembako,10,0,synthetic_tokorina_pos_60d
+2026-11-12,24,Beras Pandan Wangi 5kg,Sembako,12,0,synthetic_tokorina_pos_60d
+2026-11-13,25,Beras Pandan Wangi 5kg,Sembako,12,0,synthetic_tokorina_pos_60d
+2026-11-14,26,Beras Pandan Wangi 5kg,Sembako,17,1,synthetic_tokorina_pos_60d
+2026-11-15,27,Beras Pandan Wangi 5kg,Sembako,18,1,synthetic_tokorina_pos_60d
+2026-11-16,28,Beras Pandan Wangi 5kg,Sembako,13,0,synthetic_tokorina_pos_60d
+2026-11-17,29,Beras Pandan Wangi 5kg,Sembako,14,0,synthetic_tokorina_pos_60d
+2026-11-18,30,Beras Pandan Wangi 5kg,Sembako,14,0,synthetic_tokorina_pos_60d
+2026-11-19,31,Beras Pandan Wangi 5kg,Sembako,15,0,synthetic_tokorina_pos_60d
+2026-11-20,32,Beras Pandan Wangi 5kg,Sembako,15,0,synthetic_tokorina_pos_60d
+2026-11-21,33,Beras Pandan Wangi 5kg,Sembako,17,1,synthetic_tokorina_pos_60d
+2026-11-22,34,Beras Pandan Wangi 5kg,Sembako,16,1,synthetic_tokorina_pos_60d
+2026-11-23,35,Beras Pandan Wangi 5kg,Sembako,15,0,synthetic_tokorina_pos_60d
+2026-11-24,36,Beras Pandan Wangi 5kg,Sembako,14,0,synthetic_tokorina_pos_60d
+2026-11-25,37,Beras Pandan Wangi 5kg,Sembako,18,0,synthetic_tokorina_pos_60d
+2026-11-26,38,Beras Pandan Wangi 5kg,Sembako,17,0,synthetic_tokorina_pos_60d
+2026-11-27,39,Beras Pandan Wangi 5kg,Sembako,19,0,synthetic_tokorina_pos_60d
+2026-11-28,40,Beras Pandan Wangi 5kg,Sembako,17,1,synthetic_tokorina_pos_60d
+2026-11-29,41,Beras Pandan Wangi 5kg,Sembako,20,1,synthetic_tokorina_pos_60d
+2026-11-30,42,Beras Pandan Wangi 5kg,Sembako,14,0,synthetic_tokorina_pos_60d
+2026-12-01,43,Beras Pandan Wangi 5kg,Sembako,16,0,synthetic_tokorina_pos_60d
+2026-12-02,44,Beras Pandan Wangi 5kg,Sembako,15,0,synthetic_tokorina_pos_60d
+2026-12-03,45,Beras Pandan Wangi 5kg,Sembako,17,0,synthetic_tokorina_pos_60d
+2026-12-04,46,Beras Pandan Wangi 5kg,Sembako,16,0,synthetic_tokorina_pos_60d
+2026-12-05,47,Beras Pandan Wangi 5kg,Sembako,19,1,synthetic_tokorina_pos_60d
+2026-12-06,48,Beras Pandan Wangi 5kg,Sembako,19,1,synthetic_tokorina_pos_60d
+2026-12-07,49,Beras Pandan Wangi 5kg,Sembako,11,0,synthetic_tokorina_pos_60d
+2026-12-08,50,Beras Pandan Wangi 5kg,Sembako,15,0,synthetic_tokorina_pos_60d
+2026-12-09,51,Beras Pandan Wangi 5kg,Sembako,15,0,synthetic_tokorina_pos_60d
+2026-12-10,52,Beras Pandan Wangi 5kg,Sembako,14,0,synthetic_tokorina_pos_60d
+2026-12-11,53,Beras Pandan Wangi 5kg,Sembako,14,0,synthetic_tokorina_pos_60d
+2026-12-12,54,Beras Pandan Wangi 5kg,Sembako,18,1,synthetic_tokorina_pos_60d
+2026-12-13,55,Beras Pandan Wangi 5kg,Sembako,21,1,synthetic_tokorina_pos_60d
+2026-12-14,56,Beras Pandan Wangi 5kg,Sembako,13,0,synthetic_tokorina_pos_60d
+2026-12-15,57,Beras Pandan Wangi 5kg,Sembako,14,0,synthetic_tokorina_pos_60d
+2026-12-16,58,Beras Pandan Wangi 5kg,Sembako,17,0,synthetic_tokorina_pos_60d
+2026-12-17,59,Beras Pandan Wangi 5kg,Sembako,14,0,synthetic_tokorina_pos_60d
+2026-12-18,60,Beras Pandan Wangi 5kg,Sembako,14,0,synthetic_tokorina_pos_60d
+2026-10-20,1,Gula Pasir Gulaku 1kg,Sembako,22,0,synthetic_tokorina_pos_60d
+2026-10-21,2,Gula Pasir Gulaku 1kg,Sembako,19,0,synthetic_tokorina_pos_60d
+2026-10-22,3,Gula Pasir Gulaku 1kg,Sembako,23,0,synthetic_tokorina_pos_60d
+2026-10-23,4,Gula Pasir Gulaku 1kg,Sembako,19,0,synthetic_tokorina_pos_60d
+2026-10-24,5,Gula Pasir Gulaku 1kg,Sembako,30,1,synthetic_tokorina_pos_60d
+2026-10-25,6,Gula Pasir Gulaku 1kg,Sembako,33,1,synthetic_tokorina_pos_60d
+2026-10-26,7,Gula Pasir Gulaku 1kg,Sembako,33,0,synthetic_tokorina_pos_60d
+2026-10-27,8,Gula Pasir Gulaku 1kg,Sembako,28,0,synthetic_tokorina_pos_60d
+2026-10-28,9,Gula Pasir Gulaku 1kg,Sembako,26,0,synthetic_tokorina_pos_60d
+2026-10-29,10,Gula Pasir Gulaku 1kg,Sembako,19,0,synthetic_tokorina_pos_60d
+2026-10-30,11,Gula Pasir Gulaku 1kg,Sembako,22,0,synthetic_tokorina_pos_60d
+2026-10-31,12,Gula Pasir Gulaku 1kg,Sembako,29,1,synthetic_tokorina_pos_60d
+2026-11-01,13,Gula Pasir Gulaku 1kg,Sembako,39,1,synthetic_tokorina_pos_60d
+2026-11-02,14,Gula Pasir Gulaku 1kg,Sembako,23,0,synthetic_tokorina_pos_60d
+2026-11-03,15,Gula Pasir Gulaku 1kg,Sembako,30,0,synthetic_tokorina_pos_60d
+2026-11-04,16,Gula Pasir Gulaku 1kg,Sembako,24,0,synthetic_tokorina_pos_60d
+2026-11-05,17,Gula Pasir Gulaku 1kg,Sembako,27,0,synthetic_tokorina_pos_60d
+2026-11-06,18,Gula Pasir Gulaku 1kg,Sembako,25,0,synthetic_tokorina_pos_60d
+2026-11-07,19,Gula Pasir Gulaku 1kg,Sembako,29,1,synthetic_tokorina_pos_60d
+2026-11-08,20,Gula Pasir Gulaku 1kg,Sembako,28,1,synthetic_tokorina_pos_60d
+2026-11-09,21,Gula Pasir Gulaku 1kg,Sembako,20,0,synthetic_tokorina_pos_60d
+2026-11-10,22,Gula Pasir Gulaku 1kg,Sembako,24,0,synthetic_tokorina_pos_60d
+2026-11-11,23,Gula Pasir Gulaku 1kg,Sembako,23,0,synthetic_tokorina_pos_60d
+2026-11-12,24,Gula Pasir Gulaku 1kg,Sembako,29,0,synthetic_tokorina_pos_60d
+2026-11-13,25,Gula Pasir Gulaku 1kg,Sembako,22,0,synthetic_tokorina_pos_60d
+2026-11-14,26,Gula Pasir Gulaku 1kg,Sembako,30,1,synthetic_tokorina_pos_60d
+2026-11-15,27,Gula Pasir Gulaku 1kg,Sembako,25,1,synthetic_tokorina_pos_60d
+2026-11-16,28,Gula Pasir Gulaku 1kg,Sembako,23,0,synthetic_tokorina_pos_60d
+2026-11-17,29,Gula Pasir Gulaku 1kg,Sembako,24,0,synthetic_tokorina_pos_60d
+2026-11-18,30,Gula Pasir Gulaku 1kg,Sembako,26,0,synthetic_tokorina_pos_60d
+2026-11-19,31,Gula Pasir Gulaku 1kg,Sembako,28,0,synthetic_tokorina_pos_60d
+2026-11-20,32,Gula Pasir Gulaku 1kg,Sembako,24,0,synthetic_tokorina_pos_60d
+2026-11-21,33,Gula Pasir Gulaku 1kg,Sembako,27,1,synthetic_tokorina_pos_60d
+2026-11-22,34,Gula Pasir Gulaku 1kg,Sembako,31,1,synthetic_tokorina_pos_60d
+2026-11-23,35,Gula Pasir Gulaku 1kg,Sembako,25,0,synthetic_tokorina_pos_60d
+2026-11-24,36,Gula Pasir Gulaku 1kg,Sembako,25,0,synthetic_tokorina_pos_60d
+2026-11-25,37,Gula Pasir Gulaku 1kg,Sembako,27,0,synthetic_tokorina_pos_60d
+2026-11-26,38,Gula Pasir Gulaku 1kg,Sembako,32,0,synthetic_tokorina_pos_60d
+2026-11-27,39,Gula Pasir Gulaku 1kg,Sembako,29,0,synthetic_tokorina_pos_60d
+2026-11-28,40,Gula Pasir Gulaku 1kg,Sembako,32,1,synthetic_tokorina_pos_60d
+2026-11-29,41,Gula Pasir Gulaku 1kg,Sembako,34,1,synthetic_tokorina_pos_60d
+2026-11-30,42,Gula Pasir Gulaku 1kg,Sembako,26,0,synthetic_tokorina_pos_60d
+2026-12-01,43,Gula Pasir Gulaku 1kg,Sembako,30,0,synthetic_tokorina_pos_60d
+2026-12-02,44,Gula Pasir Gulaku 1kg,Sembako,35,0,synthetic_tokorina_pos_60d
+2026-12-03,45,Gula Pasir Gulaku 1kg,Sembako,30,0,synthetic_tokorina_pos_60d
+2026-12-04,46,Gula Pasir Gulaku 1kg,Sembako,24,0,synthetic_tokorina_pos_60d
+2026-12-05,47,Gula Pasir Gulaku 1kg,Sembako,31,1,synthetic_tokorina_pos_60d
+2026-12-06,48,Gula Pasir Gulaku 1kg,Sembako,35,1,synthetic_tokorina_pos_60d
+2026-12-07,49,Gula Pasir Gulaku 1kg,Sembako,25,0,synthetic_tokorina_pos_60d
+2026-12-08,50,Gula Pasir Gulaku 1kg,Sembako,26,0,synthetic_tokorina_pos_60d
+2026-12-09,51,Gula Pasir Gulaku 1kg,Sembako,28,0,synthetic_tokorina_pos_60d
+2026-12-10,52,Gula Pasir Gulaku 1kg,Sembako,24,0,synthetic_tokorina_pos_60d
+2026-12-11,53,Gula Pasir Gulaku 1kg,Sembako,21,0,synthetic_tokorina_pos_60d
+2026-12-12,54,Gula Pasir Gulaku 1kg,Sembako,32,1,synthetic_tokorina_pos_60d
+2026-12-13,55,Gula Pasir Gulaku 1kg,Sembako,32,1,synthetic_tokorina_pos_60d
+2026-12-14,56,Gula Pasir Gulaku 1kg,Sembako,24,0,synthetic_tokorina_pos_60d
+2026-12-15,57,Gula Pasir Gulaku 1kg,Sembako,28,0,synthetic_tokorina_pos_60d
+2026-12-16,58,Gula Pasir Gulaku 1kg,Sembako,27,0,synthetic_tokorina_pos_60d
+2026-12-17,59,Gula Pasir Gulaku 1kg,Sembako,23,0,synthetic_tokorina_pos_60d
+2026-12-18,60,Gula Pasir Gulaku 1kg,Sembako,27,0,synthetic_tokorina_pos_60d
+2026-10-20,1,Kopi Kapal Api Special Mix,Minuman,34,0,synthetic_tokorina_pos_60d
+2026-10-21,2,Kopi Kapal Api Special Mix,Minuman,29,0,synthetic_tokorina_pos_60d
+2026-10-22,3,Kopi Kapal Api Special Mix,Minuman,37,0,synthetic_tokorina_pos_60d
+2026-10-23,4,Kopi Kapal Api Special Mix,Minuman,35,0,synthetic_tokorina_pos_60d
+2026-10-24,5,Kopi Kapal Api Special Mix,Minuman,41,1,synthetic_tokorina_pos_60d
+2026-10-25,6,Kopi Kapal Api Special Mix,Minuman,56,1,synthetic_tokorina_pos_60d
+2026-10-26,7,Kopi Kapal Api Special Mix,Minuman,45,0,synthetic_tokorina_pos_60d
+2026-10-27,8,Kopi Kapal Api Special Mix,Minuman,41,0,synthetic_tokorina_pos_60d
+2026-10-28,9,Kopi Kapal Api Special Mix,Minuman,38,0,synthetic_tokorina_pos_60d
+2026-10-29,10,Kopi Kapal Api Special Mix,Minuman,40,0,synthetic_tokorina_pos_60d
+2026-10-30,11,Kopi Kapal Api Special Mix,Minuman,33,0,synthetic_tokorina_pos_60d
+2026-10-31,12,Kopi Kapal Api Special Mix,Minuman,47,1,synthetic_tokorina_pos_60d
+2026-11-01,13,Kopi Kapal Api Special Mix,Minuman,55,1,synthetic_tokorina_pos_60d
+2026-11-02,14,Kopi Kapal Api Special Mix,Minuman,53,0,synthetic_tokorina_pos_60d
+2026-11-03,15,Kopi Kapal Api Special Mix,Minuman,36,0,synthetic_tokorina_pos_60d
+2026-11-04,16,Kopi Kapal Api Special Mix,Minuman,40,0,synthetic_tokorina_pos_60d
+2026-11-05,17,Kopi Kapal Api Special Mix,Minuman,36,0,synthetic_tokorina_pos_60d
+2026-11-06,18,Kopi Kapal Api Special Mix,Minuman,37,0,synthetic_tokorina_pos_60d
+2026-11-07,19,Kopi Kapal Api Special Mix,Minuman,54,1,synthetic_tokorina_pos_60d
+2026-11-08,20,Kopi Kapal Api Special Mix,Minuman,47,1,synthetic_tokorina_pos_60d
+2026-11-09,21,Kopi Kapal Api Special Mix,Minuman,47,0,synthetic_tokorina_pos_60d
+2026-11-10,22,Kopi Kapal Api Special Mix,Minuman,36,0,synthetic_tokorina_pos_60d
+2026-11-11,23,Kopi Kapal Api Special Mix,Minuman,39,0,synthetic_tokorina_pos_60d
+2026-11-12,24,Kopi Kapal Api Special Mix,Minuman,36,0,synthetic_tokorina_pos_60d
+2026-11-13,25,Kopi Kapal Api Special Mix,Minuman,35,0,synthetic_tokorina_pos_60d
+2026-11-14,26,Kopi Kapal Api Special Mix,Minuman,48,1,synthetic_tokorina_pos_60d
+2026-11-15,27,Kopi Kapal Api Special Mix,Minuman,46,1,synthetic_tokorina_pos_60d
+2026-11-16,28,Kopi Kapal Api Special Mix,Minuman,39,0,synthetic_tokorina_pos_60d
+2026-11-17,29,Kopi Kapal Api Special Mix,Minuman,30,0,synthetic_tokorina_pos_60d
+2026-11-18,30,Kopi Kapal Api Special Mix,Minuman,47,0,synthetic_tokorina_pos_60d
+2026-11-19,31,Kopi Kapal Api Special Mix,Minuman,38,0,synthetic_tokorina_pos_60d
+2026-11-20,32,Kopi Kapal Api Special Mix,Minuman,46,0,synthetic_tokorina_pos_60d
+2026-11-21,33,Kopi Kapal Api Special Mix,Minuman,44,1,synthetic_tokorina_pos_60d
+2026-11-22,34,Kopi Kapal Api Special Mix,Minuman,50,1,synthetic_tokorina_pos_60d
+2026-11-23,35,Kopi Kapal Api Special Mix,Minuman,52,0,synthetic_tokorina_pos_60d
+2026-11-24,36,Kopi Kapal Api Special Mix,Minuman,36,0,synthetic_tokorina_pos_60d
+2026-11-25,37,Kopi Kapal Api Special Mix,Minuman,41,0,synthetic_tokorina_pos_60d
+2026-11-26,38,Kopi Kapal Api Special Mix,Minuman,45,0,synthetic_tokorina_pos_60d
+2026-11-27,39,Kopi Kapal Api Special Mix,Minuman,49,0,synthetic_tokorina_pos_60d
+2026-11-28,40,Kopi Kapal Api Special Mix,Minuman,53,1,synthetic_tokorina_pos_60d
+2026-11-29,41,Kopi Kapal Api Special Mix,Minuman,55,1,synthetic_tokorina_pos_60d
+2026-11-30,42,Kopi Kapal Api Special Mix,Minuman,39,0,synthetic_tokorina_pos_60d
+2026-12-01,43,Kopi Kapal Api Special Mix,Minuman,41,0,synthetic_tokorina_pos_60d
+2026-12-02,44,Kopi Kapal Api Special Mix,Minuman,46,0,synthetic_tokorina_pos_60d
+2026-12-03,45,Kopi Kapal Api Special Mix,Minuman,54,0,synthetic_tokorina_pos_60d
+2026-12-04,46,Kopi Kapal Api Special Mix,Minuman,42,0,synthetic_tokorina_pos_60d
+2026-12-05,47,Kopi Kapal Api Special Mix,Minuman,42,1,synthetic_tokorina_pos_60d
+2026-12-06,48,Kopi Kapal Api Special Mix,Minuman,51,1,synthetic_tokorina_pos_60d
+2026-12-07,49,Kopi Kapal Api Special Mix,Minuman,47,0,synthetic_tokorina_pos_60d
+2026-12-08,50,Kopi Kapal Api Special Mix,Minuman,50,0,synthetic_tokorina_pos_60d
+2026-12-09,51,Kopi Kapal Api Special Mix,Minuman,43,0,synthetic_tokorina_pos_60d
+2026-12-10,52,Kopi Kapal Api Special Mix,Minuman,42,0,synthetic_tokorina_pos_60d
+2026-12-11,53,Kopi Kapal Api Special Mix,Minuman,36,0,synthetic_tokorina_pos_60d
+2026-12-12,54,Kopi Kapal Api Special Mix,Minuman,48,1,synthetic_tokorina_pos_60d
+2026-12-13,55,Kopi Kapal Api Special Mix,Minuman,52,1,synthetic_tokorina_pos_60d
+2026-12-14,56,Kopi Kapal Api Special Mix,Minuman,44,0,synthetic_tokorina_pos_60d
+2026-12-15,57,Kopi Kapal Api Special Mix,Minuman,44,0,synthetic_tokorina_pos_60d
+2026-12-16,58,Kopi Kapal Api Special Mix,Minuman,40,0,synthetic_tokorina_pos_60d
+2026-12-17,59,Kopi Kapal Api Special Mix,Minuman,37,0,synthetic_tokorina_pos_60d
+2026-12-18,60,Kopi Kapal Api Special Mix,Minuman,39,0,synthetic_tokorina_pos_60d
+2026-10-20,1,Indomie Goreng Spesial,Makanan Instan,41,0,synthetic_tokorina_pos_60d
+2026-10-21,2,Indomie Goreng Spesial,Makanan Instan,52,0,synthetic_tokorina_pos_60d
+2026-10-22,3,Indomie Goreng Spesial,Makanan Instan,35,0,synthetic_tokorina_pos_60d
+2026-10-23,4,Indomie Goreng Spesial,Makanan Instan,47,0,synthetic_tokorina_pos_60d
+2026-10-24,5,Indomie Goreng Spesial,Makanan Instan,63,1,synthetic_tokorina_pos_60d
+2026-10-25,6,Indomie Goreng Spesial,Makanan Instan,82,1,synthetic_tokorina_pos_60d
+2026-10-26,7,Indomie Goreng Spesial,Makanan Instan,59,0,synthetic_tokorina_pos_60d
+2026-10-27,8,Indomie Goreng Spesial,Makanan Instan,65,0,synthetic_tokorina_pos_60d
+2026-10-28,9,Indomie Goreng Spesial,Makanan Instan,47,0,synthetic_tokorina_pos_60d
+2026-10-29,10,Indomie Goreng Spesial,Makanan Instan,45,0,synthetic_tokorina_pos_60d
+2026-10-30,11,Indomie Goreng Spesial,Makanan Instan,46,0,synthetic_tokorina_pos_60d
+2026-10-31,12,Indomie Goreng Spesial,Makanan Instan,71,1,synthetic_tokorina_pos_60d
+2026-11-01,13,Indomie Goreng Spesial,Makanan Instan,80,1,synthetic_tokorina_pos_60d
+2026-11-02,14,Indomie Goreng Spesial,Makanan Instan,63,0,synthetic_tokorina_pos_60d
+2026-11-03,15,Indomie Goreng Spesial,Makanan Instan,79,0,synthetic_tokorina_pos_60d
+2026-11-04,16,Indomie Goreng Spesial,Makanan Instan,50,0,synthetic_tokorina_pos_60d
+2026-11-05,17,Indomie Goreng Spesial,Makanan Instan,54,0,synthetic_tokorina_pos_60d
+2026-11-06,18,Indomie Goreng Spesial,Makanan Instan,52,0,synthetic_tokorina_pos_60d
+2026-11-07,19,Indomie Goreng Spesial,Makanan Instan,62,1,synthetic_tokorina_pos_60d
+2026-11-08,20,Indomie Goreng Spesial,Makanan Instan,77,1,synthetic_tokorina_pos_60d
+2026-11-09,21,Indomie Goreng Spesial,Makanan Instan,60,0,synthetic_tokorina_pos_60d
+2026-11-10,22,Indomie Goreng Spesial,Makanan Instan,43,0,synthetic_tokorina_pos_60d
+2026-11-11,23,Indomie Goreng Spesial,Makanan Instan,49,0,synthetic_tokorina_pos_60d
+2026-11-12,24,Indomie Goreng Spesial,Makanan Instan,54,0,synthetic_tokorina_pos_60d
+2026-11-13,25,Indomie Goreng Spesial,Makanan Instan,56,0,synthetic_tokorina_pos_60d
+2026-11-14,26,Indomie Goreng Spesial,Makanan Instan,57,1,synthetic_tokorina_pos_60d
+2026-11-15,27,Indomie Goreng Spesial,Makanan Instan,52,1,synthetic_tokorina_pos_60d
+2026-11-16,28,Indomie Goreng Spesial,Makanan Instan,41,0,synthetic_tokorina_pos_60d
+2026-11-17,29,Indomie Goreng Spesial,Makanan Instan,52,0,synthetic_tokorina_pos_60d
+2026-11-18,30,Indomie Goreng Spesial,Makanan Instan,52,0,synthetic_tokorina_pos_60d
+2026-11-19,31,Indomie Goreng Spesial,Makanan Instan,54,0,synthetic_tokorina_pos_60d
+2026-11-20,32,Indomie Goreng Spesial,Makanan Instan,48,0,synthetic_tokorina_pos_60d
+2026-11-21,33,Indomie Goreng Spesial,Makanan Instan,59,1,synthetic_tokorina_pos_60d
+2026-11-22,34,Indomie Goreng Spesial,Makanan Instan,55,1,synthetic_tokorina_pos_60d
+2026-11-23,35,Indomie Goreng Spesial,Makanan Instan,55,0,synthetic_tokorina_pos_60d
+2026-11-24,36,Indomie Goreng Spesial,Makanan Instan,55,0,synthetic_tokorina_pos_60d
+2026-11-25,37,Indomie Goreng Spesial,Makanan Instan,70,0,synthetic_tokorina_pos_60d
+2026-11-26,38,Indomie Goreng Spesial,Makanan Instan,69,0,synthetic_tokorina_pos_60d
+2026-11-27,39,Indomie Goreng Spesial,Makanan Instan,63,0,synthetic_tokorina_pos_60d
+2026-11-28,40,Indomie Goreng Spesial,Makanan Instan,75,1,synthetic_tokorina_pos_60d
+2026-11-29,41,Indomie Goreng Spesial,Makanan Instan,67,1,synthetic_tokorina_pos_60d
+2026-11-30,42,Indomie Goreng Spesial,Makanan Instan,50,0,synthetic_tokorina_pos_60d
+2026-12-01,43,Indomie Goreng Spesial,Makanan Instan,62,0,synthetic_tokorina_pos_60d
+2026-12-02,44,Indomie Goreng Spesial,Makanan Instan,62,0,synthetic_tokorina_pos_60d
+2026-12-03,45,Indomie Goreng Spesial,Makanan Instan,53,0,synthetic_tokorina_pos_60d
+2026-12-04,46,Indomie Goreng Spesial,Makanan Instan,56,0,synthetic_tokorina_pos_60d
+2026-12-05,47,Indomie Goreng Spesial,Makanan Instan,70,1,synthetic_tokorina_pos_60d
+2026-12-06,48,Indomie Goreng Spesial,Makanan Instan,67,1,synthetic_tokorina_pos_60d
+2026-12-07,49,Indomie Goreng Spesial,Makanan Instan,51,0,synthetic_tokorina_pos_60d
+2026-12-08,50,Indomie Goreng Spesial,Makanan Instan,57,0,synthetic_tokorina_pos_60d
+2026-12-09,51,Indomie Goreng Spesial,Makanan Instan,65,0,synthetic_tokorina_pos_60d
+2026-12-10,52,Indomie Goreng Spesial,Makanan Instan,56,0,synthetic_tokorina_pos_60d
+2026-12-11,53,Indomie Goreng Spesial,Makanan Instan,53,0,synthetic_tokorina_pos_60d
+2026-12-12,54,Indomie Goreng Spesial,Makanan Instan,67,1,synthetic_tokorina_pos_60d
+2026-12-13,55,Indomie Goreng Spesial,Makanan Instan,70,1,synthetic_tokorina_pos_60d
+2026-12-14,56,Indomie Goreng Spesial,Makanan Instan,49,0,synthetic_tokorina_pos_60d
+2026-12-15,57,Indomie Goreng Spesial,Makanan Instan,56,0,synthetic_tokorina_pos_60d
+2026-12-16,58,Indomie Goreng Spesial,Makanan Instan,57,0,synthetic_tokorina_pos_60d
+2026-12-17,59,Indomie Goreng Spesial,Makanan Instan,67,0,synthetic_tokorina_pos_60d
+2026-12-18,60,Indomie Goreng Spesial,Makanan Instan,62,0,synthetic_tokorina_pos_60d
+2026-10-20,1,Telur Ayam Negeri 1kg,Bahan Segar,29,0,synthetic_tokorina_pos_60d
+2026-10-21,2,Telur Ayam Negeri 1kg,Bahan Segar,24,0,synthetic_tokorina_pos_60d
+2026-10-22,3,Telur Ayam Negeri 1kg,Bahan Segar,28,0,synthetic_tokorina_pos_60d
+2026-10-23,4,Telur Ayam Negeri 1kg,Bahan Segar,23,0,synthetic_tokorina_pos_60d
+2026-10-24,5,Telur Ayam Negeri 1kg,Bahan Segar,34,1,synthetic_tokorina_pos_60d
+2026-10-25,6,Telur Ayam Negeri 1kg,Bahan Segar,41,1,synthetic_tokorina_pos_60d
+2026-10-26,7,Telur Ayam Negeri 1kg,Bahan Segar,29,0,synthetic_tokorina_pos_60d
+2026-10-27,8,Telur Ayam Negeri 1kg,Bahan Segar,38,0,synthetic_tokorina_pos_60d
+2026-10-28,9,Telur Ayam Negeri 1kg,Bahan Segar,28,0,synthetic_tokorina_pos_60d
+2026-10-29,10,Telur Ayam Negeri 1kg,Bahan Segar,21,0,synthetic_tokorina_pos_60d
+2026-10-30,11,Telur Ayam Negeri 1kg,Bahan Segar,29,0,synthetic_tokorina_pos_60d
+2026-10-31,12,Telur Ayam Negeri 1kg,Bahan Segar,32,1,synthetic_tokorina_pos_60d
+2026-11-01,13,Telur Ayam Negeri 1kg,Bahan Segar,41,1,synthetic_tokorina_pos_60d
+2026-11-02,14,Telur Ayam Negeri 1kg,Bahan Segar,34,0,synthetic_tokorina_pos_60d
+2026-11-03,15,Telur Ayam Negeri 1kg,Bahan Segar,34,0,synthetic_tokorina_pos_60d
+2026-11-04,16,Telur Ayam Negeri 1kg,Bahan Segar,21,0,synthetic_tokorina_pos_60d
+2026-11-05,17,Telur Ayam Negeri 1kg,Bahan Segar,24,0,synthetic_tokorina_pos_60d
+2026-11-06,18,Telur Ayam Negeri 1kg,Bahan Segar,30,0,synthetic_tokorina_pos_60d
+2026-11-07,19,Telur Ayam Negeri 1kg,Bahan Segar,39,1,synthetic_tokorina_pos_60d
+2026-11-08,20,Telur Ayam Negeri 1kg,Bahan Segar,41,1,synthetic_tokorina_pos_60d
+2026-11-09,21,Telur Ayam Negeri 1kg,Bahan Segar,33,0,synthetic_tokorina_pos_60d
+2026-11-10,22,Telur Ayam Negeri 1kg,Bahan Segar,21,0,synthetic_tokorina_pos_60d
+2026-11-11,23,Telur Ayam Negeri 1kg,Bahan Segar,30,0,synthetic_tokorina_pos_60d
+2026-11-12,24,Telur Ayam Negeri 1kg,Bahan Segar,22,0,synthetic_tokorina_pos_60d
+2026-11-13,25,Telur Ayam Negeri 1kg,Bahan Segar,33,0,synthetic_tokorina_pos_60d
+2026-11-14,26,Telur Ayam Negeri 1kg,Bahan Segar,36,1,synthetic_tokorina_pos_60d
+2026-11-15,27,Telur Ayam Negeri 1kg,Bahan Segar,32,1,synthetic_tokorina_pos_60d
+2026-11-16,28,Telur Ayam Negeri 1kg,Bahan Segar,35,0,synthetic_tokorina_pos_60d
+2026-11-17,29,Telur Ayam Negeri 1kg,Bahan Segar,31,0,synthetic_tokorina_pos_60d
+2026-11-18,30,Telur Ayam Negeri 1kg,Bahan Segar,23,0,synthetic_tokorina_pos_60d
+2026-11-19,31,Telur Ayam Negeri 1kg,Bahan Segar,30,0,synthetic_tokorina_pos_60d
+2026-11-20,32,Telur Ayam Negeri 1kg,Bahan Segar,27,0,synthetic_tokorina_pos_60d
+2026-11-21,33,Telur Ayam Negeri 1kg,Bahan Segar,36,1,synthetic_tokorina_pos_60d
+2026-11-22,34,Telur Ayam Negeri 1kg,Bahan Segar,35,1,synthetic_tokorina_pos_60d
+2026-11-23,35,Telur Ayam Negeri 1kg,Bahan Segar,33,0,synthetic_tokorina_pos_60d
+2026-11-24,36,Telur Ayam Negeri 1kg,Bahan Segar,25,0,synthetic_tokorina_pos_60d
+2026-11-25,37,Telur Ayam Negeri 1kg,Bahan Segar,36,0,synthetic_tokorina_pos_60d
+2026-11-26,38,Telur Ayam Negeri 1kg,Bahan Segar,41,0,synthetic_tokorina_pos_60d
+2026-11-27,39,Telur Ayam Negeri 1kg,Bahan Segar,33,0,synthetic_tokorina_pos_60d
+2026-11-28,40,Telur Ayam Negeri 1kg,Bahan Segar,38,1,synthetic_tokorina_pos_60d
+2026-11-29,41,Telur Ayam Negeri 1kg,Bahan Segar,38,1,synthetic_tokorina_pos_60d
+2026-11-30,42,Telur Ayam Negeri 1kg,Bahan Segar,28,0,synthetic_tokorina_pos_60d
+2026-12-01,43,Telur Ayam Negeri 1kg,Bahan Segar,38,0,synthetic_tokorina_pos_60d
+2026-12-02,44,Telur Ayam Negeri 1kg,Bahan Segar,36,0,synthetic_tokorina_pos_60d
+2026-12-03,45,Telur Ayam Negeri 1kg,Bahan Segar,33,0,synthetic_tokorina_pos_60d
+2026-12-04,46,Telur Ayam Negeri 1kg,Bahan Segar,36,0,synthetic_tokorina_pos_60d
+2026-12-05,47,Telur Ayam Negeri 1kg,Bahan Segar,40,1,synthetic_tokorina_pos_60d
+2026-12-06,48,Telur Ayam Negeri 1kg,Bahan Segar,37,1,synthetic_tokorina_pos_60d
+2026-12-07,49,Telur Ayam Negeri 1kg,Bahan Segar,28,0,synthetic_tokorina_pos_60d
+2026-12-08,50,Telur Ayam Negeri 1kg,Bahan Segar,28,0,synthetic_tokorina_pos_60d
+2026-12-09,51,Telur Ayam Negeri 1kg,Bahan Segar,34,0,synthetic_tokorina_pos_60d
+2026-12-10,52,Telur Ayam Negeri 1kg,Bahan Segar,30,0,synthetic_tokorina_pos_60d
+2026-12-11,53,Telur Ayam Negeri 1kg,Bahan Segar,32,0,synthetic_tokorina_pos_60d
+2026-12-12,54,Telur Ayam Negeri 1kg,Bahan Segar,38,1,synthetic_tokorina_pos_60d
+2026-12-13,55,Telur Ayam Negeri 1kg,Bahan Segar,40,1,synthetic_tokorina_pos_60d
+2026-12-14,56,Telur Ayam Negeri 1kg,Bahan Segar,31,0,synthetic_tokorina_pos_60d
+2026-12-15,57,Telur Ayam Negeri 1kg,Bahan Segar,33,0,synthetic_tokorina_pos_60d
+2026-12-16,58,Telur Ayam Negeri 1kg,Bahan Segar,31,0,synthetic_tokorina_pos_60d
+2026-12-17,59,Telur Ayam Negeri 1kg,Bahan Segar,34,0,synthetic_tokorina_pos_60d
+2026-12-18,60,Telur Ayam Negeri 1kg,Bahan Segar,33,0,synthetic_tokorina_pos_60d
+2026-10-20,1,Sabun Lifebuoy Merah,Kebutuhan Mandi,14,0,synthetic_tokorina_pos_60d
+2026-10-21,2,Sabun Lifebuoy Merah,Kebutuhan Mandi,13,0,synthetic_tokorina_pos_60d
+2026-10-22,3,Sabun Lifebuoy Merah,Kebutuhan Mandi,13,0,synthetic_tokorina_pos_60d
+2026-10-23,4,Sabun Lifebuoy Merah,Kebutuhan Mandi,13,0,synthetic_tokorina_pos_60d
+2026-10-24,5,Sabun Lifebuoy Merah,Kebutuhan Mandi,16,1,synthetic_tokorina_pos_60d
+2026-10-25,6,Sabun Lifebuoy Merah,Kebutuhan Mandi,23,1,synthetic_tokorina_pos_60d
+2026-10-26,7,Sabun Lifebuoy Merah,Kebutuhan Mandi,17,0,synthetic_tokorina_pos_60d
+2026-10-27,8,Sabun Lifebuoy Merah,Kebutuhan Mandi,20,0,synthetic_tokorina_pos_60d
+2026-10-28,9,Sabun Lifebuoy Merah,Kebutuhan Mandi,18,0,synthetic_tokorina_pos_60d
+2026-10-29,10,Sabun Lifebuoy Merah,Kebutuhan Mandi,14,0,synthetic_tokorina_pos_60d
+2026-10-30,11,Sabun Lifebuoy Merah,Kebutuhan Mandi,12,0,synthetic_tokorina_pos_60d
+2026-10-31,12,Sabun Lifebuoy Merah,Kebutuhan Mandi,17,1,synthetic_tokorina_pos_60d
+2026-11-01,13,Sabun Lifebuoy Merah,Kebutuhan Mandi,22,1,synthetic_tokorina_pos_60d
+2026-11-02,14,Sabun Lifebuoy Merah,Kebutuhan Mandi,15,0,synthetic_tokorina_pos_60d
+2026-11-03,15,Sabun Lifebuoy Merah,Kebutuhan Mandi,17,0,synthetic_tokorina_pos_60d
+2026-11-04,16,Sabun Lifebuoy Merah,Kebutuhan Mandi,15,0,synthetic_tokorina_pos_60d
+2026-11-05,17,Sabun Lifebuoy Merah,Kebutuhan Mandi,14,0,synthetic_tokorina_pos_60d
+2026-11-06,18,Sabun Lifebuoy Merah,Kebutuhan Mandi,13,0,synthetic_tokorina_pos_60d
+2026-11-07,19,Sabun Lifebuoy Merah,Kebutuhan Mandi,17,1,synthetic_tokorina_pos_60d
+2026-11-08,20,Sabun Lifebuoy Merah,Kebutuhan Mandi,21,1,synthetic_tokorina_pos_60d
+2026-11-09,21,Sabun Lifebuoy Merah,Kebutuhan Mandi,15,0,synthetic_tokorina_pos_60d
+2026-11-10,22,Sabun Lifebuoy Merah,Kebutuhan Mandi,13,0,synthetic_tokorina_pos_60d
+2026-11-11,23,Sabun Lifebuoy Merah,Kebutuhan Mandi,14,0,synthetic_tokorina_pos_60d
+2026-11-12,24,Sabun Lifebuoy Merah,Kebutuhan Mandi,17,0,synthetic_tokorina_pos_60d
+2026-11-13,25,Sabun Lifebuoy Merah,Kebutuhan Mandi,14,0,synthetic_tokorina_pos_60d
+2026-11-14,26,Sabun Lifebuoy Merah,Kebutuhan Mandi,20,1,synthetic_tokorina_pos_60d
+2026-11-15,27,Sabun Lifebuoy Merah,Kebutuhan Mandi,20,1,synthetic_tokorina_pos_60d
+2026-11-16,28,Sabun Lifebuoy Merah,Kebutuhan Mandi,16,0,synthetic_tokorina_pos_60d
+2026-11-17,29,Sabun Lifebuoy Merah,Kebutuhan Mandi,17,0,synthetic_tokorina_pos_60d
+2026-11-18,30,Sabun Lifebuoy Merah,Kebutuhan Mandi,14,0,synthetic_tokorina_pos_60d
+2026-11-19,31,Sabun Lifebuoy Merah,Kebutuhan Mandi,17,0,synthetic_tokorina_pos_60d
+2026-11-20,32,Sabun Lifebuoy Merah,Kebutuhan Mandi,14,0,synthetic_tokorina_pos_60d
+2026-11-21,33,Sabun Lifebuoy Merah,Kebutuhan Mandi,18,1,synthetic_tokorina_pos_60d
+2026-11-22,34,Sabun Lifebuoy Merah,Kebutuhan Mandi,21,1,synthetic_tokorina_pos_60d
+2026-11-23,35,Sabun Lifebuoy Merah,Kebutuhan Mandi,17,0,synthetic_tokorina_pos_60d
+2026-11-24,36,Sabun Lifebuoy Merah,Kebutuhan Mandi,15,0,synthetic_tokorina_pos_60d
+2026-11-25,37,Sabun Lifebuoy Merah,Kebutuhan Mandi,17,0,synthetic_tokorina_pos_60d
+2026-11-26,38,Sabun Lifebuoy Merah,Kebutuhan Mandi,20,0,synthetic_tokorina_pos_60d
+2026-11-27,39,Sabun Lifebuoy Merah,Kebutuhan Mandi,18,0,synthetic_tokorina_pos_60d
+2026-11-28,40,Sabun Lifebuoy Merah,Kebutuhan Mandi,18,1,synthetic_tokorina_pos_60d
+2026-11-29,41,Sabun Lifebuoy Merah,Kebutuhan Mandi,18,1,synthetic_tokorina_pos_60d
+2026-11-30,42,Sabun Lifebuoy Merah,Kebutuhan Mandi,16,0,synthetic_tokorina_pos_60d
+2026-12-01,43,Sabun Lifebuoy Merah,Kebutuhan Mandi,15,0,synthetic_tokorina_pos_60d
+2026-12-02,44,Sabun Lifebuoy Merah,Kebutuhan Mandi,19,0,synthetic_tokorina_pos_60d
+2026-12-03,45,Sabun Lifebuoy Merah,Kebutuhan Mandi,19,0,synthetic_tokorina_pos_60d
+2026-12-04,46,Sabun Lifebuoy Merah,Kebutuhan Mandi,15,0,synthetic_tokorina_pos_60d
+2026-12-05,47,Sabun Lifebuoy Merah,Kebutuhan Mandi,22,1,synthetic_tokorina_pos_60d
+2026-12-06,48,Sabun Lifebuoy Merah,Kebutuhan Mandi,21,1,synthetic_tokorina_pos_60d
+2026-12-07,49,Sabun Lifebuoy Merah,Kebutuhan Mandi,15,0,synthetic_tokorina_pos_60d
+2026-12-08,50,Sabun Lifebuoy Merah,Kebutuhan Mandi,15,0,synthetic_tokorina_pos_60d
+2026-12-09,51,Sabun Lifebuoy Merah,Kebutuhan Mandi,17,0,synthetic_tokorina_pos_60d
+2026-12-10,52,Sabun Lifebuoy Merah,Kebutuhan Mandi,13,0,synthetic_tokorina_pos_60d
+2026-12-11,53,Sabun Lifebuoy Merah,Kebutuhan Mandi,16,0,synthetic_tokorina_pos_60d
+2026-12-12,54,Sabun Lifebuoy Merah,Kebutuhan Mandi,19,1,synthetic_tokorina_pos_60d
+2026-12-13,55,Sabun Lifebuoy Merah,Kebutuhan Mandi,20,1,synthetic_tokorina_pos_60d
+2026-12-14,56,Sabun Lifebuoy Merah,Kebutuhan Mandi,17,0,synthetic_tokorina_pos_60d
+2026-12-15,57,Sabun Lifebuoy Merah,Kebutuhan Mandi,16,0,synthetic_tokorina_pos_60d
+2026-12-16,58,Sabun Lifebuoy Merah,Kebutuhan Mandi,18,0,synthetic_tokorina_pos_60d
+2026-12-17,59,Sabun Lifebuoy Merah,Kebutuhan Mandi,17,0,synthetic_tokorina_pos_60d
+2026-12-18,60,Sabun Lifebuoy Merah,Kebutuhan Mandi,16,0,synthetic_tokorina_pos_60d
+2026-10-20,1,Teh Pucuk Harum 350ml,Minuman,26,0,synthetic_tokorina_pos_60d
+2026-10-21,2,Teh Pucuk Harum 350ml,Minuman,33,0,synthetic_tokorina_pos_60d
+2026-10-22,3,Teh Pucuk Harum 350ml,Minuman,32,0,synthetic_tokorina_pos_60d
+2026-10-23,4,Teh Pucuk Harum 350ml,Minuman,36,0,synthetic_tokorina_pos_60d
+2026-10-24,5,Teh Pucuk Harum 350ml,Minuman,35,1,synthetic_tokorina_pos_60d
+2026-10-25,6,Teh Pucuk Harum 350ml,Minuman,46,1,synthetic_tokorina_pos_60d
+2026-10-26,7,Teh Pucuk Harum 350ml,Minuman,37,0,synthetic_tokorina_pos_60d
+2026-10-27,8,Teh Pucuk Harum 350ml,Minuman,37,0,synthetic_tokorina_pos_60d
+2026-10-28,9,Teh Pucuk Harum 350ml,Minuman,31,0,synthetic_tokorina_pos_60d
+2026-10-29,10,Teh Pucuk Harum 350ml,Minuman,25,0,synthetic_tokorina_pos_60d
+2026-10-30,11,Teh Pucuk Harum 350ml,Minuman,34,0,synthetic_tokorina_pos_60d
+2026-10-31,12,Teh Pucuk Harum 350ml,Minuman,41,1,synthetic_tokorina_pos_60d
+2026-11-01,13,Teh Pucuk Harum 350ml,Minuman,51,1,synthetic_tokorina_pos_60d
+2026-11-02,14,Teh Pucuk Harum 350ml,Minuman,46,0,synthetic_tokorina_pos_60d
+2026-11-03,15,Teh Pucuk Harum 350ml,Minuman,37,0,synthetic_tokorina_pos_60d
+2026-11-04,16,Teh Pucuk Harum 350ml,Minuman,31,0,synthetic_tokorina_pos_60d
+2026-11-05,17,Teh Pucuk Harum 350ml,Minuman,32,0,synthetic_tokorina_pos_60d
+2026-11-06,18,Teh Pucuk Harum 350ml,Minuman,39,0,synthetic_tokorina_pos_60d
+2026-11-07,19,Teh Pucuk Harum 350ml,Minuman,34,1,synthetic_tokorina_pos_60d
+2026-11-08,20,Teh Pucuk Harum 350ml,Minuman,42,1,synthetic_tokorina_pos_60d
+2026-11-09,21,Teh Pucuk Harum 350ml,Minuman,27,0,synthetic_tokorina_pos_60d
+2026-11-10,22,Teh Pucuk Harum 350ml,Minuman,23,0,synthetic_tokorina_pos_60d
+2026-11-11,23,Teh Pucuk Harum 350ml,Minuman,25,0,synthetic_tokorina_pos_60d
+2026-11-12,24,Teh Pucuk Harum 350ml,Minuman,27,0,synthetic_tokorina_pos_60d
+2026-11-13,25,Teh Pucuk Harum 350ml,Minuman,36,0,synthetic_tokorina_pos_60d
+2026-11-14,26,Teh Pucuk Harum 350ml,Minuman,37,1,synthetic_tokorina_pos_60d
+2026-11-15,27,Teh Pucuk Harum 350ml,Minuman,40,1,synthetic_tokorina_pos_60d
+2026-11-16,28,Teh Pucuk Harum 350ml,Minuman,29,0,synthetic_tokorina_pos_60d
+2026-11-17,29,Teh Pucuk Harum 350ml,Minuman,35,0,synthetic_tokorina_pos_60d
+2026-11-18,30,Teh Pucuk Harum 350ml,Minuman,29,0,synthetic_tokorina_pos_60d
+2026-11-19,31,Teh Pucuk Harum 350ml,Minuman,38,0,synthetic_tokorina_pos_60d
+2026-11-20,32,Teh Pucuk Harum 350ml,Minuman,30,0,synthetic_tokorina_pos_60d
+2026-11-21,33,Teh Pucuk Harum 350ml,Minuman,39,1,synthetic_tokorina_pos_60d
+2026-11-22,34,Teh Pucuk Harum 350ml,Minuman,42,1,synthetic_tokorina_pos_60d
+2026-11-23,35,Teh Pucuk Harum 350ml,Minuman,33,0,synthetic_tokorina_pos_60d
+2026-11-24,36,Teh Pucuk Harum 350ml,Minuman,39,0,synthetic_tokorina_pos_60d
+2026-11-25,37,Teh Pucuk Harum 350ml,Minuman,41,0,synthetic_tokorina_pos_60d
+2026-11-26,38,Teh Pucuk Harum 350ml,Minuman,36,0,synthetic_tokorina_pos_60d
+2026-11-27,39,Teh Pucuk Harum 350ml,Minuman,39,0,synthetic_tokorina_pos_60d
+2026-11-28,40,Teh Pucuk Harum 350ml,Minuman,40,1,synthetic_tokorina_pos_60d
+2026-11-29,41,Teh Pucuk Harum 350ml,Minuman,45,1,synthetic_tokorina_pos_60d
+2026-11-30,42,Teh Pucuk Harum 350ml,Minuman,35,0,synthetic_tokorina_pos_60d
+2026-12-01,43,Teh Pucuk Harum 350ml,Minuman,41,0,synthetic_tokorina_pos_60d
+2026-12-02,44,Teh Pucuk Harum 350ml,Minuman,44,0,synthetic_tokorina_pos_60d
+2026-12-03,45,Teh Pucuk Harum 350ml,Minuman,39,0,synthetic_tokorina_pos_60d
+2026-12-04,46,Teh Pucuk Harum 350ml,Minuman,34,0,synthetic_tokorina_pos_60d
+2026-12-05,47,Teh Pucuk Harum 350ml,Minuman,44,1,synthetic_tokorina_pos_60d
+2026-12-06,48,Teh Pucuk Harum 350ml,Minuman,49,1,synthetic_tokorina_pos_60d
+2026-12-07,49,Teh Pucuk Harum 350ml,Minuman,34,0,synthetic_tokorina_pos_60d
+2026-12-08,50,Teh Pucuk Harum 350ml,Minuman,34,0,synthetic_tokorina_pos_60d
+2026-12-09,51,Teh Pucuk Harum 350ml,Minuman,31,0,synthetic_tokorina_pos_60d
+2026-12-10,52,Teh Pucuk Harum 350ml,Minuman,38,0,synthetic_tokorina_pos_60d
+2026-12-11,53,Teh Pucuk Harum 350ml,Minuman,33,0,synthetic_tokorina_pos_60d
+2026-12-12,54,Teh Pucuk Harum 350ml,Minuman,45,1,synthetic_tokorina_pos_60d
+2026-12-13,55,Teh Pucuk Harum 350ml,Minuman,37,1,synthetic_tokorina_pos_60d
+2026-12-14,56,Teh Pucuk Harum 350ml,Minuman,39,0,synthetic_tokorina_pos_60d
+2026-12-15,57,Teh Pucuk Harum 350ml,Minuman,31,0,synthetic_tokorina_pos_60d
+2026-12-16,58,Teh Pucuk Harum 350ml,Minuman,33,0,synthetic_tokorina_pos_60d
+2026-12-17,59,Teh Pucuk Harum 350ml,Minuman,40,0,synthetic_tokorina_pos_60d
+2026-12-18,60,Teh Pucuk Harum 350ml,Minuman,31,0,synthetic_tokorina_pos_60d

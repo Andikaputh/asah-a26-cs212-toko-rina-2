@@ -1,8 +1,10 @@
 /**
  * marketRadarService.js [PERAN: FULLSTACK FRONTEND SERVICE]
  * Mengatur visibilitas Tab 1 (Radar Pasar) khusus Mode Online,
- * mengambil data dari `/api/market-radar` (jembatan DS + AI) atau fallback lokal Android dari `/api/items`.
+ * mengambil data dari `/api/market-radar` & `/api/v1/analytics/ai-overview` via Axios (`apiClient`),
+ * dengan fallback lokal Android dari `/api/items`.
  */
+import { apiClient } from './apiClient.js';
 
 function resolveApiBase() {
   if (typeof window.getApiBase === 'function') return window.getApiBase();
@@ -403,6 +405,100 @@ async function buildAndroidLocalRadarFallback() {
   };
 }
 
+async function loadDsAiInsightsPanel() {
+  const container = document.getElementById('radar-ds-ai-insights');
+  if (!container) return;
+  try {
+    const resp = await apiClient.get(`/api/v1/analytics/ai-overview?_t=${Date.now()}`);
+    const payload = resp?.data;
+    if (!payload || !payload.success) return;
+
+    const forecasts = (payload.restock_forecasts || []).slice(0, 6);
+    const aiStats = payload.ai_stats || {};
+    const sent = aiStats.sentiment_distribution || {};
+    const logs = (payload.recent_ai_logs || []).slice(0, 5);
+
+    const forecastRowsHtml = forecasts.length
+      ? forecasts.map((f) => {
+          const badge = f.urgency === 'KRITIS'
+            ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+            : f.urgency === 'PERLU_RESTOCK'
+              ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+              : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+          return `<tr class="border-b border-slate-800/70 text-xs">
+            <td class="py-2 pr-2 font-semibold text-white">${escapeHtml(f.name)}</td>
+            <td class="py-2 px-2 text-right text-slate-300">${f.current_stock} ${escapeHtml(f.base_uom)}</td>
+            <td class="py-2 px-2 text-right font-bold text-sky-300">${f.forecast_7d_qty}</td>
+            <td class="py-2 px-2 text-right font-bold text-amber-300">+${f.recommended_restock_qty}</td>
+            <td class="py-2 pl-2 text-right"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badge}">${escapeHtml(f.urgency)}</span></td>
+          </tr>`;
+        }).join('')
+      : '<tr><td colspan="5" class="py-3 text-center text-xs text-slate-400">Belum ada data prediksi stok.</td></tr>';
+
+    const logsHtml = logs.length
+      ? logs.map((l) => {
+          const sBadge = l.sentiment === 'NEGATIF'
+            ? 'text-rose-300 bg-rose-500/15 border-rose-500/30'
+            : l.sentiment === 'POSITIF'
+              ? 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30'
+              : 'text-slate-300 bg-slate-800 border-slate-700';
+          return `<div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[10px] text-sky-300">${escapeHtml(l.service_type)} • ${escapeHtml(l.intent || '-')}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${sBadge}">${escapeHtml(l.sentiment || 'NETRAL')}</span>
+            </div>
+            <div class="text-slate-200 truncate">${escapeHtml(l.query_text || '')}</div>
+          </div>`;
+        }).join('')
+      : '<div class="text-xs text-slate-400 py-3">Belum ada riwayat interaksi AI tercatat di database.</div>';
+
+    container.innerHTML = `
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-white">📦 Prediksi Restock 7 Hari (Data Science)</h4>
+              <p class="text-[11px] text-slate-400">Model Exponential Smoothing • Prioritas kulakan toko</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
+              ${payload.restock_summary?.kritis_count || 0} Kritis
+            </span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead>
+                <tr class="text-[10px] uppercase text-slate-400 border-b border-slate-800">
+                  <th class="pb-1.5">Produk</th>
+                  <th class="pb-1.5 text-right">Stok</th>
+                  <th class="pb-1.5 text-right">Pred 7H</th>
+                  <th class="pb-1.5 text-right">Saran</th>
+                  <th class="pb-1.5 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody>${forecastRowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-white">💬 Sentimen Pelanggan &amp; Riwayat Gen AI</h4>
+              <p class="text-[11px] text-slate-400">Tersimpan persisten di DB • Avg ${aiStats.avg_latency_ms || 0} ms</p>
+            </div>
+            <div class="flex items-center gap-1.5 text-[10px] font-bold">
+              <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">+${sent.POSITIF || 0}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">=${sent.NETRAL || 0}</span>
+              <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300">-${sent.NEGATIF || 0}</span>
+            </div>
+          </div>
+          <div class="space-y-2">${logsHtml}</div>
+        </div>
+      </div>
+    `;
+  } catch (_) {}
+}
+
 window.loadMarketRadarData = async function loadMarketRadarData(forceRefresh = false) {
   bindRadarFilterEvents();
   const banner = document.getElementById('radar-status-banner');
@@ -411,13 +507,8 @@ window.loadMarketRadarData = async function loadMarketRadarData(forceRefresh = f
     banner.textContent = '📡 Mengambil berita harga pasar terbaru & analisis DS/AI...';
   }
   try {
-    const res = await fetch(`${resolveApiBase()}/api/market-radar${forceRefresh ? '?refresh=1' : ''}`, { cache: 'no-store' });
-    let data = null;
-    if (res.ok) {
-      data = await res.json();
-    } else if (res.status === 404) {
-      data = await buildAndroidLocalRadarFallback();
-    }
+    const resp = await apiClient.get(`/api/v1/market-radar${forceRefresh ? '?refresh=1&_t=' : '?_t='}${Date.now()}`);
+    let data = resp?.data || null;
 
     if (!data || !data.success || !data.enabled) {
       if (banner) banner.textContent = data?.message || 'Radar Pasar hanya aktif pada Mode Online.';
@@ -427,6 +518,7 @@ window.loadMarketRadarData = async function loadMarketRadarData(forceRefresh = f
     renderKpis(data.summary);
     renderNewsGrid();
     renderRecGrid();
+    loadDsAiInsightsPanel();
     if (banner) {
       if (data.sourceStatus === 'rss_unavailable') {
         banner.textContent = '⚠️ Berita live RSS sedang tidak terjangkau; rekomendasi peluang item baru tetap tersedia.';
@@ -434,7 +526,16 @@ window.loadMarketRadarData = async function loadMarketRadarData(forceRefresh = f
         banner.classList.add('hidden');
       }
     }
-  } catch (_) {
+  } catch (err) {
+    if (err && err.status === 404) {
+      const fallback = await buildAndroidLocalRadarFallback();
+      radarState.payload = fallback;
+      renderKpis(fallback.summary);
+      renderNewsGrid();
+      renderRecGrid();
+      if (banner) banner.classList.add('hidden');
+      return;
+    }
     // Fallback otomatis untuk Android PosLocalServer
     const fallback = await buildAndroidLocalRadarFallback();
     radarState.payload = fallback;
@@ -450,12 +551,10 @@ async function initMarketRadarService() {
   const initMode = window.__fposDbMode || 'ONLINE';
   window.syncRadarTabVisibility(initMode);
   try {
-    const res = await fetch(`${resolveApiBase()}/api/mode`, { cache: 'no-store' });
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.success) {
-        window.syncRadarTabVisibility(data.mode);
-      }
+    const resp = await apiClient.get(`/api/v1/mode?_t=${Date.now()}`);
+    const data = resp?.data;
+    if (data && data.success) {
+      window.syncRadarTabVisibility(data.mode);
     }
   } catch (_) {}
 }
