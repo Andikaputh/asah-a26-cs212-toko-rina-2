@@ -11,7 +11,7 @@ Aplikasi **F.OS 26 Hybrid (RinaFlow A26-CS212)** sudah siap dipublikasikan menja
 1. Push repository `Hybrid_POS/asah-a26-cs212-toko-rina-2` ke GitHub.
 2. Buka [Render Dashboard](https://dashboard.render.com) → **New +** → **Blueprint** → pilih repo GitHub Anda (otomatis membaca `render.yaml`).
 3. Masukkan Environment Variables yang diminta:
-   - Pada `rinaflow-pos-api`: isi `DATABASE_URL` (link Supabase), dan opsional `TELEGRAM_BOT_TOKEN`.
+   - Pada `rinaflow-pos-api`: isi `DATABASE_URL` (link Supabase), `LLM_API_KEY` (dari rekan tim AI), dan opsional `TELEGRAM_BOT_TOKEN`.
    - Pada `rinaflow-ai-service`: isi `GEMINI_API_KEY` (dari rekan tim AI).
 4. Setelah deploy selesai, catat URL publik backend (misal `https://rinaflow-pos-api.onrender.com`) dan Swagger AI (`https://rinaflow-ai-service.onrender.com/docs`).
 
@@ -21,3 +21,10 @@ Aplikasi **F.OS 26 Hybrid (RinaFlow A26-CS212)** sudah siap dipublikasikan menja
 3. Tambahkan Environment Variable:
    - `VITE_ONLINE_API_URL` = `https://rinaflow-pos-api.onrender.com/api`
 4. Klik **Deploy**. Website POS Online Anda siap diakses publik dari browser laptop maupun HP!
+
+## 4. Verifikasi Deploy Online — Main Quest 100%
+Setelah backend Render dan frontend Vercel/Netlify aktif, pastikan 4 endpoint berikut merespons normal:
+- `GET https://<render-api>/api/health`
+- `GET https://<render-api>/api/market-radar/llm-status`
+- `GET https://<render-api>/api/telegram-orders/rag-metrics`
+- `GET https://<render-ai>/docs`
