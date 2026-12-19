@@ -1,0 +1,4 @@
+# Opsional untuk Vector DB native di lokal/VM RAM >= 1GB
+# Render Free Tier (512MB RAM) menggunakan requirements.txt ringan + vector_store fallback
+faiss-cpu>=1.8.0
+chromadb>=0.5.0

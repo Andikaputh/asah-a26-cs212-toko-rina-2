@@ -1,0 +1,361 @@
+id,text,sentiment,source
+172,bisa bayar pakai qris atau transfer bank bca gak kak,NETRAL,synthetic_tokorina_umkm_v1
+178,apakah ada promo atau paket hemat untuk warung bulan ini ya,NETRAL,synthetic_tokorina_umkm_v1
+91,halo kak packing rapi teh pucuk harum aman tidak bocor terima kasih banyak kak,POSITIF,synthetic_tokorina_umkm_v1
+189,gmn cara pesan lewat telegram ini baru pertama kali coba,NETRAL,synthetic_tokorina_umkm_v1
+239,halo kak tolong info nomor rekening toko untuk pembayaran pesanan,NETRAL,synthetic_tokorina_umkm_v1
+254,kok barang yang dikirim telur ayam bocor dan kemasannya rusak sih ya,NEGATIF,synthetic_tokorina_umkm_v1
+314,kok barang yang dikirim telur ayam bocor dan kemasannya rusak sih ya,NEGATIF,synthetic_tokorina_umkm_v1
+54,harga telur ayam paling bersahabat dibanding toko sebelah langganan terus ya,POSITIF,synthetic_tokorina_umkm_v1
+329,barang beras pandan wangi yang diterima hampir kadaluarsa tolong dicek lagi,NEGATIF,synthetic_tokorina_umkm_v1
+110,pelayanan toko rina 2 ramah banget harga juga murah meriah ya,POSITIF,synthetic_tokorina_umkm_v1
+90,harga indomie goreng paling bersahabat dibanding toko sebelah langganan terus ya,POSITIF,synthetic_tokorina_umkm_v1
+157,kak mau tanya harga indomie goreng sekarang berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+100,alhamdulillah pesanan indomie goreng sesuai semua gak ada yang kurang,POSITIF,synthetic_tokorina_umkm_v1
+67,halo kak packing rapi sabun lifebuoy aman tidak bocor terima kasih banyak kak,POSITIF,synthetic_tokorina_umkm_v1
+228,jam operasional toko hari minggu buka atau tutup ya kak,NETRAL,synthetic_tokorina_umkm_v1
+188,brp harga teh pucuk harum per karton atau per renceng kak,NETRAL,synthetic_tokorina_umkm_v1
+223,halo kak cek daftar harga sembako terbaru dong kak,NETRAL,synthetic_tokorina_umkm_v1
+104,bot telegramnya keren langsung paham pesanan saya mantul,POSITIF,synthetic_tokorina_umkm_v1
+323,halo kak kenapa pesanan saya dibatalkan sepihak tanpa kabar kecewa sekali,NEGATIF,synthetic_tokorina_umkm_v1
+101,mksh min respon cepat banget sangat membantu warung saya,POSITIF,synthetic_tokorina_umkm_v1
+78,harga tepung terigu segitiga paling bersahabat dibanding toko sebelah langganan terus ya,POSITIF,synthetic_tokorina_umkm_v1
+200,brp harga kopi kapal api per karton atau per renceng kak,NETRAL,synthetic_tokorina_umkm_v1
+191,halo kak tolong info nomor rekening toko untuk pembayaran pesanan,NETRAL,synthetic_tokorina_umkm_v1
+213,gmn cara pesan lewat telegram ini baru pertama kali coba,NETRAL,synthetic_tokorina_umkm_v1
+97,makasih kak barang sudah sampai cepat banget dan aman,POSITIF,synthetic_tokorina_umkm_v1
+238,apakah ada promo atau paket hemat untuk warung bulan ini ya,NETRAL,synthetic_tokorina_umkm_v1
+204,jam operasional toko hari minggu buka atau tutup ya kak,NETRAL,synthetic_tokorina_umkm_v1
+293,barang kopi kapal api yang diterima hampir kadaluarsa tolong dicek lagi,NEGATIF,synthetic_tokorina_umkm_v1
+218,stok teh pucuk harum masih ada tidak kak untuk hari ini ya,NETRAL,synthetic_tokorina_umkm_v1
+295,halo kak kcwa berat jumlah kecap bango kurang satu dari nota yang dibayar,NEGATIF,synthetic_tokorina_umkm_v1
+350,kok barang yang dikirim indomie goreng bocor dan kemasannya rusak sih ya,NEGATIF,synthetic_tokorina_umkm_v1
+35,halo kak top markotop pelayanan super ramah dan cepat diproses,POSITIF,synthetic_tokorina_umkm_v1
+168,jam operasional toko hari minggu buka atau tutup ya kak,NETRAL,synthetic_tokorina_umkm_v1
+155,halo kak tolong info nomor rekening toko untuk pembayaran pesanan,NETRAL,synthetic_tokorina_umkm_v1
+290,kok barang yang dikirim indomie goreng bocor dan kemasannya rusak sih ya,NEGATIF,synthetic_tokorina_umkm_v1
+269,barang beras pandan wangi yang diterima hampir kadaluarsa tolong dicek lagi,NEGATIF,synthetic_tokorina_umkm_v1
+321,tidak puas sama pengemasan barang penyok semua sampai sini,NEGATIF,synthetic_tokorina_umkm_v1
+27,halo kak mantap banget belanja di sini stok lengkap pengiriman kilat,POSITIF,synthetic_tokorina_umkm_v1
+86,pelayanan toko rina 2 ramah banget harga juga murah meriah ya,POSITIF,synthetic_tokorina_umkm_v1
+231,halo kak toko rina 2 hari ini buka sampai jam berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+258,harganya kok mahal banget naik jauh tidak sesuai info kemarin ya,NEGATIF,synthetic_tokorina_umkm_v1
+166,apakah ada promo atau paket hemat untuk warung bulan ini ya,NETRAL,synthetic_tokorina_umkm_v1
+47,halo kak top markotop pelayanan super ramah dan cepat diproses,POSITIF,synthetic_tokorina_umkm_v1
+264,kualitas telur ayam kali ini kurang bagus bau apek gak layak jual,NEGATIF,synthetic_tokorina_umkm_v1
+234,kalau pesan sabun lifebuoy 2 dus bisa dikirim jam berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+26,pelayanan toko rina 2 ramah banget harga juga murah meriah ya,POSITIF,synthetic_tokorina_umkm_v1
+183,halo kak toko rina 2 hari ini buka sampai jam berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+121,kak mau tanya harga telur ayam sekarang berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+201,gmn cara pesan lewat telegram ini baru pertama kali coba,NETRAL,synthetic_tokorina_umkm_v1
+39,halo kak mantap banget belanja di sini stok lengkap pengiriman kilat,POSITIF,synthetic_tokorina_umkm_v1
+291,halo kak parah banget salah kirim barang harusnya teh pucuk harum malah dikasih lain,NEGATIF,synthetic_tokorina_umkm_v1
+89,mksh min respon cepat banget sangat membantu warung saya,POSITIF,synthetic_tokorina_umkm_v1
+282,harganya kok mahal banget naik jauh tidak sesuai info kemarin ya,NEGATIF,synthetic_tokorina_umkm_v1
+75,halo kak mantap banget belanja di sini stok lengkap pengiriman kilat,POSITIF,synthetic_tokorina_umkm_v1
+92,bot telegramnya keren langsung paham pesanan saya mantul,POSITIF,synthetic_tokorina_umkm_v1
+11,halo kak top markotop pelayanan super ramah dan cepat diproses,POSITIF,synthetic_tokorina_umkm_v1
+219,halo kak toko rina 2 hari ini buka sampai jam berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+73,makasih kak barang sudah sampai cepat banget dan aman,POSITIF,synthetic_tokorina_umkm_v1
+176,brp harga beras pandan wangi per karton atau per renceng kak,NETRAL,synthetic_tokorina_umkm_v1
+232,bisa bayar pakai qris atau transfer bank bca gak kak,NETRAL,synthetic_tokorina_umkm_v1
+171,halo kak toko rina 2 hari ini buka sampai jam berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+95,halo kak top markotop pelayanan super ramah dan cepat diproses,POSITIF,synthetic_tokorina_umkm_v1
+330,harganya kok mahal banget naik jauh tidak sesuai info kemarin ya,NEGATIF,synthetic_tokorina_umkm_v1
+360,kualitas indomie goreng kali ini kurang bagus bau apek gak layak jual,NEGATIF,synthetic_tokorina_umkm_v1
+66,harga gula pasir gulaku paling bersahabat dibanding toko sebelah langganan terus ya,POSITIF,synthetic_tokorina_umkm_v1
+81,puas banget sama pelayanannya besok order teh pucuk harum lagi ya,POSITIF,synthetic_tokorina_umkm_v1
+159,halo kak toko rina 2 hari ini buka sampai jam berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+38,pelayanan toko rina 2 ramah banget harga juga murah meriah ya,POSITIF,synthetic_tokorina_umkm_v1
+106,stok gula pasir gulaku selalu ready kualitas bagus penjual amanah ya,POSITIF,synthetic_tokorina_umkm_v1
+20,bot telegramnya keren langsung paham pesanan saya mantul,POSITIF,synthetic_tokorina_umkm_v1
+253,kecewa banget pesanan kopi kapal api lama banget datangnya sudah ditunggu,NEGATIF,synthetic_tokorina_umkm_v1
+226,apakah ada promo atau paket hemat untuk warung bulan ini ya,NETRAL,synthetic_tokorina_umkm_v1
+338,kok barang yang dikirim tepung terigu segitiga bocor dan kemasannya rusak sih ya,NEGATIF,synthetic_tokorina_umkm_v1
+287,halo kak kenapa pesanan saya dibatalkan sepihak tanpa kabar kecewa sekali,NEGATIF,synthetic_tokorina_umkm_v1
+145,kak mau tanya harga tepung terigu segitiga sekarang berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+260,komplain kak indomie goreng rusak di jalan minta tukar atau refund,NEGATIF,synthetic_tokorina_umkm_v1
+319,halo kak kcwa berat jumlah beras pandan wangi kurang satu dari nota yang dibayar,NEGATIF,synthetic_tokorina_umkm_v1
+251,halo kak kenapa pesanan saya dibatalkan sepihak tanpa kabar kecewa sekali,NEGATIF,synthetic_tokorina_umkm_v1
+244,pelayanan lambat sekali chat dari tadi gak dibalas balas,NEGATIF,synthetic_tokorina_umkm_v1
+276,kualitas gula pasir gulaku kali ini kurang bagus bau apek gak layak jual,NEGATIF,synthetic_tokorina_umkm_v1
+114,harga telur ayam paling bersahabat dibanding toko sebelah langganan terus ya,POSITIF,synthetic_tokorina_umkm_v1
+273,tidak puas sama pengemasan barang penyok semua sampai sini,NEGATIF,synthetic_tokorina_umkm_v1
+207,halo kak toko rina 2 hari ini buka sampai jam berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+318,harganya kok mahal banget naik jauh tidak sesuai info kemarin ya,NEGATIF,synthetic_tokorina_umkm_v1
+160,bisa bayar pakai qris atau transfer bank bca gak kak,NETRAL,synthetic_tokorina_umkm_v1
+123,halo kak toko rina 2 hari ini buka sampai jam berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+181,kak mau tanya harga telur ayam sekarang berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+158,stok teh pucuk harum masih ada tidak kak untuk hari ini ya,NETRAL,synthetic_tokorina_umkm_v1
+12,terima kasih banyak kak barang bagus semua sukses terus toko rina 2,POSITIF,synthetic_tokorina_umkm_v1
+148,bisa bayar pakai qris atau transfer bank bca gak kak,NETRAL,synthetic_tokorina_umkm_v1
+70,stok indomie goreng selalu ready kualitas bagus penjual amanah ya,POSITIF,synthetic_tokorina_umkm_v1
+216,jam operasional toko hari minggu buka atau tutup ya kak,NETRAL,synthetic_tokorina_umkm_v1
+119,halo kak top markotop pelayanan super ramah dan cepat diproses,POSITIF,synthetic_tokorina_umkm_v1
+355,halo kak kcwa berat jumlah kecap bango kurang satu dari nota yang dibayar,NEGATIF,synthetic_tokorina_umkm_v1
+71,halo kak top markotop pelayanan super ramah dan cepat diproses,POSITIF,synthetic_tokorina_umkm_v1
+300,kualitas indomie goreng kali ini kurang bagus bau apek gak layak jual,NEGATIF,synthetic_tokorina_umkm_v1
+10,stok indomie goreng selalu ready kualitas bagus penjual amanah ya,POSITIF,synthetic_tokorina_umkm_v1
+289,kecewa banget pesanan beras pandan wangi lama banget datangnya sudah ditunggu,NEGATIF,synthetic_tokorina_umkm_v1
+140,brp harga kopi kapal api per karton atau per renceng kak,NETRAL,synthetic_tokorina_umkm_v1
+255,halo kak parah banget salah kirim barang harusnya kecap bango malah dikasih lain,NEGATIF,synthetic_tokorina_umkm_v1
+252,kualitas minyak goreng sania kali ini kurang bagus bau apek gak layak jual,NEGATIF,synthetic_tokorina_umkm_v1
+124,bisa bayar pakai qris atau transfer bank bca gak kak,NETRAL,synthetic_tokorina_umkm_v1
+144,jam operasional toko hari minggu buka atau tutup ya kak,NETRAL,synthetic_tokorina_umkm_v1
+227,halo kak tolong info nomor rekening toko untuk pembayaran pesanan,NETRAL,synthetic_tokorina_umkm_v1
+224,brp harga sabun lifebuoy per karton atau per renceng kak,NETRAL,synthetic_tokorina_umkm_v1
+107,halo kak top markotop pelayanan super ramah dan cepat diproses,POSITIF,synthetic_tokorina_umkm_v1
+128,brp harga teh pucuk harum per karton atau per renceng kak,NETRAL,synthetic_tokorina_umkm_v1
+32,bot telegramnya keren langsung paham pesanan saya mantul,POSITIF,synthetic_tokorina_umkm_v1
+340,pelayanan lambat sekali chat dari tadi gak dibalas balas,NEGATIF,synthetic_tokorina_umkm_v1
+163,halo kak cek daftar harga sembako terbaru dong kak,NETRAL,synthetic_tokorina_umkm_v1
+44,bot telegramnya keren langsung paham pesanan saya mantul,POSITIF,synthetic_tokorina_umkm_v1
+313,kecewa banget pesanan kopi kapal api lama banget datangnya sudah ditunggu,NEGATIF,synthetic_tokorina_umkm_v1
+222,kalau pesan kecap bango 2 dus bisa dikirim jam berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+8,bot telegramnya keren langsung paham pesanan saya mantul,POSITIF,synthetic_tokorina_umkm_v1
+250,tolong perbaiki respon admin sangat lambat saat jam sibuk ya,NEGATIF,synthetic_tokorina_umkm_v1
+192,jam operasional toko hari minggu buka atau tutup ya kak,NETRAL,synthetic_tokorina_umkm_v1
+308,komplain kak tepung terigu segitiga rusak di jalan minta tukar atau refund,NEGATIF,synthetic_tokorina_umkm_v1
+225,gmn cara pesan lewat telegram ini baru pertama kali coba,NETRAL,synthetic_tokorina_umkm_v1
+7,halo kak packing rapi sabun lifebuoy aman tidak bocor terima kasih banyak kak,POSITIF,synthetic_tokorina_umkm_v1
+94,stok telur ayam selalu ready kualitas bagus penjual amanah ya,POSITIF,synthetic_tokorina_umkm_v1
+324,kualitas telur ayam kali ini kurang bagus bau apek gak layak jual,NEGATIF,synthetic_tokorina_umkm_v1
+60,terima kasih banyak kak barang bagus semua sukses terus toko rina 2,POSITIF,synthetic_tokorina_umkm_v1
+322,tolong perbaiki respon admin sangat lambat saat jam sibuk ya,NEGATIF,synthetic_tokorina_umkm_v1
+170,stok kopi kapal api masih ada tidak kak untuk hari ini ya,NETRAL,synthetic_tokorina_umkm_v1
+209,lokasi tokonya di sebelah mana ya mau ambil langsung,NETRAL,synthetic_tokorina_umkm_v1
+56,bot telegramnya keren langsung paham pesanan saya mantul,POSITIF,synthetic_tokorina_umkm_v1
+152,brp harga kecap bango per karton atau per renceng kak,NETRAL,synthetic_tokorina_umkm_v1
+211,halo kak cek daftar harga sembako terbaru dong kak,NETRAL,synthetic_tokorina_umkm_v1
+25,makasih kak barang sudah sampai cepat banget dan aman,POSITIF,synthetic_tokorina_umkm_v1
+49,makasih kak barang sudah sampai cepat banget dan aman,POSITIF,synthetic_tokorina_umkm_v1
+105,puas banget sama pelayanannya besok order kecap bango lagi ya,POSITIF,synthetic_tokorina_umkm_v1
+134,stok sabun lifebuoy masih ada tidak kak untuk hari ini ya,NETRAL,synthetic_tokorina_umkm_v1
+63,halo kak mantap banget belanja di sini stok lengkap pengiriman kilat,POSITIF,synthetic_tokorina_umkm_v1
+174,kalau pesan sabun lifebuoy 2 dus bisa dikirim jam berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+271,halo kak kcwa berat jumlah teh pucuk harum kurang satu dari nota yang dibayar,NEGATIF,synthetic_tokorina_umkm_v1
+278,kok barang yang dikirim tepung terigu segitiga bocor dan kemasannya rusak sih ya,NEGATIF,synthetic_tokorina_umkm_v1
+180,jam operasional toko hari minggu buka atau tutup ya kak,NETRAL,synthetic_tokorina_umkm_v1
+262,tolong perbaiki respon admin sangat lambat saat jam sibuk ya,NEGATIF,synthetic_tokorina_umkm_v1
+61,makasih kak barang sudah sampai cepat banget dan aman,POSITIF,synthetic_tokorina_umkm_v1
+132,jam operasional toko hari minggu buka atau tutup ya kak,NETRAL,synthetic_tokorina_umkm_v1
+147,halo kak toko rina 2 hari ini buka sampai jam berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+85,makasih kak barang sudah sampai cepat banget dan aman,POSITIF,synthetic_tokorina_umkm_v1
+9,puas banget sama pelayanannya besok order beras pandan wangi lagi ya,POSITIF,synthetic_tokorina_umkm_v1
+179,halo kak tolong info nomor rekening toko untuk pembayaran pesanan,NETRAL,synthetic_tokorina_umkm_v1
+150,kalau pesan kopi kapal api 2 dus bisa dikirim jam berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+346,tolong perbaiki respon admin sangat lambat saat jam sibuk ya,NEGATIF,synthetic_tokorina_umkm_v1
+19,halo kak packing rapi beras pandan wangi aman tidak bocor terima kasih banyak kak,POSITIF,synthetic_tokorina_umkm_v1
+2,pelayanan toko rina 2 ramah banget harga juga murah meriah ya,POSITIF,synthetic_tokorina_umkm_v1
+57,puas banget sama pelayanannya besok order sabun lifebuoy lagi ya,POSITIF,synthetic_tokorina_umkm_v1
+59,halo kak top markotop pelayanan super ramah dan cepat diproses,POSITIF,synthetic_tokorina_umkm_v1
+294,harganya kok mahal banget naik jauh tidak sesuai info kemarin ya,NEGATIF,synthetic_tokorina_umkm_v1
+307,halo kak kcwa berat jumlah sabun lifebuoy kurang satu dari nota yang dibayar,NEGATIF,synthetic_tokorina_umkm_v1
+6,harga gula pasir gulaku paling bersahabat dibanding toko sebelah langganan terus ya,POSITIF,synthetic_tokorina_umkm_v1
+87,halo kak mantap banget belanja di sini stok lengkap pengiriman kilat,POSITIF,synthetic_tokorina_umkm_v1
+240,jam operasional toko hari minggu buka atau tutup ya kak,NETRAL,synthetic_tokorina_umkm_v1
+359,halo kak kenapa pesanan saya dibatalkan sepihak tanpa kabar kecewa sekali,NEGATIF,synthetic_tokorina_umkm_v1
+311,halo kak kenapa pesanan saya dibatalkan sepihak tanpa kabar kecewa sekali,NEGATIF,synthetic_tokorina_umkm_v1
+31,halo kak packing rapi teh pucuk harum aman tidak bocor terima kasih banyak kak,POSITIF,synthetic_tokorina_umkm_v1
+116,bot telegramnya keren langsung paham pesanan saya mantul,POSITIF,synthetic_tokorina_umkm_v1
+133,kak mau tanya harga gula pasir gulaku sekarang berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+267,halo kak parah banget salah kirim barang harusnya sabun lifebuoy malah dikasih lain,NEGATIF,synthetic_tokorina_umkm_v1
+199,halo kak cek daftar harga sembako terbaru dong kak,NETRAL,synthetic_tokorina_umkm_v1
+103,halo kak packing rapi kopi kapal api aman tidak bocor terima kasih banyak kak,POSITIF,synthetic_tokorina_umkm_v1
+325,kecewa banget pesanan kecap bango lama banget datangnya sudah ditunggu,NEGATIF,synthetic_tokorina_umkm_v1
+297,tidak puas sama pengemasan barang penyok semua sampai sini,NEGATIF,synthetic_tokorina_umkm_v1
+198,kalau pesan teh pucuk harum 2 dus bisa dikirim jam berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+55,halo kak packing rapi kecap bango aman tidak bocor terima kasih banyak kak,POSITIF,synthetic_tokorina_umkm_v1
+242,kok barang yang dikirim minyak goreng sania bocor dan kemasannya rusak sih ya,NEGATIF,synthetic_tokorina_umkm_v1
+202,apakah ada promo atau paket hemat untuk warung bulan ini ya,NETRAL,synthetic_tokorina_umkm_v1
+281,barang teh pucuk harum yang diterima hampir kadaluarsa tolong dicek lagi,NEGATIF,synthetic_tokorina_umkm_v1
+212,brp harga kecap bango per karton atau per renceng kak,NETRAL,synthetic_tokorina_umkm_v1
+43,halo kak packing rapi kopi kapal api aman tidak bocor terima kasih banyak kak,POSITIF,synthetic_tokorina_umkm_v1
+357,tidak puas sama pengemasan barang penyok semua sampai sini,NEGATIF,synthetic_tokorina_umkm_v1
+122,stok kecap bango masih ada tidak kak untuk hari ini ya,NETRAL,synthetic_tokorina_umkm_v1
+169,kak mau tanya harga minyak goreng sania sekarang berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+317,barang sabun lifebuoy yang diterima hampir kadaluarsa tolong dicek lagi,NEGATIF,synthetic_tokorina_umkm_v1
+33,puas banget sama pelayanannya besok order kopi kapal api lagi ya,POSITIF,synthetic_tokorina_umkm_v1
+339,halo kak parah banget salah kirim barang harusnya beras pandan wangi malah dikasih lain,NEGATIF,synthetic_tokorina_umkm_v1
+18,harga tepung terigu segitiga paling bersahabat dibanding toko sebelah langganan terus ya,POSITIF,synthetic_tokorina_umkm_v1
+125,lokasi tokonya di sebelah mana ya mau ambil langsung,NETRAL,synthetic_tokorina_umkm_v1
+22,stok minyak goreng sania selalu ready kualitas bagus penjual amanah ya,POSITIF,synthetic_tokorina_umkm_v1
+21,puas banget sama pelayanannya besok order teh pucuk harum lagi ya,POSITIF,synthetic_tokorina_umkm_v1
+146,stok beras pandan wangi masih ada tidak kak untuk hari ini ya,NETRAL,synthetic_tokorina_umkm_v1
+257,barang sabun lifebuoy yang diterima hampir kadaluarsa tolong dicek lagi,NEGATIF,synthetic_tokorina_umkm_v1
+15,halo kak mantap banget belanja di sini stok lengkap pengiriman kilat,POSITIF,synthetic_tokorina_umkm_v1
+62,pelayanan toko rina 2 ramah banget harga juga murah meriah ya,POSITIF,synthetic_tokorina_umkm_v1
+79,halo kak packing rapi beras pandan wangi aman tidak bocor terima kasih banyak kak,POSITIF,synthetic_tokorina_umkm_v1
+93,puas banget sama pelayanannya besok order kopi kapal api lagi ya,POSITIF,synthetic_tokorina_umkm_v1
+342,harganya kok mahal banget naik jauh tidak sesuai info kemarin ya,NEGATIF,synthetic_tokorina_umkm_v1
+5,mksh min respon cepat banget sangat membantu warung saya,POSITIF,synthetic_tokorina_umkm_v1
+284,komplain kak telur ayam rusak di jalan minta tukar atau refund,NEGATIF,synthetic_tokorina_umkm_v1
+83,halo kak top markotop pelayanan super ramah dan cepat diproses,POSITIF,synthetic_tokorina_umkm_v1
+154,apakah ada promo atau paket hemat untuk warung bulan ini ya,NETRAL,synthetic_tokorina_umkm_v1
+335,halo kak kenapa pesanan saya dibatalkan sepihak tanpa kabar kecewa sekali,NEGATIF,synthetic_tokorina_umkm_v1
+265,kecewa banget pesanan kecap bango lama banget datangnya sudah ditunggu,NEGATIF,synthetic_tokorina_umkm_v1
+336,kualitas gula pasir gulaku kali ini kurang bagus bau apek gak layak jual,NEGATIF,synthetic_tokorina_umkm_v1
+42,harga minyak goreng sania paling bersahabat dibanding toko sebelah langganan terus ya,POSITIF,synthetic_tokorina_umkm_v1
+210,kalau pesan kopi kapal api 2 dus bisa dikirim jam berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+96,terima kasih banyak kak barang bagus semua sukses terus toko rina 2,POSITIF,synthetic_tokorina_umkm_v1
+247,halo kak kcwa berat jumlah sabun lifebuoy kurang satu dari nota yang dibayar,NEGATIF,synthetic_tokorina_umkm_v1
+51,halo kak mantap banget belanja di sini stok lengkap pengiriman kilat,POSITIF,synthetic_tokorina_umkm_v1
+156,jam operasional toko hari minggu buka atau tutup ya kak,NETRAL,synthetic_tokorina_umkm_v1
+208,bisa bayar pakai qris atau transfer bank bca gak kak,NETRAL,synthetic_tokorina_umkm_v1
+164,brp harga sabun lifebuoy per karton atau per renceng kak,NETRAL,synthetic_tokorina_umkm_v1
+77,mksh min respon cepat banget sangat membantu warung saya,POSITIF,synthetic_tokorina_umkm_v1
+246,harganya kok mahal banget naik jauh tidak sesuai info kemarin ya,NEGATIF,synthetic_tokorina_umkm_v1
+28,alhamdulillah pesanan tepung terigu segitiga sesuai semua gak ada yang kurang,POSITIF,synthetic_tokorina_umkm_v1
+130,apakah ada promo atau paket hemat untuk warung bulan ini ya,NETRAL,synthetic_tokorina_umkm_v1
+46,stok gula pasir gulaku selalu ready kualitas bagus penjual amanah ya,POSITIF,synthetic_tokorina_umkm_v1
+196,bisa bayar pakai qris atau transfer bank bca gak kak,NETRAL,synthetic_tokorina_umkm_v1
+129,gmn cara pesan lewat telegram ini baru pertama kali coba,NETRAL,synthetic_tokorina_umkm_v1
+68,bot telegramnya keren langsung paham pesanan saya mantul,POSITIF,synthetic_tokorina_umkm_v1
+214,apakah ada promo atau paket hemat untuk warung bulan ini ya,NETRAL,synthetic_tokorina_umkm_v1
+229,kak mau tanya harga minyak goreng sania sekarang berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+1,makasih kak barang sudah sampai cepat banget dan aman,POSITIF,synthetic_tokorina_umkm_v1
+301,kecewa banget pesanan teh pucuk harum lama banget datangnya sudah ditunggu,NEGATIF,synthetic_tokorina_umkm_v1
+245,barang kecap bango yang diterima hampir kadaluarsa tolong dicek lagi,NEGATIF,synthetic_tokorina_umkm_v1
+344,komplain kak telur ayam rusak di jalan minta tukar atau refund,NEGATIF,synthetic_tokorina_umkm_v1
+76,alhamdulillah pesanan gula pasir gulaku sesuai semua gak ada yang kurang,POSITIF,synthetic_tokorina_umkm_v1
+248,komplain kak tepung terigu segitiga rusak di jalan minta tukar atau refund,NEGATIF,synthetic_tokorina_umkm_v1
+286,tolong perbaiki respon admin sangat lambat saat jam sibuk ya,NEGATIF,synthetic_tokorina_umkm_v1
+165,gmn cara pesan lewat telegram ini baru pertama kali coba,NETRAL,synthetic_tokorina_umkm_v1
+197,lokasi tokonya di sebelah mana ya mau ambil langsung,NETRAL,synthetic_tokorina_umkm_v1
+69,puas banget sama pelayanannya besok order beras pandan wangi lagi ya,POSITIF,synthetic_tokorina_umkm_v1
+193,kak mau tanya harga gula pasir gulaku sekarang berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+272,komplain kak minyak goreng sania rusak di jalan minta tukar atau refund,NEGATIF,synthetic_tokorina_umkm_v1
+337,kecewa banget pesanan sabun lifebuoy lama banget datangnya sudah ditunggu,NEGATIF,synthetic_tokorina_umkm_v1
+30,harga indomie goreng paling bersahabat dibanding toko sebelah langganan terus ya,POSITIF,synthetic_tokorina_umkm_v1
+185,lokasi tokonya di sebelah mana ya mau ambil langsung,NETRAL,synthetic_tokorina_umkm_v1
+243,halo kak parah banget salah kirim barang harusnya kopi kapal api malah dikasih lain,NEGATIF,synthetic_tokorina_umkm_v1
+3,halo kak mantap banget belanja di sini stok lengkap pengiriman kilat,POSITIF,synthetic_tokorina_umkm_v1
+249,tidak puas sama pengemasan barang penyok semua sampai sini,NEGATIF,synthetic_tokorina_umkm_v1
+142,apakah ada promo atau paket hemat untuk warung bulan ini ya,NETRAL,synthetic_tokorina_umkm_v1
+65,mksh min respon cepat banget sangat membantu warung saya,POSITIF,synthetic_tokorina_umkm_v1
+263,halo kak kenapa pesanan saya dibatalkan sepihak tanpa kabar kecewa sekali,NEGATIF,synthetic_tokorina_umkm_v1
+298,tolong perbaiki respon admin sangat lambat saat jam sibuk ya,NEGATIF,synthetic_tokorina_umkm_v1
+241,kecewa banget pesanan teh pucuk harum lama banget datangnya sudah ditunggu,NEGATIF,synthetic_tokorina_umkm_v1
+98,pelayanan toko rina 2 ramah banget harga juga murah meriah ya,POSITIF,synthetic_tokorina_umkm_v1
+304,pelayanan lambat sekali chat dari tadi gak dibalas balas,NEGATIF,synthetic_tokorina_umkm_v1
+312,kualitas minyak goreng sania kali ini kurang bagus bau apek gak layak jual,NEGATIF,synthetic_tokorina_umkm_v1
+153,gmn cara pesan lewat telegram ini baru pertama kali coba,NETRAL,synthetic_tokorina_umkm_v1
+268,pelayanan lambat sekali chat dari tadi gak dibalas balas,NEGATIF,synthetic_tokorina_umkm_v1
+327,halo kak parah banget salah kirim barang harusnya sabun lifebuoy malah dikasih lain,NEGATIF,synthetic_tokorina_umkm_v1
+266,kok barang yang dikirim gula pasir gulaku bocor dan kemasannya rusak sih ya,NEGATIF,synthetic_tokorina_umkm_v1
+299,halo kak kenapa pesanan saya dibatalkan sepihak tanpa kabar kecewa sekali,NEGATIF,synthetic_tokorina_umkm_v1
+161,lokasi tokonya di sebelah mana ya mau ambil langsung,NETRAL,synthetic_tokorina_umkm_v1
+40,alhamdulillah pesanan indomie goreng sesuai semua gak ada yang kurang,POSITIF,synthetic_tokorina_umkm_v1
+277,kecewa banget pesanan sabun lifebuoy lama banget datangnya sudah ditunggu,NEGATIF,synthetic_tokorina_umkm_v1
+221,lokasi tokonya di sebelah mana ya mau ambil langsung,NETRAL,synthetic_tokorina_umkm_v1
+358,tolong perbaiki respon admin sangat lambat saat jam sibuk ya,NEGATIF,synthetic_tokorina_umkm_v1
+316,pelayanan lambat sekali chat dari tadi gak dibalas balas,NEGATIF,synthetic_tokorina_umkm_v1
+332,komplain kak minyak goreng sania rusak di jalan minta tukar atau refund,NEGATIF,synthetic_tokorina_umkm_v1
+261,tidak puas sama pengemasan barang penyok semua sampai sini,NEGATIF,synthetic_tokorina_umkm_v1
+131,halo kak tolong info nomor rekening toko untuk pembayaran pesanan,NETRAL,synthetic_tokorina_umkm_v1
+349,kecewa banget pesanan beras pandan wangi lama banget datangnya sudah ditunggu,NEGATIF,synthetic_tokorina_umkm_v1
+279,halo kak parah banget salah kirim barang harusnya beras pandan wangi malah dikasih lain,NEGATIF,synthetic_tokorina_umkm_v1
+306,harganya kok mahal banget naik jauh tidak sesuai info kemarin ya,NEGATIF,synthetic_tokorina_umkm_v1
+205,kak mau tanya harga tepung terigu segitiga sekarang berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+220,bisa bayar pakai qris atau transfer bank bca gak kak,NETRAL,synthetic_tokorina_umkm_v1
+135,halo kak toko rina 2 hari ini buka sampai jam berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+127,halo kak cek daftar harga sembako terbaru dong kak,NETRAL,synthetic_tokorina_umkm_v1
+354,harganya kok mahal banget naik jauh tidak sesuai info kemarin ya,NEGATIF,synthetic_tokorina_umkm_v1
+315,halo kak parah banget salah kirim barang harusnya kecap bango malah dikasih lain,NEGATIF,synthetic_tokorina_umkm_v1
+74,pelayanan toko rina 2 ramah banget harga juga murah meriah ya,POSITIF,synthetic_tokorina_umkm_v1
+235,halo kak cek daftar harga sembako terbaru dong kak,NETRAL,synthetic_tokorina_umkm_v1
+203,halo kak tolong info nomor rekening toko untuk pembayaran pesanan,NETRAL,synthetic_tokorina_umkm_v1
+256,pelayanan lambat sekali chat dari tadi gak dibalas balas,NEGATIF,synthetic_tokorina_umkm_v1
+270,harganya kok mahal banget naik jauh tidak sesuai info kemarin ya,NEGATIF,synthetic_tokorina_umkm_v1
+285,tidak puas sama pengemasan barang penyok semua sampai sini,NEGATIF,synthetic_tokorina_umkm_v1
+109,makasih kak barang sudah sampai cepat banget dan aman,POSITIF,synthetic_tokorina_umkm_v1
+34,stok telur ayam selalu ready kualitas bagus penjual amanah ya,POSITIF,synthetic_tokorina_umkm_v1
+138,kalau pesan teh pucuk harum 2 dus bisa dikirim jam berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+206,stok beras pandan wangi masih ada tidak kak untuk hari ini ya,NETRAL,synthetic_tokorina_umkm_v1
+162,kalau pesan kecap bango 2 dus bisa dikirim jam berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+352,pelayanan lambat sekali chat dari tadi gak dibalas balas,NEGATIF,synthetic_tokorina_umkm_v1
+118,stok tepung terigu segitiga selalu ready kualitas bagus penjual amanah ya,POSITIF,synthetic_tokorina_umkm_v1
+29,mksh min respon cepat banget sangat membantu warung saya,POSITIF,synthetic_tokorina_umkm_v1
+167,halo kak tolong info nomor rekening toko untuk pembayaran pesanan,NETRAL,synthetic_tokorina_umkm_v1
+334,tolong perbaiki respon admin sangat lambat saat jam sibuk ya,NEGATIF,synthetic_tokorina_umkm_v1
+139,halo kak cek daftar harga sembako terbaru dong kak,NETRAL,synthetic_tokorina_umkm_v1
+305,barang kecap bango yang diterima hampir kadaluarsa tolong dicek lagi,NEGATIF,synthetic_tokorina_umkm_v1
+237,gmn cara pesan lewat telegram ini baru pertama kali coba,NETRAL,synthetic_tokorina_umkm_v1
+292,pelayanan lambat sekali chat dari tadi gak dibalas balas,NEGATIF,synthetic_tokorina_umkm_v1
+356,komplain kak gula pasir gulaku rusak di jalan minta tukar atau refund,NEGATIF,synthetic_tokorina_umkm_v1
+274,tolong perbaiki respon admin sangat lambat saat jam sibuk ya,NEGATIF,synthetic_tokorina_umkm_v1
+88,alhamdulillah pesanan tepung terigu segitiga sesuai semua gak ada yang kurang,POSITIF,synthetic_tokorina_umkm_v1
+37,makasih kak barang sudah sampai cepat banget dan aman,POSITIF,synthetic_tokorina_umkm_v1
+137,lokasi tokonya di sebelah mana ya mau ambil langsung,NETRAL,synthetic_tokorina_umkm_v1
+108,terima kasih banyak kak barang bagus semua sukses terus toko rina 2,POSITIF,synthetic_tokorina_umkm_v1
+182,stok kecap bango masih ada tidak kak untuk hari ini ya,NETRAL,synthetic_tokorina_umkm_v1
+190,apakah ada promo atau paket hemat untuk warung bulan ini ya,NETRAL,synthetic_tokorina_umkm_v1
+84,terima kasih banyak kak barang bagus semua sukses terus toko rina 2,POSITIF,synthetic_tokorina_umkm_v1
+187,halo kak cek daftar harga sembako terbaru dong kak,NETRAL,synthetic_tokorina_umkm_v1
+233,lokasi tokonya di sebelah mana ya mau ambil langsung,NETRAL,synthetic_tokorina_umkm_v1
+326,kok barang yang dikirim gula pasir gulaku bocor dan kemasannya rusak sih ya,NEGATIF,synthetic_tokorina_umkm_v1
+320,komplain kak indomie goreng rusak di jalan minta tukar atau refund,NEGATIF,synthetic_tokorina_umkm_v1
+52,alhamdulillah pesanan minyak goreng sania sesuai semua gak ada yang kurang,POSITIF,synthetic_tokorina_umkm_v1
+343,halo kak kcwa berat jumlah kopi kapal api kurang satu dari nota yang dibayar,NEGATIF,synthetic_tokorina_umkm_v1
+341,barang teh pucuk harum yang diterima hampir kadaluarsa tolong dicek lagi,NEGATIF,synthetic_tokorina_umkm_v1
+149,lokasi tokonya di sebelah mana ya mau ambil langsung,NETRAL,synthetic_tokorina_umkm_v1
+117,puas banget sama pelayanannya besok order sabun lifebuoy lagi ya,POSITIF,synthetic_tokorina_umkm_v1
+24,terima kasih banyak kak barang bagus semua sukses terus toko rina 2,POSITIF,synthetic_tokorina_umkm_v1
+36,terima kasih banyak kak barang bagus semua sukses terus toko rina 2,POSITIF,synthetic_tokorina_umkm_v1
+99,halo kak mantap banget belanja di sini stok lengkap pengiriman kilat,POSITIF,synthetic_tokorina_umkm_v1
+296,komplain kak gula pasir gulaku rusak di jalan minta tukar atau refund,NEGATIF,synthetic_tokorina_umkm_v1
+186,kalau pesan beras pandan wangi 2 dus bisa dikirim jam berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+151,halo kak cek daftar harga sembako terbaru dong kak,NETRAL,synthetic_tokorina_umkm_v1
+283,halo kak kcwa berat jumlah kopi kapal api kurang satu dari nota yang dibayar,NEGATIF,synthetic_tokorina_umkm_v1
+41,mksh min respon cepat banget sangat membantu warung saya,POSITIF,synthetic_tokorina_umkm_v1
+194,stok sabun lifebuoy masih ada tidak kak untuk hari ini ya,NETRAL,synthetic_tokorina_umkm_v1
+64,alhamdulillah pesanan telur ayam sesuai semua gak ada yang kurang,POSITIF,synthetic_tokorina_umkm_v1
+275,halo kak kenapa pesanan saya dibatalkan sepihak tanpa kabar kecewa sekali,NEGATIF,synthetic_tokorina_umkm_v1
+236,brp harga beras pandan wangi per karton atau per renceng kak,NETRAL,synthetic_tokorina_umkm_v1
+23,halo kak top markotop pelayanan super ramah dan cepat diproses,POSITIF,synthetic_tokorina_umkm_v1
+136,bisa bayar pakai qris atau transfer bank bca gak kak,NETRAL,synthetic_tokorina_umkm_v1
+310,tolong perbaiki respon admin sangat lambat saat jam sibuk ya,NEGATIF,synthetic_tokorina_umkm_v1
+177,gmn cara pesan lewat telegram ini baru pertama kali coba,NETRAL,synthetic_tokorina_umkm_v1
+184,bisa bayar pakai qris atau transfer bank bca gak kak,NETRAL,synthetic_tokorina_umkm_v1
+50,pelayanan toko rina 2 ramah banget harga juga murah meriah ya,POSITIF,synthetic_tokorina_umkm_v1
+195,halo kak toko rina 2 hari ini buka sampai jam berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+345,tidak puas sama pengemasan barang penyok semua sampai sini,NEGATIF,synthetic_tokorina_umkm_v1
+353,barang kopi kapal api yang diterima hampir kadaluarsa tolong dicek lagi,NEGATIF,synthetic_tokorina_umkm_v1
+173,lokasi tokonya di sebelah mana ya mau ambil langsung,NETRAL,synthetic_tokorina_umkm_v1
+111,halo kak mantap banget belanja di sini stok lengkap pengiriman kilat,POSITIF,synthetic_tokorina_umkm_v1
+80,bot telegramnya keren langsung paham pesanan saya mantul,POSITIF,synthetic_tokorina_umkm_v1
+331,halo kak kcwa berat jumlah teh pucuk harum kurang satu dari nota yang dibayar,NEGATIF,synthetic_tokorina_umkm_v1
+175,halo kak cek daftar harga sembako terbaru dong kak,NETRAL,synthetic_tokorina_umkm_v1
+348,kualitas tepung terigu segitiga kali ini kurang bagus bau apek gak layak jual,NEGATIF,synthetic_tokorina_umkm_v1
+82,stok minyak goreng sania selalu ready kualitas bagus penjual amanah ya,POSITIF,synthetic_tokorina_umkm_v1
+4,alhamdulillah pesanan telur ayam sesuai semua gak ada yang kurang,POSITIF,synthetic_tokorina_umkm_v1
+143,halo kak tolong info nomor rekening toko untuk pembayaran pesanan,NETRAL,synthetic_tokorina_umkm_v1
+302,kok barang yang dikirim minyak goreng sania bocor dan kemasannya rusak sih ya,NEGATIF,synthetic_tokorina_umkm_v1
+230,stok kopi kapal api masih ada tidak kak untuk hari ini ya,NETRAL,synthetic_tokorina_umkm_v1
+113,mksh min respon cepat banget sangat membantu warung saya,POSITIF,synthetic_tokorina_umkm_v1
+215,halo kak tolong info nomor rekening toko untuk pembayaran pesanan,NETRAL,synthetic_tokorina_umkm_v1
+351,halo kak parah banget salah kirim barang harusnya teh pucuk harum malah dikasih lain,NEGATIF,synthetic_tokorina_umkm_v1
+333,tidak puas sama pengemasan barang penyok semua sampai sini,NEGATIF,synthetic_tokorina_umkm_v1
+102,harga minyak goreng sania paling bersahabat dibanding toko sebelah langganan terus ya,POSITIF,synthetic_tokorina_umkm_v1
+288,kualitas tepung terigu segitiga kali ini kurang bagus bau apek gak layak jual,NEGATIF,synthetic_tokorina_umkm_v1
+14,pelayanan toko rina 2 ramah banget harga juga murah meriah ya,POSITIF,synthetic_tokorina_umkm_v1
+309,tidak puas sama pengemasan barang penyok semua sampai sini,NEGATIF,synthetic_tokorina_umkm_v1
+259,halo kak kcwa berat jumlah beras pandan wangi kurang satu dari nota yang dibayar,NEGATIF,synthetic_tokorina_umkm_v1
+120,terima kasih banyak kak barang bagus semua sukses terus toko rina 2,POSITIF,synthetic_tokorina_umkm_v1
+112,alhamdulillah pesanan minyak goreng sania sesuai semua gak ada yang kurang,POSITIF,synthetic_tokorina_umkm_v1
+48,terima kasih banyak kak barang bagus semua sukses terus toko rina 2,POSITIF,synthetic_tokorina_umkm_v1
+16,alhamdulillah pesanan gula pasir gulaku sesuai semua gak ada yang kurang,POSITIF,synthetic_tokorina_umkm_v1
+17,mksh min respon cepat banget sangat membantu warung saya,POSITIF,synthetic_tokorina_umkm_v1
+217,kak mau tanya harga indomie goreng sekarang berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+303,halo kak parah banget salah kirim barang harusnya kopi kapal api malah dikasih lain,NEGATIF,synthetic_tokorina_umkm_v1
+45,puas banget sama pelayanannya besok order kecap bango lagi ya,POSITIF,synthetic_tokorina_umkm_v1
+280,pelayanan lambat sekali chat dari tadi gak dibalas balas,NEGATIF,synthetic_tokorina_umkm_v1
+347,halo kak kenapa pesanan saya dibatalkan sepihak tanpa kabar kecewa sekali,NEGATIF,synthetic_tokorina_umkm_v1
+53,mksh min respon cepat banget sangat membantu warung saya,POSITIF,synthetic_tokorina_umkm_v1
+72,terima kasih banyak kak barang bagus semua sukses terus toko rina 2,POSITIF,synthetic_tokorina_umkm_v1
+115,halo kak packing rapi kecap bango aman tidak bocor terima kasih banyak kak,POSITIF,synthetic_tokorina_umkm_v1
+126,kalau pesan beras pandan wangi 2 dus bisa dikirim jam berapa ya,NETRAL,synthetic_tokorina_umkm_v1
+141,gmn cara pesan lewat telegram ini baru pertama kali coba,NETRAL,synthetic_tokorina_umkm_v1
+13,makasih kak barang sudah sampai cepat banget dan aman,POSITIF,synthetic_tokorina_umkm_v1
+58,stok tepung terigu segitiga selalu ready kualitas bagus penjual amanah ya,POSITIF,synthetic_tokorina_umkm_v1
+328,pelayanan lambat sekali chat dari tadi gak dibalas balas,NEGATIF,synthetic_tokorina_umkm_v1

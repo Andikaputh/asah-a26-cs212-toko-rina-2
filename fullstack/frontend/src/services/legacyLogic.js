@@ -3,6 +3,7 @@ import jsQR from 'jsqr';
 import { ReportExporter } from './reportExporter.js';
 import { getDynamicReport } from './dynamicReports.js';
 import { applyLanguageEngine } from './i18nEngine.js';
+import { axiosJsonRequest } from './apiClient.js';
 // ========================================================
 // CORE LOGIC & CONTROLLER ENGINE (F.OS 26 STANDAR)
 // ========================================================
@@ -1880,27 +1881,14 @@ export function initLegacyLogic() {
 
     async function apiFetch(endpoint, options = {}) {
       try {
-        const sep = endpoint.includes('?') ? '&' : '?';
-        const url = `${getApiBase()}${endpoint}${options.method && options.method !== 'GET' ? '' : sep + '_t=' + Date.now()}`;
-        const res = await fetch(url, {
-          cache: 'no-store',
-          headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-          ...options
-        });
-        if (!res.ok) {
-          let errMsg = `HTTP ${res.status}`;
-          try {
-            const errBody = await res.json();
-            if (errBody && (errBody.message || errBody.error)) errMsg = errBody.message || errBody.error;
-          } catch (_) {}
-          const httpErr = new Error(errMsg);
+        return await axiosJsonRequest(endpoint, options);
+      } catch (err) {
+        if (err && err.status >= 400) {
+          const httpErr = new Error(err.message || `HTTP ${err.status}`);
           httpErr.isHttpError = true;
-          httpErr.status = res.status;
+          httpErr.status = err.status;
           throw httpErr;
         }
-        return await res.json();
-      } catch (err) {
-        if (err && err.isHttpError) throw err;
         console.warn(`[Backend Sync] ${endpoint} request skipped or offline:`, err.message);
         return null;
       }

@@ -51,3 +51,19 @@
 3. **Integrasi ke Aplikasi Web**:
    - `market-analytics/itemProfiler.js` & `opportunityScorer.js` menampilkan profil margin + peluang item baru di **Tab 1 Radar Pasar** (Mode Online).
    - `rinaflow_intent_model.json` & `textNormalizer.js` menggerakkan klasifikasi intent & slot-filling pada **Tab 3 Antrean Telegram**.
+
+## 5. Forecasting Restock 7 Hari, Kamus Data & Dasbor Streamlit (Side Quest)
+- **Kamus Data Lengkap**: Lihat [DATA_DICTIONARY.md](./DATA_DICTIONARY.md).
+- **Evaluasi Model Forecasting 7 Hari** (`data-science/train_restock_forecast.py`, split kronologis Hari 1–46 train vs Hari 47–60 test, bebas data leakage):
+  | Model | Avg MAE | Avg RMSE | Avg MAPE |
+  | --- | --- | --- | --- |
+  | **Moving Average (MA-7)** | `3.808` | **4.397** | `12.56%` |
+  | **Simple Exponential Smoothing (alpha=0.35)** | **3.789** | `4.437` | **12.38%** |
+  | Linear Trend Regression | `4.114` | `4.713` | `13.93%` |
+  - Terintegrasi ke aplikasi web lewat `GET /api/v1/analytics/restock-forecast` & panel **Prediksi Restock 7 Hari** pada Tab Radar Pasar.
+- **Dasbor Bisnis Interaktif (Streamlit)**:
+  ```bash
+  pip install -r data-science/requirements-dashboard.txt
+  streamlit run data-science/dashboard_streamlit.py
+  ```
+  Mendukung koneksi langsung ke Backend API (`/api/v1/analytics/ai-overview`) maupun **Upload CSV Manual**.

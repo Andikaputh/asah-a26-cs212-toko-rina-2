@@ -10,6 +10,7 @@ const db = require('../database/dbConnection');
 const { validateBody } = require('../middleware/validateSchema');
 const { getMarketRadarForFullstack } = require('../../../integration-fs-bridge/fsMarketBridge');
 const { getLlmConfigStatus, analyzeMarketNewsWithLlm } = require('../../../ai-engineering/market-intelligence/llmProviderAdapter');
+const { logAiInteraction } = require('../services/aiLogService');
 
 const aiSummarySchema = Joi.object({
   period: Joi.string().trim().max(80).default('Hari Ini'),
@@ -55,11 +56,25 @@ router.post('/llm-analyze', validateBody(llmAnalyzeSchema), async (req, res) => 
     const items = await new Promise((resolve) => {
       db.all('SELECT id, name, category, base_uom, stock, buy_price, sell_price FROM items LIMIT 30', [], (e, rows) => resolve(e ? [] : (rows || [])));
     });
+    const startedAt = Date.now();
     const result = await analyzeMarketNewsWithLlm({
       items,
       newsItems: req.body.news_items || radar.news || [],
       opportunities: radar.opportunities || [],
       period: req.body.period || 'Hari Ini',
+    });
+    logAiInteraction(db, {
+      service_type: 'market_radar_llm',
+      channel: 'web_admin',
+      user_identifier: 'admin',
+      query_text: `Analisis Radar Pasar (${req.body.period || 'Hari Ini'})`,
+      intent: 'market_intelligence',
+      sentiment: 'NETRAL',
+      sentiment_confidence: 1,
+      response_preview: result.market_summary || result.note || '',
+      model_source: result.model || result.provider || 'llm_adapter',
+      latency_ms: Date.now() - startedAt,
+      blocked: false,
     });
     res.json({
       success: true,
