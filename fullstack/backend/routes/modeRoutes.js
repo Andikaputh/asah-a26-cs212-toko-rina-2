@@ -10,6 +10,7 @@ const db = require('../database/dbConnection');
 const { getDbModeConfig } = require('../database/dbModeConfig');
 const { testPgConnection } = require('../database/pgAdapter');
 const { exportJsonSnapshot, importJsonSnapshot, exportPostgresSqlDump } = require('../database/dbExportImport');
+const { startTelegramBotPolling, stopTelegramBotPolling } = require('../../../integration-fs-bridge/telegramOrderBridge');
 
 // GET: Status mode database aktif saat ini
 router.get('/', (req, res) => {
@@ -36,6 +37,11 @@ router.post('/switch', async (req, res) => {
   try {
     const { mode, postgresUrl } = req.body || {};
     const status = await db.switchMode(mode, postgresUrl);
+    if (status.mode === 'ONLINE' && process.env.TELEGRAM_BOT_TOKEN) {
+      startTelegramBotPolling(db, process.env.TELEGRAM_BOT_TOKEN).catch(() => {});
+    } else if (status.mode !== 'ONLINE') {
+      stopTelegramBotPolling();
+    }
     res.json({ success: true, ...status });
   } catch (err) {
     res.status(400).json({ success: false, message: err.message });

@@ -33,6 +33,7 @@ const {
 const {
   listApprovedTelegramOrdersForKasir,
   markTelegramOrderPulledByInvoice,
+  startTelegramBotPolling,
 } = require('../../integration-fs-bridge/telegramOrderBridge');
 
 const app = express();
@@ -209,4 +210,21 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`📍 Wi-Fi Sync   : ws://localhost:${PORT}`);
   console.log(`💾 Database      : SQLite3 Offline (pos_tokorina2.sqlite)`);
   console.log(`======================================================`);
+
+  setTimeout(async () => {
+    const token = String(process.env.TELEGRAM_BOT_TOKEN || '').trim();
+    if (!token) return;
+    const modeStatus = typeof db.getModeStatus === 'function' ? db.getModeStatus() : { mode: 'OFFLINE' };
+    if (modeStatus.mode !== 'ONLINE') return;
+    try {
+      const res = await startTelegramBotPolling(db, token);
+      if (res?.success) {
+        console.log(`🤖 [Telegram Bot] Aktif otomatis (@${res.status?.username || 'telegram'})`);
+      } else {
+        console.warn(`⚠️ [Telegram Bot] Gagal auto-start: ${res?.message || 'Unknown error'}`);
+      }
+    } catch (err) {
+      console.warn(`⚠️ [Telegram Bot] Error auto-start: ${err.message}`);
+    }
+  }, 3500);
 });

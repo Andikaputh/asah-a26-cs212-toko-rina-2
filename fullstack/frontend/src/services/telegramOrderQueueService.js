@@ -456,7 +456,28 @@ async function syncModeVisibility(explicitMode = null) {
     }
   }
   if (isOnline) {
+    ensureAutoPoll();
     await refreshDrafts();
+  } else {
+    stopAutoPoll();
+  }
+}
+
+function ensureAutoPoll() {
+  if (typeof window === 'undefined' || state.pollTimer) return;
+  state.pollTimer = setInterval(() => {
+    if (!state.onlineMode) return;
+    const panel = document.getElementById('pencatat-content-telegram');
+    if (panel && !panel.classList.contains('hidden')) {
+      refreshDrafts();
+    }
+  }, 5000);
+}
+
+function stopAutoPoll() {
+  if (state.pollTimer) {
+    clearInterval(state.pollTimer);
+    state.pollTimer = null;
   }
 }
 
@@ -502,16 +523,8 @@ function renderTelegramPanel() {
   const historyDrafts = (state.drafts || []).filter((d) => d.status !== 'PENDING').slice(0, 5);
 
   const botBadge = state.botStatus.running
-    ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">🟢 Bot Aktif (@${escapeHtml(state.botStatus.username || 'telegram')})</span>`
-    : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">${state.usingLocalFallback ? '📱 Mode APK Lokal + Simulator' : '⚪ Bot Offline / Simulator Siap'}</span>`;
-
-  const chatHtml = state.simChatHistory
-    .map((m) =>
-      m.from === 'user'
-        ? `<div class="flex justify-end"><div class="bg-sky-600 text-white px-3 py-1.5 rounded-xl rounded-br-none max-w-[85%] text-[11px]">${escapeHtml(m.text)}</div></div>`
-        : `<div class="flex justify-start"><div class="bg-slate-800 text-slate-200 px-3 py-1.5 rounded-xl rounded-bl-none max-w-[85%] text-[11px] whitespace-pre-wrap">${escapeHtml(m.text)}</div></div>`
-    )
-    .join('');
+    ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">🟢 Bot Live (@${escapeHtml(state.botStatus.username || 'telegram')})</span>`
+    : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">${state.usingLocalFallback ? '📱 Mode APK Lokal (Perlu Server Online)' : '⚪ Bot Belum Aktif'}</span>`;
 
   const draftsHtml = pendingDrafts.length
     ? pendingDrafts
@@ -564,7 +577,7 @@ function renderTelegramPanel() {
           `;
         })
         .join('')
-    : `<div class="p-5 text-center text-xs text-slate-500 bg-slate-950/60 border border-slate-800 rounded-xl">Belum ada draft pesanan Telegram yang menunggu persetujuan.</div>`;
+    : `<div class="p-5 text-center text-xs text-slate-500 bg-slate-950/60 border border-slate-800 rounded-xl">Belum ada pesanan masuk dari Bot Telegram. Pesanan pelanggan akan muncul otomatis di sini (auto-refresh 5 detik).</div>`;
 
   const historyHtml = historyDrafts.length
     ? `<div class="pt-2 border-t border-slate-800 space-y-1.5">
@@ -581,22 +594,27 @@ function renderTelegramPanel() {
       </div>`
     : '';
 
+  const liveBotLink = state.botStatus.running && state.botStatus.username
+    ? `<a href="https://t.me/${escapeHtml(state.botStatus.username)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] text-emerald-300 hover:text-emerald-200 underline font-semibold">🔗 Buka t.me/${escapeHtml(state.botStatus.username)}</a>`
+    : '';
+
   container.innerHTML = `
     <div class="space-y-3.5">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
         <div>
           <h4 class="text-sm font-bold text-white flex items-center gap-1.5">
-            <span>🤖</span> Antrean Pesanan Telegram (NLP Draft)
+            <span>🤖</span> Antrean Pesanan Telegram Live (NLP)
           </h4>
-          <p class="text-[10px] text-slate-400">Hanya aktif di Mode Online. Chat dikonversi NLP setelah semua variabel lengkap.</p>
+          <p class="text-[10px] text-slate-400">Hanya aktif di Mode Online. Chat dari Telegram dikonversi NLP otomatis setelah semua variabel lengkap.</p>
         </div>
         ${botBadge}
       </div>
 
-      <details class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs">
-        <summary class="cursor-pointer font-bold text-sky-300 select-none">⚙️ Pengaturan Token Bot Telegram Live</summary>
+      <details ${state.botStatus.running ? '' : 'open'} class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs">
+        <summary class="cursor-pointer font-bold text-sky-300 select-none">⚙️ Koneksi Bot Telegram Live (@BotFather)</summary>
         <div class="mt-2.5 space-y-2">
-          <input type="password" id="tg-bot-token-inp" placeholder="Masukkan Bot Token dari @BotFather..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          ${state.botStatus.running ? `<div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-950/40 border border-emerald-500/30 rounded-lg px-2.5 py-1.5"><span class="text-[11px] text-emerald-300 font-semibold">Bot terhubung & mendengarkan pesan pelanggan secara real-time.</span>${liveBotLink}</div>` : `<div class="text-[11px] text-slate-400">Tempel HTTP API Token dari <span class="text-sky-300 font-semibold">@BotFather</span> di bawah atau isi <code class="text-amber-300">TELEGRAM_BOT_TOKEN</code> di <code class="text-amber-300">fullstack/.env</code>.</div>`}
+          <input type="password" id="tg-bot-token-inp" placeholder="Masukkan HTTP API Token dari @BotFather..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
           <div class="flex gap-2">
             <button type="button" onclick="window.TelegramOrderQueue.toggleBot('start')" class="flex-1 bg-sky-600 hover:bg-sky-500 text-white font-bold py-1.5 rounded-lg text-xs cursor-pointer">Aktifkan Bot Live</button>
             <button type="button" onclick="window.TelegramOrderQueue.toggleBot('stop')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-1.5 rounded-lg text-xs cursor-pointer">Matikan Bot</button>
@@ -604,20 +622,6 @@ function renderTelegramPanel() {
           ${state.botStatus.lastError ? `<div class="text-[10px] text-rose-400">${escapeHtml(state.botStatus.lastError)}</div>` : ''}
         </div>
       </details>
-
-      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold text-emerald-300">💬 Uji / Simulator Chat Pelanggan Telegram (NLP)</span>
-          <button type="button" onclick="window.TelegramOrderQueue.resetSimChat()" class="text-[10px] text-slate-400 hover:text-white cursor-pointer">Reset Sesi</button>
-        </div>
-        <div id="tg-sim-history" class="space-y-1.5 max-h-40 overflow-y-auto p-2 bg-slate-900/70 rounded-lg border border-slate-800/80">
-          ${chatHtml}
-        </div>
-        <div class="flex gap-2">
-          <input type="text" id="tg-sim-input" onkeydown="if(event.key==='Enter') window.TelegramOrderQueue.sendSimChat()" placeholder="Cth: pak pesan mnyak sania 2 puch buat Warung Budi" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-sky-500 focus:outline-none" />
-          <button type="button" onclick="window.TelegramOrderQueue.sendSimChat()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">Kirim</button>
-        </div>
-      </div>
 
       <div class="space-y-2">
         <div class="flex items-center justify-between">
@@ -630,9 +634,6 @@ function renderTelegramPanel() {
       ${historyHtml}
     </div>
   `;
-
-  const histBox = document.getElementById('tg-sim-history');
-  if (histBox) histBox.scrollTop = histBox.scrollHeight;
 }
 
 async function sendSimChat() {
@@ -784,7 +785,7 @@ async function toggleBot(action) {
     else if (data.message) state.botStatus.lastError = data.message;
     renderTelegramPanel();
   } catch (err) {
-    state.botStatus.lastError = 'Bot Live memerlukan Backend Node/PostgreSQL Online (Mode APK standalone gunakan Simulator NLP di bawah).';
+    state.botStatus.lastError = 'Bot Live memerlukan Backend Node/PostgreSQL Online yang aktif.';
     renderTelegramPanel();
   }
 }
