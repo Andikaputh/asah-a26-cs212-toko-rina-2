@@ -1,49 +1,57 @@
-# Toko Rina 2
+# Toko Rina POS (iPOS 5 Standard Android)
 
-Capstone tim A26-CS212, Asah 2026 led by Dicoding supported by GoTo.
+Aplikasi kasir dan manajemen toko **100% Offline** berbasis Android (Capacitor + WebView + SQLite & Server Lokal HTTP/WebSocket port `5001`), dirancang untuk operasional toko sembako/grosir & eceran tanpa ketergantungan internet.
 
-Proyek ini berfokus pada satu masalah: petugas mencatat pesanan sekali, kasir menerima rincian yang sama, lalu membuat nota tanpa mengetik ulang.
+---
 
-## Status repository
+## Fitur Utama
 
-Commit awal hanya berisi struktur kerja dan dokumentasi. Aplikasi, API, model, dataset, serta deployment belum diimplementasikan. Pemisahan online dan lokal masih perlu diselaraskan dengan PIC serta mentor.
+1. **Arsitektur 100% Offline (Tablet Kasir ↔ HP Pencatat)**
+   - **Tablet Kasir / Admin (Server Lokal `127.0.0.1:5001`):** Menyimpan database SQLite (`pos_tokorina2.sqlite`) langsung di perangkat.
+   - **HP Pencatat / Salesman (Client):** Terhubung ke Hotspot tablet lewat **QR Pairing** atau IP lokal untuk mengirim nota pesanan langsung ke antrean kasir.
+2. **Master Data & Multi-Satuan Fleksibel**
+   - Kelola Item, Pelanggan, Supplier, dan Gudang/Rak.
+   - Multi-satuan (misal `DUS → RENCENG → PCS`, `DUS → POUCH`, `KARUNG → KG`) diatur langsung per item dengan HPP dan harga jual otomatis.
+3. **Pembelian & Penjualan (Cash, Transfer, QRIS, Tempo/Bon)**
+   - Pembelian masuk otomatis menambah stok dan menyinkronkan lokasi gudang.
+   - Kasir mendukung mode Eceran/Grosir, retur penjualan & pembelian, serta pembayaran cicilan hutang/piutang bertahap.
+4. **Persediaan Lengkap**
+   - Saldo Awal (rumus selisih agar tidak menimpa stok pembelian), Lokasi Item per gudang, Transfer Antar Gudang, Pemecahan/Gabung Satuan (Ke Bawah & Ke Atas), Stok Opname, dan Log Mutasi Stok.
+5. **Keuangan, Laba Rugi & Laporan**
+   - Dashboard Laba Rugi + **Mutasi Setor Antar Kas & Bank** (Laci Tunai ↔ Bank BCA ↔ QRIS).
+   - Laporan Penjualan, Pembelian, Piutang/Hutang Beredar (`+` / `-` & metode bayar), Stok Awal Hari per Tanggal, Kas & Bank (termasuk baris **Credit / Piutang**), dan ekspor ke **PDF / Print**, **Excel (.xls)**, dan **CSV**.
+6. **Cetak Struk Thermal 80mm USB OTG & Backup DB**
+   - Cetak langsung ESC/POS + auto-cutter lewat kabel **USB OTG** tanpa dialog.
+   - **Ekspor DB (`.sqlite`)** via pemilih folder Android (Download / Flashdisk OTG), **Restore DB**, dan **Auto-Backup Mingguan Otomatis** setiap 7 hari di `backups/ (Internal Tablet Otomatis)`.
 
-## Mulai dari mana?
+---
 
-| Area | Tanggung jawab | Pemilik awal |
-| --- | --- | --- |
-| [fullstack/frontend](fullstack/frontend/README.md) | Antarmuka petugas, kasir, dan nota | Azriel |
-| [fullstack/backend](fullstack/backend/README.md) | API, pesanan, akses, dan penyimpanan | Fajral |
-| [ai-engineering](ai-engineering/README.md) | Model intent, layanan model, dan bantuan draf | Andika dan Boni |
-| [data-science](data-science/README.md) | Katalog, dataset, analisis, dan evaluasi | Raddya dan Ray |
-| [contracts](contracts/README.md) | Kesepakatan API dan format data antarbagian | Pemilik yang mengirim dan menerima data |
-| [docs](docs/README.md) | Arsitektur, cara kerja, dan keputusan tim | Seluruh tim |
+## Rekomendasi Perangkat untuk Dibeli (Siap Operasional Toko)
 
-Pemisahan folder mengikuti area kerja, bukan membatasi siapa yang boleh membantu. Lihat [pembagian dan pemeriksaan](docs/team.md) sebelum mengambil pekerjaan.
+### 1. Tablet Kasir Utama (Server Lokal)
+- **Samsung Galaxy Tab A9+ 5G (RAM 8 GB / Storage 128 GB, layar 11 inci, kode model SM-X216)**
+  - **Penting:** Pastikan pilih varian **5G** (memiliki slot SIM & fitur **Hotspot**), **bukan** varian *Wi-Fi Only*.
+  - Layar 11 inci lega untuk tabel iPOS 5, RAM 8 GB kuat menjalankan server lokal + WebView seharian, mendukung USB Type-C OTG dan Bluetooth.
 
-## Hubungan antarbagian
+### 2. HP Pencatat / Salesman (Opsional jika pakai Pencatat)
+- HP Android apa saja (disarankan minimal RAM 4 GB) — sambungkan ke Wi-Fi Hotspot dari Tablet Tab A9+ 5G lalu scan **QR Pairing**.
 
-```text
-frontend -- HTTP API --> backend -- HTTP API --> layanan model
-                           |
-                           +--> database
+### 3. Aksesori Meja Kasir (Full Offline OTG)
+| Perangkat | Spesifikasi yang Dicari | Fungsi |
+| :--- | :--- | :--- |
+| **USB-C Hub with PD (Power Delivery)** | Ujung **Type-C** (ke tablet), minimal **2–3 port USB-A**, dan **1 port Type-C bertanda `PD`** | Menghubungkan printer + scanner + flashdisk sekaligus **sambil mengecas tablet** |
+| **Printer Thermal 80mm USB** | Kertas **80mm**, koneksi **USB**, **Auto-Cutter**, standar **ESC/POS** *(misal Epson TM-T82X USB, Xprinter XP-N160II / XP-Q800 USB)* | Cetak struk otomatis langsung keluar & terpotong tanpa dialog |
+| **Barcode Scanner** | **USB-A** (colok ke Hub) atau **Bluetooth** | Scan barcode cepat di Kasir, Pembelian, dan Master Data |
+| **Keyboard** | Keyboard **USB** (colok Hub) / **Bluetooth** / **Keyboard Case Tab A9+ 11"** | Mempercepat input data & shortcut `F2` / `F7` / `F8` / `Enter` |
+| **Flashdisk** | **USB-A** (colok ke Hub) atau **Type-C** | Cadangan ekspor file `.sqlite` fisik |
 
-data-science -- data dan artefak berversi --> layanan model / backend
-```
+---
 
-Frontend tidak membaca database, memuat model, atau memanggil API proprietary secara langsung. Perubahan format data dibahas melalui folder `contracts` sebelum dipakai lintas divisi.
-
-## Bacaan awal
-
-1. [Arsitektur dan batas sistem](docs/architecture.md).
-2. [Aliran data dan serah terima](docs/data-flow.md).
-3. [Cara mengerjakan perubahan](docs/development.md).
-4. [Keputusan struktur repository](docs/decisions/0001-repository-layout.md).
-
-Struktur yang dapat dibaca mesin dicatat dalam [repository-layout.json](repository-layout.json). Itu peta area dan hubungan yang direncanakan, bukan bukti integrasi sudah berjalan.
-
-## Batas commit awal
-
-Belum ada perintah untuk menjalankan aplikasi karena implementasinya belum dimulai. Setiap area menambahkan manifest dependensi, konfigurasi, kode, dan tes saat mulai dikerjakan. Jangan membuat folder atau modul baru hanya untuk mengisi struktur.
-
-Secret, data pelanggan, catatan pribadi, hasil eksperimen besar, dan konfigurasi alat pribadi tidak termasuk isi produk. Tidak ada klaim bahwa prototype sudah siap menggantikan POS toko.
+## Checklist Setup Awal Saat Tablet Baru Datang
+1. Install APK **Toko Rina POS** di Tab A9+ 5G.
+2. Buka **Pengaturan Android → Aplikasi → Toko Rina POS → Baterai → pilih *Tidak dibatasi (Unrestricted)*** agar server lokal (`5001`) tidak dimatikan sistem penghemat baterai saat layar mati.
+3. Tes 4 hal sebelum operasional penuh:
+   - Nyalakan **Hotspot** tablet → hubungkan HP Pencatat → tes **QR Pairing** & kirim nota.
+   - Colok **Printer 80mm** via **USB-C Hub PD** → klik **Simpan & Cetak** → klik *Izinkan* akses USB.
+   - Tes **Ekspor DB (`.sqlite`)** ke folder Download / Flashdisk dan coba **Restore**.
+   - Atur **Profil Toko & Struk POS** serta **Data User & PIN** di Tab **7. Pengaturan & Sistem**.

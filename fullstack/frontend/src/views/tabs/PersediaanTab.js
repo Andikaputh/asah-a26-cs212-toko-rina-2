@@ -4,22 +4,25 @@ export function renderPersediaanTab() {
       <!-- ======================================================== -->
       <section id="content-tab-persediaan" class="hidden space-y-4">
         
-        <!-- SUB-VIEW 4.0: SALDO AWAL ITEM / STOK AWAL (ASLI F-POS26) -->
+        <!-- SUB-VIEW 4.0: SALDO AWAL ITEM / STOK AWAL (ASLI F.OS 26) -->
         <div id="subview-stok-saldo-awal" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
           <div class="border-b border-slate-800 pb-3 flex flex-wrap items-center justify-between gap-3">
             <div>
               <div class="flex items-center gap-2">
                 <span class="text-xl">📋</span>
-                <h3 class="text-base font-bold text-white">Saldo Awal Item / Stok Awal Toko (F-POS26)</h3>
-                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">SETUP AWAL TOKO</span>
+                <h3 class="text-base font-bold text-white">Saldo Awal Item / Stok Awal Toko (F.OS 26)</h3>
+                <span id="sa-lock-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">🔒 TERKUNCI</span>
               </div>
-              <p class="text-xs text-slate-400 mt-0.5">Input dan sesuaikan saldo stok fisik awal toko saat awal setup sistem tanpa lewat faktur pembelian.</p>
+              <p class="text-xs text-slate-400 mt-0.5">Input dan sesuaikan saldo stok fisik awal toko. Terkunci otomatis agar tidak sengaja teredit — buka kunci dengan PIN/Password Admin.</p>
             </div>
-            <div class="flex items-center gap-2">
-              <button onclick="simpanSaldoAwalAction()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition transform active:scale-95">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-sa-lock-toggle" onclick="toggleSaldoAwalLock()" class="bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition">
+                <span>🔓</span> Buka Kunci (PIN Admin)
+              </button>
+              <button type="button" id="btn-sa-simpan" onclick="simpanSaldoAwalAction()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition transform active:scale-95">
                 <span>💾</span> Simpan Saldo Awal (F7)
               </button>
-              <button onclick="loadSaldoAwalItemsTable()" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 font-bold text-xs px-3 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition">
+              <button type="button" onclick="loadSaldoAwalItemsTable()" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 font-bold text-xs px-3 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition">
                 <span>🔄</span> Refresh
               </button>
             </div>
@@ -28,7 +31,7 @@ export function renderPersediaanTab() {
           <!-- PANDUAN SALDO AWAL -->
           <div class="bg-blue-950/30 border border-blue-800/40 rounded-xl p-3 text-xs flex items-center gap-2.5 text-slate-300">
             <span class="text-lg">💡</span>
-            <span><strong>Panduan Saldo Awal (F-POS26):</strong> Masukkan jumlah fisik barang yang sudah ada di toko/rak saat ini pada kolom <strong>Saldo Stok Fisik</strong> dan modal beli di <strong>HPP Modal</strong>. Setelah disimpan, stok barang akan terisi ke database SQLite dan siap ditransaksikan.</span>
+            <span><strong>Panduan Saldo Awal (F.OS 26):</strong> Masukkan jumlah fisik barang yang sudah ada di toko/rak saat ini pada kolom <strong>Saldo Stok Fisik</strong> dan modal beli di <strong>HPP Modal</strong>. Setelah disimpan, stok barang akan terisi ke database SQLite dan siap ditransaksikan.</span>
           </div>
 
           <!-- FILTER PENCARIAN & TOOLBAR MUAT ITEM -->
@@ -41,10 +44,10 @@ export function renderPersediaanTab() {
               <select id="sa-pilih-item-dropdown" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white text-xs max-w-xs focus:border-sky-500">
                 <option value="">-- Pilih Item dari Master Data --</option>
               </select>
-              <button type="button" onclick="tambahItemKeSaldoAwalDariDropdown()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer shadow flex items-center gap-1">
+              <button type="button" id="btn-sa-tambah-item" onclick="tambahItemKeSaldoAwalDariDropdown()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer shadow flex items-center gap-1">
                 <span>➕</span> Tambah Item
               </button>
-              <button type="button" onclick="muatSemuaMasterItemKeSaldoAwal()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer shadow flex items-center gap-1">
+              <button type="button" id="btn-sa-muat-semua" onclick="muatSemuaMasterItemKeSaldoAwal()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer shadow flex items-center gap-1">
                 <span>📥</span> Muat Semua Master Item
               </button>
               <div class="text-slate-400 ml-2">
@@ -53,8 +56,18 @@ export function renderPersediaanTab() {
             </div>
           </div>
 
-          <!-- TABEL SALDO AWAL ITEM -->
-          <div class="overflow-x-auto border border-slate-800 rounded-xl">
+          <!-- TABEL SALDO AWAL ITEM (DENGAN OVERLAY KUNCI SAAT TERKUNCI) -->
+          <div id="sa-table-wrapper" class="relative overflow-x-auto border border-slate-800 rounded-xl min-h-[240px]">
+            <div id="sa-lock-overlay" class="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-slate-950/75 backdrop-blur-[2px] rounded-xl">
+              <div class="max-w-md bg-slate-900 border border-amber-500/50 rounded-2xl p-5 shadow-2xl space-y-3">
+                <div class="text-3xl">🔒</div>
+                <div class="text-sm font-bold text-white">Saldo Awal Sedang Terkunci</div>
+                <p class="text-xs text-slate-300 leading-relaxed">Untuk mencegah perubahan stok awal yang tidak disengaja, halaman ini terkunci otomatis. Masukkan <strong>Sandi Admin</strong> untuk membuka akses tambah/edit Saldo Awal.</p>
+                <button type="button" onclick="toggleSaldoAwalLock()" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow flex items-center justify-center gap-2 cursor-pointer transition">
+                  <span>🔓</span> Buka Kunci dengan Sandi Admin
+                </button>
+              </div>
+            </div>
             <table class="w-full text-left text-xs border-collapse">
               <thead>
                 <tr class="bg-slate-850 text-slate-400 uppercase font-semibold border-b border-slate-800">
@@ -73,6 +86,32 @@ export function renderPersediaanTab() {
               </tbody>
             </table>
           </div>
+
+          <!-- MODAL BUKA KUNCI SALDO AWAL (SANDI ADMIN) -->
+          <div id="modal-sa-unlock" class="hidden fixed inset-0 z-[9999] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-5 shadow-2xl space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2">
+                  <span class="text-xl">🔐</span>
+                  <h4 class="text-sm font-bold text-white">Buka Kunci Saldo Awal</h4>
+                </div>
+                <button type="button" onclick="closeSaldoAwalUnlockModal()" class="text-slate-400 hover:text-white text-lg font-bold px-2 cursor-pointer">&times;</button>
+              </div>
+              <p class="text-xs text-slate-400">Masukkan <strong>Password / PIN Admin</strong> (sama dengan sandi login Admin) untuk mengaktifkan mode edit Saldo Awal.</p>
+              <div class="space-y-1.5">
+                <label for="sa-unlock-password" class="block text-xs font-bold text-slate-300">Sandi / PIN Admin</label>
+                <input type="password" id="sa-unlock-password" onkeydown="if(event.key==='Enter'){event.preventDefault();submitSaldoAwalUnlock();}" placeholder="Masukkan sandi admin..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+                <div id="sa-unlock-error" class="hidden text-xs font-bold text-rose-400 pt-1"></div>
+              </div>
+              <div class="flex items-center justify-end gap-2 pt-1">
+                <button type="button" onclick="closeSaldoAwalUnlockModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">Batal</button>
+                <button type="button" id="btn-sa-unlock-submit" onclick="submitSaldoAwalUnlock()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow cursor-pointer">🔓 Buka Kunci</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PAGINATION SALDO AWAL -->
+          <div id="sa-pagination-bar" class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400"></div>
 
           <!-- SUMMARY FOOTER -->
           <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs">
@@ -93,121 +132,152 @@ export function renderPersediaanTab() {
           </div>
         </div>
 
-        <!-- SUB-VIEW 4.1: FORMULIR PEMECAHAN SATUAN / KONVERSI ITEM (ASLI F-POS26) -->
+        <!-- SUB-VIEW 4.1: FORMULIR REPACK ANTAR ITEM (ZERO-SUM VALUATION + MOVING AVERAGE) -->
         <div id="subview-stok-pecah" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
-          <div class="border-b border-slate-800 pb-3 flex justify-between items-center">
+          <div class="border-b border-slate-800 pb-3 flex flex-wrap justify-between items-center gap-2">
             <div>
               <h3 class="text-base font-bold text-white flex items-center gap-2">
-                <span>🔄</span> Formulir Pemecahan Satuan / Konversi Item (F-POS26)
+                <span>⚖️</span> Formulir Repack / Konversi Antar Item (F.OS 26)
               </h3>
-              <p class="text-xs text-slate-400">Bongkar kemasan besar (Dus/Karton) menjadi kemasan pecahan (Renceng/Pcs) secara otomatis di SQLite.</p>
+              <p class="text-xs text-slate-400">Pindahkan stok &amp; nilai modal (Zero-Sum + Moving Average) dari 1 item ke item berbeda (mis. 1 Kaleng Wisman → 2.000 Gram Curah).</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <div class="flex items-center gap-1.5 text-xs">
                 <span class="text-slate-400">Tanggal:</span>
                 <input type="date" id="pecah-tanggal" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white text-xs cursor-pointer">
+                <span id="pecah-jam" class="live-form-clock-badge px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded font-mono font-bold text-sky-400 text-[10px] whitespace-nowrap" title="Jam pencatatan">🕒 --:--</span>
               </div>
-              <span class="text-xs font-mono bg-slate-800 px-2 py-1 rounded text-sky-400 font-bold" id="disp-no-bukti-pecah">BUKTI: #KV-20261123-001</span>
+              <span class="text-xs font-mono bg-slate-800 px-2 py-1 rounded text-emerald-400 font-bold" id="disp-no-bukti-pecah">BUKTI: #RP-20261123-001</span>
             </div>
           </div>
 
-          <!-- BAGIAN ATAS: ITEM ASAL (DUS) -->
-          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
-            <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider">1. Item Asal / Sumber yang Dipecah (Stok Berkurang):</h4>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
-              <div>
-                <label class="text-slate-400 block mb-1">Item Sumber &amp; Satuan (beserta sisa stok):</label>
-                <div class="relative custom-combobox" id="combo-pecah-item">
-                  <div class="relative">
-                    <input type="text" id="pecah-item-inp" placeholder="🔍 Ketik nama / barcode barang..." autocomplete="off" onfocus="this.select(); bukaSearchItemDropdown('combo-pecah-item')" oninput="filterSearchItemDropdown('combo-pecah-item', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-bold text-xs pr-7 focus:border-sky-500 focus:outline-none">
-                    <button type="button" onclick="toggleSearchItemDropdown('combo-pecah-item')" tabindex="-1" class="absolute right-2.5 top-2 text-slate-400 hover:text-white text-xs cursor-pointer">▼</button>
+          <!-- PANEL REPACK ANTAR ITEM (ZERO-SUM VALUATION + MOVING AVERAGE) -->
+          <div id="pecah-panel-repack" class="space-y-4">
+            <div class="bg-slate-950 p-4 rounded-xl border border-amber-500/30 space-y-3">
+              <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider">1. Item Sumber yang Dibuka / Dipecah (Stok Berkurang):</h4>
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+                <div class="md:col-span-2">
+                  <label class="text-slate-400 block mb-1">Pilih Item Sumber (contoh: Wisman 2 Kg):</label>
+                  <div class="relative custom-combobox" id="combo-repack-src">
+                    <div class="flex items-center bg-slate-900 border border-slate-700 rounded-lg focus-within:border-amber-500 transition">
+                      <input type="text" id="repack-src-search" placeholder="🔍 Ketik nama / barcode item sumber..." oninput="filterRepackCombobox('src', this.value)" onfocus="filterRepackCombobox('src', this.value)" autocomplete="off" class="w-full bg-transparent p-2 text-white font-bold text-xs focus:outline-none">
+                      <button type="button" onclick="toggleRepackCombobox('src')" tabindex="-1" class="px-2.5 text-slate-400 hover:text-white cursor-pointer text-[10px]">▼</button>
+                    </div>
+                    <input type="hidden" id="repack-src-item" value="">
+                    <div id="combo-repack-src-list" class="combobox-list hidden absolute left-0 right-0 top-full mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl max-h-60 overflow-y-auto z-50"></div>
                   </div>
-                  <input type="hidden" id="pecah-item-select" value="">
-                  <div id="combo-pecah-item-list" class="combobox-list hidden absolute left-0 right-0 top-full mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl max-h-56 overflow-y-auto z-50 divide-y divide-slate-800 text-xs"></div>
+                </div>
+                <div>
+                  <label class="text-slate-400 block mb-1">Satuan Sumber:</label>
+                  <select id="repack-src-uom" onchange="updateRepackPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-amber-300 font-bold text-xs focus:border-amber-500 focus:outline-none">
+                    <option value="PCS|1">PCS (x1)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-slate-400 block mb-1">Jumlah Dipecah:</label>
+                  <input type="number" id="repack-src-qty" value="1" min="1" oninput="updateRepackPreview()" class="w-full bg-slate-900 border border-amber-500 rounded-lg p-1.5 text-white font-black text-center text-sm">
                 </div>
               </div>
-              <div>
-                <label class="text-slate-400 block mb-1">Satuan Asal:</label>
-                <input type="text" id="disp-satuan-asal" value="DUS" readonly class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-slate-300 font-bold">
-              </div>
-              <div>
-                <label class="text-slate-400 block mb-1">Jumlah Dipecah:</label>
-                <input type="number" id="input-qty-pecah" value="1" min="1" oninput="updateKalkulasiPecah()" class="w-full bg-slate-900 border border-sky-500 rounded p-1.5 text-white font-black text-center text-sm">
-              </div>
-              <div>
-                <label class="text-slate-400 block mb-1">Sisa Stok Kemasan Tersedia:</label>
-                <input type="text" id="disp-stok-dus-asal" value="0 Dus" readonly class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-emerald-400 font-bold">
-              </div>
-            </div>
-          </div>
-
-          <!-- BAGIAN TENGAH: PILIHAN ARAH & SATUAN TUJUAN KONVERSI -->
-          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h4 class="text-xs font-bold text-sky-400 uppercase tracking-wider">2. Pilih Arah &amp; Satuan Tujuan Konversi:</h4>
-                <span class="text-[11px] text-slate-400">Pilih Pecah ke Bawah (satuan lebih kecil) atau Gabung ke Atas (satuan lebih besar)</span>
-              </div>
-              <div class="flex items-center gap-2 text-xs">
-                <label for="pecah-arah-select" class="text-slate-400 font-bold">Arah Konversi:</label>
-                <select id="pecah-arah-select" onchange="onPecahArahChanged()" class="bg-slate-900 border border-sky-500/60 rounded-lg px-3 py-1.5 text-white font-bold text-xs focus:border-sky-400 focus:outline-none">
-                  <option value="bawah">⬇️ Ke Bawah (Pecah Satuan)</option>
-                  <option value="atas">⬆️ Ke Atas (Gabung Satuan)</option>
-                </select>
-              </div>
-            </div>
-            <!-- Container Opsi Pecah Dinamis (Pills/Buttons) -->
-            <div id="container-opsi-pecah" class="flex flex-wrap gap-2">
-              <!-- Rendered via JS -->
-            </div>
-          </div>
-
-          <!-- BAGIAN BAWAH: TABEL ITEM TUJUAN -->
-          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
-            <div class="flex justify-between items-center">
-              <h4 class="text-xs font-bold text-emerald-400 uppercase tracking-wider">3. Rincian Item Hasil Pecahan (Stok Bertambah Otomatis):</h4>
-              <div class="text-[11px] text-slate-400" id="disp-simulasi-stok">
-                Simulasi: <span class="text-emerald-400 font-bold" id="disp-simulasi-txt">-</span>
+              <div id="repack-src-info" class="text-[11px] text-slate-400 bg-slate-900/70 px-3 py-2 rounded-lg border border-slate-800">
+                Pilih item sumber untuk melihat sisa stok &amp; harga modal (HPP) saat ini.
               </div>
             </div>
 
+            <div class="bg-slate-950 p-4 rounded-xl border border-emerald-500/30 space-y-3">
+              <h4 class="text-xs font-bold text-emerald-400 uppercase tracking-wider">2. Item Tujuan Hasil Repack (Stok Bertambah &amp; HPP Otomatis Moving Average):</h4>
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+                <div class="md:col-span-2">
+                  <label class="text-slate-400 block mb-1">Pilih Item Tujuan (contoh: Wisman Curah / Timbangan):</label>
+                  <div class="relative custom-combobox" id="combo-repack-dst">
+                    <div class="flex items-center bg-slate-900 border border-slate-700 rounded-lg focus-within:border-emerald-500 transition">
+                      <input type="text" id="repack-dst-search" placeholder="🔍 Ketik nama / barcode item tujuan..." oninput="filterRepackCombobox('dst', this.value)" onfocus="filterRepackCombobox('dst', this.value)" autocomplete="off" class="w-full bg-transparent p-2 text-white font-bold text-xs focus:outline-none">
+                      <button type="button" onclick="toggleRepackCombobox('dst')" tabindex="-1" class="px-2.5 text-slate-400 hover:text-white cursor-pointer text-[10px]">▼</button>
+                    </div>
+                    <input type="hidden" id="repack-dst-item" value="">
+                    <div id="combo-repack-dst-list" class="combobox-list hidden absolute left-0 right-0 top-full mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl max-h-60 overflow-y-auto z-50"></div>
+                  </div>
+                </div>
+                <div>
+                  <label class="text-slate-400 block mb-1">Hasil per 1 Satuan Sumber:</label>
+                  <input type="number" id="repack-ratio" value="2000" min="1" oninput="updateRepackPreview()" class="w-full bg-slate-900 border border-emerald-500 rounded-lg p-1.5 text-emerald-300 font-black text-center text-sm">
+                </div>
+                <div>
+                  <label class="text-slate-400 block mb-1">Satuan Tujuan:</label>
+                  <input type="text" id="repack-dst-uom" value="GRAM" readonly class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-emerald-400 font-bold text-center text-xs">
+                </div>
+              </div>
+              <div id="repack-dst-info" class="text-[11px] text-slate-400 bg-slate-900/70 px-3 py-2 rounded-lg border border-slate-800">
+                Pilih item tujuan untuk melihat stok lama, HPP lama, &amp; estimasi Moving Average baru.
+              </div>
+            </div>
+
+            <!-- KARTU SIMULASI ZERO-SUM VALUATION -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+              <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                <div class="text-[10px] text-slate-400 uppercase font-bold">Total Modal Dipindah (Zero-Sum)</div>
+                <div id="repack-prev-modal" class="text-base font-black text-amber-400 mt-1">Rp 0</div>
+              </div>
+              <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                <div class="text-[10px] text-slate-400 uppercase font-bold">Modal Baru / Unit Hasil</div>
+                <div id="repack-prev-unit-hpp" class="text-base font-black text-sky-400 mt-1">Rp 0</div>
+              </div>
+              <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                <div class="text-[10px] text-slate-400 uppercase font-bold">Stok Tujuan Setelah Repack</div>
+                <div id="repack-prev-new-stock" class="text-base font-black text-emerald-400 mt-1">0</div>
+              </div>
+              <div class="bg-slate-950 p-3 rounded-xl border border-emerald-500/40">
+                <div class="text-[10px] text-emerald-300 uppercase font-bold">HPP Rata-Rata Baru (Moving Avg)</div>
+                <div id="repack-prev-avg-hpp" class="text-base font-black text-white mt-1">Rp 0</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap justify-between items-center gap-3 pt-1">
+              <div class="text-xs text-slate-400">
+                <span>🛡️</span> <strong>1 Transaksi Atomic:</strong> Stok sumber berkurang &amp; stok tujuan bertambah bersamaan dengan total aset gudang tetap sama (tidak masuk laporan barang rusak/hilang).
+              </div>
+              <button type="button" onclick="prosesRepackAntarItem()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow flex items-center gap-1.5 cursor-pointer transition transform active:scale-95">
+                <span>⚡</span> Simpan Repack Antar Item (Zero-Sum)
+              </button>
+            </div>
+          </div> <!-- END PANEL MODE 2 -->
+
+          <!-- RIWAYAT PEMECAHAN & PENGGABUNGAN BARANG (PERSIS TRANSFER GUDANG) -->
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3 mt-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-xs font-bold text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <span>📜</span> Riwayat Pemecahan &amp; Penggabungan Satuan
+                </h4>
+                <p class="text-[11px] text-slate-400">Catatan seluruh transaksi pecah &amp; gabung satuan yang tersimpan di database SQLite.</p>
+              </div>
+              <span id="count-riwayat-pecah" class="text-[11px] font-mono text-slate-400 bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg">0 Riwayat</span>
+            </div>
             <div class="overflow-x-auto border border-slate-800 rounded-lg">
               <table class="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr class="bg-slate-900 text-slate-400 uppercase border-b border-slate-800">
-                    <th class="p-2">Kode Item Hasil</th>
-                    <th class="p-2">Nama Item Tujuan</th>
-                    <th class="p-2">Satuan Hasil</th>
-                    <th class="p-2">Rasio Pengali</th>
-                    <th class="p-2">Stok Saat Ini</th>
-                    <th class="p-2">Jumlah Masuk (+)</th>
-                    <th class="p-2">Estimasi Stok Baru</th>
-                    <th class="p-2">HPP Pecahan</th>
+                  <tr class="bg-slate-900 text-slate-400 uppercase border-b border-slate-800 text-[11px]">
+                    <th class="p-2.5">Tanggal</th>
+                    <th class="p-2.5">No. Bukti</th>
+                    <th class="p-2.5">Mode</th>
+                    <th class="p-2.5">Barang Asal (Berkurang)</th>
+                    <th class="p-2.5 text-center">Rasio</th>
+                    <th class="p-2.5">Barang Tujuan (Bertambah)</th>
+                    <th class="p-2.5 text-center w-20">Aksi</th>
                   </tr>
                 </thead>
-                <tbody id="tbody-pecah-hasil" class="divide-y divide-slate-800 text-slate-300">
-                  <!-- Rendered via JS -->
+                <tbody id="tbody-riwayat-pecah-satuan" class="divide-y divide-slate-800 text-slate-300">
+                  <tr><td colspan="7" class="p-6 text-center text-slate-500">Belum ada riwayat pemecahan / penggabungan barang.</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
-
-          <!-- TOMBOL AKSI PEMROSESAN -->
-          <div class="flex justify-between items-center pt-2">
-            <div class="text-xs text-slate-400 flex items-center gap-1.5">
-              <span>ℹ️</span> Stok kemasan dus asal akan berkurang, dan stok pecahan tujuan akan langsung bertambah di database SQLite.
-            </div>
-            <button onclick="prosesPecahSatuanFormal()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow flex items-center gap-1.5 cursor-pointer transition transform active:scale-95">
-              <span>⚡</span> Proses Pemecahan Satuan & Perbarui Stok
-            </button>
-          </div>
         </div>
 
-        <!-- SUB-VIEW 4.2: FORMULIR STOK OPNAME FISIK (ASLI F-POS26) -->
+        <!-- SUB-VIEW 4.2: FORMULIR STOK OPNAME FISIK (ASLI F.OS 26) -->
                 <div id="subview-stok-opname" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
           
           <!-- ======================================================== -->
-          <!-- MODE 1 (DEFAULT F-POS26): DAFTAR DATA STOK OPNAME          -->
+          <!-- MODE 1 (DEFAULT F.OS 26): DAFTAR DATA STOK OPNAME          -->
           <!-- ======================================================== -->
           <div id="so-container-riwayat" class="space-y-4">
             <!-- HEADER DAFTAR STOK OPNAME -->
@@ -215,12 +285,12 @@ export function renderPersediaanTab() {
               <div>
                 <div class="flex items-center gap-2">
                   <span class="text-xl">📋</span>
-                  <h3 class="text-base font-bold text-white">Daftar Stok Opname (F-POS26)</h3>
+                  <h3 class="text-base font-bold text-white">Daftar Stok Opname (F.OS 26)</h3>
                   <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">AUDIT PERIODIK</span>
                 </div>
                 <p class="text-xs text-slate-400 mt-0.5">Daftar riwayat berita acara penyesuaian stok fisik barang di rak toko dengan data stok komputer (adjustment kartu stok & jurnal akuntansi).</p>
               </div>
-              <!-- TOMBOL TAMBAH TRANSAKSI BARU (UTAMA KHAS F-POS26) -->
+              <!-- TOMBOL TAMBAH TRANSAKSI BARU (UTAMA KHAS F.OS 26) -->
               <div class="flex items-center gap-2">
                 <button onclick="toggleOpnameSubMode('form', true)" class="bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 border border-sky-400/30 transition transform hover:scale-[1.02]">
                   <span class="text-base font-bold">➕</span> Tambah Opname Baru (F2)
@@ -228,7 +298,7 @@ export function renderPersediaanTab() {
               </div>
             </div>
 
-            <!-- TOOLBAR FILTER DAFTAR RIWAYAT (F-POS26) -->
+            <!-- TOOLBAR FILTER DAFTAR RIWAYAT (F.OS 26) -->
             <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400 bg-slate-950 p-3 rounded-xl border border-slate-800">
               <div class="flex flex-wrap items-center gap-3">
                 <div class="flex items-center gap-1.5">
@@ -254,7 +324,7 @@ export function renderPersediaanTab() {
               </div>
             </div>
 
-            <!-- TABEL DAFTAR BERITA ACARA OPNAME (F-POS26) -->
+            <!-- TABEL DAFTAR BERITA ACARA OPNAME (F.OS 26) -->
             <div class="overflow-x-auto border border-slate-800 rounded-xl">
               <table class="w-full text-left text-xs border-collapse">
                 <thead>
@@ -284,7 +354,7 @@ export function renderPersediaanTab() {
           </div>
 
           <!-- ======================================================== -->
-          <!-- MODE 2: FORMULIR INPUT STOK OPNAME LENGKAP F-POS26        -->
+          <!-- MODE 2: FORMULIR INPUT STOK OPNAME LENGKAP F.OS 26        -->
           <!-- ======================================================== -->
           <div id="so-container-form" class="hidden space-y-4">
             <!-- TOP BAR FORMULIR -->
@@ -292,7 +362,7 @@ export function renderPersediaanTab() {
               <div>
                 <div class="flex items-center gap-2">
                   <span class="text-xl">📝</span>
-                  <h3 class="text-base font-bold text-white">Formulir Input Stok Opname (F-POS26)</h3>
+                  <h3 class="text-base font-bold text-white">Formulir Input Stok Opname (F.OS 26)</h3>
                   <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">PENYESUAIAN STOK FISIK</span>
                 </div>
                 <p class="text-xs text-slate-400 mt-0.5">Ketik jumlah fisik riil di kolom <strong>Jumlah Fisik</strong>. Sistem otomatis menghitung selisih unit dan nilai finansial HPP.</p>
@@ -307,7 +377,7 @@ export function renderPersediaanTab() {
               </div>
             </div>
 
-            <!-- HEADER DATA TRANSAKSI OPNAME F-POS26 (2 BARIS x 3 KOLOM SEIMBANG) -->
+            <!-- HEADER DATA TRANSAKSI OPNAME F.OS 26 (2 BARIS x 3 KOLOM SEIMBANG) -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs">
               <!-- Baris 1: No Bukti, Tanggal, Kode Akun -->
               <div>
@@ -315,8 +385,11 @@ export function renderPersediaanTab() {
                 <input type="text" id="so-no-bukti" value="OP-20261118-0001" readonly class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 font-mono font-bold text-sky-400">
               </div>
               <div>
-                <label class="text-slate-400 block mb-1 font-semibold">Tanggal:</label>
-                <input type="date" id="so-tgl-audit" value="2026-11-18" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-bold">
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <label class="text-slate-400 font-semibold">Tanggal:</label>
+                  <span id="so-tgl-jam" class="live-form-clock-badge px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded font-mono font-bold text-sky-400 text-[10px] whitespace-nowrap" title="Jam stok opname">🕒 --:--</span>
+                </div>
+                <input type="date" id="so-tgl-audit" value="" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-bold">
               </div>
               <div>
                 <label class="text-slate-400 block mb-1 font-semibold">Kode Akun (Penyesuaian):</label>
@@ -328,7 +401,7 @@ export function renderPersediaanTab() {
                   <input type="hidden" id="so-akun-sel" value="5-2200">
                   <div id="combo-so-akun-list" class="combobox-list hidden absolute left-0 right-0 top-full mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl max-h-48 overflow-y-auto z-50 divide-y divide-slate-800 text-xs">
                     <div class="p-2.5 hover:bg-purple-600/30 cursor-pointer transition text-white font-bold combo-opt" onclick="pilihComboboxItem('combo-so-akun', '5-2200', '5-2200 - Penyesuaian Persediaan', null)">
-                      📊 5-2200 - Penyesuaian Persediaan (Default F-POS26)
+                      📊 5-2200 - Penyesuaian Persediaan (Default F.OS 26)
                     </div>
                     <div class="p-2.5 hover:bg-purple-600/30 cursor-pointer transition text-white font-bold combo-opt" onclick="pilihComboboxItem('combo-so-akun', '5-2201', '5-2201 - Beban Kerusakan / Pecah Barang', null)">
                       ⚠️ 5-2201 - Beban Kerusakan / Pecah Barang
@@ -375,7 +448,7 @@ export function renderPersediaanTab() {
               </div>
             </div>
 
-            <!-- TOOLBAR OPERASIONAL KHAS F-POS26: SCAN BARCODE & SHORTCUT CEPAT -->
+            <!-- TOOLBAR OPERASIONAL KHAS F.OS 26: SCAN BARCODE & SHORTCUT CEPAT -->
             <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
               <div class="flex items-center gap-2 flex-1 min-w-[280px]">
                 <span class="text-slate-400 font-bold whitespace-nowrap">🔍 Scan / Cari Item:</span>
@@ -397,7 +470,7 @@ export function renderPersediaanTab() {
               </div>
             </div>
 
-            <!-- TABEL DATA GRID OPNAME LENGKAP RESMI F-POS26 -->
+            <!-- TABEL DATA GRID OPNAME LENGKAP RESMI F.OS 26 -->
             <div class="overflow-x-auto border border-slate-800 rounded-xl">
               <table class="w-full text-left text-xs border-collapse">
                 <thead>
@@ -421,7 +494,7 @@ export function renderPersediaanTab() {
               </table>
             </div>
 
-            <!-- REKAPITULASI HASIL OPNAME (F-POS26 FOOTER) -->
+            <!-- REKAPITULASI HASIL OPNAME (F.OS 26 FOOTER) -->
             <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-wrap justify-between items-center gap-4 text-xs">
               <div class="flex items-center gap-6">
                 <div>
@@ -450,16 +523,16 @@ export function renderPersediaanTab() {
         </div>
 
 
-        <!-- SUB-VIEW 4.3: LOG MUTASI STOK TOKO (ASLI F-POS26) -->
+        <!-- SUB-VIEW 4.3: LOG MUTASI STOK TOKO (ASLI F.OS 26) -->
         <div id="subview-stok-mutasi" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
           <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-3">
             <div>
               <div class="flex items-center gap-2">
                 <span class="text-xl">📜</span>
-                <h3 class="text-base font-bold text-white">Buku Log Mutasi Keluar Masuk Stok (F-POS26)</h3>
+                <h3 class="text-base font-bold text-white">Buku Log Mutasi Keluar Masuk Stok (F.OS 26)</h3>
                 <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">KARTU STOK LENGKAP</span>
               </div>
-              <p class="text-xs text-slate-400 mt-0.5">Kartu jejak mutasi barang dari pembelian distributor, penjualan kasir toko, pemecahan satuan dus ke renceng, dan koreksi opname fisik.</p>
+              <p class="text-xs text-slate-400 mt-0.5">Kartu jejak mutasi barang dari pembelian distributor, penjualan kasir toko, transfer antar gudang, dan koreksi opname fisik.</p>
             </div>
             <div class="flex items-center gap-2">
               <button onclick="alert('📊 Mengekspor Log Mutasi Stok ke format Excel XLSX / PDF...')" class="bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg shadow flex items-center gap-1.5">
@@ -472,7 +545,7 @@ export function renderPersediaanTab() {
           <div class="bg-blue-950/30 border border-blue-800/40 rounded-xl p-3 text-xs flex flex-wrap items-center justify-between gap-3 text-slate-300">
             <div class="flex items-center gap-2">
               <span class="text-base">💡</span>
-              <span><strong>Panduan Mutasi:</strong> Kolom <strong class="text-red-400">Keluar (-)</strong> mencatat barang terjual di kasir, retur pembelian ke supplier, dus yang dipecah ke renceng, atau barang berkurang saat opname. Kolom <strong class="text-emerald-400">Masuk (+)</strong> mencatat penerimaan barang dari supplier, retur penjualan dari pembeli, renceng hasil pecahan dus, atau kelebihan fisik opname.</span>
+              <span><strong>Panduan Mutasi:</strong> Kolom <strong class="text-red-400">Keluar (-)</strong> mencatat barang terjual di kasir, item keluar (admin), retur pembelian ke supplier, atau barang berkurang saat opname. Kolom <strong class="text-emerald-400">Masuk (+)</strong> mencatat penerimaan barang pembelian supplier, retur penjualan dari pembeli, item masuk (admin), atau kelebihan fisik opname.</span>
             </div>
           </div>
 
@@ -495,7 +568,8 @@ export function renderPersediaanTab() {
                   <option value="penjualan">Penjualan Kasir (Keluar / Terjual)</option>
                   <option value="retur_jual">Retur Penjualan (Masuk)</option>
                   <option value="retur_beli">Retur Pembelian (Keluar)</option>
-                  <option value="pecahan">Pemecahan Satuan (Dus ↔ Renceng)</option>
+                  <option value="keluar_masuk">Item Masuk / Keluar (Admin)</option>
+                  <option value="transfer">Transfer Antar Gudang</option>
                   <option value="opname">Penyesuaian Stok Opname (Koreksi Fisik)</option>
                 </select>
               </div>
@@ -507,7 +581,7 @@ export function renderPersediaanTab() {
             </div>
           </div>
 
-          <!-- TABEL LOG MUTASI F-POS26 -->
+          <!-- TABEL LOG MUTASI F.OS 26 -->
           <div class="overflow-auto max-h-[60vh] border border-slate-800 rounded-xl">
             <table class="w-full text-left text-xs border-collapse">
               <thead class="sticky top-0 z-10 bg-slate-900 shadow-sm">
@@ -536,13 +610,13 @@ export function renderPersediaanTab() {
           <div id="log-mutasi-pagination" class="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-slate-400"></div>
         </div>
 
-        <!-- SUB-VIEW 4.4: TRANSFER / PEMINDAHAN STOK ANTAR GUDANG (F-POS26) -->
+        <!-- SUB-VIEW 4.4: TRANSFER / PEMINDAHAN STOK ANTAR GUDANG (F.OS 26) -->
         <div id="subview-stok-transfer" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
           <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-3">
             <div>
               <div class="flex items-center gap-2">
                 <span class="text-xl">🚚</span>
-                <h3 class="text-base font-bold text-white">Formulir Pemindahan / Transfer Stok Antar Gudang & Rak (F-POS26)</h3>
+                <h3 class="text-base font-bold text-white">Formulir Pemindahan / Transfer Stok Antar Gudang & Rak (F.OS 26)</h3>
                 <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">TRANSFER STOK</span>
               </div>
               <p class="text-xs text-slate-400 mt-0.5">Pindahkan posisi fisik barang dagangan antar gudang (misal dari Gudang Utama ke Toko Depan / Etalase Rak Kasir).</p>
@@ -563,7 +637,10 @@ export function renderPersediaanTab() {
                 <input type="text" id="disp-trf-no" value="TRF-20261123-001" readonly class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 font-mono font-bold text-sky-400">
               </div>
               <div>
-                <label class="text-slate-400 block mb-1">Tanggal Transfer:</label>
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <label class="text-slate-400">Tanggal Transfer:</label>
+                  <span id="trf-jam" class="live-form-clock-badge px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded font-mono font-bold text-sky-400 text-[10px] whitespace-nowrap" title="Jam transfer stok">🕒 --:--</span>
+                </div>
                 <input type="date" id="trf-tanggal" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white">
               </div>
               <div class="md:col-span-2">
@@ -598,8 +675,10 @@ export function renderPersediaanTab() {
               <div>
                 <label class="text-slate-400 block mb-1 font-bold">Jumlah / Qty Pindah:</label>
                 <div class="flex items-center gap-1.5">
-                  <input type="number" id="trf-qty" value="1" min="1" class="w-full bg-slate-900 border border-sky-500 rounded-lg p-2 text-white font-black text-center text-sm">
-                  <span id="disp-trf-uom" class="px-2.5 py-2 bg-slate-800 text-sky-300 rounded-lg font-bold text-xs">DUS</span>
+                  <input type="number" id="trf-qty" value="1" min="1" class="w-20 flex-1 min-w-[64px] bg-slate-900 border border-sky-500 rounded-lg p-2 text-white font-black text-center text-sm">
+                  <select id="trf-uom-select" class="shrink-0 min-w-[96px] px-2.5 py-2 bg-slate-800 border border-slate-700 text-sky-300 rounded-lg font-bold text-xs cursor-pointer">
+                    <option value="PCS" data-conv="1">PCS</option>
+                  </select>
                 </div>
               </div>
               <div>
@@ -627,11 +706,12 @@ export function renderPersediaanTab() {
                     <th class="p-3">Ke Lokasi Tujuan</th>
                     <th class="p-3 text-center">Qty Pindah</th>
                     <th class="p-3">Catatan</th>
+                    <th class="p-3 text-center w-20">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="tbody-trf-history" class="divide-y divide-slate-800 text-slate-300">
                   <tr>
-                    <td colspan="8" class="p-8 text-center text-slate-500">
+                    <td colspan="9" class="p-8 text-center text-slate-500">
                       Belum ada riwayat transfer barang (Database Kosong).
                     </td>
                   </tr>
@@ -641,7 +721,7 @@ export function renderPersediaanTab() {
           </div>
         </div>
 
-        <!-- SUB-VIEW 4.5: LAPORAN NILAI & MUTASI ITEM (VALUASI PERSEDIAAN F-POS26) -->
+        <!-- SUB-VIEW 4.5: LAPORAN NILAI & MUTASI ITEM (VALUASI PERSEDIAAN F.OS 26) -->
         <div id="subview-stok-mutasi-nilai" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
           <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-3">
             <div>
@@ -696,6 +776,14 @@ export function renderPersediaanTab() {
             </div>
           </div>
 
+          <!-- PENCARIAN NILAI & MUTASI ITEM -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="relative flex-1 max-w-md">
+              <input type="search" id="inp-search-nilai-mutasi" oninput="renderNilaiMutasiFromCache()" placeholder="Cari nama barang atau kode barcode..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:border-sky-500 focus:outline-none">
+            </div>
+            <span id="mn-search-count" class="text-[11px] text-slate-400"></span>
+          </div>
+
           <!-- TABEL NILAI & MUTASI ITEM -->
           <div class="overflow-auto max-h-[60vh] border border-slate-800 rounded-xl">
             <table class="w-full text-left text-xs border-collapse">
@@ -733,7 +821,7 @@ export function renderPersediaanTab() {
                 <h3 class="text-base font-bold text-white">Lokasi Item &amp; Sebaran Stok per Gudang / Rak</h3>
                 <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">REALTIME SYNC</span>
               </div>
-              <p class="text-xs text-slate-400 mt-0.5">Daftar posisi lokasi awal, lokasi akhir, jumlah stok, dan harga setiap item. Otomatis ikut berubah saat Pembelian, Penjualan Kasir, Pemecahan Satuan, dan Pemindahan Antar Gudang.</p>
+              <p class="text-xs text-slate-400 mt-0.5">Daftar posisi lokasi awal, lokasi akhir, jumlah stok, dan harga setiap item. Otomatis ikut berubah saat Pembelian, Penjualan Kasir, Stok Opname, dan Pemindahan Antar Gudang.</p>
             </div>
             <button type="button" onclick="loadLokasiItemView()" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 font-bold text-xs px-3 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition">
               <span>🔄</span> Segarkan Data Lokasi
@@ -818,7 +906,10 @@ export function renderPersediaanTab() {
               <input type="text" id="adj-no" value="IM-20261128-001" readonly class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 font-mono font-bold text-sky-400">
             </div>
             <div>
-              <label class="text-slate-400 block mb-1">Tanggal:</label>
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <label class="text-slate-400">Tanggal:</label>
+                <span id="adj-jam" class="live-form-clock-badge px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded font-mono font-bold text-sky-400 text-[10px] whitespace-nowrap" title="Jam mutasi item masuk/keluar">🕒 --:--</span>
+              </div>
               <input type="date" id="adj-tanggal" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white">
             </div>
             <div>
@@ -830,7 +921,7 @@ export function renderPersediaanTab() {
             </div>
             <div>
               <label class="text-slate-400 block mb-1">Gudang:</label>
-              <select id="adj-warehouse" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-bold">
+              <select id="adj-warehouse" onchange="onAdjWarehouseChange()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-bold">
                 <option value="WH_01">Gudang Utama (GD-01)</option>
               </select>
             </div>
@@ -848,8 +939,10 @@ export function renderPersediaanTab() {
             <div>
               <label class="text-slate-400 block mb-1 font-bold">Qty &amp; Satuan <span class="text-rose-400">*</span>:</label>
               <div class="flex items-center gap-1.5">
-                <input type="number" id="adj-qty" value="1" min="1" class="w-full bg-slate-900 border border-sky-500 rounded-lg p-2 text-white font-black text-center text-sm">
-                <span id="disp-adj-uom" class="px-2.5 py-2 rounded-lg bg-slate-800 text-sky-300 font-bold whitespace-nowrap">PCS</span>
+                <input type="number" id="adj-qty" value="1" min="1" class="w-20 flex-1 min-w-[64px] bg-slate-900 border border-sky-500 rounded-lg p-2 text-white font-black text-center text-sm">
+                <select id="adj-uom-select" class="shrink-0 min-w-[96px] px-2.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sky-300 font-bold text-xs cursor-pointer">
+                  <option value="PCS" data-conv="1">PCS</option>
+                </select>
               </div>
             </div>
             <div>

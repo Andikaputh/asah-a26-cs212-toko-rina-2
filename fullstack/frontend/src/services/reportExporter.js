@@ -1,8 +1,8 @@
 /**
  * reportExporter.js
- * Modul Ekspor & Pencetakan Laporan Resmi Berstandar F-POS26.
+ * Modul Ekspor & Pencetakan Laporan Resmi Berstandar F.OS 26.
  * Mendukung Cetak / Simpan PDF (A4 via Print Preview), Ekspor Excel (.xls), dan Ekspor CSV (.csv).
- * Format Header, Tabel Border Ganda, Rekapitulasi, dan Footer identik dengan output F-POS26.
+ * Format Header, Tabel Border Ganda, Rekapitulasi, dan Footer identik dengan output F.OS 26.
  */
 
 export const ReportExporter = {
@@ -53,7 +53,7 @@ export const ReportExporter = {
   },
 
   /**
-   * Menghasilkan struktur HTML dokumen formal F-POS26
+   * Menghasilkan struktur HTML dokumen formal F.OS 26
    */
   buildIposHtmlDocument({ title, subtitle, periode, dept = 'UTM', columns, rows, summaryBox, grandTotalRow, operator = 'KASIR' }) {
     const printTime = this.getNowDateTimeStr();
@@ -114,7 +114,7 @@ export const ReportExporter = {
       });
     }
 
-    // Baris Total / Grand Total Bawah (Double Border ala F-POS26)
+    // Baris Total / Grand Total Bawah (Double Border ala F.OS 26)
     let totalHtml = '';
     if (grandTotalRow) {
       totalHtml = `
@@ -149,7 +149,7 @@ export const ReportExporter = {
     return `
       <div id="ipos-report-print-sheet" class="bg-white text-black font-sans p-6 max-w-5xl mx-auto shadow-md border border-gray-200 print:border-none print:shadow-none print:p-0 print:m-0 text-xs">
         
-        <!-- HEADER FORMAL F-POS26 -->
+        <!-- HEADER FORMAL F.OS 26 -->
         <div class="border-b border-gray-300 pb-2 mb-2">
           <div class="flex justify-between items-start">
             <div class="space-y-0.5">
@@ -186,7 +186,7 @@ export const ReportExporter = {
         <!-- SUMMARY BOX JIKA ADA -->
         ${summaryBoxHtml}
 
-        <!-- FOOTER F-POS26 RESMI -->
+        <!-- FOOTER F.OS 26 RESMI -->
         <div class="flex justify-between items-center text-[10px] text-gray-600 mt-6 pt-2 border-t border-gray-300">
           <div>${printTime}</div>
           <div class="font-bold tracking-wider">${operator}</div>
@@ -216,7 +216,7 @@ export const ReportExporter = {
       try {
         const base = (typeof window.getApiBase === 'function')
           ? window.getApiBase()
-          : (localStorage.getItem('pos_paired_ip') ? `http://${localStorage.getItem('pos_paired_ip')}:${localStorage.getItem('pos_paired_port') || '5001'}` : 'http://127.0.0.1:5001');
+          : (localStorage.getItem('pos_paired_ip') ? `http://${localStorage.getItem('pos_paired_ip')}:${localStorage.getItem('pos_paired_port') || '5002'}` : 'http://127.0.0.1:5002');
         const res = await fetch(`${base}/api/reports/export-save`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -273,6 +273,22 @@ export const ReportExporter = {
     if (reportData.periode) lines.push(center(`Periode: ${reportData.periode}`));
     lines.push(sep);
 
+    const wrapLine = (text, prefix = '') => {
+      const s = String(text || '').trim();
+      if (!s) return [];
+      const maxLen = Math.max(8, w - prefix.length);
+      const out = [];
+      let rem = s;
+      while (rem.length > maxLen) {
+        let cut = rem.lastIndexOf(' ', maxLen);
+        if (cut <= 0) cut = maxLen;
+        out.push(prefix + rem.slice(0, cut).trim());
+        rem = rem.slice(cut).trim();
+      }
+      if (rem) out.push(prefix + rem);
+      return out;
+    };
+    const stripHtml = (v) => String(v ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
     const cols = reportData.columns || [];
     const rows = reportData.rows || [];
     if (rows.length === 0) {
@@ -280,35 +296,54 @@ export const ReportExporter = {
     } else {
       rows.forEach((row) => {
         if (row.isGroupHeader) {
-          lines.push(String(row.content || '').slice(0, w));
+          wrapLine(stripHtml(row.content)).forEach(l => lines.push(l));
           return;
         }
-        const cells = row.cells || [];
+        if (row.isSubTotal) {
+          const subLbl = stripHtml(row.label || 'Sub Total :');
+          const subVal = Array.isArray(row.values)
+            ? row.values.map(v => stripHtml(v)).filter(Boolean).join(' | ')
+            : stripHtml(row.value || '');
+          lines.push(lr(subLbl, subVal));
+          return;
+        }
+        const cells = (row.cells || []).map(stripHtml);
         if (cells.length <= 2) {
           lines.push(lr(cells[0] || '', cells[1] || ''));
         } else {
-          const headParts = cells.slice(0, Math.min(3, cells.length - 1)).map(c => String(c ?? '')).filter(Boolean).join(' | ');
-          const tailVal = String(cells[cells.length - 1] ?? '');
-          lines.push(headParts.slice(0, w));
-          const midParts = cells.slice(3, cells.length - 1).map((c, idx) => {
-            const lbl = cols[idx + 3]?.label || '';
-            return lbl ? `${lbl}: ${c}` : String(c);
-          }).join(' | ');
-          if (midParts) lines.push(`  ${midParts}`.slice(0, w));
-          lines.push(lr('  Total/Nilai:', tailVal));
+          // Baris judul item/transaksi (kolom 1-2 atau 1-3 yang non-nominal)
+          const headEnd = Math.min(3, cells.length - 1);
+          const headParts = cells.slice(0, headEnd).filter(Boolean).join(' | ');
+          if (headParts) wrapLine(headParts).forEach(l => lines.push(l));
+          // Tampilkan SEMUA kolom sisanya dengan label masing-masing agar tidak ada yang hilang
+          for (let ci = headEnd; ci < cells.length; ci++) {
+            const val = cells[ci];
+            if (!val || val === '-' || val === '0' || val === 'Rp 0') continue;
+            const lbl = stripHtml(cols[ci]?.label || `Kolom ${ci + 1}`);
+            lines.push(lr(`  ${lbl}:`, val));
+          }
         }
       });
     }
 
     if (Array.isArray(reportData.grandTotalRow) && reportData.grandTotalRow.length > 0) {
       lines.push(sep);
-      const gtLast = reportData.grandTotalRow[reportData.grandTotalRow.length - 1];
-      const gtLabel = reportData.grandTotalRow[0]?.value || 'TOTAL :';
-      lines.push(lr(gtLabel, gtLast?.value || ''));
+      const gtHeading = stripHtml(reportData.grandTotalRow[0]?.value || 'TOTAL KESELURUHAN');
+      lines.push(gtHeading.toUpperCase());
+      let colCursor = 0;
+      reportData.grandTotalRow.forEach((cell, idx) => {
+        const span = Math.max(1, parseInt(cell.span, 10) || 1);
+        const val = stripHtml(cell.value || '');
+        if (idx > 0 && val && val !== '-') {
+          const lbl = stripHtml(cols[colCursor]?.label || `Total ${idx}`);
+          lines.push(lr(`  ${lbl}:`, val));
+        }
+        colCursor += span;
+      });
     }
     if (Array.isArray(reportData.summaryBox) && reportData.summaryBox.length > 0) {
       lines.push(sep);
-      reportData.summaryBox.forEach(s => lines.push(lr(`${s.label}:`, s.value)));
+      reportData.summaryBox.forEach(s => lines.push(lr(`${stripHtml(s.label)}:`, stripHtml(s.value))));
     }
     lines.push(dSep);
     lines.push(center(new Date().toLocaleString('id-ID')));
@@ -330,75 +365,161 @@ export const ReportExporter = {
       }
     } catch (_) {}
 
+    const colCount = Array.isArray(reportData?.columns) ? reportData.columns.length : 0;
+    const isWideReport = colCount >= 8;
+    const orient = isWideReport ? 'landscape' : 'portrait';
+    const dynFontPx = colCount >= 10 ? '8.5px' : (colCount >= 8 ? '9px' : '10px');
+    const dynPadCss = colCount >= 10 ? '3px 3px' : (colCount >= 8 ? '3px 4px' : '4px 5px');
+    const dynMarginCss = isWideReport ? '6mm' : '8mm';
+
     const PAPER_PRESETS = {
-      '58': { pageCss: '58mm auto', marginCss: '2mm', maxW: '54mm', fontPx: '10px', padCss: '2px', label: 'Thermal 58mm', thermal: true, charWidth: 32 },
-      '76': { pageCss: '76mm auto', marginCss: '3mm', maxW: '70mm', fontPx: '10.5px', padCss: '2px 3px', label: 'Thermal/DotMatrix 76mm', thermal: true, charWidth: 42 },
-      '80': { pageCss: '80mm auto', marginCss: '3mm', maxW: '74mm', fontPx: '11px', padCss: '3px 4px', label: 'Thermal 80mm', thermal: true, charWidth: 48 },
-      '110': { pageCss: '110mm auto', marginCss: '4mm', maxW: '102mm', fontPx: '11px', padCss: '3px 5px', label: 'Thermal 110mm', thermal: true, charWidth: 64 },
-      'A5': { pageCss: 'A5 portrait', marginCss: '6mm', maxW: '136mm', fontPx: '9.5px', padCss: '3px 4px', label: 'A5', thermal: false },
-      'A4': { pageCss: 'A4 portrait', marginCss: '10mm', maxW: '100%', fontPx: '11px', padCss: '4px 6px', label: 'A4 (PDF)', thermal: false },
-      'F4': { pageCss: '215mm 330mm', marginCss: '10mm', maxW: '100%', fontPx: '11px', padCss: '4px 6px', label: 'F4 / Folio', thermal: false },
-      'Letter': { pageCss: 'letter portrait', marginCss: '10mm', maxW: '100%', fontPx: '11px', padCss: '4px 6px', label: 'Letter', thermal: false },
-      'Legal': { pageCss: 'legal portrait', marginCss: '10mm', maxW: '100%', fontPx: '11px', padCss: '4px 6px', label: 'Legal', thermal: false }
+      '58': { pageCss: `A4 ${orient}`, marginCss: dynMarginCss, maxW: '100%', fontPx: dynFontPx, padCss: dynPadCss, label: `A4 ${isWideReport ? 'Landscape' : 'Portrait'} / Thermal 58mm`, thermal: true, charWidth: 32 },
+      '76': { pageCss: `A4 ${orient}`, marginCss: dynMarginCss, maxW: '100%', fontPx: dynFontPx, padCss: dynPadCss, label: `A4 ${isWideReport ? 'Landscape' : 'Portrait'} / Thermal 76mm`, thermal: true, charWidth: 42 },
+      '80': { pageCss: `A4 ${orient}`, marginCss: dynMarginCss, maxW: '100%', fontPx: dynFontPx, padCss: dynPadCss, label: `A4 ${isWideReport ? 'Landscape' : 'Portrait'} / Thermal 80mm`, thermal: true, charWidth: 48 },
+      '110': { pageCss: `A4 ${orient}`, marginCss: dynMarginCss, maxW: '100%', fontPx: dynFontPx, padCss: dynPadCss, label: `A4 ${isWideReport ? 'Landscape' : 'Portrait'} / Thermal 110mm`, thermal: true, charWidth: 64 },
+      'A5': { pageCss: `A5 ${orient}`, marginCss: '5mm', maxW: '100%', fontPx: colCount >= 8 ? '7.5px' : '9px', padCss: '2.5px 3px', label: `A5 ${isWideReport ? 'Landscape' : 'Portrait'}`, thermal: false },
+      'A4': { pageCss: `A4 ${orient}`, marginCss: dynMarginCss, maxW: '100%', fontPx: dynFontPx, padCss: dynPadCss, label: `A4 ${isWideReport ? 'Landscape' : 'Portrait'} (PDF)`, thermal: false },
+      'F4': { pageCss: isWideReport ? '330mm 215mm' : '215mm 330mm', marginCss: dynMarginCss, maxW: '100%', fontPx: dynFontPx, padCss: dynPadCss, label: `F4 ${isWideReport ? 'Landscape' : 'Portrait'}`, thermal: false },
+      'Letter': { pageCss: `letter ${orient}`, marginCss: dynMarginCss, maxW: '100%', fontPx: dynFontPx, padCss: dynPadCss, label: `Letter ${isWideReport ? 'Landscape' : 'Portrait'}`, thermal: false },
+      'Legal': { pageCss: `legal ${orient}`, marginCss: dynMarginCss, maxW: '100%', fontPx: dynFontPx, padCss: dynPadCss, label: `Legal ${isWideReport ? 'Landscape' : 'Portrait'}`, thermal: false }
     };
     const preset = PAPER_PRESETS[paperCode] || PAPER_PRESETS['A4'];
 
-    const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    // Selalu render HTML dokumen formal yang 100% identik dengan Preview Laporan di layar
     const thermalText = preset.thermal ? this.buildThermalReportText(reportData, preset.charWidth) : '';
-    const htmlContent = preset.thermal
-      ? `<div style="width:${preset.maxW};margin:0 auto;background:#fff;color:#000;padding:4px 2px;"><pre style="margin:0;font-family:'Courier New',monospace;font-size:${preset.fontPx};line-height:1.35;white-space:pre-wrap;word-break:break-word;color:#000;">${esc(thermalText)}</pre></div>`
-      : this.buildIposHtmlDocument(reportData);
+    const htmlContent = this.buildIposHtmlDocument(reportData);
 
-    const inlineCss = `
-      body { background: #fff !important; color: #000 !important; font-family: Arial, Helvetica, sans-serif; margin: 0 auto; padding: 8px; max-width: ${preset.maxW}; }
-      #ipos-report-print-sheet { max-width: ${preset.maxW} !important; padding: 4px !important; margin: 0 auto !important; box-shadow: none !important; border: none !important; }
-      table { border-collapse: collapse; width: 100%; table-layout: auto; }
-      th, td { color: #000 !important; padding: ${preset.padCss}; font-size: ${preset.fontPx}; word-break: break-word; }
-      .text-right { text-align: right; } .text-center { text-align: center; } .text-left { text-align: left; }
-      .font-bold, .font-black { font-weight: bold; }
-      .border-b { border-bottom: 1px solid #d1d5db; } .border-black { border-color: #000 !important; }
-      .border-t-2 { border-top: 2px solid #000 !important; } .border-b-2 { border-bottom: 2px solid #000 !important; }
-      .flex { display: flex; } .justify-between { justify-content: space-between; } .items-center { align-items: center; }
+    // CSS lengkap & ter-scope (untuk cetak standalone maupun preview modal tanpa merusak <body> utama!)
+    const sharedReportCss = (scope) => `
+      ${scope} { background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 1.35; }
+      ${scope} * { box-sizing: border-box; }
+      ${scope} #ipos-report-print-sheet { background: #fff !important; color: #000 !important; width: 100% !important; max-width: ${preset.maxW} !important; padding: 8px !important; margin: 0 auto !important; box-shadow: none !important; border: none !important; }
+      ${scope} h1, ${scope} h2, ${scope} p { margin: 0; }
+      ${scope} table { border-collapse: collapse; width: 100% !important; max-width: 100% !important; table-layout: auto; }
+      ${scope} thead { display: table-header-group; }
+      ${scope} tr { page-break-inside: avoid; break-inside: avoid; }
+      ${scope} th, ${scope} td { color: #000; padding: ${preset.padCss} !important; font-size: ${preset.fontPx} !important; overflow-wrap: anywhere; word-break: break-word; vertical-align: top; }
+      ${scope} th { white-space: normal; }
+      ${scope} .text-right { text-align: right; }
+      ${scope} .text-center { text-align: center; }
+      ${scope} .text-left { text-align: left; }
+      ${scope} .font-bold { font-weight: 700; }
+      ${scope} .font-black { font-weight: 900; }
+      ${scope} .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      ${scope} .italic { font-style: italic; }
+      ${scope} .uppercase { text-transform: uppercase; }
+      ${scope} .tracking-wide { letter-spacing: 0.025em; }
+      ${scope} .tracking-wider { letter-spacing: 0.05em; }
+      ${scope} .text-sm { font-size: 14px; }
+      ${scope} .text-xs { font-size: 12px; }
+      ${scope} .text-black { color: #000 !important; }
+      ${scope} .text-gray-700 { color: #374151; }
+      ${scope} .text-gray-600 { color: #4b5563; }
+      ${scope} .text-gray-500 { color: #6b7280; }
+      ${scope} .text-gray-400 { color: #9ca3af; }
+      ${scope} .text-red-600, ${scope} .text-rose-600 { color: #dc2626 !important; }
+      ${scope} .text-emerald-700, ${scope} .text-emerald-600 { color: #047857 !important; }
+      ${scope} .text-amber-700, ${scope} .text-amber-600 { color: #b45309 !important; }
+      ${scope} .bg-gray-50 { background-color: #f9fafb; }
+      ${scope} .bg-white { background-color: #ffffff; }
+      ${scope} .border-b { border-bottom: 1px solid #d1d5db; }
+      ${scope} .border-t { border-top: 1px solid #d1d5db; }
+      ${scope} .border-gray-200 { border-color: #e5e7eb; }
+      ${scope} .border-gray-300 { border-color: #d1d5db; }
+      ${scope} .border-gray-400 { border-color: #9ca3af; }
+      ${scope} .border-black { border-color: #000 !important; }
+      ${scope} .border-t-2 { border-top: 2px solid #000 !important; }
+      ${scope} .border-b-2 { border-bottom: 2px solid #000 !important; }
+      ${scope} .flex { display: flex; }
+      ${scope} .justify-between { justify-content: space-between; }
+      ${scope} .justify-end { justify-content: flex-end; }
+      ${scope} .items-start { align-items: flex-start; }
+      ${scope} .items-center { align-items: center; }
+      ${scope} .w-full { width: 100%; }
+      ${scope} .w-72 { width: 288px; }
+      ${scope} .mt-2 { margin-top: 8px; }
+      ${scope} .mt-3 { margin-top: 12px; }
+      ${scope} .mt-6 { margin-top: 24px; }
+      ${scope} .mb-1 { margin-bottom: 4px; }
+      ${scope} .mb-2 { margin-bottom: 8px; }
+      ${scope} .pt-1 { padding-top: 4px; }
+      ${scope} .pt-2 { padding-top: 8px; }
+      ${scope} .pb-2 { padding-bottom: 8px; }
+      ${scope} .py-1 { padding-top: 4px; padding-bottom: 4px; }
+      ${scope} .py-1\\.5 { padding-top: 6px; padding-bottom: 6px; }
+      ${scope} .py-2 { padding-top: 8px; padding-bottom: 8px; }
+      ${scope} .py-8 { padding-top: 32px; padding-bottom: 32px; }
+      ${scope} .px-1 { padding-left: 4px; padding-right: 4px; }
+      ${scope} .px-1\\.5 { padding-left: 6px; padding-right: 6px; }
+      ${scope} .space-y-0\\.5 > * + * { margin-top: 2px; }
+      ${scope} .space-y-1 > * + * { margin-top: 4px; }
+    `;
+    const previewCss = `
+      ${sharedReportCss('#ipos-print-sheet-area')}
+      #ipos-print-sheet-area mark.ipos-find-mark { background: #fef08a !important; color: #000 !important; padding: 0 1px; border-radius: 2px; }
+      #ipos-print-sheet-area mark.ipos-find-mark.is-current { background: #fb923c !important; color: #000 !important; outline: 2px solid #ea580c; font-weight: 700; }
+    `;
+    const standalonePrintCss = `
+      html, body { margin: 0; padding: 8px; background: #fff !important; color: #000 !important; }
+      ${sharedReportCss('body')}
       @page { size: ${preset.pageCss}; margin: ${preset.marginCss}; }
     `;
 
-    // Tampilkan modal pratinjau cetak agar tetap bisa dilihat/cetak di Android WebView
+    // Tampilkan modal pratinjau cetak (100% identik dengan Preview Laporan di layar)
     let modal = document.getElementById('ipos-print-preview-modal');
-    if (modal) modal.remove();
+    if (modal) {
+      if (typeof modal._findCleanup === 'function') modal._findCleanup();
+      modal.remove();
+    }
     modal = document.createElement('div');
     modal.id = 'ipos-print-preview-modal';
     modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,0.88);display:flex;flex-direction:column;padding:12px;';
-    const actionBtnLabel = forceA4 ? '📄 Cetak / Simpan PDF' : '🖨️ Cetak';
+    const actionBtnLabel = forceA4 ? '📄 Simpan PDF / Cetak A4' : '🖨️ Cetak / Simpan PDF';
+    const thermalBtnHtml = (!forceA4 && preset.thermal && window.AndroidPrint && typeof window.AndroidPrint.printEscPosReceiptWithMode === 'function')
+      ? `<button type="button" id="btn-ipos-do-thermal" style="background:#059669;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:bold;font-size:12px;cursor:pointer;">🧾 Cetak Thermal (${paperCode}mm)</button>`
+      : '';
     modal.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#0f172a;border:1px solid #334155;border-radius:10px 10px 0 0;color:#fff;flex-wrap:wrap;gap:8px;">
-        <div style="display:flex;align-items:center;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <strong style="font-size:13px;">🖨️ Pratinjau ${forceA4 ? 'PDF' : 'Cetak'}: ${reportData.title || 'Laporan'}</strong>
           <span style="background:#1e293b;border:1px solid #38bdf8;color:#38bdf8;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:bold;">Ukuran: ${preset.label}</span>
         </div>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          ${this.buildFindToolbarHtml()}
+          ${thermalBtnHtml}
           <button type="button" id="btn-ipos-do-print" style="background:#0284c7;color:#fff;border:none;padding:6px 14px;border-radius:8px;font-weight:bold;font-size:12px;cursor:pointer;">${actionBtnLabel}</button>
           <button type="button" id="btn-ipos-close-print" style="background:#334155;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:bold;font-size:12px;cursor:pointer;">✕ Tutup</button>
         </div>
       </div>
       <div id="ipos-print-sheet-area" style="flex:1;overflow:auto;background:#fff;color:#000;padding:16px;border-radius:0 0 10px 10px;">
-        <style>${inlineCss}</style>
+        <style>${previewCss}</style>
         ${htmlContent}
       </div>
     `;
     document.body.appendChild(modal);
 
-    document.getElementById('btn-ipos-close-print').onclick = () => modal.remove();
-    document.getElementById('btn-ipos-do-print').onclick = () => {
-      const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${inlineCss}</style></head><body>${htmlContent}</body></html>`;
-      if (!forceA4 && preset.thermal && window.AndroidPrint && typeof window.AndroidPrint.printEscPosReceiptWithMode === 'function') {
+    const findCtrl = this.attachDocumentFindToolbar(modal, document.getElementById('ipos-print-sheet-area'));
+    const closeModal = () => {
+      if (findCtrl && typeof findCtrl.cleanup === 'function') findCtrl.cleanup();
+      modal.remove();
+    };
+    modal._findCleanup = findCtrl ? findCtrl.cleanup : null;
+
+    document.getElementById('btn-ipos-close-print').onclick = closeModal;
+    const thermalBtn = document.getElementById('btn-ipos-do-thermal');
+    if (thermalBtn) {
+      thermalBtn.onclick = () => {
+        const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${standalonePrintCss}</style></head><body>${htmlContent}</body></html>`;
         const connMode = storeProf?.printerConn || 'auto';
-        const btAddr = storeProf?.btPrinterAddr || '';
-        const autoCut = storeProf?.autoCut !== false;
-        window.AndroidPrint.printEscPosReceiptWithMode(thermalText, autoCut, fullHtml, reportData.title || 'Laporan_F-POS26', connMode, btAddr);
-        return;
-      }
+        const btAddr = storeProf?.printerBtAddress || storeProf?.btPrinterAddr || '';
+        const autoCut = storeProf?.autoCutter !== false;
+        window.AndroidPrint.printEscPosReceiptWithMode(thermalText, autoCut, fullHtml, reportData.title || 'Laporan_F.OS 26', connMode, btAddr);
+      };
+    }
+    document.getElementById('btn-ipos-do-print').onclick = () => {
+      const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${reportData.title || 'Laporan'}</title><style>${standalonePrintCss}</style></head><body>${htmlContent}</body></html>`;
       if (window.AndroidPrint && typeof window.AndroidPrint.printHtml === 'function') {
-        window.AndroidPrint.printHtml(fullHtml, reportData.title || 'Laporan_F-POS26');
+        window.AndroidPrint.printHtml(fullHtml, reportData.title || 'Laporan_F.OS 26');
         return;
       }
       const isNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
@@ -415,19 +536,231 @@ export const ReportExporter = {
       }
       const doc = printIframe.contentWindow.document;
       doc.open();
-      doc.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${reportData.title}</title><style>${inlineCss}</style></head><body>${htmlContent}</body></html>`);
+      doc.write(fullHtml);
       doc.close();
       setTimeout(() => {
         printIframe.contentWindow.focus();
         printIframe.contentWindow.print();
-      }, 200);
+      }, 120);
     };
+  },
+
+  /**
+   * Markup bar pencarian kata di dokumen (Ctrl+F / Find-in-Document)
+   */
+  buildFindToolbarHtml() {
+    return `
+      <div id="ipos-find-bar" style="display:flex;align-items:center;gap:4px;background:#1e293b;border:1px solid #475569;border-radius:8px;padding:3px 6px;">
+        <svg width="14" height="14" fill="none" stroke="#94a3b8" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        <input type="text" id="ipos-find-input" placeholder="Cari kata di dokumen (Ctrl+F)..." autocomplete="off" style="background:transparent;border:none;outline:none;color:#f8fafc;font-size:12px;width:185px;padding:2px 4px;" />
+        <span id="ipos-find-count" style="font-family:ui-monospace,monospace;font-size:11px;color:#94a3b8;min-width:42px;text-align:center;">0/0</span>
+        <button type="button" id="btn-ipos-find-prev" title="Hasil Sebelumnya (Shift+Enter)" style="background:#334155;color:#e2e8f0;border:none;border-radius:5px;padding:2px 6px;font-size:11px;cursor:pointer;">▲</button>
+        <button type="button" id="btn-ipos-find-next" title="Hasil Berikutnya (Enter)" style="background:#334155;color:#e2e8f0;border:none;border-radius:5px;padding:2px 6px;font-size:11px;cursor:pointer;">▼</button>
+        <button type="button" id="btn-ipos-find-clear" title="Bersihkan Pencarian" style="background:transparent;color:#94a3b8;border:none;border-radius:5px;padding:2px 5px;font-size:12px;cursor:pointer;">✕</button>
+      </div>
+    `;
+  },
+
+  /**
+   * Pasang logika Find-in-Document (Ctrl+F) pada area dokumen modal pratinjau
+   */
+  attachDocumentFindToolbar(modal, sheetArea) {
+    const searchInput = modal.querySelector('#ipos-find-input');
+    const countEl = modal.querySelector('#ipos-find-count');
+    const prevBtn = modal.querySelector('#btn-ipos-find-prev');
+    const nextBtn = modal.querySelector('#btn-ipos-find-next');
+    const clearBtn = modal.querySelector('#btn-ipos-find-clear');
+    if (!sheetArea || !searchInput || !countEl) return null;
+
+    let marks = [];
+    let currentIdx = -1;
+
+    const clearHighlights = () => {
+      const existing = sheetArea.querySelectorAll('mark.ipos-find-mark');
+      existing.forEach((mark) => {
+        const parent = mark.parentNode;
+        if (!parent) return;
+        parent.replaceChild(document.createTextNode(mark.textContent || ''), mark);
+      });
+      sheetArea.normalize();
+      marks = [];
+      currentIdx = -1;
+    };
+
+    const jumpTo = (idx) => {
+      if (marks.length === 0) {
+        currentIdx = -1;
+        countEl.textContent = '0/0';
+        countEl.style.color = (searchInput.value || '').trim() ? '#f87171' : '#94a3b8';
+        return;
+      }
+      marks.forEach(m => m.classList.remove('is-current'));
+      currentIdx = ((idx % marks.length) + marks.length) % marks.length;
+      const active = marks[currentIdx];
+      active.classList.add('is-current');
+      countEl.textContent = `${currentIdx + 1}/${marks.length}`;
+      countEl.style.color = '#38bdf8';
+      try {
+        active.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+      } catch (_) {
+        active.scrollIntoView();
+      }
+    };
+
+    const runSearch = (rawQuery) => {
+      clearHighlights();
+      const query = String(rawQuery || '').trim();
+      if (!query) {
+        countEl.textContent = '0/0';
+        countEl.style.color = '#94a3b8';
+        return;
+      }
+      const lowerQ = query.toLowerCase();
+      const qLen = query.length;
+      const walker = document.createTreeWalker(sheetArea, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const p = node.parentElement;
+          if (!p) return NodeFilter.FILTER_REJECT;
+          const tag = p.tagName;
+          if (tag === 'STYLE' || tag === 'SCRIPT' || tag === 'NOSCRIPT') return NodeFilter.FILTER_REJECT;
+          if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const textNodes = [];
+      let n;
+      while ((n = walker.nextNode())) textNodes.push(n);
+
+      textNodes.forEach((node) => {
+        const text = node.nodeValue;
+        const lower = text.toLowerCase();
+        if (!lower.includes(lowerQ)) return;
+        const frag = document.createDocumentFragment();
+        let pos = 0;
+        let hit;
+        while ((hit = lower.indexOf(lowerQ, pos)) !== -1) {
+          if (hit > pos) frag.appendChild(document.createTextNode(text.slice(pos, hit)));
+          const mark = document.createElement('mark');
+          mark.className = 'ipos-find-mark';
+          mark.textContent = text.slice(hit, hit + qLen);
+          frag.appendChild(mark);
+          marks.push(mark);
+          pos = hit + qLen;
+        }
+        if (pos < text.length) frag.appendChild(document.createTextNode(text.slice(pos)));
+        if (node.parentNode) node.parentNode.replaceChild(frag, node);
+      });
+
+      jumpTo(0);
+    };
+
+    searchInput.oninput = () => runSearch(searchInput.value);
+    if (prevBtn) prevBtn.onclick = () => jumpTo(currentIdx - 1);
+    if (nextBtn) nextBtn.onclick = () => jumpTo(currentIdx + 1);
+    if (clearBtn) {
+      clearBtn.onclick = () => {
+        searchInput.value = '';
+        runSearch('');
+        searchInput.focus();
+      };
+    }
+
+    const onKeyDown = (e) => {
+      if (!document.body.contains(modal)) return;
+      if ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'f') {
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+        return;
+      }
+      if (e.target === searchInput && e.key === 'Enter') {
+        e.preventDefault();
+        jumpTo(e.shiftKey ? currentIdx - 1 : currentIdx + 1);
+        return;
+      }
+      if (e.key === 'Escape') {
+        if ((searchInput.value || '').trim() !== '') {
+          e.preventDefault();
+          searchInput.value = '';
+          runSearch('');
+        } else {
+          const closeBtn = modal.querySelector('#btn-ipos-close-print');
+          if (closeBtn) closeBtn.click();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return {
+      rerun: () => runSearch(searchInput.value),
+      cleanup: () => window.removeEventListener('keydown', onKeyDown)
+    };
+  },
+
+  /**
+   * Modal pratinjau terpadu untuk Ekspor Excel / CSV dengan fitur Cari Kata (Ctrl+F)
+   */
+  openExportPreviewModal({ title, badgeLabel, actionLabel, actionBg, bodyHtml, extraToolbarHtml = '', onDownload, onAfterMount }) {
+    let modal = document.getElementById('ipos-print-preview-modal');
+    if (modal) {
+      if (typeof modal._findCleanup === 'function') modal._findCleanup();
+      modal.remove();
+    }
+    modal = document.createElement('div');
+    modal.id = 'ipos-print-preview-modal';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,0.88);display:flex;flex-direction:column;padding:12px;';
+
+    const previewCss = `
+      #ipos-print-sheet-area { font-family: Arial, Helvetica, sans-serif; font-size: 11px; color: #000; }
+      #ipos-print-sheet-area table { border-collapse: collapse; width: 100%; }
+      #ipos-print-sheet-area th { background: #f3f4f6; color: #111827; font-weight: 700; border-top: 2px solid #000; border-bottom: 1px solid #000; padding: 6px 8px; font-size: 11px; }
+      #ipos-print-sheet-area td { border-bottom: 1px solid #e5e7eb; padding: 5px 8px; font-size: 11px; color: #111827; }
+      #ipos-print-sheet-area mark.ipos-find-mark { background: #fef08a !important; color: #000 !important; padding: 0 1px; border-radius: 2px; }
+      #ipos-print-sheet-area mark.ipos-find-mark.is-current { background: #fb923c !important; color: #000 !important; outline: 2px solid #ea580c; font-weight: 700; }
+    `;
+
+    modal.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#0f172a;border:1px solid #334155;border-radius:10px 10px 0 0;color:#fff;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:13px;">${title}</strong>
+          <span style="background:#1e293b;border:1px solid #38bdf8;color:#38bdf8;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:bold;">${badgeLabel}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          ${this.buildFindToolbarHtml()}
+          ${extraToolbarHtml}
+          <button type="button" id="btn-ipos-do-export" style="background:${actionBg};color:#fff;border:none;padding:6px 14px;border-radius:8px;font-weight:bold;font-size:12px;cursor:pointer;">${actionLabel}</button>
+          <button type="button" id="btn-ipos-close-print" style="background:#334155;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:bold;font-size:12px;cursor:pointer;">✕ Tutup</button>
+        </div>
+      </div>
+      <div id="ipos-print-sheet-area" style="flex:1;overflow:auto;background:#fff;color:#000;padding:16px;border-radius:0 0 10px 10px;">
+        <style>${previewCss}</style>
+        <div id="ipos-export-preview-body">${bodyHtml}</div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const sheetArea = document.getElementById('ipos-print-sheet-area');
+    const findCtrl = this.attachDocumentFindToolbar(modal, sheetArea);
+    const closeModal = () => {
+      if (findCtrl && typeof findCtrl.cleanup === 'function') findCtrl.cleanup();
+      modal.remove();
+    };
+    modal._findCleanup = findCtrl ? findCtrl.cleanup : null;
+
+    document.getElementById('btn-ipos-close-print').onclick = closeModal;
+    document.getElementById('btn-ipos-do-export').onclick = () => {
+      if (typeof onDownload === 'function') onDownload();
+    };
+    if (typeof onAfterMount === 'function') {
+      onAfterMount(modal, document.getElementById('ipos-export-preview-body'), findCtrl);
+    }
   },
 
   /**
    * Ekspor data laporan ke Microsoft Excel (.xls / XML Spreadsheet)
    */
-  exportToExcel(reportData, filename) {
+  exportToExcel(reportData, filename, skipPreview = false) {
     const safeTitle = (reportData.title || 'Laporan').replace(/[^a-zA-Z0-9_\-]/g, '_');
     const outName = filename || `${safeTitle}_${new Date().toISOString().slice(0, 10)}.xls`;
 
@@ -511,13 +844,27 @@ export const ReportExporter = {
       </html>
     `;
 
-    this.saveOrDownloadFile(excelHtml, outName, 'application/vnd.ms-excel;charset=utf-8;');
+    if (skipPreview) {
+      this.saveOrDownloadFile(excelHtml, outName, 'application/vnd.ms-excel;charset=utf-8;');
+      return;
+    }
+
+    const bodyMatch = excelHtml.match(/<body>([\s\S]*?)<\/body>/i);
+    const previewBody = bodyMatch ? bodyMatch[1] : this.buildIposHtmlDocument(reportData);
+    this.openExportPreviewModal({
+      title: `📊 Pratinjau Excel: ${reportData.title || 'Laporan'}`,
+      badgeLabel: outName,
+      actionLabel: '📊 Simpan / Unduh Excel (.xls)',
+      actionBg: '#059669',
+      bodyHtml: previewBody,
+      onDownload: () => this.saveOrDownloadFile(excelHtml, outName, 'application/vnd.ms-excel;charset=utf-8;')
+    });
   },
 
   /**
    * Ekspor data laporan ke format CSV standar dengan UTF-8 BOM
    */
-  exportToCsv(reportData, filename) {
+  exportToCsv(reportData, filename, skipPreview = false) {
     const safeTitle = (reportData.title || 'Laporan').replace(/[^a-zA-Z0-9_\-]/g, '_');
     const outName = filename || `${safeTitle}_${new Date().toISOString().slice(0, 10)}.csv`;
 
@@ -560,6 +907,34 @@ export const ReportExporter = {
       csvContent += totStr + '\n';
     }
 
-    this.saveOrDownloadFile(csvContent, outName, 'text/csv;charset=utf-8;');
+    if (skipPreview) {
+      this.saveOrDownloadFile(csvContent, outName, 'text/csv;charset=utf-8;');
+      return;
+    }
+
+    const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const tableHtml = this.buildIposHtmlDocument(reportData);
+    const rawCsvHtml = `<pre style="white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.45;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;color:#0f172a;">${escHtml(csvContent.replace(/^\uFEFF/, ''))}</pre>`;
+    let showRaw = false;
+
+    this.openExportPreviewModal({
+      title: `📑 Pratinjau CSV: ${reportData.title || 'Laporan'}`,
+      badgeLabel: outName,
+      actionLabel: '📑 Simpan / Unduh CSV (.csv)',
+      actionBg: '#0284c7',
+      bodyHtml: tableHtml,
+      extraToolbarHtml: `<button type="button" id="btn-ipos-csv-toggle" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;padding:6px 10px;border-radius:8px;font-weight:bold;font-size:11px;cursor:pointer;">Tampilan: Tabel</button>`,
+      onDownload: () => this.saveOrDownloadFile(csvContent, outName, 'text/csv;charset=utf-8;'),
+      onAfterMount: (modalEl, bodyEl, findCtrl) => {
+        const toggleBtn = modalEl.querySelector('#btn-ipos-csv-toggle');
+        if (!toggleBtn || !bodyEl) return;
+        toggleBtn.onclick = () => {
+          showRaw = !showRaw;
+          bodyEl.innerHTML = showRaw ? rawCsvHtml : tableHtml;
+          toggleBtn.textContent = showRaw ? 'Tampilan: Teks CSV' : 'Tampilan: Tabel';
+          if (findCtrl && typeof findCtrl.rerun === 'function') findCtrl.rerun();
+        };
+      }
+    });
   }
 };

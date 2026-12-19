@@ -1,6 +1,6 @@
 /**
  * OpsiKasirTransaksi.jsx
- * Sub 3 Tab 7: Konfigurasi Logika Kasir & Aturan Transaksi F-POS26.
+ * Sub 3 Tab 7: Konfigurasi Logika Kasir & Aturan Transaksi F.OS 26.
  * Termasuk: Kontrol stok minus, batas maksimal diskon manual kasir, aturan pembulatan kas, dan auto-enter barcode.
  */
 

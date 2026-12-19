@@ -79,12 +79,13 @@ const warehouseRepository = {
     return new Promise((resolve, reject) => {
       const sql = `
         SELECT t.*, 
+               COALESCE(t.created_at, t.date) as created_at,
                COALESCE(w1.name, t.from_warehouse) as from_warehouse_name,
                COALESCE(w2.name, t.to_warehouse) as to_warehouse_name
         FROM stock_transfers t
         LEFT JOIN warehouses w1 ON t.from_warehouse = w1.id OR t.from_warehouse = w1.code
         LEFT JOIN warehouses w2 ON t.to_warehouse = w2.id OR t.to_warehouse = w2.code
-        ORDER BY t.created_at DESC
+        ORDER BY COALESCE(t.created_at, t.date) DESC
       `;
       db.all(sql, [], (err, rows) => {
         if (err) reject(err);

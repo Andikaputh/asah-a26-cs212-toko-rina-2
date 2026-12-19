@@ -20,6 +20,7 @@ router.post('/', async (req, res) => {
       name: req.body.name,
       contact_person: req.body.contact_person,
       phone: req.body.phone,
+      address: req.body.address || '',
       term_days: req.body.term_days || 0,
       current_debt: req.body.current_debt || 0,
     });

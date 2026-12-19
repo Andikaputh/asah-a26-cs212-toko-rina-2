@@ -1,24 +1,28 @@
-# Data Science
+# Data Science — RinaFlow (A26-CS212 Toko Rina 2)
 
-Pemilik awal: Muhammad Raddya Fakhreza dan Ray Siraj.
+## 1. Rumusan Masalah & Pertanyaan Bisnis
+1. **Kualitas & Keseimbangan Dataset**: Apakah terdapat nilai kosong/duplikat pada `intent_toko_rina_sintetis.csv` dan bagaimana sebaran antar kelas (`pesan`, `tanya_barang`, `cek_status`, `lainnya`)?
+2. **Karakteristik Chat Pelanggan UMKM**: Pola panjang kalimat, bigram dominan, serta typo/singkatan satuan (`duss`, `puch`, `rtg`, `bks`) apa yang paling memengaruhi kesalahan klasifikasi?
+3. **Sinkronisasi Multi-UOM & Fluktuasi Harga**: Bagaimana memetakan kata produk & satuan chat pelanggan ke katalog Multi-UOM POS serta memfilter berita kenaikan/penurunan harga komoditas yang relevan dengan stok toko?
 
-Raddya menyiapkan pipeline, katalog, label, kamus data, dan pembagian dataset. Ray menangani analisis proses, pemeriksaan independen, serta evaluasi pengguna. Pembagian rinci mengikuti kesepakatan kapasitas tim.
+## 2. Artefak & Kamus Data (Data Dictionary)
+- **Notebook EDA**: `data-science/notebooks/DS_Project.ipynb` (41 cell EDA lengkap + baseline `TF-IDF + LogisticRegression`).
+- **Normalizer & Kamus Typo**: `data-science/telegram-nlp/textNormalizer.js` (`TYPO_SLANG_MAP`, `UOM_ALIASES`, `NUMBER_WORDS`, `levenshteinDistance`).
+- **Katalog Sinkronisasi Lintas Role**: `fullstack/backend/database/seedCapstoneCatalog.js` (22 item UMKM Multi-UOM yang disinkronkan ke SQLite & PostgreSQL).
 
-## Dua keluaran yang berbeda
+| Kolom Dataset (`intent_toko_rina_sintetis.csv`) | Tipe | Peran | Deskripsi |
+|---|---|---|---|
+| `id` | Integer | Meta | Nomor urut baris (2.000 baris total) |
+| `teks` | String | Fitur | Pesan chat pelanggan (bersih, singkatan, salah ketik) |
+| `label` | String | Target | 4 kelas seimbang (500/kelas): `pesan`, `tanya_barang`, `cek_status`, `lainnya` |
+| `subtopik` | String | Opsional | Rincian intent (`pesanan`, `pembayaran`), terisi sebagian |
+| `barang`, `jumlah`, `satuan` | String | Ground Truth | Entitas item, qty, dan satuan untuk ekstraksi slot |
+| `template_id` | String | Meta | ID pola pembuat kalimat (dipakai untuk split anti-leakage) |
+| `split` | String | Meta | Pembagian `train`, `val`, `test` |
 
-1. Data katalog dan teks berlabel untuk pengembangan serta evaluasi model intent.
-2. Data pengukuran proses untuk membandingkan pencatatan lama dengan alur satu kali input pada tugas yang setara.
-
-Data simulasi tidak menjadi bukti penghematan waktu nyata di toko. Setiap laporan harus menjelaskan asal data dan keterbatasannya.
-
-## Area kerja
-
-- [data](data/README.md): kebijakan penyimpanan dan akses.
-- [notebooks](notebooks/README.md): eksplorasi yang dapat ditelusuri.
-- [reports](reports/README.md): temuan, evaluasi, dan visual yang telah diperiksa.
-
-Ketika kode pengolahan mulai dibuat, tempatkan fungsi yang dipakai ulang di `src`, bukan menyalinnya ke banyak notebook. Tambahkan tes untuk transformasi dan pemeriksaan kualitas.
-
-Target awal dataset adalah 250 contoh teks untuk lima kelas, bukan klaim bahwa data itu sudah tersedia. Pembagian sekitar 60/20/20 mengikuti grup sumber/template. Preprocessing yang belajar dari data hanya di-fit pada train; validation dipakai untuk memilih konfigurasi; test disimpan untuk evaluasi final.
-
-Format yang diserahkan ke divisi lain harus dicatat di [contracts/data](../contracts/data/README.md), beserta versi dan petunjuk penggunaannya.
+## 3. Temuan Utama & Rekomendasi Bisnis
+- **Keterbatasan Data Sintetis**: Kalimat dibuat dari template sehingga lebih rapi daripada chat manusia nyata; evaluasi akhir perlu diuji pada chat pelanggan riil dan dilengkapi dialog klarifikasi (*slot-filling*) bila satuan/qty belum disebut.
+- **Overlap Kelas**: Kesalahan terbesar baseline (`macro-F1 = 0.76`) terjadi antara `lainnya` dan `cek_status` (33 pesan) serta antara `pesan` dan `tanya_barang`.
+- **Integrasi ke Aplikasi Web**:
+  - `textNormalizer.js` dipakai langsung oleh pipeline NLP Telegram (`integration-ds-ai/telegram-nlp/telegramNlpPipeline.js`).
+  - `market-analytics/itemProfiler.js` menyusun profil Multi-UOM & margin stok untuk ditampilkan di **Tab 1 Radar Pasar** (Mode Online).

@@ -1,15 +1,6 @@
-import './styles/tokens.css';
-import './styles/workspace.css';
-import './styles/concept-a.css';
-import './styles/cashier-workspace.css';
-import './styles/operational-workspaces.css';
-import './styles/review-corrections.css';
-import './styles/user-workspace.css';
-import {initConceptA} from './ui/conceptA.js';
-import {installUserDataProjection} from './ui/userPresentation.js';
 /**
  * app.js
- * Entry point aplikasi frontend Toko Rina 2 POS (F-POS26).
+ * Entry point aplikasi frontend Toko Rina 2 POS (F.OS 26).
  * Menerapkan Clean Architecture: Menggabungkan Layout, Views, Services, dan Parameter Router.
  */
 
@@ -18,6 +9,7 @@ import { renderRibbonNav } from './components/layout/RibbonNav.js';
 import { renderModals } from './components/layout/Modals.js';
 
 import { renderMasterTab } from './views/tabs/MasterTab.js';
+import { renderRadarPasarTab } from './views/tabs/RadarPasarTab.js';
 import { renderPembelianTab } from './views/tabs/PembelianTab.js';
 import { renderPenjualanTab } from './views/tabs/PenjualanTab.js';
 import { renderPersediaanTab } from './views/tabs/PersediaanTab.js';
@@ -28,6 +20,16 @@ import { renderKasirStandalone } from './views/tabs/KasirStandaloneView.js';
 import { renderLoginModal } from './views/tabs/LoginModalView.js';
 
 import { initLegacyLogic } from './services/legacyLogic.js';
+import { initCleanModeService } from './services/cleanModeService.js';
+import './styles/cleanMode.css';
+import { initHelpTourService } from './services/helpTourService.js';
+import { initLicenseGate } from './services/licenseGateService.js';
+import './services/dbModePanel.js';
+import './services/marketRadarService.js';
+import './services/localizationTaxService.js';
+import './services/storeHoursTimezoneService.js';
+import './services/i18nPrintLocalizationService.js';
+import './services/telegramOrderQueueService.js';
 import { AppRouter } from './router.js';
 
 function bootstrapApp() {
@@ -49,6 +51,7 @@ function bootstrapApp() {
   const contentContainer = document.getElementById('app-content');
   if (contentContainer) {
     contentContainer.innerHTML = [
+      renderRadarPasarTab(),
       renderMasterTab(),
       renderPembelianTab(),
       renderPenjualanTab(),
@@ -76,13 +79,47 @@ function bootstrapApp() {
     modalsContainer.outerHTML = renderModals();
   }
 
-  // 6. Jalankan Logika Bisnis & Controller
-  installUserDataProjection();
+  // 6. Helper Lipat / Perlebar Sidebar Kiri (hanya UI, tanpa ubah logika bisnis)
+  window.toggleAppSidebar = function toggleAppSidebar() {
+    const sb = document.getElementById('app-header-bar');
+    if (!sb) return;
+    const collapsed = sb.classList.toggle('sidebar-collapsed');
+    try { localStorage.setItem('fpos26_sidebar_collapsed', collapsed ? '1' : '0'); } catch (_) {}
+  };
+  try {
+    if (localStorage.getItem('fpos26_sidebar_collapsed') === '1') {
+      const sb = document.getElementById('app-header-bar');
+      if (sb) sb.classList.add('sidebar-collapsed');
+    }
+  } catch (_) {}
+
+  // 7. Jalankan Logika Bisnis & Controller
   initLegacyLogic();
 
+  // 7a. Inisialisasi Mode Clean / Advance (UI-only, zero DB impact)
+  initCleanModeService();
+
+  // 7b. Inisialisasi Modul Bantuan & Tur Awal (Read-only, mengikuti Matriks Hak Akses)
+  initHelpTourService();
+
+  // 7c. Gerbang Aktivasi Lisensi 100% Offline (per ID Perangkat, Lifetime / Berjangka)
+  initLicenseGate();
+
   // 7. Inisialisasi Parameter Router
-  initConceptA();
   AppRouter.init();
+
+  // 8. Hilangkan Boot Splash dengan transisi fade-out mulus (minimal tampil 1,35 detik agar animasi terasa halus)
+  const bootSplash = document.getElementById('app-boot-splash');
+  if (bootSplash) {
+    const elapsed = Date.now() - (window.__fposBootStart || Date.now());
+    const remaining = Math.max(0, 1350 - elapsed);
+    setTimeout(() => {
+      requestAnimationFrame(() => {
+        bootSplash.classList.add('boot-splash-hide');
+        setTimeout(() => { try { bootSplash.remove(); } catch (_) {} }, 480);
+      });
+    }, remaining);
+  }
 
   console.log('✅ Inisialisasi Toko Rina 2 POS (Clean Architecture) Selesai!');
 }

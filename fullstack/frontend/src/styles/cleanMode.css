@@ -1,0 +1,607 @@
+/* cleanMode.css — Unified Layout for Mode Advance & Mode Clean
+ * Layout & struktur sama di kedua mode; perbedaan Mode Clean hanya: tanpa emoji & tanpa warna ramai.
+ * TIDAK menyentuh overflow/height #app-shell atau #app-content.
+ */
+
+/* =====================================================================
+ * 1. LAYOUT TERPADU (AKTIF DI MODE ADVANCE & MODE CLEAN)
+ * ===================================================================== */
+
+/* Default: sembunyikan ikon SVG/label & tools popover khusus Mode Clean di Mode Advance */
+.clean-nav-svg,
+.clean-only-inline,
+#clean-tools-slot {
+  display: none;
+}
+
+/* Sidebar Mode Clean saja: Admin card di bawah logo + Alat & Sistem popover */
+html.ui-mode-clean .clean-user-card-top {
+  margin: 0.5rem 0.5rem 0.25rem 0.5rem;
+}
+
+html.ui-mode-clean #clean-tools-slot {
+  display: block;
+}
+
+html.ui-mode-clean #app-header-bar.sidebar-collapsed .clean-only-inline {
+  display: none !important;
+}
+
+html.ui-mode-clean #app-header-bar.sidebar-collapsed .clean-user-card-top {
+  margin: 0.35rem auto 0.25rem auto;
+  padding: 0.25rem;
+  justify-content: center;
+}
+
+html.ui-mode-clean #app-header-bar.sidebar-collapsed .clean-user-card-top button {
+  padding: 0.35rem !important;
+}
+
+html.ui-mode-clean #app-header-bar.sidebar-collapsed #clean-tools-btn {
+  justify-content: center;
+  padding: 0.45rem 0.25rem;
+}
+
+/* Sub-menu bar dengan pemisah "|" dan History di pojok kanan atas */
+#subtoolbar-shell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+}
+
+#subtoolbar-container {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0 !important;
+  background: transparent !important;
+}
+
+#subtoolbar-container button {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0.35rem 0.55rem !important;
+  position: relative;
+}
+
+#subtoolbar-container button:not(:last-child)::after {
+  content: '|';
+  margin-left: 0.75rem;
+  color: #475569;
+  font-weight: 400;
+}
+
+#subtoolbar-container button.sub-btn-active {
+  color: #38bdf8 !important;
+  border-bottom: 2px solid #38bdf8 !important;
+}
+
+#app-open-tabs-bar {
+  display: none !important;
+}
+
+#clean-history-slot {
+  display: flex;
+  align-items: center;
+  padding-right: 0.75rem;
+  flex-shrink: 0;
+}
+
+/* Master Data: tampilkan thumbnail di kedua mode; kolom aksi per baris disembunyikan HANYA di Mode Clean */
+.clean-only-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+
+html.ui-mode-clean #subview-master-item .adv-only-row-btn {
+  display: none !important;
+}
+
+html.ui-mode-clean[data-theme="light"] #subview-master-item .clean-detail-row-btn {
+  background-color: #FFFFFF !important;
+  border: 1px solid #E5E7EB !important;
+  color: #4B5563 !important;
+  padding: 6px 12px !important;
+  border-radius: 6px !important;
+  font-weight: 500 !important;
+}
+
+html.ui-mode-clean[data-theme="light"] #subview-master-item .clean-detail-row-btn:hover {
+  background-color: #F3F4F6 !important;
+  color: #111827 !important;
+}
+
+html.ui-mode-clean #subview-master-satuan table th:last-child,
+html.ui-mode-clean #subview-master-satuan table td:last-child,
+html.ui-mode-clean #subview-master-pelanggan table th:last-child,
+html.ui-mode-clean #subview-master-pelanggan table td:last-child,
+html.ui-mode-clean #subview-master-supplier table th:last-child,
+html.ui-mode-clean #subview-master-supplier table td:last-child,
+html.ui-mode-clean #subview-master-gudang table th:last-child,
+html.ui-mode-clean #subview-master-gudang table td:last-child {
+  display: none !important;
+}
+
+/* Pembelian & Penjualan: 2 Kolom Split + Garis Geser Tengah */
+.clean-only-catalog {
+  display: block;
+}
+
+.clean-hide-in-split {
+  display: none !important;
+}
+
+.clean-split-resizer {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .clean-split-grid {
+    display: grid !important;
+    grid-template-columns: var(--clean-split-left, 38%) 12px minmax(0, 1fr);
+    gap: 0;
+    align-items: start;
+  }
+
+  .clean-split-resizer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    min-height: 180px;
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+    position: relative;
+  }
+
+  .clean-split-resizer::before {
+    content: '';
+    width: 2px;
+    height: 100%;
+    border-radius: 9999px;
+    background-color: #334155;
+    transition: background-color 0.15s ease;
+  }
+
+  .clean-split-resizer::after {
+    content: '';
+    position: absolute;
+    width: 4px;
+    height: 36px;
+    border-radius: 9999px;
+    background-color: #64748b;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .clean-split-resizer:hover::before,
+  .clean-split-resizer.is-dragging::before,
+  .clean-split-resizer:hover::after,
+  .clean-split-resizer.is-dragging::after {
+    background-color: #38bdf8;
+  }
+
+  html[data-theme="light"] .clean-split-resizer::before {
+    background-color: #cbd5e1;
+  }
+
+  html[data-theme="light"] .clean-split-resizer::after {
+    background-color: #94a3b8;
+  }
+}
+
+html[data-theme="light"] #subtoolbar-shell {
+  background-color: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+html[data-theme="light"] #subtoolbar-container button,
+html[data-theme="light"] #subtoolbar-container button:not(.sub-btn-active),
+html[data-theme="light"] #subtoolbar-container button.sub-btn-active {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="light"] #subtoolbar-container button:not(.sub-btn-active) {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] #subtoolbar-container button.sub-btn-active {
+  color: #0284c7 !important;
+  border-bottom: 2px solid #0284c7 !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme="light"] #subtoolbar-container button:not(:last-child)::after {
+  color: #cbd5e1;
+}
+
+html[data-theme="light"] #clean-history-btn,
+html[data-theme="light"] #clean-tools-btn,
+html[data-theme="light"] #clean-tools-popover,
+html[data-theme="light"] #clean-history-popover {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+/* ---------------------------------------------------------------------
+ * 1B. UNIFIED MODERN UI (SIDEBAR, TABEL, KOTAK INPUT & TOMBOL HALUS)
+ * Berlaku seragam di Mode Advance & Mode Clean (perbedaan hanya warna & emoji)
+ * --------------------------------------------------------------------- */
+
+/* Sidebar Halus */
+html[data-theme="light"] #app-header-bar {
+  background-color: #F9FAFB !important;
+  border-right: 1px solid #E5E7EB !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] #app-header-bar {
+  background-color: #181b21 !important;
+  border-right: 1px solid #2b303b !important;
+}
+
+#app-header-bar:not(.sidebar-collapsed) #app-ribbon-nav {
+  padding: 0.75rem 0.625rem;
+  gap: 0.3rem;
+}
+
+#app-header-bar:not(.sidebar-collapsed) #app-ribbon-nav button {
+  border-radius: 8px !important;
+  padding: 0.625rem 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  border-left: 0 !important;
+}
+
+#app-header-bar.sidebar-collapsed #app-ribbon-nav button {
+  border-radius: 8px !important;
+  border-left: 0 !important;
+  transition: all 0.2s ease;
+}
+
+html[data-theme="light"] #app-ribbon-nav button:not(.ribbon-tab-active):hover {
+  background-color: #E5E7EB !important;
+  color: #111827 !important;
+}
+
+html[data-theme="light"] #app-ribbon-nav button.ribbon-tab-active {
+  background: #EFF6FF !important;
+  color: #2563EB !important;
+  font-weight: 600 !important;
+  border-left: 0 !important;
+}
+
+html[data-theme="dark"] #app-ribbon-nav button:not(.ribbon-tab-active):hover {
+  background-color: #252a34 !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] #app-ribbon-nav button.ribbon-tab-active {
+  background: rgba(37, 99, 235, 0.2) !important;
+  color: #60a5fa !important;
+  font-weight: 600 !important;
+  border-left: 0 !important;
+}
+
+#app-header-bar .sidebar-footer-stack button,
+#app-header-bar .sidebar-user-card {
+  border-radius: 8px;
+}
+
+html[data-theme="light"] #app-header-bar .sidebar-footer-stack {
+  border-top-color: #E5E7EB !important;
+}
+
+html[data-theme="dark"] #app-header-bar .sidebar-footer-stack {
+  border-top-color: #2b303b !important;
+}
+
+/* Tabel Modern */
+#app-content .overflow-x-auto:has(> table) {
+  border-radius: 12px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+html[data-theme="light"] #app-content .overflow-x-auto:has(> table) {
+  border: 1px solid #E5E7EB !important;
+  background-color: #FFFFFF;
+}
+
+html[data-theme="dark"] #app-content .overflow-x-auto:has(> table) {
+  border: 1px solid #2c313a !important;
+  background-color: #1c1f26;
+}
+
+#app-content table {
+  border-collapse: collapse;
+}
+
+#app-content table thead th {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.75rem 0.9rem;
+}
+
+html[data-theme="light"] #app-content table thead th {
+  background-color: #F9FAFB !important;
+  color: #6B7280 !important;
+  border-bottom: 1px solid #E5E7EB !important;
+}
+
+html[data-theme="dark"] #app-content table thead th {
+  background-color: #181b21 !important;
+  color: #9ca3af !important;
+  border-bottom: 1px solid #2c313a !important;
+}
+
+#app-content table tbody td {
+  padding: 0.75rem 0.9rem;
+  vertical-align: middle;
+}
+
+html[data-theme="light"] #app-content table tbody td {
+  border-bottom: 1px solid #F3F4F6 !important;
+}
+
+html[data-theme="dark"] #app-content table tbody td {
+  border-bottom: 1px solid #262b35 !important;
+}
+
+html[data-theme="light"] #app-content table tbody tr:nth-child(even):not(.row-selected) {
+  background-color: #F9FAFB !important;
+}
+
+html[data-theme="light"] #app-content table tbody tr:hover:not(.row-selected),
+html[data-theme="light"] #app-content table tbody tr:hover:not(.row-selected) td {
+  background-color: #F3F4F6 !important;
+}
+
+html[data-theme="dark"] #app-content table tbody tr:nth-child(even):not(.row-selected) {
+  background-color: rgba(255, 255, 255, 0.025);
+}
+
+html[data-theme="dark"] #app-content table tbody tr:hover:not(.row-selected),
+html[data-theme="dark"] #app-content table tbody tr:hover:not(.row-selected) td {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+html[data-theme="dark"] #app-content table tbody tr.row-selected,
+html[data-theme="dark"] #app-content table tbody tr.row-selected td {
+  background-color: rgba(37, 99, 235, 0.22) !important;
+}
+
+#app-content table tbody td button {
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  font-weight: 500;
+  transition: all 0.18s ease;
+}
+
+/* Kotak / Card, Input & Search Bar, dan Tombol Halus */
+#app-content .rounded-2xl,
+#app-content .rounded-xl {
+  border-radius: 12px;
+}
+
+html[data-theme="light"] #app-content .rounded-2xl,
+html[data-theme="light"] #app-content .rounded-xl {
+  border-color: #E5E7EB !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+html[data-theme="dark"] #app-content .rounded-2xl,
+html[data-theme="dark"] #app-content .rounded-xl {
+  border-color: #2c313a !important;
+}
+
+#app-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+#app-content select,
+#app-content textarea {
+  border-radius: 8px !important;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+html[data-theme="light"] #app-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html[data-theme="light"] #app-content select,
+html[data-theme="light"] #app-content textarea {
+  border: 1px solid #E5E7EB !important;
+}
+
+html[data-theme="light"] #app-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+html[data-theme="light"] #app-content select:focus,
+html[data-theme="light"] #app-content textarea:focus {
+  border-color: #3B82F6 !important;
+  box-shadow: 0 0 0 2px #BFDBFE !important;
+  outline: none;
+}
+
+html[data-theme="dark"] #app-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html[data-theme="dark"] #app-content select,
+html[data-theme="dark"] #app-content textarea {
+  border: 1px solid #2e3440 !important;
+}
+
+html[data-theme="dark"] #app-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+html[data-theme="dark"] #app-content select:focus,
+html[data-theme="dark"] #app-content textarea:focus {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3) !important;
+  outline: none;
+}
+
+/* Search Bar Modern */
+.pos-search-box {
+  position: relative;
+  flex: 1;
+  max-width: 26rem;
+  min-width: 200px;
+}
+
+.pos-search-box .pos-search-icon {
+  position: absolute;
+  left: 0.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1rem;
+  height: 1rem;
+  color: #9CA3AF;
+  pointer-events: none;
+}
+
+.pos-search-box input {
+  width: 100%;
+  padding: 0.6rem 0.9rem 0.6rem 2.4rem !important;
+  font-size: 0.82rem;
+}
+
+html[data-theme="light"] .pos-search-box input::placeholder {
+  color: #6B7280 !important;
+}
+
+html[data-theme="dark"] .pos-search-box input::placeholder {
+  color: #94a3b8 !important;
+}
+
+#app-content input[id^="cari-"],
+#app-content input[placeholder*="Cari"],
+#app-content input[placeholder*="Ketik"],
+#app-content input[placeholder*="Scan"] {
+  border-radius: 8px !important;
+}
+
+html[data-theme="light"] #app-content input[id^="cari-"],
+html[data-theme="light"] #app-content input[placeholder*="Cari"],
+html[data-theme="light"] #app-content input[placeholder*="Ketik"],
+html[data-theme="light"] #app-content input[placeholder*="Scan"] {
+  background-color: #F3F4F6 !important;
+  border: 1px solid transparent !important;
+  color: #374151 !important;
+}
+
+html[data-theme="light"] #app-content input[id^="cari-"]:focus,
+html[data-theme="light"] #app-content input[placeholder*="Cari"]:focus,
+html[data-theme="light"] #app-content input[placeholder*="Ketik"]:focus,
+html[data-theme="light"] #app-content input[placeholder*="Scan"]:focus {
+  background-color: #FFFFFF !important;
+  border-color: #93C5FD !important;
+  box-shadow: 0 0 0 2px #BFDBFE !important;
+}
+
+html[data-theme="dark"] #app-content input[id^="cari-"],
+html[data-theme="dark"] #app-content input[placeholder*="Cari"],
+html[data-theme="dark"] #app-content input[placeholder*="Ketik"],
+html[data-theme="dark"] #app-content input[placeholder*="Scan"] {
+  background-color: #14171d !important;
+  border: 1px solid #2e3440 !important;
+}
+
+html[data-theme="dark"] #app-content input[id^="cari-"]:focus,
+html[data-theme="dark"] #app-content input[placeholder*="Cari"]:focus,
+html[data-theme="dark"] #app-content input[placeholder*="Ketik"]:focus,
+html[data-theme="dark"] #app-content input[placeholder*="Scan"]:focus {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3) !important;
+}
+
+/* Tombol Halus */
+#app-content button:not(.rounded-full) {
+  border-radius: 8px;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+html[data-theme="light"] #app-content button.bg-slate-800,
+html[data-theme="light"] #app-content button.bg-slate-700 {
+  background-color: #FFFFFF !important;
+  border: 1px solid #D1D5DB !important;
+  color: #374151 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="light"] #app-content button.bg-slate-800:hover,
+html[data-theme="light"] #app-content button.bg-slate-700:hover {
+  background-color: #F9FAFB !important;
+}
+
+/* =====================================================================
+ * 2. MODE CLEAN SAJA: HANYA HAPUS EMOJI & NETRALKAN WARNA RAMAI
+ * ===================================================================== */
+html.ui-mode-clean .clean-nav-svg {
+  display: inline-block;
+}
+
+html.ui-mode-clean .clean-only-inline {
+  display: inline-block;
+}
+
+html.ui-mode-clean .clean-hide-emoji {
+  display: none !important;
+}
+
+html.ui-mode-clean #app-ribbon-nav button > span:first-of-type:not(.sidebar-label) {
+  display: none !important;
+}
+
+/* Netralisasi warna tombol & badge ramai ke monokrom bersih (kecuali yg aktif / dipilih) */
+html.ui-mode-clean #app-content button[class*="bg-emerald-"]:not(.sub-btn-active),
+html.ui-mode-clean #app-content button[class*="bg-indigo-"]:not(.sub-btn-active),
+html.ui-mode-clean #app-content button[class*="bg-amber-"]:not(.sub-btn-active),
+html.ui-mode-clean #app-content button[class*="bg-purple-"]:not(.sub-btn-active),
+html.ui-mode-clean #app-content button[class*="bg-rose-"]:not(.sub-btn-active),
+html.ui-mode-clean #app-content button[class*="bg-red-"]:not(.sub-btn-active) {
+  background-image: none !important;
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #e2e8f0 !important;
+}
+
+html.ui-mode-clean #app-content button[class*="bg-emerald-"]:hover,
+html.ui-mode-clean #app-content button[class*="bg-indigo-"]:hover,
+html.ui-mode-clean #app-content button[class*="bg-amber-"]:hover,
+html.ui-mode-clean #app-content button[class*="bg-purple-"]:hover,
+html.ui-mode-clean #app-content button[class*="bg-rose-"]:hover,
+html.ui-mode-clean #app-content button[class*="bg-red-"]:hover {
+  background-color: #334155 !important;
+}
+
+html.ui-mode-clean[data-theme="light"] #app-content button[class*="bg-emerald-"]:not(.sub-btn-active),
+html.ui-mode-clean[data-theme="light"] #app-content button[class*="bg-indigo-"]:not(.sub-btn-active),
+html.ui-mode-clean[data-theme="light"] #app-content button[class*="bg-amber-"]:not(.sub-btn-active),
+html.ui-mode-clean[data-theme="light"] #app-content button[class*="bg-purple-"]:not(.sub-btn-active),
+html.ui-mode-clean[data-theme="light"] #app-content button[class*="bg-rose-"]:not(.sub-btn-active),
+html.ui-mode-clean[data-theme="light"] #app-content button[class*="bg-red-"]:not(.sub-btn-active) {
+  background-color: #FFFFFF !important;
+  border: 1px solid #D1D5DB !important;
+  color: #374151 !important;
+  box-shadow: none !important;
+}
+
+html.ui-mode-clean[data-theme="light"] #app-content button[class*="bg-emerald-"]:not(.sub-btn-active):hover,
+html.ui-mode-clean[data-theme="light"] #app-content button[class*="bg-indigo-"]:not(.sub-btn-active):hover,
+html.ui-mode-clean[data-theme="light"] #app-content button[class*="bg-amber-"]:not(.sub-btn-active):hover,
+html.ui-mode-clean[data-theme="light"] #app-content button[class*="bg-purple-"]:not(.sub-btn-active):hover,
+html.ui-mode-clean[data-theme="light"] #app-content button[class*="bg-rose-"]:not(.sub-btn-active):hover,
+html.ui-mode-clean[data-theme="light"] #app-content button[class*="bg-red-"]:not(.sub-btn-active):hover {
+  background-color: #F9FAFB !important;
+}
+
+html.ui-mode-clean[data-theme="light"] #app-content button[class*="bg-sky-6"],
+html.ui-mode-clean[data-theme="light"] #app-content button[class*="bg-blue-6"] {
+  background-color: #2563EB !important;
+  border-color: #2563EB !important;
+  color: #FFFFFF !important;
+}
+
+html.ui-mode-clean[data-theme="light"] #app-content button[class*="bg-sky-6"]:hover,
+html.ui-mode-clean[data-theme="light"] #app-content button[class*="bg-blue-6"]:hover {
+  background-color: #1D4ED8 !important;
+}

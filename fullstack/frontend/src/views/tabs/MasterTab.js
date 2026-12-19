@@ -11,13 +11,19 @@ export function renderMasterTab() {
               <h3 class="text-base font-bold text-white flex items-center gap-2">
                 <span>📦</span> Daftar Item / Produk Toko (Master Data)
               </h3>
-              <p class="text-xs text-slate-400">Kemasan Eceran (Renceng/Pcs) dan Grosir (Dus/Karton) berdiri sebagai baris item dengan stok, barcode, dan harga masing-masing.</p>
+              <p class="text-xs text-slate-400">1 Produk = 1 Baris (multi-satuan otomatis tampil berurutan dari satuan terbesar ke terkecil, langsung bisa dipilih saat penjualan kasir).</p>
             </div>
             <!-- TOOLBAR AKSI ITEM (TAMBAH, EDIT, DUPLIKASI, HAPUS - SESUAI IPOS 5) -->
             <div class="flex items-center gap-2 flex-wrap">
               <!-- 1. Tambah Item Baru -->
               <button type="button" onclick="bukaFormInputItemBaru()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Tambah item produk baru (F2)">
                 <span>➕</span> Item Baru (F2)
+              </button>
+              <button type="button" id="btn-master-item-gabung" onclick="gabungkanItemMultiBarisLama()" class="bg-indigo-950/80 hover:bg-indigo-800 text-indigo-300 hover:text-white border border-indigo-500/40 font-bold text-xs px-3 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Opsional: Gabungkan item versi lama yang terpecah banyak baris menjadi 1 baris per produk">
+                <span>🔗</span> Gabungkan Item Lama
+              </button>
+              <button type="button" id="btn-master-item-barcode" onclick="bukaModalCetakBarcode()" class="bg-cyan-950/80 hover:bg-cyan-800 text-cyan-300 hover:text-white border border-cyan-500/40 font-bold text-xs px-3 py-2 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Buat & cetak stiker barcode Code128 untuk ditempel di produk agar bisa discan di Kasir">
+                <span>🏷️</span> Cetak Barcode
               </button>
               
               <!-- 2. Edit Item Terpilih -->
@@ -38,17 +44,17 @@ export function renderMasterTab() {
           </div>
 
           <!-- PENCARIAN & FILTER DAFTAR ITEM -->
-          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div class="flex items-center gap-2 flex-1 max-w-md">
-              <span class="text-slate-400 font-bold">Cari Item:</span>
-              <input type="text" id="cari-master-item" oninput="filterMasterItemTable()" placeholder="Ketik barcode (899...) atau nama produk..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white">
+          <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="pos-search-box">
+              <svg class="pos-search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+              <input type="text" id="cari-master-item" oninput="filterMasterItemTable()" placeholder="Cari barcode atau nama produk..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white">
             </div>
             <div class="flex items-center gap-2 text-slate-400">
               <span>Total: <strong class="text-sky-400" id="total-master-item-count">0 Item</strong> Terdaftar</span>
             </div>
           </div>
 
-          <!-- TABEL MASTER ITEM ASLI F-POS26 -->
+          <!-- TABEL MASTER ITEM ASLI F.OS 26 -->
           <div class="overflow-x-auto border border-slate-800 rounded-xl">
             <table class="w-full text-left text-xs border-collapse" id="table-master-item">
               <thead>
@@ -77,15 +83,15 @@ export function renderMasterTab() {
               </tbody>
             </table>
           </div>
+          <div id="master-item-pagination" class="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-slate-400"></div>
         </div>
 
-        <div id="master-item-pagination" class="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-slate-400"></div>
-        <!-- SUB-VIEW 1.2: FORMULIR INPUT / EDIT MASTER DATA ITEM (F-POS26 - FULL SCREEN WORKSPACE, NO POPUP!) -->
+        <!-- SUB-VIEW 1.2: FORMULIR INPUT / EDIT MASTER DATA ITEM (F.OS 26 - FULL SCREEN WORKSPACE, NO POPUP!) -->
         <div id="subview-master-form" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
           <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-3">
             <div>
               <h3 class="text-base font-bold text-white flex items-center gap-2" id="form-item-header-title">
-                <span>📦</span> Formulir Input Master Data Item Baru (F-POS26)
+                <span>📦</span> Formulir Input Master Data Item Baru (F.OS 26)
               </h3>
               <p class="text-xs text-slate-400">Form input langsung di layar (bukan pop up). Isi data barang, barcode, satuan bertingkat, dan level harga grosir secara manual.</p>
             </div>
@@ -102,8 +108,27 @@ export function renderMasterTab() {
             </div>
           </div>
 
-          <!-- TAB NAVIGASI INTERNAL FORM ITEM F-POS26 -->
-          <div class="flex items-center gap-2 border-b border-slate-800 pb-2">
+          <!-- PILIHAN 2 MODE PENJUALAN ITEM (MODE 1 SATUAN BERTINGKAT vs MODE 2 TIMBANGAN / CURAH) -->
+          <input type="hidden" id="inp-f-mode-jual" value="satuan">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+            <button type="button" id="btn-mode-item-1" onclick="setFormItemMode('satuan')" class="text-left p-3 rounded-xl border-2 border-sky-500 bg-sky-950/30 transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white flex items-center gap-1.5"><span>📦</span> Mode 1: Satuan Bertingkat (Default)</span>
+                <span id="badge-mode-item-1" class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-600 text-white">Aktif</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">Dus → Renceng / Pack / KG / 500g / 250g / Pcs tetap. Mendukung fitur Pecah &amp; Gabung Satuan.</p>
+            </button>
+            <button type="button" id="btn-mode-item-2" onclick="setFormItemMode('timbangan')" class="text-left p-3 rounded-xl border-2 border-slate-700 bg-slate-950/60 hover:border-emerald-500/60 transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white flex items-center gap-1.5"><span>⚖️</span> Mode 2: Timbangan / Curah Bebas (Gram / Ons / Kg)</span>
+                <span id="badge-mode-item-2" class="hidden px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-600 text-white">Aktif</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">Beli bebas berapa gram/ons pun (100g, 150g, 650g) dengan harga berjenjang &amp; biaya plastik otomatis.</p>
+            </button>
+          </div>
+
+          <!-- TAB NAVIGASI INTERNAL FORM ITEM F.OS 26 -->
+          <div class="flex items-center gap-2 border-b border-slate-800 pb-2 overflow-x-auto">
             <button onclick="switchFormItemTab('umum')" id="ftab-btn-umum" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white font-bold text-xs">1. Umum & Klasifikasi</button>
             <button onclick="switchFormItemTab('satuan')" id="ftab-btn-satuan" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-medium text-xs">2. Satuan & Multi-UOM (Dus vs Renceng)</button>
             <button onclick="switchFormItemTab('harga')" id="ftab-btn-harga" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-medium text-xs">3. Harga Jual & Level Grosir</button>
@@ -154,14 +179,24 @@ export function renderMasterTab() {
                 <label class="text-slate-400 block mb-1">Keterangan Tambahan:</label>
                 <input type="text" id="inp-f-ket" placeholder="Keterangan opsional..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200">
               </div>
+              <div class="md:col-span-3 pt-1 border-t border-slate-800/80">
+                <label class="text-slate-400 block mb-1.5">Foto Produk (Opsional):</label>
+                <div class="flex flex-wrap items-center gap-3">
+                  <div id="item-f-foto-preview" class="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-500 overflow-hidden shrink-0">
+                    <svg class="w-5 h-5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                  </div>
+                  <input type="file" id="item-f-foto-input" accept="image/*" class="flex-1 min-w-[200px] bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-slate-300 text-xs cursor-pointer">
+                  <button type="button" id="item-f-foto-clear" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-semibold cursor-pointer">Hapus Foto</button>
+                </div>
+              </div>
             </div>
           </div>
 
           <!-- TAB 2: SATUAN & MULTI-UOM (KONVERSI BERTINGKAT REAL INPUT) -->
           <div id="ftab-content-satuan" class="hidden space-y-4">
-            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
+            <div id="ftab-satuan-mode1" class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
               <div class="flex justify-between items-center">
-                <p class="text-xs font-bold text-amber-300">Konfigurasi Satuan Bertingkat (Multi-UOM F-POS26):</p>
+                <p class="text-xs font-bold text-amber-300">Konfigurasi Satuan Bertingkat (Multi-UOM F.OS 26):</p>
                 <button type="button" id="btn-tambah-satuan-atas" onclick="tambahSatuanAtasFormItem()" class="bg-sky-600/20 hover:bg-sky-600 text-sky-300 hover:text-white border border-sky-500/50 px-2.5 py-1 rounded-lg flex items-center gap-1 text-[11px] font-bold transition cursor-pointer" title="Tambah satuan lebih besar di atas (otomatis jadi Satuan 1)"><span>⬆️</span> Tambah Satuan di Atas (Lebih Besar)</button>
               </div>
 
@@ -175,11 +210,34 @@ export function renderMasterTab() {
                 </button>
               </div>
             </div>
+
+            <!-- MODE 2: KEMASAN UTUH & MODAL TIMBANGAN -->
+            <div id="ftab-satuan-mode2" class="hidden bg-slate-950 p-4 rounded-xl border border-emerald-500/40 space-y-4 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                <p class="font-bold text-emerald-400">⚖️ Mode 2 — Kemasan Utuh &amp; Modal (HPP) Barang Timbangan:</p>
+                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[11px] font-bold">Satuan Dasar SQLite: GRAM</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="text-slate-400 block mb-1">Isi Berat per 1 Kemasan Utuh / Dus (KG):</label>
+                  <div class="flex items-center gap-2">
+                    <input type="number" id="inp-m2-dus-kg" value="15" min="0.5" step="0.5" oninput="recalcMode2FormPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 font-mono font-bold text-white">
+                    <span class="font-mono font-bold text-slate-400">KG</span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-1">Otomatis = <strong id="disp-m2-dus-gram" class="font-mono text-sky-400">15.000 GRAM</strong> per 1 Dus</p>
+                </div>
+                <div>
+                  <label class="text-slate-400 block mb-1">Harga Beli / Modal (HPP) per 1 Dus (Rp):</label>
+                  <input type="number" id="inp-m2-hpp-dus" value="0" min="0" step="1000" oninput="recalcMode2FormPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 font-mono font-bold text-white" placeholder="Contoh: 1125000">
+                  <p class="text-[11px] text-slate-400 mt-1">Modal otomatis: <strong id="disp-m2-hpp-kg" class="font-mono text-emerald-400">Rp 0 / kg</strong> (<span id="disp-m2-hpp-gr" class="font-mono">Rp 0 / gram</span>)</p>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- TAB 3: HARGA JUAL BERTINGKAT (REAL EDITABLE INPUTS) -->
           <div id="ftab-content-harga" class="hidden space-y-4">
-            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
+            <div id="ftab-harga-mode1" class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
               <div class="flex justify-between items-center">
                 <p class="text-xs font-bold text-sky-300">Tingkatan Harga Jual Toko (Ketik & Sesuaikan Manual):</p>
                 <span class="text-[11px] text-slate-400">Semua kolom harga dapat diubah sesuai kebijakan toko</span>
@@ -200,14 +258,75 @@ export function renderMasterTab() {
                 </table>
               </div>
             </div>
+
+            <!-- MODE 2: HARGA BERJENJANG, MARGIN %, BIAYA PLASTIK & PEMBULATAN -->
+            <div id="ftab-harga-mode2" class="hidden bg-slate-950 p-4 rounded-xl border border-emerald-500/40 space-y-4 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="font-bold text-emerald-400">⚖️ Mode 2 — Tabel Harga Jual Berjenjang (Makin Dikit Beli = Makin Mahal):</p>
+                <span class="text-[11px] text-slate-400">Ketik Harga/KG atau ketik Margin % (otomatis hitung 2 arah)</span>
+              </div>
+              <div class="overflow-x-auto border border-slate-800 rounded-lg">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-900 text-slate-400 uppercase font-semibold border-b border-slate-800 text-[11px]">
+                      <th class="p-2.5">Batas Berat Beli</th>
+                      <th class="p-2.5">Harga Jual per 1 KG</th>
+                      <th class="p-2.5">Untung / Margin (%)</th>
+                      <th class="p-2.5">Otomatis / 1 Ons (100g)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-800 text-slate-200">
+                    <tr>
+                      <td class="p-2.5"><strong>&lt; 500 gram</strong> <span class="italic text-slate-400">(1 ons, 150g, 250g)</span></td>
+                      <td class="p-2.5"><div class="flex items-center gap-1.5"><input type="number" id="inp-m2-p1" value="0" min="0" step="1000" oninput="onMode2PriceInput(1)" class="w-32 bg-slate-900 border border-slate-700 rounded px-2 py-1 font-mono font-bold text-sky-400"><span class="font-mono text-slate-400">/ kg</span></div></td>
+                      <td class="p-2.5"><div class="flex items-center gap-1"><input type="number" id="inp-m2-m1" value="0" step="0.5" oninput="onMode2MarginInput(1)" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-1 font-mono font-bold text-emerald-400"><span class="font-mono text-slate-400">%</span></div></td>
+                      <td class="p-2.5"><span id="disp-m2-ons1" class="font-mono font-bold text-sky-400 bg-sky-950/60 border border-sky-800/50 px-2 py-0.5 rounded">Rp 0 / ons</span></td>
+                    </tr>
+                    <tr>
+                      <td class="p-2.5"><strong>500 – 999 gram</strong> <span class="italic text-slate-400">(setengah kilo+)</span></td>
+                      <td class="p-2.5"><div class="flex items-center gap-1.5"><input type="number" id="inp-m2-p2" value="0" min="0" step="1000" oninput="onMode2PriceInput(2)" class="w-32 bg-slate-900 border border-slate-700 rounded px-2 py-1 font-mono font-bold text-sky-400"><span class="font-mono text-slate-400">/ kg</span></div></td>
+                      <td class="p-2.5"><div class="flex items-center gap-1"><input type="number" id="inp-m2-m2" value="0" step="0.5" oninput="onMode2MarginInput(2)" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-1 font-mono font-bold text-emerald-400"><span class="font-mono text-slate-400">%</span></div></td>
+                      <td class="p-2.5"><span id="disp-m2-ons2" class="font-mono font-bold text-sky-400 bg-sky-950/60 border border-sky-800/50 px-2 py-0.5 rounded">Rp 0 / ons</span></td>
+                    </tr>
+                    <tr>
+                      <td class="p-2.5"><strong>&ge; 1.000 gram</strong> <span class="italic text-slate-400">(1 kg ke atas)</span></td>
+                      <td class="p-2.5"><div class="flex items-center gap-1.5"><input type="number" id="inp-m2-p3" value="0" min="0" step="1000" oninput="onMode2PriceInput(3)" class="w-32 bg-slate-900 border border-slate-700 rounded px-2 py-1 font-mono font-bold text-sky-400"><span class="font-mono text-slate-400">/ kg</span></div></td>
+                      <td class="p-2.5"><div class="flex items-center gap-1"><input type="number" id="inp-m2-m3" value="0" step="0.5" oninput="onMode2MarginInput(3)" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-1 font-mono font-bold text-emerald-400"><span class="font-mono text-slate-400">%</span></div></td>
+                      <td class="p-2.5"><span id="disp-m2-ons3" class="font-mono font-bold text-sky-400 bg-sky-950/60 border border-sky-800/50 px-2 py-0.5 rounded">Rp 0 / ons</span></td>
+                    </tr>
+                    <tr>
+                      <td class="p-2.5"><strong id="lbl-m2-dus-gram">&ge; 15.000 gram</strong> <span class="italic text-slate-400">(beli utuh 1 Dus)</span></td>
+                      <td class="p-2.5"><div class="flex items-center gap-1.5"><input type="number" id="inp-m2-p4" value="0" min="0" step="1000" oninput="onMode2PriceInput(4)" class="w-32 bg-slate-900 border border-slate-700 rounded px-2 py-1 font-mono font-bold text-emerald-400"><span class="font-mono text-slate-400">/ kg</span></div></td>
+                      <td class="p-2.5"><div class="flex items-center gap-1"><input type="number" id="inp-m2-m4" value="0" step="0.5" oninput="onMode2MarginInput(4)" class="w-20 bg-slate-900 border border-slate-700 rounded px-2 py-1 font-mono font-bold text-emerald-400"><span class="font-mono text-slate-400">%</span></div></td>
+                      <td class="p-2.5"><span id="disp-m2-ons4" class="font-mono font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-800/50 px-2 py-0.5 rounded">Rp 0 / ons</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-800">
+                <div>
+                  <label class="text-slate-400 block mb-1">Biaya Plastik / Bungkus Curah (Rp) <span class="italic">(otomatis Rp 0 jika beli 1 Dus)</span>:</label>
+                  <input type="number" id="inp-m2-plastik" value="500" min="0" step="100" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 font-mono font-bold text-amber-400">
+                </div>
+                <div>
+                  <label class="text-slate-400 block mb-1">Pembulatan Harga Otomatis di Kasir:</label>
+                  <select id="inp-m2-round" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-bold">
+                    <option value="0">Tanpa Pembulatan</option>
+                    <option value="500" selected>Bulatkan ke Rp 500 ke atas</option>
+                    <option value="1000">Bulatkan ke Rp 1.000 ke atas</option>
+                  </select>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- TAB 4: STOK & LIMIT REORDER -->
           <div id="ftab-content-stok" class="hidden space-y-4">
-            <!-- PANDUAN STANDAR F-POS26 -->
+            <div id="ftab-stok-mode1" class="space-y-4">
+            <!-- PANDUAN STANDAR F.OS 26 -->
             <div class="bg-blue-950/30 border border-blue-800/40 rounded-xl p-3 text-xs flex items-center gap-2.5 text-slate-300">
               <span class="text-lg">💡</span>
-              <span><strong>Standar F-POS26:</strong> Nilai stok fisik barang tidak diedit secara bebas di Master Data, melainkan bertambah dari Transaksi Pembelian Supplier, berkurang dari Penjualan Kasir, atau dikonversi via Pemecahan Satuan & Saldo Awal di Menu Persediaan. Tab ini mengatur <strong>Batas Stok Minimum</strong> agar sistem otomatis memunculkan pesan peringatan saat barang menipis.</span>
+              <span><strong>Standar F.OS 26:</strong> Nilai stok fisik barang tidak diedit secara bebas di Master Data, melainkan bertambah dari Transaksi Pembelian Supplier, berkurang dari Penjualan Kasir, atau dikonversi via Pemecahan Satuan & Saldo Awal di Menu Persediaan. Tab ini mengatur <strong>Batas Stok Minimum</strong> agar sistem otomatis memunculkan pesan peringatan saat barang menipis.</span>
             </div>
 
             <!-- BAGIAN 1: PENGATURAN BATAS STOK MINIMUM & MAKSIMUM (EDITABLE) -->
@@ -223,15 +342,33 @@ export function renderMasterTab() {
             <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
               <div class="flex justify-between items-center">
                 <h4 class="text-xs font-bold text-sky-400 uppercase tracking-wider">2. Pantau Sisa Stok Fisik Toko Saat Ini (Read-Only):</h4>
-                <span class="text-[11px] text-slate-500 font-mono">Sumber: pos_tokorina2.sqlite</span>
+                <span class="text-[11px] text-slate-500 font-mono">Sumber: <span class="fpos-db-display-name">Database Lokal</span></span>
               </div>
               <div id="dynamic-real-stok-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+            </div>
+            </div>
+
+            <!-- MODE 2: STOK & LIMIT REORDER TIMBANGAN -->
+            <div id="ftab-stok-mode2" class="hidden bg-slate-950 p-4 rounded-xl border border-emerald-500/40 space-y-4 text-xs">
+              <div class="font-bold text-emerald-400">⚖️ Mode 2 — Stok &amp; Batas Menipis Barang Timbangan:</div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="text-slate-400 block mb-1">Batas Peringatan Stok Menipis (dalam KG):</label>
+                  <input type="number" id="inp-m2-min-kg" value="2" min="0" step="0.5" oninput="recalcMode2FormPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 font-mono font-bold text-amber-400">
+                  <p class="text-[11px] text-slate-400 mt-1">Peringatan menipis muncul jika sisa &le; <strong id="disp-m2-min-gr" class="font-mono text-amber-400">2.000 GRAM</strong></p>
+                </div>
+                <div class="bg-slate-900/70 border border-slate-800 rounded-lg p-3">
+                  <div class="text-[11px] text-slate-400">Sisa Stok Fisik Saat Ini (Read-Only):</div>
+                  <div id="disp-m2-stok-now" class="text-base font-black text-emerald-400 mt-1">0 gr</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">Input stok awal tetap melalui Menu <strong>Persediaan → Saldo Awal</strong> atau <strong>Pembelian (dalam DUS)</strong>.</div>
+                </div>
+              </div>
             </div>
           </div>
 
         </div>
 
-        <!-- SUB-VIEWS 1.3: SATUAN & MULTI-UOM (F-POS26) -->
+        <!-- SUB-VIEWS 1.3: SATUAN & MULTI-UOM (F.OS 26) -->
         <div id="subview-master-satuan" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
           <!-- MODE 1: DAFTAR SATUAN & MULTI-UOM -->
           <div id="satuan-container-daftar" class="space-y-4">
@@ -239,7 +376,7 @@ export function renderMasterTab() {
               <div>
                 <div class="flex items-center gap-2">
                   <span class="text-xl">📐</span>
-                  <h3 class="text-base font-bold text-white">Pengaturan Satuan & Tingkat Konversi Multi-UOM (F-POS26)</h3>
+                  <h3 class="text-base font-bold text-white">Pengaturan Satuan & Tingkat Konversi Multi-UOM (F.OS 26)</h3>
                   <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">MASTER DATA</span>
                 </div>
                 <p class="text-xs text-slate-400 mt-0.5">Daftar satuan unit barang yang terdaftar di toko: Pcs, Renceng, Pack, Dus, Karton, Bal.</p>
@@ -270,10 +407,10 @@ export function renderMasterTab() {
             </div>
 
             <!-- PENCARIAN & FILTER SATUAN -->
-            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div class="flex items-center gap-2 flex-1 max-w-md">
-                <span class="text-slate-400 font-bold">Cari Satuan:</span>
-                <input type="text" id="cari-master-satuan" oninput="filterMasterSatuanTable()" placeholder="Ketik kode atau nama satuan (PCS, DUS, Karton...)..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white focus:border-sky-500 focus:outline-none">
+            <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div class="pos-search-box">
+                <svg class="pos-search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <input type="text" id="cari-master-satuan" oninput="filterMasterSatuanTable()" placeholder="Cari kode atau nama satuan (PCS, DUS, Karton)..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white focus:border-sky-500 focus:outline-none">
               </div>
               <div class="flex items-center gap-2 text-slate-400">
                 <span>Total: <strong class="text-sky-400" id="total-master-satuan-count">0 Satuan</strong> Terdaftar</span>
@@ -361,7 +498,7 @@ export function renderMasterTab() {
               <div>
                 <div class="flex items-center gap-2">
                   <span class="text-xl">👥</span>
-                  <h3 class="text-base font-bold text-white">Data Pelanggan Toko & Warung Langganan (F-POS26)</h3>
+                  <h3 class="text-base font-bold text-white">Data Pelanggan Toko & Warung Langganan (F.OS 26)</h3>
                   <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">MASTER DATA</span>
                 </div>
                 <p class="text-xs text-slate-400 mt-0.5">Daftar pelanggan tetap, warung binaan grosir, plafon hutang piutang, dan batas tempo pembayaran kredit.</p>
@@ -391,17 +528,17 @@ export function renderMasterTab() {
             </div>
 
             <!-- PENCARIAN & FILTER DAFTAR PELANGGAN -->
-            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div class="flex items-center gap-2 flex-1 max-w-md">
-                <span class="text-slate-400 font-bold whitespace-nowrap">Cari Pelanggan:</span>
-                <input type="text" id="cari-master-pelanggan" oninput="filterMasterPelangganTable(this.value)" placeholder="Ketik nama pelanggan, toko, alamat, atau no WA..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none">
+            <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div class="pos-search-box">
+                <svg class="pos-search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <input type="text" id="cari-master-pelanggan" oninput="filterMasterPelangganTable(this.value)" placeholder="Cari nama pelanggan, toko, alamat, atau no. WA..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none">
               </div>
               <div class="flex items-center gap-2 text-slate-400">
                 <span>Total: <strong class="text-white" id="count-master-pelanggan">0 Pelanggan Terdaftar</strong></span>
               </div>
             </div>
 
-            <!-- TABEL DAFTAR PELANGGAN F-POS26 -->
+            <!-- TABEL DAFTAR PELANGGAN F.OS 26 -->
             <div class="overflow-x-auto border border-slate-800 rounded-xl">
               <table class="w-full text-left text-xs border-collapse">
                 <thead>
@@ -432,13 +569,13 @@ export function renderMasterTab() {
             </div>
           </div>
 
-          <!-- MODE 2: FORMULIR INPUT PELANGGAN BARU (F-POS26) -->
+          <!-- MODE 2: FORMULIR INPUT PELANGGAN BARU (F.OS 26) -->
           <div id="pelanggan-container-form" class="hidden space-y-4">
             <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-3">
               <div>
                 <div class="flex items-center gap-2">
                   <span class="text-xl">📝</span>
-                  <h3 class="text-base font-bold text-white" id="pelanggan-form-title">Formulir Data Pelanggan Baru (F-POS26)</h3>
+                  <h3 class="text-base font-bold text-white" id="pelanggan-form-title">Formulir Data Pelanggan Baru (F.OS 26)</h3>
                   <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">ENTRI MASTER DATA</span>
                 </div>
                 <p class="text-xs text-slate-400 mt-0.5">Input identitas toko pelanggan, kontak WA, plafon batas limit piutang, dan syarat jatuh tempo kredit nota.</p>
@@ -497,10 +634,10 @@ export function renderMasterTab() {
                 </div>
               </div>
 
-              <!-- Seksi 2: Aturan Plafon Piutang, Tempo & Pajak (Khas F-POS26) -->
+              <!-- Seksi 2: Aturan Plafon Piutang, Tempo & Pajak (Khas F.OS 26) -->
               <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
                 <h4 class="font-bold text-amber-400 border-b border-slate-800 pb-2 flex items-center gap-1.5">
-                  <span>💳</span> 2. Aturan Plafon Piutang & Jatuh Tempo Kredit (Standar F-POS26)
+                  <span>💳</span> 2. Aturan Plafon Piutang & Jatuh Tempo Kredit (Standar F.OS 26)
                 </h4>
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
                   <div>
@@ -571,7 +708,7 @@ export function renderMasterTab() {
               <div>
                 <div class="flex items-center gap-2">
                   <span class="text-xl">🏭</span>
-                  <h3 class="text-base font-bold text-white">Data Supplier & Distributor Resmi (F-POS26)</h3>
+                  <h3 class="text-base font-bold text-white">Data Supplier & Distributor Resmi (F.OS 26)</h3>
                   <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">MASTER DATA</span>
                 </div>
                 <p class="text-xs text-slate-400 mt-0.5">Daftar distributor penyalur barang toko, kontak sales/pengiriman, saldo hutang tempo toko, dan nomor rekening pembayaran.</p>
@@ -601,17 +738,17 @@ export function renderMasterTab() {
             </div>
 
             <!-- PENCARIAN & FILTER DAFTAR SUPPLIER -->
-            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div class="flex items-center gap-2 flex-1 max-w-md">
-                <span class="text-slate-400 font-bold whitespace-nowrap">Cari Supplier:</span>
-                <input type="text" id="cari-master-supplier" oninput="filterMasterSupplierTable(this.value)" placeholder="Ketik nama distributor, kategori produk, atau kontak sales..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none">
+            <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div class="pos-search-box">
+                <svg class="pos-search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <input type="text" id="cari-master-supplier" oninput="filterMasterSupplierTable(this.value)" placeholder="Cari nama supplier, kategori produk, atau kontak sales..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none">
               </div>
               <div class="flex items-center gap-2 text-slate-400">
                 <span>Total: <strong class="text-white" id="count-master-supplier">0 Distributor Terdaftar</strong></span>
               </div>
             </div>
 
-            <!-- TABEL DAFTAR SUPPLIER F-POS26 -->
+            <!-- TABEL DAFTAR SUPPLIER F.OS 26 -->
             <div class="overflow-x-auto border border-slate-800 rounded-xl">
               <table class="w-full text-left text-xs border-collapse">
                 <thead>
@@ -641,13 +778,13 @@ export function renderMasterTab() {
             </div>
           </div>
 
-          <!-- MODE 2: FORMULIR INPUT SUPPLIER BARU (F-POS26) -->
+          <!-- MODE 2: FORMULIR INPUT SUPPLIER BARU (F.OS 26) -->
           <div id="supplier-container-form" class="hidden space-y-4">
             <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-3">
               <div>
                 <div class="flex items-center gap-2">
                   <span class="text-xl">📝</span>
-                  <h3 class="text-base font-bold text-white" id="supplier-form-title">Formulir Data Supplier / Distributor Baru (F-POS26)</h3>
+                  <h3 class="text-base font-bold text-white" id="supplier-form-title">Formulir Data Supplier / Distributor Baru (F.OS 26)</h3>
                   <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">ENTRI MASTER DATA</span>
                 </div>
                 <p class="text-xs text-slate-400 mt-0.5">Pendaftaran distributor rekanan toko, kontak sales representative, termin pembayaran hutang, dan rekening transfer.</p>
@@ -701,10 +838,10 @@ export function renderMasterTab() {
                 </div>
               </div>
 
-              <!-- Seksi 2: Aturan Pembelian, Tempo & Rekening Bank (Khas F-POS26) -->
+              <!-- Seksi 2: Aturan Pembelian, Tempo & Rekening Bank (Khas F.OS 26) -->
               <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
                 <h4 class="font-bold text-amber-400 border-b border-slate-800 pb-2 flex items-center gap-1.5">
-                  <span>💰</span> 2. Aturan Pembelian, Termin Tempo & Rekening Bank (Standar F-POS26)
+                  <span>💰</span> 2. Aturan Pembelian, Termin Tempo & Rekening Bank (Standar F.OS 26)
                 </h4>
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
                   <div>
@@ -762,7 +899,7 @@ export function renderMasterTab() {
           </div>
         </div>
 
-        <!-- SUB-VIEWS 1.6: DATA GUDANG & LOKASI RAK (F-POS26) -->
+        <!-- SUB-VIEWS 1.6: DATA GUDANG & LOKASI RAK (F.OS 26) -->
         <div id="subview-master-gudang" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
           <!-- MODE 1: DAFTAR GUDANG & LOKASI RAK -->
           <div id="gudang-container-daftar" class="space-y-4">
@@ -770,7 +907,7 @@ export function renderMasterTab() {
               <div>
                 <div class="flex items-center gap-2">
                   <span class="text-xl">🏪</span>
-                  <h3 class="text-base font-bold text-white">Data Gudang & Lokasi Rak Penyimpanan (F-POS26)</h3>
+                  <h3 class="text-base font-bold text-white">Data Gudang & Lokasi Rak Penyimpanan (F.OS 26)</h3>
                   <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">MASTER DATA</span>
                 </div>
                 <p class="text-xs text-slate-400 mt-0.5">Daftar lokasi fisik penyimpanan stok toko: Gudang Utama, Etalase Depan, Rak Kategori, dan Rak Display.</p>
@@ -815,7 +952,7 @@ export function renderMasterTab() {
               <div>
                 <div class="flex items-center gap-2">
                   <span class="text-xl">🏪</span>
-                  <h3 class="text-base font-bold text-white" id="gudang-form-title">Formulir Gudang / Lokasi Baru (F-POS26)</h3>
+                  <h3 class="text-base font-bold text-white" id="gudang-form-title">Formulir Gudang / Lokasi Baru (F.OS 26)</h3>
                 </div>
                 <p class="text-xs text-slate-400 mt-0.5">Tambah atau edit lokasi rak / gudang untuk pengelompokan penempatan barang dagangan.</p>
               </div>

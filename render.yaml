@@ -1,0 +1,36 @@
+services:
+  # 1. Backend Express POS + PostgreSQL (Supabase) + Telegram Bot
+  - type: web
+    name: rinaflow-pos-api
+    runtime: node
+    plan: free
+    rootDir: fullstack/backend
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: PORT
+        value: "5002"
+      - key: DB_MODE
+        value: "ONLINE"
+      - key: DATABASE_URL
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: AI_FASTAPI_URL
+        fromService:
+          type: web
+          name: rinaflow-ai-service
+          property: url
+
+  # 2. AI Serving Service (FastAPI + Swagger /docs + Out-of-Context Guardrail)
+  - type: web
+    name: rinaflow-ai-service
+    runtime: python
+    plan: free
+    rootDir: ai-engineering/fastapi-service
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
