@@ -11,7 +11,7 @@ const itemRepository = {
       const sql = `
         SELECT i.*, 
           json_group_array(
-            json_object('code', u.uom_code, 'conversion', u.conversion_rate, 'price', u.price)
+            json_object('code', u.uom_code, 'conversion', u.conversion_rate, 'price', u.price, 'barcode', u.barcode, 'buy_price', u.buy_price)
           ) as uoms_json
         FROM items i
         LEFT JOIN item_uoms u ON i.id = u.item_id
@@ -36,7 +36,7 @@ const itemRepository = {
       const sql = `
         SELECT i.*, 
           json_group_array(
-            json_object('code', u.uom_code, 'conversion', u.conversion_rate, 'price', u.price)
+            json_object('code', u.uom_code, 'conversion', u.conversion_rate, 'price', u.price, 'barcode', u.barcode, 'buy_price', u.buy_price)
           ) as uoms_json
         FROM items i
         LEFT JOIN item_uoms u ON i.id = u.item_id
@@ -67,15 +67,18 @@ const itemRepository = {
         db.run(itemSql, [id, barcode, name, category || 'SEMBAKO', base_uom || 'PCS', stock || 0, buy_price || 0, sell_price || 0, min_stock !== undefined ? min_stock : 2, max_stock !== undefined ? max_stock : 100, warehouse_id || 'WH_01'], function (err) {
           if (err) return reject(err);
 
-          // Masukkan tingkatan Multi-UOM jika ada
+          // Masukkan tingkatan Multi-UOM jika ada (tunggu finalize selesai sebelum resolve agar tidak race condition!)
           if (uomList.length > 0) {
             const uomStmt = db.prepare('INSERT INTO item_uoms (item_id, uom_code, conversion_rate, price, barcode, buy_price) VALUES (?, ?, ?, ?, ?, ?)');
             uomList.forEach((u) => {
               uomStmt.run(id, u.code, u.conversion || 1, u.price || 0, u.barcode || null, u.buy_price || 0);
             });
-            uomStmt.finalize();
+            uomStmt.finalize(() => {
+              resolve({ id, name, barcode, stock, buy_price, sell_price, min_stock, max_stock, warehouse_id: warehouse_id || 'WH_01' });
+            });
+          } else {
+            resolve({ id, name, barcode, stock, buy_price, sell_price, min_stock, max_stock, warehouse_id: warehouse_id || 'WH_01' });
           }
-          resolve({ id, name, barcode, stock, buy_price, sell_price, min_stock, max_stock, warehouse_id: warehouse_id || 'WH_01' });
         });
       });
     });
@@ -84,45 +87,78 @@ const itemRepository = {
   updateItem: (idOrBarcode, { barcode, name, category, base_uom, stock, buy_price, sell_price, min_stock, max_stock, warehouse_id, uomList }) => {
     return new Promise((resolve, reject) => {
       db.serialize(() => {
-        const sql = `
-          UPDATE items 
-          SET barcode = COALESCE(?, barcode),
-              name = COALESCE(?, name),
-              category = COALESCE(?, category),
-              base_uom = COALESCE(?, base_uom),
-              stock = COALESCE(?, stock),
-              buy_price = COALESCE(?, buy_price),
-              sell_price = COALESCE(?, sell_price),
-              min_stock = COALESCE(?, min_stock),
-              max_stock = COALESCE(?, max_stock),
-              warehouse_id = COALESCE(?, warehouse_id),
-              updated_at = CURRENT_TIMESTAMP
-          WHERE id = ? OR barcode = ?
-        `;
-        db.run(sql, [barcode, name, category, base_uom, stock, buy_price, sell_price, min_stock, max_stock, warehouse_id, idOrBarcode, idOrBarcode], function (err) {
-          if (err) return reject(err);
-          if (this.changes === 0) return reject(new Error('Item tidak ditemukan'));
+        db.get('SELECT id, base_uom, stock, COALESCE(initial_stock, 0) AS initial_stock FROM items WHERE id = ? OR barcode = ? LIMIT 1', [idOrBarcode, idOrBarcode], (preErr, oldRow) => {
+          if (preErr) return reject(preErr);
+          if (!oldRow) return reject(new Error('Item tidak ditemukan'));
 
-          if (Array.isArray(uomList)) {
-            db.get('SELECT id FROM items WHERE id = ? OR barcode = ?', [idOrBarcode, idOrBarcode], (idErr, itemRow) => {
-              if (idErr || !itemRow) return resolve({ success: true, updated: 1, idOrBarcode });
-              const realId = itemRow.id;
-              db.run('DELETE FROM item_uoms WHERE item_id = ?', [realId], () => {
-                if (uomList.length > 0) {
-                  const uomStmt = db.prepare('INSERT INTO item_uoms (item_id, uom_code, conversion_rate, price, barcode, buy_price) VALUES (?, ?, ?, ?, ?, ?)');
-                  uomList.forEach((u) => {
-                    uomStmt.run(realId, u.code, u.conversion || 1, u.price || 0, u.barcode || null, u.buy_price || 0);
-                  });
-                  uomStmt.finalize(() => {
+          const realId = oldRow.id;
+          const finishUpdate = (finalStock, finalInitStock) => {
+            const sql = `
+              UPDATE items 
+              SET barcode = COALESCE(?, barcode),
+                  name = COALESCE(?, name),
+                  category = COALESCE(?, category),
+                  base_uom = COALESCE(?, base_uom),
+                  stock = COALESCE(?, stock),
+                  initial_stock = COALESCE(?, initial_stock),
+                  buy_price = COALESCE(?, buy_price),
+                  sell_price = COALESCE(?, sell_price),
+                  min_stock = COALESCE(?, min_stock),
+                  max_stock = COALESCE(?, max_stock),
+                  warehouse_id = COALESCE(?, warehouse_id),
+                  updated_at = CURRENT_TIMESTAMP
+              WHERE id = ?
+            `;
+            db.run(sql, [barcode, name, category, base_uom, finalStock, finalInitStock, buy_price, sell_price, min_stock, max_stock, warehouse_id, realId], function (err) {
+              if (err) return reject(err);
+              if (this.changes === 0) return reject(new Error('Item tidak ditemukan'));
+
+              if (Array.isArray(uomList)) {
+                db.run('DELETE FROM item_uoms WHERE item_id = ?', [realId], () => {
+                  if (uomList.length > 0) {
+                    const uomStmt = db.prepare('INSERT INTO item_uoms (item_id, uom_code, conversion_rate, price, barcode, buy_price) VALUES (?, ?, ?, ?, ?, ?)');
+                    uomList.forEach((u) => {
+                      uomStmt.run(realId, u.code, u.conversion || 1, u.price || 0, u.barcode || null, u.buy_price || 0);
+                    });
+                    uomStmt.finalize(() => {
+                      resolve({ success: true, updated: 1, idOrBarcode });
+                    });
+                  } else {
                     resolve({ success: true, updated: 1, idOrBarcode });
-                  });
-                } else {
-                  resolve({ success: true, updated: 1, idOrBarcode });
-                }
-              });
+                  }
+                });
+              } else {
+                resolve({ success: true, updated: this.changes, idOrBarcode });
+              }
+            });
+          };
+
+          const oldBaseUom = String(oldRow.base_uom || '').trim();
+          const newBaseUom = String(base_uom || '').trim();
+          if (stock === undefined && base_uom && oldBaseUom && newBaseUom && oldBaseUom.toUpperCase() !== newBaseUom.toUpperCase()) {
+            const reqUoms = Array.isArray(uomList) ? uomList : [];
+            const oldInNewObj = reqUoms.find(u => String(u?.code || '').trim().toUpperCase() === oldBaseUom.toUpperCase());
+            let oldBaseConvInNew = Math.max(1, parseInt(oldInNewObj?.conversion, 10) || 1);
+            db.all('SELECT uom_code, conversion_rate FROM item_uoms WHERE item_id = ?', [realId], (_uErr, oldUoms) => {
+              const oldList = Array.isArray(oldUoms) ? oldUoms : [];
+              const newInOldObj = oldList.find(u => String(u?.uom_code || '').trim().toUpperCase() === newBaseUom.toUpperCase());
+              const newBaseConvInOld = Math.max(1, parseInt(newInOldObj?.conversion_rate, 10) || 1);
+              if (oldBaseConvInNew <= 1 && oldList.length === 0 && reqUoms.length >= 2) {
+                const maxReqConv = Math.max(1, ...reqUoms.map(u => parseInt(u?.conversion, 10) || 1));
+                if (maxReqConv > 1) oldBaseConvInNew = maxReqConv;
+              }
+              const oldStockNum = parseInt(oldRow.stock, 10) || 0;
+              const oldInitNum = parseInt(oldRow.initial_stock, 10) || 0;
+              if (oldBaseConvInNew > 1) {
+                return finishUpdate(oldStockNum * oldBaseConvInNew, oldInitNum * oldBaseConvInNew);
+              }
+              if (newBaseConvInOld > 1) {
+                return finishUpdate(Math.round(oldStockNum / newBaseConvInOld), Math.round(oldInitNum / newBaseConvInOld));
+              }
+              return finishUpdate(stock, undefined);
             });
           } else {
-            resolve({ success: true, updated: this.changes, idOrBarcode });
+            finishUpdate(stock, undefined);
           }
         });
       });
@@ -174,7 +210,7 @@ const itemRepository = {
 
   adjustStock: (itemId, qtyDelta) => {
     return new Promise((resolve, reject) => {
-      db.run('UPDATE items SET stock = stock + ? WHERE id = ? OR barcode = ?', [qtyDelta, itemId, itemId], function (err) {
+      db.run('UPDATE items SET stock = MAX(0, stock + ?), updated_at = CURRENT_TIMESTAMP WHERE id = ? OR barcode = ?', [qtyDelta, itemId, itemId], function (err) {
         if (err) reject(err);
         else resolve({ changes: this.changes });
       });

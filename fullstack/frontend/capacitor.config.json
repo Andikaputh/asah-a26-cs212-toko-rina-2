@@ -1,6 +1,6 @@
 {
-  "appId": "com.tokorina.pos",
-  "appName": "F-POS26",
+  "appId": "com.tokorina.hybridpos",
+  "appName": "F.OS 26 Hybrid",
   "webDir": "dist",
   "server": {
     "androidScheme": "http",

@@ -6,6 +6,7 @@
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 const fs = require('fs');
+const { applySqliteFoundation } = require('./schemaFoundation');
 
 // Path database SQLite lokal (tersimpan di folder backend/database)
 const DB_FILE = path.resolve(__dirname, 'pos_tokorina2.sqlite');
@@ -41,6 +42,11 @@ function initSchema() {
         db.run('ALTER TABLE warehouses ADD COLUMN address TEXT', () => {});
         db.run('ALTER TABLE debt_payments ADD COLUMN ref_id TEXT', () => {});
         db.run('ALTER TABLE debt_payments ADD COLUMN contact_name TEXT', () => {});
+        db.run('ALTER TABLE debt_payments ADD COLUMN ref_no TEXT', () => {});
+        db.run('ALTER TABLE debt_payments ADD COLUMN party_name TEXT', () => {});
+        db.run('ALTER TABLE debt_payments ADD COLUMN payment_date DATETIME', () => {});
+        db.run('ALTER TABLE stock_transfers ADD COLUMN created_at DATETIME', () => {});
+        db.run('ALTER TABLE suppliers ADD COLUMN address TEXT', () => {});
         db.run('ALTER TABLE transactions ADD COLUMN paid_amount INTEGER DEFAULT 0', () => {});
         db.run('ALTER TABLE transactions ADD COLUMN sisa_piutang INTEGER DEFAULT 0', () => {});
         db.run('ALTER TABLE transactions ADD COLUMN due_date TEXT', () => {});
@@ -131,12 +137,14 @@ function initSchema() {
           supplier_name TEXT NOT NULL,
           payment_method TEXT NOT NULL DEFAULT 'CASH',
           due_date TEXT,
+          warehouse_id TEXT DEFAULT 'WH_01',
           total_amount INTEGER NOT NULL DEFAULT 0,
           paid_amount INTEGER NOT NULL DEFAULT 0,
           debt_amount INTEGER NOT NULL DEFAULT 0,
           items_json TEXT,
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )`);
+        db.run("ALTER TABLE purchases ADD COLUMN warehouse_id TEXT DEFAULT 'WH_01'", () => {});
 
         // Tabel Berita Acara Stok Opname (iPOS 5 Standard)
         db.run(`CREATE TABLE IF NOT EXISTS stock_opnames (
@@ -183,7 +191,36 @@ function initSchema() {
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )`);
 
+        db.run(`CREATE TABLE IF NOT EXISTS cash_transfers (
+          id TEXT PRIMARY KEY,
+          transfer_no TEXT,
+          date TEXT,
+          from_account TEXT,
+          to_account TEXT,
+          amount INTEGER DEFAULT 0,
+          notes TEXT,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )`);
+
+        db.run(`CREATE TABLE IF NOT EXISTS stock_adjustments (
+          id TEXT PRIMARY KEY,
+          adj_no TEXT,
+          type TEXT,
+          date TEXT,
+          item_id TEXT,
+          item_name TEXT,
+          barcode TEXT,
+          uom TEXT,
+          qty INTEGER DEFAULT 0,
+          notes TEXT,
+          warehouse_id TEXT DEFAULT 'WH_01',
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )`);
+
         seedInitialData();
+        applySqliteFoundation(db, DB_FILE)
+          .then((info) => console.log(`🛡️ [Foundation] Skema UUID/UTC/store_id/row_version siap (store_id=${info.storeId.slice(0, 8)}...)`))
+          .catch((fErr) => console.warn('⚠️ [Foundation] Catatan:', fErr.message));
       }
     });
   }
@@ -274,4 +311,110 @@ function runOneTimeSeed() {
   db.run(`INSERT OR REPLACE INTO app_metadata (key, value) VALUES ('seeded', '1')`);
 }
 
-module.exports = db;
+// =========================================================================
+// DUAL-DB FACADE: OFFLINE (SQLite Lokal) <-> ONLINE (PostgreSQL)
+// Logika SQLite di atas tetap utuh 100%; facade ini hanya mengarahkan
+// query ke SQLite atau PostgreSQL sesuai mode yang aktif.
+// =========================================================================
+const { getDbModeConfig, saveDbModeConfig, maskPostgresUrl } = require('./dbModeConfig');
+const { createPgAdapter, testPgConnection } = require('./pgAdapter');
+
+const sqliteDb = db;
+let activeMode = 'OFFLINE';
+let activePgAdapter = null;
+let lastPgError = null;
+
+function getActiveDb() {
+  return activeMode === 'ONLINE' && activePgAdapter ? activePgAdapter : sqliteDb;
+}
+
+function getModeStatus() {
+  const cfg = getDbModeConfig();
+  return {
+    mode: activeMode,
+    engine: activeMode === 'ONLINE' && activePgAdapter ? 'postgresql' : 'sqlite',
+    configuredMode: cfg.mode,
+    postgresConfigured: Boolean(cfg.postgresUrl),
+    postgresUrlMasked: maskPostgresUrl(cfg.postgresUrl),
+    updatedAt: cfg.updatedAt,
+    lastError: lastPgError,
+  };
+}
+
+async function switchMode(nextMode, postgresUrl) {
+  const targetMode = String(nextMode || '').trim().toUpperCase() === 'ONLINE' ? 'ONLINE' : 'OFFLINE';
+  const currentCfg = getDbModeConfig();
+  const targetUrl = String(postgresUrl !== undefined ? postgresUrl : currentCfg.postgresUrl).trim();
+
+  if (targetMode === 'ONLINE') {
+    if (!targetUrl) {
+      throw new Error('PostgreSQL Connection URL wajib diisi untuk mengaktifkan Mode Online.');
+    }
+    await testPgConnection(targetUrl);
+    const nextAdapter = createPgAdapter(targetUrl);
+    await nextAdapter.init();
+
+    const prevAdapter = activePgAdapter;
+    activePgAdapter = nextAdapter;
+    activeMode = 'ONLINE';
+    lastPgError = null;
+    saveDbModeConfig({ mode: 'ONLINE', postgresUrl: targetUrl });
+
+    if (prevAdapter && typeof prevAdapter.close === 'function') {
+      prevAdapter.close(() => {});
+    }
+    console.log('🌐 [DB Mode] Beralih ke MODE ONLINE (PostgreSQL).');
+    return getModeStatus();
+  }
+
+  const prevAdapter = activePgAdapter;
+  activePgAdapter = null;
+  activeMode = 'OFFLINE';
+  lastPgError = null;
+  saveDbModeConfig({ mode: 'OFFLINE', postgresUrl: targetUrl });
+
+  if (prevAdapter && typeof prevAdapter.close === 'function') {
+    prevAdapter.close(() => {});
+  }
+  console.log('💾 [DB Mode] Beralih ke MODE OFFLINE (SQLite Lokal).');
+  return getModeStatus();
+}
+
+// Auto-connect PostgreSQL saat startup jika konfigurasi tersimpan adalah ONLINE
+(async function initSavedModeOnStartup() {
+  const cfg = getDbModeConfig();
+  if (cfg.mode === 'ONLINE' && cfg.postgresUrl) {
+    try {
+      await testPgConnection(cfg.postgresUrl);
+      const adapter = createPgAdapter(cfg.postgresUrl);
+      await adapter.init();
+      activePgAdapter = adapter;
+      activeMode = 'ONLINE';
+      lastPgError = null;
+      console.log('🌐 [DB Mode] Startup aktif dalam MODE ONLINE (PostgreSQL).');
+    } catch (err) {
+      lastPgError = err.message;
+      activeMode = 'OFFLINE';
+      activePgAdapter = null;
+      console.warn('⚠️ [DB Mode] Gagal konek PostgreSQL saat startup, fallback aman ke MODE OFFLINE (SQLite):', err.message);
+    }
+  }
+})();
+
+const dbFacade = new Proxy(sqliteDb, {
+  get(target, prop) {
+    if (prop === 'isPostgres') return activeMode === 'ONLINE' && Boolean(activePgAdapter);
+    if (prop === 'getModeStatus') return getModeStatus;
+    if (prop === 'switchMode') return switchMode;
+    if (prop === 'getSqliteDb') return () => sqliteDb;
+
+    const active = getActiveDb();
+    const value = active[prop];
+    if (typeof value === 'function') {
+      return value.bind(active);
+    }
+    return value;
+  },
+});
+
+module.exports = dbFacade;

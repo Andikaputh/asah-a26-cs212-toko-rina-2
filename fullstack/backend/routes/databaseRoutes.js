@@ -1,6 +1,8 @@
 /**
  * databaseRoutes.js
- * Rute Pengelola Database (Ekspor, Impor/Restore, Status, dan Buat DB Baru ala iPOS 5).
+ * Rute Pengelola Database Dual-Mode:
+ * - Mode Offline: SQLite fisik (pos_tokorina2.sqlite) + folder backups/
+ * - Mode Online : Cloud PostgreSQL (Supabase) Snapshot JSON + folder backups/online/
  */
 
 const express = require('express');
@@ -13,14 +15,71 @@ const DB_FILE = path.resolve(__dirname, '../database/pos_tokorina2.sqlite');
 const SCHEMA_FILE = path.resolve(__dirname, '../database/schema.sql');
 // Folder cadangan ditaruh di luar direktori backend agar tidak memicu auto-restart pada node --watch
 const BACKUPS_DIR = path.resolve(__dirname, '../../../backups');
-if (!fs.existsSync(BACKUPS_DIR)) {
-  try { fs.mkdirSync(BACKUPS_DIR, { recursive: true }); } catch (e) {}
+const ONLINE_BACKUPS_DIR = path.resolve(BACKUPS_DIR, 'online');
+
+[BACKUPS_DIR, ONLINE_BACKUPS_DIR].forEach((dir) => {
+  if (!fs.existsSync(dir)) {
+    try { fs.mkdirSync(dir, { recursive: true }); } catch (_) {}
+  }
+});
+
+const SNAPSHOT_TABLES = [
+  'warehouses',
+  'items',
+  'item_uoms',
+  'customers',
+  'suppliers',
+  'transactions',
+  'transaction_items',
+  'purchases',
+  'stock_opnames',
+  'stock_transfers',
+  'stock_conversions',
+  'debt_payments',
+  'returns',
+  'return_items',
+  'work_shifts',
+  'telegram_order_drafts',
+  'app_metadata',
+];
+
+function isOnlineMode() {
+  return typeof db.getModeStatus === 'function' && db.getModeStatus().mode === 'ONLINE';
+}
+
+function dbAllAsync(sql, params = []) {
+  return new Promise((resolve, reject) => {
+    db.all(sql, params, (err, rows) => (err ? reject(err) : resolve(rows || [])));
+  });
+}
+
+function dbGetAsync(sql, params = []) {
+  return new Promise((resolve, reject) => {
+    db.get(sql, params, (err, row) => (err ? reject(err) : resolve(row || null)));
+  });
+}
+
+function dbRunAsync(sql, params = []) {
+  return new Promise((resolve, reject) => {
+    db.run(sql, params, function (err) {
+      if (err) reject(err);
+      else resolve({ lastID: this?.lastID, changes: this?.changes });
+    });
+  });
 }
 
 /**
- * Deteksi penyimpanan USB Flashdisk OTG atau memori internal tablet/PC
+ * Deteksi penyimpanan USB Flashdisk OTG atau memori internal tablet/PC / Cloud
  */
-function detectStorage() {
+function detectStorage(onlineMode = isOnlineMode()) {
+  if (onlineMode) {
+    return {
+      otgDetected: true,
+      title: 'Cloud PostgreSQL (Supabase)',
+      device: 'Database Cloud Online + Snapshot Lokal backups/online/',
+      badgeColor: 'emerald',
+    };
+  }
   const letters = 'DEFGHIJKLMNOPQRSTUVWXYZ'.split('');
   for (const l of letters) {
     try {
@@ -32,7 +91,7 @@ function detectStorage() {
           badgeColor: 'emerald',
         };
       }
-    } catch (e) {}
+    } catch (_) {}
   }
   return {
     otgDetected: false,
@@ -43,19 +102,23 @@ function detectStorage() {
 }
 
 /**
- * Baca seluruh berkas cadangan database yang tersedia di folder backups/
+ * Baca seluruh berkas cadangan database yang tersedia sesuai mode aktif
  */
-function getAvailableBackups() {
-  if (!fs.existsSync(BACKUPS_DIR)) return [];
+function getAvailableBackups(onlineMode = isOnlineMode()) {
+  const targetDir = onlineMode ? ONLINE_BACKUPS_DIR : BACKUPS_DIR;
+  if (!fs.existsSync(targetDir)) return [];
   try {
-    const files = fs.readdirSync(BACKUPS_DIR);
+    const files = fs.readdirSync(targetDir);
     return files
-      .filter((f) => (f.endsWith('.sqlite') || f.endsWith('.db')) && !f.startsWith('temp_'))
+      .filter((f) => {
+        if (f.startsWith('temp_')) return false;
+        return onlineMode ? f.endsWith('.json') : (f.endsWith('.sqlite') || f.endsWith('.db'));
+      })
       .map((f) => {
-        const fullPath = path.resolve(BACKUPS_DIR, f);
+        const fullPath = path.resolve(targetDir, f);
         const stat = fs.statSync(fullPath);
         const sizeKB = Math.round(stat.size / 1024);
-        const sizeFormatted = sizeKB >= 1024 ? `${(sizeKB / 1024).toFixed(1)} MB` : `${sizeKB} KB`;
+        const sizeFormatted = sizeKB >= 1024 ? `${(sizeKB / 1024).toFixed(1)} MB` : `${Math.max(1, sizeKB)} KB`;
         const dt = new Date(stat.mtime);
         const datePart = dt.toLocaleDateString('id-ID', {
           day: '2-digit',
@@ -66,40 +129,121 @@ function getAvailableBackups() {
           hour: '2-digit',
           minute: '2-digit',
         });
-        const timeFormatted = `${datePart} ${timePart}`;
-
         return {
           fileName: f,
           mtime: stat.mtimeMs,
-          timeFormatted,
+          timeFormatted: `${datePart} ${timePart}`,
           sizeBytes: stat.size,
           sizeFormatted,
-          storageLocation: 'backups/',
+          storageLocation: onlineMode ? 'backups/online/ (Snapshot JSON)' : 'backups/',
           valid: stat.size > 0,
         };
       })
       .sort((a, b) => b.mtime - a.mtime);
-  } catch (e) {
+  } catch (_) {
     return [];
   }
 }
 
-// 1. GET: Status dan Info Database Aktif (Termasuk Status OTG & Berkas Cadangan Terakhir)
-router.get('/info', (req, res) => {
-  try {
-    let fileSizeKB = 0;
-    let fileSizeFormatted = '0 KB';
-    let modifiedTime = null;
+async function exportOnlineSnapshotObject() {
+  const tables = {};
+  for (const tbl of SNAPSHOT_TABLES) {
+    try {
+      tables[tbl] = await dbAllAsync(`SELECT * FROM ${tbl}`);
+    } catch (_) {
+      tables[tbl] = [];
+    }
+  }
+  return {
+    format: 'FOS26_ONLINE_SNAPSHOT_V1',
+    exportedAt: new Date().toISOString(),
+    engine: 'postgresql',
+    tables,
+  };
+}
 
-    if (fs.existsSync(DB_FILE)) {
+async function restoreOnlineSnapshotObject(snapshotObj) {
+  if (!snapshotObj || typeof snapshotObj !== 'object' || !snapshotObj.tables || typeof snapshotObj.tables !== 'object') {
+    throw new Error('Format file snapshot JSON Online tidak valid (FOS26_ONLINE_SNAPSHOT_V1).');
+  }
+
+  // Simpan cadangan pengaman bergulir sebelum menimpa database Online
+  try {
+    const safetySnap = await exportOnlineSnapshotObject();
+    const safetyPath = path.resolve(ONLINE_BACKUPS_DIR, 'pos_tokorina2_online_safety_before_restore.json');
+    fs.writeFileSync(safetyPath, JSON.stringify(safetySnap, null, 2), 'utf-8');
+  } catch (_) {}
+
+  // Hapus dari child ke parent agar FK aman
+  const reverseTables = [...SNAPSHOT_TABLES].reverse();
+  for (const tbl of reverseTables) {
+    if (!Array.isArray(snapshotObj.tables[tbl])) continue;
+    try {
+      await dbRunAsync(`DELETE FROM ${tbl}`);
+    } catch (_) {}
+  }
+
+  // Sisipkan ulang dari parent ke child
+  for (const tbl of SNAPSHOT_TABLES) {
+    const rows = snapshotObj.tables[tbl];
+    if (!Array.isArray(rows) || rows.length === 0) continue;
+
+    for (const row of rows) {
+      const cols = Object.keys(row);
+      if (cols.length === 0) continue;
+      const placeholders = cols.map(() => '?').join(', ');
+      const values = cols.map((c) => {
+        const v = row[c];
+        if (v === undefined) return null;
+        if (v !== null && typeof v === 'object' && !(v instanceof Date)) {
+          return JSON.stringify(v);
+        }
+        return v instanceof Date ? v.toISOString() : v;
+      });
+      try {
+        await dbRunAsync(
+          `INSERT INTO ${tbl} (${cols.join(', ')}) VALUES (${placeholders})`,
+          values
+        );
+      } catch (insErr) {
+        if (!String(insErr.message || '').includes('duplicate key')) {
+          console.warn(`[Restore Online] Peringatan insert ${tbl}:`, insErr.message);
+        }
+      }
+    }
+
+    // Reset sequence untuk tabel SERIAL (jika ada kolom id integer)
+    if (rows.some((r) => typeof r.id === 'number')) {
+      try {
+        await dbRunAsync(
+          `SELECT setval(pg_get_serial_sequence('${tbl}', 'id'), COALESCE((SELECT MAX(id) FROM ${tbl}), 1), true)`
+        );
+      } catch (_) {}
+    }
+  }
+
+  const itemRow = await dbGetAsync('SELECT COUNT(*) as count FROM items').catch(() => ({ count: 0 }));
+  return Number(itemRow?.count || 0);
+}
+
+// 1. GET: Status dan Info Database Aktif
+router.get('/info', async (req, res) => {
+  try {
+    const online = isOnlineMode();
+    let fileSizeBytes = 0;
+    let fileSizeFormatted = online ? 'Cloud Managed' : '0 KB';
+    let modifiedTime = online ? new Date().toLocaleString('id-ID') : null;
+
+    if (!online && fs.existsSync(DB_FILE)) {
       const stats = fs.statSync(DB_FILE);
-      fileSizeKB = Math.round(stats.size / 1024);
+      fileSizeBytes = stats.size;
+      const fileSizeKB = Math.round(stats.size / 1024);
       fileSizeFormatted = fileSizeKB >= 1024 ? `${(fileSizeKB / 1024).toFixed(1)} MB` : `${fileSizeKB} KB`;
       modifiedTime = stats.mtime.toLocaleString('id-ID');
     }
 
-    const storageInfo = detectStorage();
-    const backups = getAvailableBackups();
+    const storageInfo = detectStorage(online);
+    const backups = getAvailableBackups(online);
     const latestBackup = backups.length > 0 ? {
       hasBackup: true,
       fileName: backups[0].fileName,
@@ -114,54 +258,62 @@ router.get('/info', (req, res) => {
       status: 'Menunggu pencadangan',
     };
 
-    // Ambil statistik jumlah data
-    const queries = [
-      new Promise((resolve) => db.get('SELECT COUNT(*) as count FROM items', (err, r) => resolve(r ? r.count : 0))),
-      new Promise((resolve) => db.get('SELECT COUNT(*) as count FROM customers', (err, r) => resolve(r ? r.count : 0))),
-      new Promise((resolve) => db.get('SELECT COUNT(*) as count FROM suppliers', (err, r) => resolve(r ? r.count : 0))),
-      new Promise((resolve) => db.get('SELECT COUNT(*) as count FROM transactions', (err, r) => resolve(r ? r.count : 0))),
-    ];
+    const [totalItems, totalCustomers, totalSuppliers, totalTransactions] = await Promise.all([
+      dbGetAsync('SELECT COUNT(*) as count FROM items').then((r) => Number(r?.count || 0)).catch(() => 0),
+      dbGetAsync('SELECT COUNT(*) as count FROM customers').then((r) => Number(r?.count || 0)).catch(() => 0),
+      dbGetAsync('SELECT COUNT(*) as count FROM suppliers').then((r) => Number(r?.count || 0)).catch(() => 0),
+      dbGetAsync('SELECT COUNT(*) as count FROM transactions').then((r) => Number(r?.count || 0)).catch(() => 0),
+    ]);
 
-    Promise.all(queries).then(([totalItems, totalCustomers, totalSuppliers, totalTransactions]) => {
-      res.json({
-        success: true,
-        fileName: 'pos_tokorina2.sqlite',
-        fileSizeBytes: fs.existsSync(DB_FILE) ? fs.statSync(DB_FILE).size : 0,
-        fileSizeFormatted,
-        lastModified: modifiedTime,
-        storageInfo,
-        latestBackup,
-        stats: {
-          items: totalItems,
-          customers: totalCustomers,
-          suppliers: totalSuppliers,
-          transactions: totalTransactions,
-        },
-      });
+    res.json({
+      success: true,
+      mode: online ? 'ONLINE' : 'OFFLINE',
+      engine: online ? 'postgresql' : 'sqlite',
+      fileName: online ? 'Supabase Cloud PostgreSQL' : 'pos_tokorina2.sqlite',
+      fileSizeBytes,
+      fileSizeFormatted,
+      lastModified: modifiedTime,
+      storageInfo,
+      latestBackup,
+      stats: {
+        items: totalItems,
+        customers: totalCustomers,
+        suppliers: totalSuppliers,
+        transactions: totalTransactions,
+      },
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// 1b. GET: Daftar Berkas Cadangan yang Tersedia di Folder backups/
+// 1b. GET: Daftar Berkas Cadangan yang Tersedia
 router.get('/backups', (req, res) => {
   try {
-    const backups = getAvailableBackups();
-    res.json({ success: true, backups });
+    const online = isOnlineMode();
+    const backups = getAvailableBackups(online);
+    res.json({
+      success: true,
+      mode: online ? 'ONLINE' : 'OFFLINE',
+      backupDir: online ? 'backups/online/' : 'backups/',
+      backups,
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// 1c. DELETE: Hapus Satu Berkas Cadangan Tertentu di Folder backups/
+// 1c. DELETE: Hapus Satu Berkas Cadangan Tertentu
 router.delete('/backups/:fileName', (req, res) => {
   try {
+    const online = isOnlineMode();
     const safeName = path.basename(req.params.fileName || '');
-    if (!safeName || (!safeName.endsWith('.sqlite') && !safeName.endsWith('.db'))) {
+    const validExt = online ? safeName.endsWith('.json') : (safeName.endsWith('.sqlite') || safeName.endsWith('.db'));
+    if (!safeName || !validExt) {
       return res.status(400).json({ success: false, message: 'Nama berkas cadangan tidak valid.' });
     }
-    const targetPath = path.resolve(BACKUPS_DIR, safeName);
+    const targetDir = online ? ONLINE_BACKUPS_DIR : BACKUPS_DIR;
+    const targetPath = path.resolve(targetDir, safeName);
     if (!fs.existsSync(targetPath)) {
       return res.status(404).json({ success: false, message: `Berkas "${safeName}" tidak ditemukan.` });
     }
@@ -172,21 +324,24 @@ router.delete('/backups/:fileName', (req, res) => {
   }
 });
 
-// 1d. DELETE: Hapus Semua Berkas Cadangan di Folder backups/
+// 1d. DELETE: Hapus Semua Berkas Cadangan di Folder Aktif
 router.delete('/backups', (req, res) => {
   try {
-    if (!fs.existsSync(BACKUPS_DIR)) {
+    const online = isOnlineMode();
+    const targetDir = online ? ONLINE_BACKUPS_DIR : BACKUPS_DIR;
+    if (!fs.existsSync(targetDir)) {
       return res.json({ success: true, deletedCount: 0, message: 'Folder cadangan sudah kosong.' });
     }
-    const files = fs.readdirSync(BACKUPS_DIR).filter(
-      (f) => (f.endsWith('.sqlite') || f.endsWith('.db')) && !f.startsWith('temp_')
-    );
+    const files = fs.readdirSync(targetDir).filter((f) => {
+      if (f.startsWith('temp_')) return false;
+      return online ? f.endsWith('.json') : (f.endsWith('.sqlite') || f.endsWith('.db'));
+    });
     let deletedCount = 0;
     files.forEach((f) => {
       try {
-        fs.unlinkSync(path.resolve(BACKUPS_DIR, f));
+        fs.unlinkSync(path.resolve(targetDir, f));
         deletedCount++;
-      } catch (e) {}
+      } catch (_) {}
     });
     res.json({
       success: true,
@@ -198,18 +353,29 @@ router.delete('/backups', (req, res) => {
   }
 });
 
-// 2. GET: Ekspor / Download Berkas Database SQLite (Otomatis Simpan Salinan ke backups/)
-router.get('/export', (req, res) => {
+// 2. GET: Ekspor / Download Berkas Database (SQLite untuk Offline, JSON Snapshot untuk Online)
+router.get('/export', async (req, res) => {
   try {
-    if (!fs.existsSync(DB_FILE)) {
-      return res.status(404).send('Berkas database SQLite belum dibuat.');
-    }
     const now = new Date();
     const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '');
     const timeStr = String(now.getHours()).padStart(2, '0') + String(now.getMinutes()).padStart(2, '0');
+
+    if (isOnlineMode()) {
+      const snapshot = await exportOnlineSnapshotObject();
+      const downloadName = `pos_toko_online_backup_${dateStr}_${timeStr}.json`;
+      const localBackupCopy = path.resolve(ONLINE_BACKUPS_DIR, downloadName);
+      const jsonText = JSON.stringify(snapshot, null, 2);
+      fs.writeFileSync(localBackupCopy, jsonText, 'utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="${downloadName}"`);
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      return res.send(jsonText);
+    }
+
+    if (!fs.existsSync(DB_FILE)) {
+      return res.status(404).send('Berkas database SQLite belum dibuat.');
+    }
     const downloadName = `pos_toko_backup_${dateStr}_${timeStr}.sqlite`;
 
-    // Simpan salinan ke folder backups/ agar langsung tercatat di tabel riwayat cadangan
     try {
       const localBackupCopy = path.resolve(BACKUPS_DIR, downloadName);
       fs.copyFileSync(DB_FILE, localBackupCopy);
@@ -225,11 +391,30 @@ router.get('/export', (req, res) => {
   }
 });
 
-// 3. POST: Impor / Restore Database dari Berkas Cadangan (Menerima raw buffer file)
-router.post('/restore', express.raw({ type: '*/*', limit: '100mb' }), (req, res) => {
+// 3. POST: Impor / Restore Database dari Berkas Upload (JSON Snapshot untuk Online, SQLite untuk Offline)
+router.post('/restore', express.raw({ type: '*/*', limit: '100mb' }), async (req, res) => {
   try {
     if (!req.body || req.body.length === 0) {
       return res.status(400).json({ success: false, message: 'Tidak ada berkas database yang diunggah.' });
+    }
+
+    const headStr = req.body.slice(0, 64).toString('utf-8').trimStart();
+    if (isOnlineMode() || headStr.startsWith('{')) {
+      if (!isOnlineMode()) {
+        return res.status(400).json({
+          success: false,
+          message: 'File JSON Snapshot hanya untuk Mode Online. Untuk Mode Offline gunakan file .sqlite/.db.',
+        });
+      }
+      const snapshotObj = JSON.parse(req.body.toString('utf-8'));
+      const itemCount = await restoreOnlineSnapshotObject(snapshotObj);
+      return res.json({
+        success: true,
+        mode: 'ONLINE',
+        message: `Database Online (PostgreSQL) berhasil dipulihkan! ${itemCount} produk toko siap digunakan.`,
+        itemCount,
+        sizeBytes: req.body.length,
+      });
     }
 
     const tempUploadPath = path.resolve(BACKUPS_DIR, `temp_restore_${Date.now()}.sqlite`);
@@ -237,17 +422,15 @@ router.post('/restore', express.raw({ type: '*/*', limit: '100mb' }), (req, res)
 
     const escapedTemp = tempUploadPath.replace(/\\/g, '/');
 
-    // Buat 1 cadangan pengaman bergulir sebelum ditimpa agar tidak menumpuk di daftar backup
     if (fs.existsSync(DB_FILE)) {
       const autoBackupPath = path.resolve(BACKUPS_DIR, 'pos_tokorina2_safety_before_restore.sqlite');
-      try { fs.copyFileSync(DB_FILE, autoBackupPath); } catch (e) {}
+      try { fs.copyFileSync(DB_FILE, autoBackupPath); } catch (_) {}
     }
 
-    // Eksekusi pemulihan data via ATTACH DATABASE untuk menghindari EBUSY lock Windows
     db.serialize(() => {
       db.run(`ATTACH DATABASE '${escapedTemp}' AS backup_db`, (err) => {
         if (err) {
-          try { fs.unlinkSync(tempUploadPath); } catch (e) {}
+          try { fs.unlinkSync(tempUploadPath); } catch (_) {}
           return res.status(500).json({ success: false, error: 'Gagal membaca berkas SQLite cadangan: ' + err.message });
         }
 
@@ -265,13 +448,13 @@ router.post('/restore', express.raw({ type: '*/*', limit: '100mb' }), (req, res)
           'debt_payments',
           'returns',
           'return_items',
-          'work_shifts'
+          'work_shifts',
         ];
         let completed = 0;
         let hasError = null;
 
         tables.forEach((t) => {
-          db.run(`DELETE FROM ${t}`, (delErr) => {
+          db.run(`DELETE FROM ${t}`, () => {
             db.run(`INSERT INTO ${t} SELECT * FROM backup_db.${t}`, (insErr) => {
               if (insErr && !insErr.message.includes('no such table')) {
                 hasError = insErr;
@@ -279,9 +462,8 @@ router.post('/restore', express.raw({ type: '*/*', limit: '100mb' }), (req, res)
               completed++;
               if (completed === tables.length) {
                 db.run(`DETACH DATABASE backup_db`, () => {
-                  try { fs.unlinkSync(tempUploadPath); } catch (e) {}
+                  try { fs.unlinkSync(tempUploadPath); } catch (_) {}
 
-                  // Pastikan app_metadata tercatat seeded
                   db.run(`CREATE TABLE IF NOT EXISTS app_metadata (key TEXT PRIMARY KEY, value TEXT)`);
                   db.run(`INSERT OR REPLACE INTO app_metadata (key, value) VALUES ('seeded', '1')`);
 
@@ -289,13 +471,13 @@ router.post('/restore', express.raw({ type: '*/*', limit: '100mb' }), (req, res)
                     return res.status(500).json({ success: false, error: hasError.message });
                   }
 
-                  // Ambil jumlah item yang berhasil dipulihkan
-                  db.get('SELECT COUNT(*) as count FROM items', (err, row) => {
+                  db.get('SELECT COUNT(*) as count FROM items', (rowErr, row) => {
                     const itemCount = row ? row.count : 0;
                     res.json({
                       success: true,
+                      mode: 'OFFLINE',
                       message: `Database berhasil dipulihkan! ${itemCount} produk toko siap digunakan.`,
-                      itemCount: itemCount,
+                      itemCount,
                       sizeBytes: req.body.length,
                     });
                   });
@@ -311,8 +493,8 @@ router.post('/restore', express.raw({ type: '*/*', limit: '100mb' }), (req, res)
   }
 });
 
-// 3b. POST: Pulihkan / Restore dari Berkas Cadangan yang Ada di Folder backups/
-router.post('/restore-file', (req, res) => {
+// 3b. POST: Pulihkan / Restore dari Berkas Cadangan yang Ada di Folder backups/ atau backups/online/
+router.post('/restore-file', async (req, res) => {
   try {
     const { fileName } = req.body || {};
     if (!fileName) {
@@ -320,15 +502,37 @@ router.post('/restore-file', (req, res) => {
     }
 
     const safeFileName = path.basename(String(fileName));
+    const online = isOnlineMode();
+
+    if (online || safeFileName.endsWith('.json')) {
+      if (!online) {
+        return res.status(400).json({
+          success: false,
+          message: 'Snapshot .json hanya dapat dipulihkan saat aplikasi berada di Mode Online.',
+        });
+      }
+      const jsonPath = path.resolve(ONLINE_BACKUPS_DIR, safeFileName);
+      if (!fs.existsSync(jsonPath)) {
+        return res.status(404).json({ success: false, message: `Snapshot "${safeFileName}" tidak ditemukan di backups/online/.` });
+      }
+      const snapshotObj = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
+      const itemCount = await restoreOnlineSnapshotObject(snapshotObj);
+      return res.json({
+        success: true,
+        mode: 'ONLINE',
+        message: `Database Online (PostgreSQL) berhasil dipulihkan dari "${safeFileName}"! ${itemCount} produk toko siap digunakan.`,
+        itemCount,
+      });
+    }
+
     const backupFilePath = path.resolve(BACKUPS_DIR, safeFileName);
     if (!fs.existsSync(backupFilePath)) {
       return res.status(404).json({ success: false, message: `Berkas cadangan "${fileName}" tidak ditemukan.` });
     }
 
-    // Buat 1 cadangan pengaman bergulir sebelum ditimpa
     if (fs.existsSync(DB_FILE)) {
       const autoBackupPath = path.resolve(BACKUPS_DIR, 'pos_tokorina2_safety_before_restore.sqlite');
-      try { fs.copyFileSync(DB_FILE, autoBackupPath); } catch (e) {}
+      try { fs.copyFileSync(DB_FILE, autoBackupPath); } catch (_) {}
     }
 
     const escapedBackupPath = backupFilePath.replace(/\\/g, '/');
@@ -359,7 +563,7 @@ router.post('/restore-file', (req, res) => {
         let hasError = null;
 
         tables.forEach((t) => {
-          db.run(`DELETE FROM ${t}`, (delErr) => {
+          db.run(`DELETE FROM ${t}`, () => {
             db.run(`INSERT INTO ${t} SELECT * FROM backup_db.${t}`, (insErr) => {
               if (insErr && !insErr.message.includes('no such table')) {
                 hasError = insErr;
@@ -378,6 +582,7 @@ router.post('/restore-file', (req, res) => {
                     const itemCount = iRow ? iRow.count : 0;
                     res.json({
                       success: true,
+                      mode: 'OFFLINE',
                       message: `Database berhasil dipulihkan dari "${fileName}"! ${itemCount} produk toko siap digunakan.`,
                       itemCount,
                     });
@@ -399,57 +604,54 @@ router.post('/create-new', (req, res) => {
   try {
     const { storeName, storeAddress } = req.body || {};
 
-    // Cadangkan berkas lama jika ada ke BACKUPS_DIR
     if (fs.existsSync(DB_FILE)) {
       const backupPath = path.resolve(BACKUPS_DIR, `pos_tokorina2_backup_old_${Date.now()}.sqlite`);
-      try { fs.copyFileSync(DB_FILE, backupPath); } catch (e) {}
+      try { fs.copyFileSync(DB_FILE, backupPath); } catch (_) {}
     }
 
-    // Kosongkan data operasional lalu tulis ulang skema bersih
     if (fs.existsSync(SCHEMA_FILE)) {
       const schemaSql = fs.readFileSync(SCHEMA_FILE, 'utf-8');
       const clearTables = [
         'transaction_items', 'transactions', 'purchases', 'stock_opnames',
         'stock_transfers', 'stock_conversions', 'return_items', 'returns',
         'debt_payments', 'work_shifts', 'sync_queue', 'item_uoms',
-        'items', 'customers', 'suppliers'
+        'items', 'customers', 'suppliers',
       ];
       db.serialize(() => {
         clearTables.forEach((tbl) => db.run(`DELETE FROM ${tbl}`, () => {}));
         db.exec(schemaSql, (err) => {
-        if (err) return res.status(500).json({ success: false, error: err.message });
+          if (err) return res.status(500).json({ success: false, error: err.message });
 
-        // Update profil toko jika disediakan
-        if (storeName) {
-          db.run(`UPDATE users SET name = ? WHERE role = 'admin'`, [storeName]);
-          db.run(`CREATE TABLE IF NOT EXISTS app_metadata (key TEXT PRIMARY KEY, value TEXT)`, () => {
-            const initProf = {
-              nama: storeName,
-              bidang: 'Grosir & Eceran Sembako UMKM',
-              alamat: storeAddress || '',
-              kota: '-',
-              telp: '-',
-              npwp: '-',
-              email: '-',
-              footer: 'Barang yang sudah dibeli tidak dapat ditukar/dikembalikan.\nTerima kasih atas kunjungan Anda!',
-              printerType: 'thermal',
-              printerWidth: '80',
-              openDrawer: true,
-              autoCutter: true,
-              printCashierTime: true,
-            };
-            db.run(
-              `INSERT OR REPLACE INTO app_metadata (key, value) VALUES ('store_profile_json', ?)`,
-              [JSON.stringify(initProf)]
-            );
+          if (storeName) {
+            db.run(`UPDATE users SET name = ? WHERE role = 'admin'`, [storeName]);
+            db.run(`CREATE TABLE IF NOT EXISTS app_metadata (key TEXT PRIMARY KEY, value TEXT)`, () => {
+              const initProf = {
+                nama: storeName,
+                bidang: 'Grosir & Eceran Sembako UMKM',
+                alamat: storeAddress || '',
+                kota: '-',
+                telp: '-',
+                npwp: '-',
+                email: '-',
+                footer: 'Barang yang sudah dibeli tidak dapat ditukar/dikembalikan.\nTerima kasih atas kunjungan Anda!',
+                printerType: 'thermal',
+                printerWidth: '80',
+                openDrawer: true,
+                autoCutter: true,
+                printCashierTime: true,
+              };
+              db.run(
+                `INSERT OR REPLACE INTO app_metadata (key, value) VALUES ('store_profile_json', ?)`,
+                [JSON.stringify(initProf)]
+              );
+            });
+          }
+
+          res.json({
+            success: true,
+            message: `Database baru berhasil dibuat untuk toko "${storeName || 'Toko Rina 2'}"!`,
           });
-        }
-
-        res.json({
-          success: true,
-          message: `Database baru berhasil dibuat untuk toko "${storeName || 'Toko Rina 2'}"!`,
         });
-      });
       });
     } else {
       res.status(500).json({ success: false, message: 'File schema.sql tidak ditemukan.' });
@@ -478,7 +680,7 @@ router.post('/wipe', (req, res) => {
       'customers',
       'suppliers',
       'work_shifts',
-      'sync_queue'
+      'sync_queue',
     ];
 
     const executeWipe = () => {
@@ -494,7 +696,6 @@ router.post('/wipe', (req, res) => {
             }
             completed++;
             if (completed === tablesToWipe.length) {
-              // Tandai app_metadata agar seeded tetap '1', supaya backend TIDAK otomatis mengisi ulang data contoh
               db.run(`CREATE TABLE IF NOT EXISTS app_metadata (key TEXT PRIMARY KEY, value TEXT)`, () => {
                 db.run(`INSERT OR REPLACE INTO app_metadata (key, value) VALUES ('seeded', '1')`, () => {
                   if (hasError) {
@@ -512,8 +713,7 @@ router.post('/wipe', (req, res) => {
       });
     };
 
-    // Simpan maksimal 1 safety backup bergulir (hanya jika DB memiliki isi data) agar daftar backup tidak penuh file otomatis
-    if (fs.existsSync(DB_FILE)) {
+    if (!isOnlineMode() && fs.existsSync(DB_FILE)) {
       db.get(
         `SELECT ((SELECT COUNT(*) FROM items) + (SELECT COUNT(*) FROM transactions) + (SELECT COUNT(*) FROM purchases)) AS total`,
         (cntErr, cntRow) => {

@@ -26,31 +26,32 @@ const supplierRepository = {
     });
   },
 
-  createSupplier: ({ id, name, contact_person, phone, term_days = 0, current_debt = 0 }) => {
+  createSupplier: ({ id, name, contact_person, phone, address = '', term_days = 0, current_debt = 0 }) => {
     return new Promise((resolve, reject) => {
       const sql = `
-        INSERT INTO suppliers (id, name, contact_person, phone, term_days, current_debt)
-        VALUES (?, ?, ?, ?, ?, ?)
+        INSERT INTO suppliers (id, name, contact_person, phone, address, term_days, current_debt)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
       `;
-      db.run(sql, [id, name, contact_person || '-', phone || '-', term_days, current_debt], function (err) {
+      db.run(sql, [id, name, contact_person || '-', phone || '-', address || '', term_days, current_debt], function (err) {
         if (err) reject(err);
-        else resolve({ id, name, contact_person, phone, term_days, current_debt });
+        else resolve({ id, name, contact_person, phone, address: address || '', term_days, current_debt });
       });
     });
   },
 
-  updateSupplier: (id, { name, contact_person, phone, term_days, current_debt }) => {
+  updateSupplier: (id, { name, contact_person, phone, address, term_days, current_debt }) => {
     return new Promise((resolve, reject) => {
       const sql = `
         UPDATE suppliers
         SET name = COALESCE(?, name),
             contact_person = COALESCE(?, contact_person),
             phone = COALESCE(?, phone),
+            address = COALESCE(?, address),
             term_days = COALESCE(?, term_days),
             current_debt = COALESCE(?, current_debt)
         WHERE id = ?
       `;
-      db.run(sql, [name, contact_person, phone, term_days, current_debt, id], function (err) {
+      db.run(sql, [name, contact_person, phone, address, term_days, current_debt, id], function (err) {
         if (err) return reject(err);
         if (this.changes === 0) return reject(new Error('Supplier tidak ditemukan'));
         resolve({ success: true, updated: this.changes, id });

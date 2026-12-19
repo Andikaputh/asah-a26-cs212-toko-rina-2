@@ -1,6 +1,6 @@
 /**
  * SelectorDropdownLaporan.jsx
- * Menu pilihan 4 kategori & 19 varian laporan F-POS26.
+ * Menu pilihan 4 kategori & 19 varian laporan F.OS 26.
  */
 
 import React from 'react';

@@ -30,11 +30,16 @@ const {
   getPendingOrders,
   removePendingOrder,
 } = require('./services/localSocketSync');
+const {
+  listApprovedTelegramOrdersForKasir,
+  markTelegramOrderPulledByInvoice,
+  startTelegramBotPolling,
+} = require('../../integration-fs-bridge/telegramOrderBridge');
 
 const app = express();
 const server = http.createServer(app);
 
-const PORT = process.env.PORT || 5001;
+const PORT = process.env.PORT || 5002;
 
 // Middleware
 app.use(cors({
@@ -43,7 +48,7 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization', 'Cache-Control', 'Pragma']
 }));
 app.options('*', cors());
-app.use(express.json());
+app.use(express.json({ limit: '50mb' }));
 
 // Anti-Cache Middleware agar browser TIDAK PERNAH meng-cache respons API
 app.use((req, res, next) => {
@@ -130,9 +135,24 @@ app.get('/api/network/pairing-info', (req, res) => {
   });
 });
 
-// Fallback & Sync HTTP Antrean Nota Salesman Pencatat <-> Tablet Kasir (Offline LAN)
-app.get('/api/sales-orders/pending', (req, res) => {
-  res.json({ success: true, orders: getPendingOrders() });
+// Fallback & Sync HTTP Antrean Nota Salesman Pencatat <-> Tablet Kasir (Offline LAN + Online Telegram)
+app.get('/api/sales-orders/pending', async (req, res) => {
+  try {
+    const inMemory = getPendingOrders() || [];
+    const seen = new Set(inMemory.map((o) => String(o.invoice || '').replace(/^#/, '')));
+    const tgOrders = await listApprovedTelegramOrdersForKasir(db).catch(() => []);
+    const merged = [...inMemory];
+    for (const tg of tgOrders) {
+      const cleanInv = String(tg.invoice || '').replace(/^#/, '');
+      if (!seen.has(cleanInv)) {
+        seen.add(cleanInv);
+        merged.push(tg);
+      }
+    }
+    res.json({ success: true, orders: merged });
+  } catch (err) {
+    res.json({ success: true, orders: getPendingOrders() });
+  }
 });
 
 app.post('/api/sales-orders/submit', (req, res) => {
@@ -144,8 +164,11 @@ app.post('/api/sales-orders/submit', (req, res) => {
   res.json({ success: true, order });
 });
 
-app.delete('/api/sales-orders/:invoice', (req, res) => {
+app.delete('/api/sales-orders/:invoice', async (req, res) => {
   const removed = removePendingOrder(req.params.invoice);
+  try {
+    await markTelegramOrderPulledByInvoice(db, req.params.invoice);
+  } catch (_) {}
   res.json({ success: true, removed });
 });
 
@@ -175,6 +198,9 @@ app.use('/api/warehouses', require('./routes/warehouseRoutes'));
 app.use('/api/operations', require('./routes/operationRoutes'));
 app.use('/api/shifts', require('./routes/shiftRoutes'));
 app.use('/api/settings', require('./routes/settingsRoutes'));
+app.use('/api/mode', require('./routes/modeRoutes'));
+app.use('/api/market-radar', require('./routes/marketRadarRoutes'));
+app.use('/api/telegram-orders', require('./routes/telegramOrderRoutes'));
 
 // Start Server
 server.listen(PORT, '0.0.0.0', () => {
@@ -184,4 +210,21 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`📍 Wi-Fi Sync   : ws://localhost:${PORT}`);
   console.log(`💾 Database      : SQLite3 Offline (pos_tokorina2.sqlite)`);
   console.log(`======================================================`);
+
+  setTimeout(async () => {
+    const token = String(process.env.TELEGRAM_BOT_TOKEN || '').trim();
+    if (!token) return;
+    const modeStatus = typeof db.getModeStatus === 'function' ? db.getModeStatus() : { mode: 'OFFLINE' };
+    if (modeStatus.mode !== 'ONLINE') return;
+    try {
+      const res = await startTelegramBotPolling(db, token);
+      if (res?.success) {
+        console.log(`🤖 [Telegram Bot] Aktif otomatis (@${res.status?.username || 'telegram'})`);
+      } else {
+        console.warn(`⚠️ [Telegram Bot] Gagal auto-start: ${res?.message || 'Unknown error'}`);
+      }
+    } catch (err) {
+      console.warn(`⚠️ [Telegram Bot] Error auto-start: ${err.message}`);
+    }
+  }, 3500);
 });

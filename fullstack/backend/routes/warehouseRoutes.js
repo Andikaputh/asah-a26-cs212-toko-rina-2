@@ -67,4 +67,18 @@ router.get('/transfers/history', async (req, res) => {
   }
 });
 
+// DELETE: Hapus Riwayat Transfer Stok Antar Gudang
+router.delete('/transfers/:id', async (req, res) => {
+  try {
+    const db = require('../database/dbConnection');
+    const id = req.params.id;
+    db.run('DELETE FROM stock_transfers WHERE id = ? OR transfer_no = ?', [id, id], function (err) {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ success: true, deleted: this.changes || 0, message: 'Riwayat transfer berhasil dihapus.' });
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;

@@ -1,6 +1,6 @@
 /**
  * TabPengaturanSistem.jsx
- * Pintu masuk Tab 7: Pengaturan Sistem Toko Rina 2 (F-POS26 Inspired Ribbon).
+ * Pintu masuk Tab 7: Pengaturan Sistem Toko Rina 2 (F.OS 26 Inspired Ribbon).
  * Sub-menu:
  * 1. Manajemen Akun, Approval Pending, Matrix Role
  * 2. Profil Toko, Header/Footer Struk, & Printer Thermal

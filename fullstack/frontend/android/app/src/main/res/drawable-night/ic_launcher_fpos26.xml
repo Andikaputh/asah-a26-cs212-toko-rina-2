@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="220"
+    android:viewportHeight="220">
+    <!-- Growth Bag Swoosh (slightly raised to make room for F 26) -->
+    <group
+        android:translateX="14"
+        android:translateY="26"
+        android:scaleX="0.86"
+        android:scaleY="0.86">
+        <path
+            android:pathData="M98,42 C98,16 128,16 128,40"
+            android:strokeColor="#E2E8F0"
+            android:strokeWidth="6.5"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M84,34 L69,102 L80,103 L86,38 Z"
+            android:fillColor="#EA580C" />
+        <path
+            android:pathData="M88,38 L83,103 L95,102 L91,38 Z"
+            android:fillColor="#FB923C" />
+        <path
+            android:pathData="M91,36 C108,40 128,38 140,31 L142,86"
+            android:strokeColor="#FB923C"
+            android:strokeWidth="5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M91,36 L98,103"
+            android:strokeColor="#FB923C"
+            android:strokeWidth="5"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M68,72 C42,82 46,112 86,114 C118,115 148,94 164,62"
+            android:strokeColor="#38BDF8"
+            android:strokeWidth="9.5"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M152,63 L168,55 L169,73"
+            android:strokeColor="#E0F2FE"
+            android:strokeWidth="6.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M56,108 C76,128 122,126 156,90"
+            android:strokeColor="#FB923C"
+            android:strokeWidth="4.8"
+            android:strokeLineCap="round" />
+    </group>
+    <!-- Crisp Geometric Vector Paths for "F.OS 26" (centered at x=110) -->
+    <!-- Letter F -->
+    <path
+        android:pathData="M51,172 V148 H65 M51,160 H62"
+        android:strokeColor="#F8FAFC"
+        android:strokeWidth="4.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Dot . (orange accent) -->
+    <path
+        android:pathData="M71,169.5 m-2.6,0 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0"
+        android:fillColor="#FB923C" />
+    <!-- Letter O -->
+    <path
+        android:pathData="M86,148 C78,148 78,172 86,172 C94,172 94,148 86,148 Z"
+        android:strokeColor="#F8FAFC"
+        android:strokeWidth="4.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Letter S -->
+    <path
+        android:pathData="M115,152 C113,148 101,148 101,154 C101,160 116,159 116,166 C116,172 103,172 100,168"
+        android:strokeColor="#F8FAFC"
+        android:strokeWidth="4.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Digit 2 -->
+    <path
+        android:pathData="M128,154 C128,148 143,148 143,154 C143,160 128,165 128,172 H144"
+        android:strokeColor="#F8FAFC"
+        android:strokeWidth="4.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Digit 6 -->
+    <path
+        android:pathData="M167,151 C163,147 153,148 153,160 V166 C153,172 168,172 168,165 C168,159 153,159 153,165"
+        android:strokeColor="#F8FAFC"
+        android:strokeWidth="4.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

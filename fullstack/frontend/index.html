@@ -3,31 +3,134 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <link rel="icon" type="image/png" href="/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./logo-fpos26-light.svg" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#0b1329" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
-  <title>F-POS26</title>
+  <title>F.OS 26</title>
+
+  <style>
+    #app-boot-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      background: radial-gradient(circle at 50% 35%, #162347 0%, #0b1329 65%, #060b18 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      will-change: opacity, transform;
+    }
+    #app-boot-splash.boot-splash-hide {
+      opacity: 0 !important;
+      transform: scale(1.02);
+      pointer-events: none;
+    }
+    .fpos-boot-logo-wrap {
+      width: 76px;
+      height: 76px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(37, 99, 235, 0.25), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.65), 0 0 24px rgba(56, 189, 248, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fposBootPulse 1.8s ease-in-out infinite;
+    }
+    .fpos-boot-logo-wrap img {
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      display: block;
+    }
+    .fpos-boot-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #f8fafc;
+    }
+    .fpos-boot-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: -8px;
+    }
+    .fpos-boot-bar-track {
+      width: 150px;
+      height: 4px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .fpos-boot-bar-fill {
+      width: 45%;
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #38bdf8, #3b82f6, #38bdf8);
+      animation: fposBootBar 1.1s ease-in-out infinite;
+    }
+    @keyframes fposBootPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 12px 32px rgba(2, 6, 23, 0.65), 0 0 20px rgba(56, 189, 248, 0.16); }
+      50% { transform: scale(1.04); box-shadow: 0 14px 36px rgba(2, 6, 23, 0.7), 0 0 32px rgba(56, 189, 248, 0.34); }
+    }
+    @keyframes fposBootBar {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(250%); }
+    }
+  </style>
 
   <!-- Tailwind CSS & Custom Tablet Styles (terbundel 100% offline via Vite) -->
   <link rel="stylesheet" href="/src/styles/app.css" />
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen w-full max-w-full overflow-x-hidden flex flex-col font-sans select-none text-xs">
+<body class="bg-slate-950 text-slate-100 h-screen w-full max-w-full overflow-hidden flex flex-col font-sans select-none text-xs">
 
-  <!-- 1. TOP BAR CONTAINER -->
-  <div id="app-header"></div>
+  <!-- BOOT SPLASH OVERLAY (MUNCUL 0 MS, HILANG OTOMATIS SETELAH APP SIAP) -->
+  <div id="app-boot-splash" aria-hidden="true">
+    <div class="fpos-boot-logo-wrap">
+      <img src="./logo-fpos26-light.svg" alt="F.OS 26" onerror="this.style.display='none'" />
+    </div>
+    <div class="fpos-boot-title">F.OS 26</div>
+    <div class="fpos-boot-sub">Sistem Kasir &amp; Persediaan Offline</div>
+    <div class="fpos-boot-bar-track">
+      <div class="fpos-boot-bar-fill"></div>
+    </div>
+  </div>
+  <script>
+    window.__fposBootStart = Date.now();
+    setTimeout(function () {
+      var el = document.getElementById('app-boot-splash');
+      if (el) {
+        el.classList.add('boot-splash-hide');
+        setTimeout(function () { try { el.remove(); } catch (_) {} }, 480);
+      }
+    }, 4500);
+  </script>
 
-  <!-- 2. RIBBON NAVIGATION CONTAINER -->
-  <div id="app-ribbon"></div>
+  <!-- SHELL WORKSPACE ADMIN/KASIR: SIDEBAR KIRI (TERKUNCI) + NAVBAR SUB-MENU (TERKUNCI) + HISTORI TAB (TERKUNCI) + KONTEN (SCROLLABLE) -->
+  <div id="app-shell" class="flex-1 flex w-full max-w-full min-h-0 h-full overflow-hidden">
+    <!-- 1. SIDEBAR KIRI (HEADER + 7 RIBBON UTAMA) -->
+    <div id="app-header"></div>
 
-  <!-- 2b. BAR TAB TERBUKA (HISTORY TAB ALA MDI) -->
-  <div id="app-open-tabs-bar" class="hidden bg-slate-900/95 border-b border-slate-800 px-2.5 sm:px-4 py-1.5 flex items-center gap-1.5 overflow-x-auto text-xs select-none shrink-0"></div>
+    <!-- 2. AREA KANAN: NAVBAR SUB-MENU + HISTORI TAB + KONTEN UTAMA -->
+    <div id="app-workspace-column" class="flex-1 flex flex-col min-w-0 min-h-0 w-full max-w-full overflow-hidden">
+      <!-- 2a. SUB-MENU NAVBAR (DIAM / STICKY DI ATAS) -->
+      <div id="app-ribbon"></div>
 
-  <!-- 3. MAIN CONTENT CONTAINER (TABS 1 - 7) -->
-  <main id="app-content" class="flex-1 flex flex-col p-2 sm:p-4 w-full max-w-full overflow-y-auto overflow-x-hidden"></main>
+      <!-- 2b. BAR TAB TERBUKA (DIAM / STICKY DI BAWAH SUB-MENU) -->
+      <div id="app-open-tabs-bar" class="hidden bg-slate-900/95 border-b border-slate-800 px-2.5 sm:px-3 py-1 flex items-center gap-1.5 overflow-x-auto text-xs select-none shrink-0"></div>
+
+      <!-- 3. MAIN CONTENT CONTAINER (AREA SCROLL UTAMA) -->
+      <main id="app-content" class="flex-1 min-h-0 flex flex-col p-2 sm:p-3.5 w-full max-w-full overflow-y-auto overflow-x-hidden"></main>
+    </div>
+  </div>
 
   <!-- 4. STANDALONE KASIR CONTAINER (DESKTOP MODE) -->
   <div id="app-kasir-container"></div>
@@ -38,18 +141,18 @@
   <!-- 6. MODALS CONTAINER (STOK MINIMUM, DATABASE, HUTANG/PIUTANG) -->
   <div id="app-modals"></div>
 
-  <!-- 7. OVERLAY KUNCI SEMENTARA SAAT TERDETEKSI DATA SELULER / WI-FI BERINTERNET -->
+  <!-- 7. OVERLAY KUNCI SEMENTARA SAAT TERDETEKSI INTERNET PUBLIK AKTIF -->
   <div id="offline-internet-lock-overlay" class="hidden fixed inset-0 z-[99999] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-6 select-none">
     <div class="max-w-md w-full bg-slate-900 border-2 border-rose-500/70 rounded-2xl p-6 text-center shadow-2xl space-y-4">
       <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-3xl">📡</div>
       <h2 class="text-lg font-black text-white">Koneksi Internet Terdeteksi</h2>
       <p id="offline-lock-reason-text" class="text-xs text-slate-300 leading-relaxed">
-        Aplikasi F-POS26 berjalan dalam mode 100% Offline. Harap matikan <strong class="text-rose-300">Data Seluler</strong> atau putuskan <strong class="text-rose-300">Wi-Fi berinternet</strong> untuk melanjutkan.
+        Aplikasi F.OS 26 berjalan dalam mode 100% Offline. Harap matikan <strong class="text-rose-300">akses internet</strong> untuk melanjutkan.
       </p>
       <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] text-amber-300 font-semibold">
         🔒 Layar terkunci sementara &amp; akan terbuka otomatis begitu internet dimatikan. Data dan keranjang Anda tetap aman.
       </div>
-      <p class="text-[10px] text-slate-500">Wi-Fi lokal / Hotspot tanpa internet (QR Pairing Pencatat ↔ Kasir) tetap diizinkan.</p>
+      <p class="text-[10px] text-emerald-400 font-semibold">✓ Hotspot lokal &amp; Wi-Fi lokal tanpa internet tetap diizinkan untuk menghubungkan HP Pencatat.</p>
     </div>
   </div>
 

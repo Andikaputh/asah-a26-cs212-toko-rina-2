@@ -18,11 +18,21 @@ const debtReturnRepository = {
         db.run(paySql, [pId, type, ref_id || '', contact_name || '', ref_id || '', contact_name || '', amount || 0, payment_method, notes], function (err) {
           if (err) return reject(err);
 
-          // Update current_debt pada supplier atau customer
-          if (type === 'HUTANG_SUPPLIER' && contact_name) {
-            db.run('UPDATE suppliers SET current_debt = MAX(0, current_debt - ?) WHERE name = ? OR id = ?', [amount, contact_name, ref_id]);
-          } else if (type === 'PIUTANG_PELANGGAN' && contact_name) {
-            db.run('UPDATE customers SET current_debt = MAX(0, current_debt - ?) WHERE name = ? OR id = ?', [amount, contact_name, ref_id]);
+          // Update current_debt pada supplier/customer SERTA sisa hutang/piutang pada faktur terkait
+          if (type === 'HUTANG_SUPPLIER') {
+            if (contact_name) {
+              db.run('UPDATE suppliers SET current_debt = MAX(0, current_debt - ?) WHERE name = ? OR id = ?', [amount, contact_name, ref_id]);
+            }
+            if (ref_id) {
+              db.run('UPDATE purchases SET paid_amount = paid_amount + ?, debt_amount = MAX(0, debt_amount - ?) WHERE invoice_no = ? OR id = ?', [amount, amount, ref_id, ref_id]);
+            }
+          } else if (type === 'PIUTANG_PELANGGAN') {
+            if (contact_name) {
+              db.run('UPDATE customers SET current_debt = MAX(0, current_debt - ?) WHERE name = ? OR id = ?', [amount, contact_name, ref_id]);
+            }
+            if (ref_id) {
+              db.run('UPDATE transactions SET paid_amount = paid_amount + ?, sisa_piutang = MAX(0, sisa_piutang - ?) WHERE invoice_no = ? OR id = ?', [amount, amount, ref_id, ref_id]);
+            }
           }
 
           resolve({ id: pId, type, ref_id, contact_name, amount, payment_method, notes, created_at: new Date() });
@@ -51,7 +61,7 @@ const debtReturnRepository = {
   createReturn: ({ type, return_no, invoice_no, contact_name, total_amount, reason, items = [] }) => {
     return new Promise((resolve, reject) => {
       const checkDuplicate = (cb) => {
-        if (!invoice_no) return cb();
+        if (!invoice_no || type === 'RETUR_BELI') return cb();
         db.get('SELECT id FROM returns WHERE type = ? AND invoice_no = ? LIMIT 1', [type, invoice_no], (chkErr, row) => {
           if (chkErr) return reject(chkErr);
           if (row) return reject(new Error(`Nota/Faktur ${invoice_no} sudah pernah diretur dan tidak dapat diretur lagi!`));
@@ -69,33 +79,53 @@ const debtReturnRepository = {
         db.run(retSql, [retId, type, no, invoice_no || '', contact_name || '', total_amount || 0, reason || ''], function (err) {
           if (err) return reject(err);
 
-          // Insert detail items & update stock
+          // Insert detail items & update stock dengan konversi satuan
           if (items.length > 0) {
             const itemStmt = db.prepare(`
               INSERT INTO return_items (return_id, item_id, item_name, qty, uom, price, subtotal)
               VALUES (?, ?, ?, ?, ?, ?, ?)
             `);
-            const stockDeltaStmt = db.prepare(`
-              UPDATE items 
-              SET stock = stock + ? 
-              WHERE id = ? OR barcode = ?
-            `);
 
-            items.forEach((itm) => {
+            const stockTasks = items.map((itm) => new Promise((resItem) => {
               const q = parseFloat(itm.qty) || 1;
               const p = parseFloat(itm.price) || 0;
               const sub = q * p;
-              itemStmt.run(retId, itm.item_id || itm.id || '', itm.item_name || itm.name || '', q, itm.uom || 'PCS', p, sub);
+              const lookupKey = String(itm.item_id || itm.barcode || itm.id || '').trim();
+              const nm = String(itm.item_name || itm.name || '').trim();
+              const sat = String(itm.uom || 'PCS').trim().toUpperCase();
+              itemStmt.run(retId, lookupKey, nm, q, sat, p, sub);
 
-              // Jika Retur Penjualan (pelanggan mengembalikan barang ke toko) -> Stok Toko BERTAMBAH (+)
-              // Jika Retur Pembelian (toko mengembalikan barang ke supplier) -> Stok Toko BERKURANG (-)
-              const delta = (type === 'RETUR_JUAL') ? q : -q;
-              stockDeltaStmt.run(delta, itm.item_id || itm.id, itm.item_id || itm.id);
-            });
+              db.get(
+                'SELECT id, base_uom FROM items WHERE (id = ? AND ? != "") OR (barcode = ? AND ? != "") OR LOWER(name) = LOWER(?) LIMIT 1',
+                [lookupKey, lookupKey, lookupKey, lookupKey, nm],
+                (fErr, row) => {
+                  if (fErr || !row) return resItem();
+                  const baseUom = String(row.base_uom || 'PCS').trim().toUpperCase();
+                  const applyDelta = (rate) => {
+                    const effQty = Math.round(q * (rate > 0 ? rate : 1) * 1000) / 1000;
+                    const sql = (type === 'RETUR_JUAL')
+                      ? 'UPDATE items SET stock = stock + ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?'
+                      : 'UPDATE items SET stock = MAX(0, stock - ?), updated_at = CURRENT_TIMESTAMP WHERE id = ?';
+                    db.run(sql, [effQty, row.id], () => resItem());
+                  };
+                  if (sat === baseUom) {
+                    applyDelta(1);
+                  } else {
+                    db.get(
+                      'SELECT conversion_rate FROM item_uoms WHERE item_id = ? AND UPPER(uom_code) = UPPER(?) LIMIT 1',
+                      [row.id, sat],
+                      (uErr, uRow) => {
+                        const rate = (!uErr && uRow && parseFloat(uRow.conversion_rate) > 0) ? parseFloat(uRow.conversion_rate) : 1;
+                        applyDelta(rate);
+                      }
+                    );
+                  }
+                }
+              );
+            }));
 
             itemStmt.finalize();
-            stockDeltaStmt.finalize((finErr) => {
-              if (finErr) return reject(finErr);
+            Promise.all(stockTasks).then(() => {
               const amt = parseFloat(total_amount) || 0;
               const finishReturn = () => {
                 if (invoice_no && type === 'RETUR_JUAL') {
@@ -116,13 +146,20 @@ const debtReturnRepository = {
                     }
                   });
                 } else if (type === 'RETUR_BELI') {
-                  db.run('UPDATE suppliers SET current_debt = MAX(0, current_debt - ?) WHERE name = ? OR id = ?', [amt, contact_name, contact_name], () => {
-                    if (invoice_no) {
-                      db.run('UPDATE purchases SET debt_amount = MAX(0, debt_amount - ?) WHERE invoice_no = ? OR id = ?', [amt, invoice_no, invoice_no], finishReturn);
-                    } else {
-                      finishReturn();
-                    }
-                  });
+                  if (invoice_no) {
+                    db.get('SELECT payment_method, debt_amount FROM purchases WHERE invoice_no = ? OR id = ? LIMIT 1', [invoice_no, invoice_no], (pErr, pRow) => {
+                      const isTempoPur = pRow && (String(pRow.payment_method || '').toUpperCase() === 'TEMPO' || (parseInt(pRow.debt_amount, 10) || 0) > 0);
+                      if (isTempoPur) {
+                        db.run('UPDATE suppliers SET current_debt = MAX(0, current_debt - ?) WHERE name = ? OR id = ?', [amt, contact_name, contact_name], () => {
+                          db.run('UPDATE purchases SET debt_amount = MAX(0, debt_amount - ?) WHERE invoice_no = ? OR id = ?', [amt, invoice_no, invoice_no], finishReturn);
+                        });
+                      } else {
+                        finishReturn();
+                      }
+                    });
+                  } else {
+                    finishReturn();
+                  }
                 } else {
                   finishReturn();
                 }

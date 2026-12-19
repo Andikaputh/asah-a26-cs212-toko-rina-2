@@ -1,6 +1,6 @@
 /**
  * router.js
- * Parameter-driven Router untuk F-POS26 POS.
+ * Parameter-driven Router untuk F.OS 26 POS.
  * Mengatur pergantian Tab dan Sub-Menu berdasarkan parameter URL atau fungsi navigasi langsung.
  */
 

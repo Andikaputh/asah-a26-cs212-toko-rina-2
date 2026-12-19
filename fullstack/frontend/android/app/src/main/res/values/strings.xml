@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">F-POS26</string>
-    <string name="title_activity_main">F-POS26</string>
-    <string name="package_name">com.tokorina.pos</string>
-    <string name="custom_url_scheme">com.tokorina.pos</string>
+    <string name="app_name">F.OS 26 Hybrid</string>
+    <string name="title_activity_main">F.OS 26 Hybrid</string>
+    <string name="package_name">com.tokorina.hybridpos</string>
+    <string name="custom_url_scheme">com.tokorina.hybridpos</string>
 </resources>

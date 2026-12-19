@@ -1,5 +1,0 @@
-
-# Preserve local comparison archives without publishing embedded source/data.
-*.zip
-*.sqlite
-*.db

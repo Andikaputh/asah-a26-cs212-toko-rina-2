@@ -1,84 +1,130 @@
 export function renderHeaderBar() {
   return `
-  <!-- 1. TOP BAR ROLE SWITCHER & STATUS SISTEM   -->
-  <!-- ========================================== -->
-  <header id="app-header-bar" class="bg-slate-900 border-b border-slate-800 px-3 sm:px-4 py-2 w-full max-w-full flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-    <div class="flex items-center gap-2.5 sm:gap-3 max-w-full min-w-0">
-      <img src="./icon-192.png" alt="Toko Rina 2" class="w-9 h-9 rounded-lg object-cover border border-slate-700 shrink-0" />
-      <div class="min-w-0">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="font-bold text-white text-sm tracking-tight whitespace-nowrap">Toko Rina 2</span>
-          <span class="text-[11px] font-mono font-semibold text-slate-400 whitespace-nowrap">F-POS26</span>
+  <!-- 1. SIDEBAR KIRI: BRAND + 7 MENU UTAMA + KONTROL SISTEM (ZOOM, TEMA, QR, DB, AKUN) -->
+  <aside id="app-header-bar" class="bg-slate-900 border-r border-slate-800 w-48 sm:w-52 shrink-0 flex flex-col justify-between h-full overflow-hidden shadow-md transition-all duration-150">
+
+    <!-- BAGIAN ATAS: BRAND (DIAM) + 7 TAB UTAMA (SCROLL MANDIRI HANYA JIKA LAYAR PENDEK) -->
+    <div class="flex-1 min-h-0 flex flex-col min-w-0">
+      <div class="sidebar-brand-header px-2.5 py-2.5 border-b border-slate-800 flex items-center justify-between gap-1.5 shrink-0">
+        <div class="sidebar-brand-group flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
+          <img src="./logo-fpos26-light.svg" alt="F.OS 26" class="fpos-brand-logo w-7 h-7 rounded-lg object-cover border border-sky-500/40 shadow shrink-0" />
+          <div class="sidebar-label min-w-0 flex-1 overflow-hidden">
+            <div class="font-extrabold text-white text-xs tracking-wide whitespace-nowrap truncate leading-tight">F.OS 26</div>
+            <span class="fpos-version-license-badge text-[10px] font-mono text-sky-400 block max-w-full truncate leading-tight" title="Status Versi &amp; Lisensi F.OS 26">v1.1.5</span>
+          </div>
         </div>
-        <div class="text-[11px] text-slate-400 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <button type="button" onclick="bukaModalPairingKasir()" class="hover:text-emerald-300 text-emerald-400 font-semibold inline-flex flex-wrap items-center gap-1.5 cursor-pointer transition text-left" title="Buka QR Code Pairing untuk Menghubungkan HP Pencatat">
-            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0" aria-hidden="true"></span>
-            <span id="header-wifi-text" class="whitespace-nowrap font-mono">Wi-Fi Direct: 192.168.18.25:5001</span>
-            <span class="bg-sky-500/20 text-sky-300 px-1.5 py-0.5 rounded border border-sky-500/30 text-[11px] font-medium whitespace-nowrap">QR Pairing</span>
-          </button>
-          <span class="hidden sm:inline text-slate-400" aria-hidden="true">·</span>
-          <button type="button" onclick="bukaModalPengelolaDatabase()" class="hover:text-sky-300 text-sky-400 font-semibold underline underline-offset-2 inline-flex items-center gap-1 cursor-pointer transition whitespace-nowrap" title="Buka Pengelola Database F-POS26 (Ekspor, Restore, Buat DB Baru)">
-            <svg class="tr-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
-            <span>Kelola DB</span>
-          </button>
-        </div>
+        <button type="button" onclick="window.toggleAppSidebar && window.toggleAppSidebar()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer shrink-0" title="Lipat / Perlebar Sidebar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+        </button>
       </div>
+
+      <!-- MENU UTAMA F.OS 26 (VERTIKAL DI SIDEBAR) -->
+      <nav id="app-ribbon-nav" class="flex-1 min-h-0 overflow-y-auto p-1.5 flex flex-col gap-0.5 text-xs font-medium">
+        <button onclick="switchRibbonTab('radar-pasar')" id="rtab-radar-pasar" class="hidden w-full text-left px-2.5 py-2 rounded-lg text-emerald-300 hover:text-white hover:bg-slate-800/70 flex items-center gap-2 whitespace-nowrap font-bold transition cursor-pointer" style="display:none" title="Radar Harga &amp; Peluang Pasar (Online)">
+          <span class="shrink-0">📡</span><span class="sidebar-label truncate">1. Radar Pasar</span>
+        </button>
+        <button onclick="switchRibbonTab('master')" id="rtab-master" class="w-full text-left px-2.5 py-2 rounded-lg ribbon-tab-active flex items-center gap-2 whitespace-nowrap transition cursor-pointer" title="1. Master Data">
+          <span class="shrink-0">📦</span><span class="sidebar-label truncate">1. Master Data</span>
+        </button>
+        <button onclick="switchRibbonTab('pembelian')" id="rtab-pembelian" class="w-full text-left px-2.5 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 flex items-center gap-2 whitespace-nowrap transition cursor-pointer" title="2. Pembelian">
+          <span class="shrink-0">🚚</span><span class="sidebar-label truncate">2. Pembelian</span>
+        </button>
+        <button onclick="switchRibbonTab('penjualan')" id="rtab-penjualan" class="w-full text-left px-2.5 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 flex items-center gap-2 whitespace-nowrap transition cursor-pointer" title="3. Penjualan">
+          <span class="shrink-0">🛒</span><span class="sidebar-label truncate">3. Penjualan</span>
+        </button>
+        <button onclick="switchRibbonTab('persediaan')" id="rtab-persediaan" class="w-full text-left px-2.5 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 flex items-center gap-2 whitespace-nowrap transition cursor-pointer" title="4. Persediaan">
+          <span class="shrink-0">🔄</span><span class="sidebar-label truncate">4. Persediaan</span>
+        </button>
+        <button onclick="switchRibbonTab('dashboard')" id="rtab-dashboard" class="w-full text-left px-2.5 py-2 rounded-lg text-sky-400 hover:text-white hover:bg-slate-800/70 flex items-center gap-2 whitespace-nowrap font-bold transition cursor-pointer" title="5. Dashboard Laba Rugi">
+          <span class="shrink-0">📊</span><span class="sidebar-label truncate">5. Laba Rugi</span>
+        </button>
+        <button onclick="switchRibbonTab('laporan')" id="rtab-laporan" class="w-full text-left px-2.5 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 flex items-center gap-2 whitespace-nowrap transition cursor-pointer" title="6. Laporan">
+          <span class="shrink-0">📑</span><span class="sidebar-label truncate">6. Laporan</span>
+        </button>
+        <button onclick="switchRibbonTab('admin-sys')" id="rtab-admin-sys" class="w-full text-left px-2.5 py-2 rounded-lg text-amber-400 hover:text-white hover:bg-slate-800/70 flex items-center gap-2 whitespace-nowrap font-semibold transition cursor-pointer" title="7. Pengaturan & Sistem">
+          <span class="shrink-0">⚙️</span><span class="sidebar-label truncate">7. Pengaturan</span>
+        </button>
+      </nav>
     </div>
 
-    <!-- USER SESSION PROFILE & SYSTEM ACTIONS -->
-    <div class="flex flex-wrap items-center justify-start sm:justify-end gap-1.5 sm:gap-2 max-w-full">
-      <!-- Info Karyawan yang Sedang Login -->
-      <div class="flex items-center gap-2 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800">
-        <div id="header-user-avatar" class="w-6 h-6 rounded-md bg-sky-600 text-white font-bold flex items-center justify-center text-xs" aria-hidden="true">
-          👑
-        </div>
-        <div>
-          <div id="header-user-name" class="text-xs font-bold text-white leading-tight">Admin</div>
-          <div id="header-user-role" class="text-[11px] text-sky-400 font-semibold leading-tight">ADMINISTRATOR</div>
-        </div>
-      </div>
-
+    <!-- BAGIAN BAWAH SIDEBAR: STATUS JARINGAN, DB, ALERT, ZOOM, TEMA, PROFIL & KELUAR -->
+    <div class="sidebar-footer-stack p-2 border-t border-slate-800 flex flex-col gap-1.5 text-[11px]">
       <!-- Tombol Kembali ke Mode Sales HP (Khusus Pencatat dengan Izin Menu Ekstra) -->
-      <button type="button" onclick="setMainRole('pencatat')" id="header-btn-back-pencatat" class="hidden px-3 py-1.5 rounded-lg font-semibold bg-sky-600 hover:bg-sky-500 text-white flex items-center gap-1.5 transition cursor-pointer text-xs">
-        <span>Mode Sales HP</span>
+      <button type="button" onclick="setMainRole('pencatat')" id="header-btn-back-pencatat" class="hidden w-full px-2.5 py-1.5 rounded-lg font-bold bg-sky-600 hover:bg-sky-500 text-white flex items-center justify-center gap-1.5 transition shadow cursor-pointer text-xs" title="Mode Sales HP">
+        <span>📱</span><span class="sidebar-label">Mode Sales HP</span>
       </button>
 
       <!-- Tombol Tutup Shift (Khusus Kasir) -->
-      <button type="button" onclick="tutupShiftKasirModal()" id="header-btn-shift" class="hidden px-3 py-1.5 rounded-lg font-semibold bg-amber-600 hover:bg-amber-500 text-white flex items-center gap-1.5 transition cursor-pointer text-xs">
-        <span>Tutup Shift</span>
+      <button type="button" onclick="tutupShiftKasirModal()" id="header-btn-shift" class="hidden w-full px-2.5 py-1.5 rounded-lg font-bold bg-amber-600 hover:bg-amber-500 text-white flex items-center justify-center gap-1.5 transition shadow cursor-pointer text-xs" title="Tutup Shift">
+        <span>💰</span><span class="sidebar-label">Tutup Shift</span><span class="sidebar-collapsed-only text-[10px] font-black tracking-tight">SHIFT</span>
       </button>
 
       <!-- Badge Notifikasi Pendaftar Karyawan Baru (Khusus Admin) -->
-      <button type="button" id="header-btn-pending-users" onclick="bukaTabPersetujuanUser()" class="hidden px-2.5 py-1.5 rounded-lg font-semibold bg-sky-500/20 border border-sky-500/40 text-sky-300 hover:bg-sky-500/30 flex items-center gap-1.5 transition text-xs cursor-pointer" title="Klik untuk menyetujui pendaftaran karyawan baru">
-        <span id="count-pending-users" class="font-mono font-bold">0</span> <span>Pendaftar Baru</span>
+      <button type="button" id="header-btn-pending-users" onclick="bukaTabPersetujuanUser()" class="hidden w-full px-2 py-1.5 rounded-lg font-bold bg-sky-500/20 border border-sky-500/40 text-sky-300 hover:bg-sky-500/30 flex items-center justify-center gap-1.5 transition text-[11px] cursor-pointer" title="Klik untuk menyetujui pendaftaran karyawan baru">
+        <span>🔔</span><span class="sidebar-label"><span id="count-pending-users">0</span> Pendaftar</span>
       </button>
 
       <!-- Badge Peringatan Stok Minimum -->
-      <button type="button" id="header-warning-stok-min" onclick="bukaModalPeringatanStokMin()" class="hidden px-2.5 py-1.5 rounded-lg font-semibold bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500/30 flex items-center gap-1.5 transition text-xs cursor-pointer" title="Klik untuk melihat daftar item yang stoknya mencapai batas minimum">
-        <svg class="tr-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        <span id="count-warning-stok-min" class="font-mono font-bold">0</span> <span>Item Menipis</span>
+      <button type="button" id="header-warning-stok-min" onclick="bukaModalPeringatanStokMin()" class="hidden w-full px-2 py-1.5 rounded-lg font-bold bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500/30 flex items-center justify-center gap-1.5 transition text-[11px] cursor-pointer animate-pulse" title="Klik untuk melihat daftar item yang stoknya mencapai batas minimum">
+        <span>⚠️</span><span class="sidebar-label"><span id="count-warning-stok-min">0</span> Item Menipis!</span>
       </button>
 
-      <!-- Kontrol Zoom Tampilan (A- / 100% / A+) -->
-      <div class="flex items-center bg-slate-800/80 border border-slate-700 rounded-lg overflow-hidden text-xs" role="group" aria-label="Ukuran Tampilan">
-        <button type="button" onclick="adjustUiZoom(-10)" class="px-2 py-1.5 font-semibold text-slate-200 hover:bg-slate-700 cursor-pointer transition" title="Perkecil Tampilan" aria-label="Perkecil tampilan">A-</button>
-        <button type="button" onclick="adjustUiZoom(0)" id="header-zoom-pct" class="ui-zoom-pct-label px-2 py-1.5 font-mono font-semibold text-sky-300 border-x border-slate-700 hover:bg-slate-700 cursor-pointer transition" title="Reset ke 100%" aria-label="Reset zoom ke 100 persen">100%</button>
-        <button type="button" onclick="adjustUiZoom(10)" class="px-2 py-1.5 font-semibold text-slate-200 hover:bg-slate-700 cursor-pointer transition" title="Perbesar Tampilan" aria-label="Perbesar tampilan">A+</button>
+      <!-- Wi-Fi Direct / QR Pairing -->
+      <button type="button" onclick="bukaModalPairingKasir()" class="w-full px-2 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-emerald-500/50 text-emerald-400 font-bold flex items-center gap-1.5 cursor-pointer transition text-left" title="Buka QR Code Pairing untuk Menghubungkan HP Pencatat">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+        <span id="header-wifi-text" class="sidebar-label truncate text-[10px] flex-1">Wi-Fi Direct: 192.168.18.25:5002</span>
+        <span class="sidebar-label bg-sky-500/20 text-sky-300 px-1 py-0.5 rounded text-[9px] font-mono shrink-0">QR</span>
+      </button>
+
+      <!-- Pengelola Database -->
+      <button type="button" onclick="bukaModalPengelolaDatabase()" class="w-full px-2 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-sky-500/50 text-sky-400 font-semibold flex items-center gap-1.5 cursor-pointer transition text-left" title="Buka Pengelola Database F.OS 26 (Ekspor, Restore, Buat DB Baru)">
+        <span class="shrink-0">💾</span>
+        <span id="sidebar-db-label" class="fpos-db-display-name sidebar-label truncate text-[10px]">Database Lokal</span>
+      </button>
+
+      <!-- Kontrol Zoom (A- / 100% / A+) & Tema (Terang/Gelap) -->
+      <div class="sidebar-controls-row flex items-center gap-1">
+        <div class="flex-1 flex items-center justify-between bg-slate-800/80 border border-slate-700 rounded-lg overflow-hidden text-[11px]" title="Atur Ukuran Tampilan Layar">
+          <button type="button" onclick="adjustUiZoom(-10)" class="px-1.5 py-1 font-bold text-slate-200 hover:bg-slate-700 cursor-pointer transition" title="Perkecil Tampilan">A-</button>
+          <button type="button" onclick="adjustUiZoom(0)" id="header-zoom-pct" class="ui-zoom-pct-label px-1 py-1 font-mono font-bold text-sky-300 border-x border-slate-700 hover:bg-slate-700 cursor-pointer transition text-[10px]" title="Reset ke 100%">100%</button>
+          <button type="button" onclick="adjustUiZoom(10)" class="px-1.5 py-1 font-bold text-slate-200 hover:bg-slate-700 cursor-pointer transition" title="Perbesar Tampilan">A+</button>
+        </div>
+        <button type="button" id="btn-theme-toggle" onclick="toggleAppTheme()" class="px-2 py-1 rounded-lg font-bold text-slate-200 bg-slate-800/80 border border-slate-700 hover:bg-slate-700 flex items-center justify-center gap-1 transition cursor-pointer text-[11px] shrink-0" title="Ganti Tema Terang / Gelap">
+          <span>🌙</span><span class="sidebar-label">Gelap</span>
+        </button>
       </div>
 
-      <!-- Tombol Ganti Tema (Terang / Gelap) -->
-      <button type="button" id="btn-theme-toggle" onclick="toggleAppTheme()" class="px-2.5 py-1.5 rounded-lg font-semibold text-slate-200 bg-slate-800/80 border border-slate-700 hover:bg-slate-700 flex items-center gap-1.5 transition cursor-pointer text-xs" title="Ganti Tema Terang / Gelap" aria-label="Ganti tema terang atau gelap">
-        🌙 Gelap
+      <!-- Tombol Mode Tampilan (Advance vs Clean) -->
+      <button type="button" id="btn-ui-mode-toggle" onclick="window.toggleUiMode && window.toggleUiMode()" class="w-full px-2 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-sky-500/50 text-slate-300 hover:text-white font-semibold flex items-center justify-between gap-1.5 cursor-pointer transition text-[11px]" title="Beralih antara Mode Advance dan Mode Clean">
+        <span id="btn-ui-mode-label" class="sidebar-label truncate">Mode Clean</span>
+        <span class="sidebar-label text-[9px] font-mono text-sky-400 shrink-0">UI</span>
       </button>
 
-      <!-- Tombol Kunci PIN / Keluar -->
-      <button type="button" onclick="setMainRole('login')" class="px-3 py-1.5 rounded-lg font-semibold text-rose-300 bg-rose-950/40 border border-rose-800 hover:bg-rose-900/60 flex items-center gap-1.5 transition cursor-pointer text-xs">
-        <svg class="tr-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span>Kunci / Keluar</span>
+      <!-- Tombol Bantuan / Panduan Fitur (Mengikuti Hak Akses Role) -->
+      <button type="button" id="btn-sidebar-help" onclick="window.openHelpCenter && window.openHelpCenter()" class="w-full px-2 py-1.5 rounded-lg bg-sky-600/15 hover:bg-sky-600/25 border border-sky-500/40 text-sky-400 font-bold flex items-center justify-between gap-1.5 cursor-pointer transition" title="Pusat Bantuan & Panduan Fitur (F1)">
+        <span class="flex items-center gap-1.5 min-w-0">
+          <span class="w-4 h-4 rounded-full bg-sky-500 text-white text-[10px] font-black inline-flex items-center justify-center shrink-0">?</span>
+          <span class="sidebar-label truncate text-[11px]">Bantuan / Panduan</span>
+        </span>
+        <span class="sidebar-label text-[9px] font-mono opacity-75 shrink-0">F1</span>
       </button>
+
+      <!-- Profil User & Kunci PIN / Keluar -->
+      <div class="sidebar-user-card flex items-center justify-between gap-1.5 bg-slate-950 px-2 py-1.5 rounded-lg border border-slate-800">
+        <div class="sidebar-user-info flex items-center gap-1.5 min-w-0">
+          <div id="header-user-avatar" class="w-6 h-6 rounded-md bg-sky-600 text-white font-bold flex items-center justify-center text-xs shrink-0">
+            👑
+          </div>
+          <div class="sidebar-label min-w-0">
+            <div id="header-user-name" class="text-[11px] font-bold text-white leading-tight truncate">Admin</div>
+            <div id="header-user-role" class="text-[9px] text-sky-400 font-semibold leading-tight truncate">ADMINISTRATOR</div>
+          </div>
+        </div>
+        <button type="button" onclick="window.confirmLogoutWithHistoryCheck ? window.confirmLogoutWithHistoryCheck() : setMainRole('login')" class="px-2 py-1 rounded-md font-bold text-rose-300 bg-rose-950/60 border border-rose-800 hover:bg-rose-900/70 flex items-center justify-center transition cursor-pointer text-[11px] shrink-0" title="Kunci PIN / Keluar">
+          <span class="clean-hide-emoji">🔒</span><svg class="clean-nav-svg w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span class="clean-only-inline text-[10px] ml-1">Kunci</span>
+        </button>
+      </div>
     </div>
-  </header>
-
-  <!-- ========================================== -->
+  </aside>
 `;
 }

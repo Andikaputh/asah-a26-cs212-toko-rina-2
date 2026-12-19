@@ -1,6 +1,6 @@
 export function renderKasirStandalone() {
   return `
-  <main id="role-view-kasir" class="hidden flex-1 p-4 max-w-7xl w-full mx-auto space-y-4">
+  <main id="role-view-kasir" class="hidden flex-1 min-h-0 overflow-y-auto p-4 max-w-7xl w-full mx-auto space-y-4">
     <!-- TOP BAR KASIR SHIFT INFO -->
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow">
       <div class="flex items-center gap-3">
@@ -260,7 +260,7 @@ export function renderKasirStandalone() {
     <!-- ========================================== -->
   <!-- 4. ROLE VIEW 3: PENCATAT (HP SALESMAN)     -->
   <!-- ========================================== -->
-  <main id="role-view-pencatat" class="hidden flex-1 p-3 max-w-md w-full mx-auto flex flex-col space-y-3">
+  <main id="role-view-pencatat" class="hidden flex-1 min-h-0 overflow-y-auto p-3 max-w-md w-full mx-auto flex flex-col space-y-3">
     <!-- SMARTPHONE TOP HEADER (OFFLINE WI-FI DIRECT STATUS) -->
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow space-y-1.5">
       <div class="flex items-center justify-between">
@@ -272,9 +272,17 @@ export function renderKasirStandalone() {
             <h2 id="pencatat-header-title" class="text-xs font-bold text-white">HP Pencatat / Salesman</h2>
           </div>
         </div>
-        <button onclick="setMainRole('login')" class="text-[10px] bg-slate-800 text-slate-300 hover:text-white px-2 py-1 rounded border border-slate-700 cursor-pointer">
-          🔒 Kunci
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-pencatat-theme" onclick="window.toggleAppTheme && window.toggleAppTheme()" class="text-[10px] bg-slate-800 text-slate-200 hover:text-white px-2 py-1 rounded border border-slate-700 cursor-pointer font-bold" title="Ganti Tema Terang / Gelap">
+            🌓 Tema
+          </button>
+          <button type="button" id="btn-pencatat-help" onclick="window.openHelpCenter && window.openHelpCenter()" class="text-[10px] bg-sky-600/20 text-sky-300 hover:bg-sky-600/35 border border-sky-500/40 font-bold px-2 py-1 rounded cursor-pointer" title="Panduan Penggunaan Pencatat">
+            ? Bantuan
+          </button>
+          <button onclick="setMainRole('login')" class="text-[10px] bg-slate-800 text-slate-300 hover:text-white px-2 py-1 rounded border border-slate-700 cursor-pointer">
+            🔒 Kunci
+          </button>
+        </div>
       </div>
 
       <!-- KONEKSI & PAIRING QR CODE KE KASIR (OFFLINE) -->
@@ -304,13 +312,16 @@ export function renderKasirStandalone() {
       </div>
     </div>
 
-    <!-- 2 TAB FITUR EKSKLUSIF PENCATAT -->
-    <div class="grid grid-cols-2 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs">
+    <!-- TAB FITUR EKSKLUSIF PENCATAT (2 TAB OFFLINE / 3 TAB ONLINE) -->
+    <div id="pencatat-tabs-bar" class="grid grid-cols-2 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs">
       <button onclick="switchPencatatSubTab('stok')" id="ptab-stok" class="py-2 rounded-lg font-bold bg-sky-600 text-white text-center shadow cursor-pointer transition">
         📦 1. Master Item (Tanpa Modal)
       </button>
       <button onclick="switchPencatatSubTab('nota')" id="ptab-nota" class="py-2 rounded-lg font-bold text-slate-400 hover:text-white text-center cursor-pointer transition">
         📝 2. Input Penjualan Kasir
+      </button>
+      <button onclick="switchPencatatSubTab('telegram')" id="ptab-telegram" class="hidden py-2 rounded-lg font-bold text-slate-400 hover:text-white text-center cursor-pointer transition">
+        🤖 3. Antrean Telegram <span id="ptab-telegram-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-500 text-white">0</span>
       </button>
     </div>
 
@@ -344,25 +355,25 @@ export function renderKasirStandalone() {
       </div>
     </div>
 
-    <!-- FITUR 2: INPUT PENJUALAN KASIR (PORTRAIT F-POS26 POS WORKSPACE) -->
+    <!-- FITUR 2: INPUT PENJUALAN KASIR (PORTRAIT F.OS 26 POS WORKSPACE) -->
     <div id="pencatat-content-nota" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3.5 flex-1 flex flex-col justify-between shadow">
       <div class="space-y-3">
-        <!-- 1. HEADER FAKTUR TRANSAKSI PENJUALAN KASIR (F-POS26 PORTRAIT) -->
+        <!-- 1. HEADER FAKTUR TRANSAKSI PENJUALAN KASIR (F.OS 26 PORTRAIT) -->
         <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2.5 text-xs shadow-inner">
           <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
             <div>
               <span class="text-[10px] text-slate-400 block font-bold uppercase tracking-wider">No. Faktur Penjualan:</span>
-              <span class="font-mono font-bold text-sky-400 text-sm" id="p-no-bon">JL-20261118-0092</span>
+              <span class="font-mono font-bold text-sky-400 text-sm" id="p-no-bon">ORD-DRAFT</span>
             </div>
             <div class="text-right">
               <span class="text-[10px] text-slate-400 block font-bold uppercase tracking-wider">Tanggal &amp; Kasir:</span>
-              <span class="text-xs text-slate-300 font-medium">18/11/2026 • Andi (Sales)</span>
+              <span class="text-xs text-slate-300 font-medium" id="p-tgl-sales-label">Hari Ini • Sales</span>
             </div>
           </div>
 
-          <!-- Pelanggan Combobox F-POS26 -->
+          <!-- Pelanggan Combobox F.OS 26 -->
           <div class="space-y-1">
-            <label class="text-[11px] text-slate-400 font-bold block">Pelanggan / Customer (F-POS26):</label>
+            <label class="text-[11px] text-slate-400 font-bold block">Pelanggan / Customer (F.OS 26):</label>
             <div class="relative custom-combobox" id="combo-nota-toko">
               <div class="relative">
                 <input type="text" id="nota-nama-toko-inp" value="Toko Berkah Pak Haji (Grosir)" placeholder="Ketik atau scroll cari pelanggan..." autocomplete="off" onfocus="bukaCombobox('combo-nota-toko')" oninput="filterComboboxOptions('combo-nota-toko', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white font-bold pr-7 focus:border-sky-500 focus:outline-none">
@@ -404,7 +415,7 @@ export function renderKasirStandalone() {
           </div>
         </div>
 
-        <!-- 2. SCAN BARCODE & INPUT CARI ITEM (ALA KASIR F-POS26) -->
+        <!-- 2. SCAN BARCODE & INPUT CARI ITEM (ALA KASIR F.OS 26) -->
         <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 space-y-2 text-xs">
           <div class="flex items-center justify-between text-[11px]">
             <span class="font-bold text-slate-300 flex items-center gap-1.5">
@@ -418,7 +429,7 @@ export function renderKasirStandalone() {
           <div class="flex items-center gap-1.5">
             <div class="relative flex-1" id="p-barcode-container">
               <input type="text" id="p-barcode-input" placeholder="Scan Barcode (899...) / Ketik 'kopi', 'sania'..." autocomplete="off" oninput="cariItemPencatatDropdown(this.value)" onfocus="cariItemPencatatDropdown(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 font-medium" onkeydown="handleBarcodeKeydown(event)">
-              <!-- AUTOCOMPLETE DROPDOWN HASIL PENCARIAN ITEM (F-POS26) -->
+              <!-- AUTOCOMPLETE DROPDOWN HASIL PENCARIAN ITEM (F.OS 26) -->
               <div id="p-item-dropdown-list" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-slate-950 border border-slate-700 rounded-xl shadow-2xl max-h-56 overflow-y-auto z-50 divide-y divide-slate-800 text-xs">
                 <!-- Diisi otomatis saat user mengetik -->
               </div>
@@ -450,7 +461,7 @@ export function renderKasirStandalone() {
           </div>
         </div>
 
-        <!-- 3. TABEL DATA GRID RINCIAN TRANSAKSI PENJUALAN (F-POS26 PORTRAIT) -->
+        <!-- 3. TABEL DATA GRID RINCIAN TRANSAKSI PENJUALAN (F.OS 26 PORTRAIT) -->
         <div class="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden text-xs shadow-inner">
           <div class="bg-slate-850 px-3 py-2 border-b border-slate-800 flex items-center justify-between text-[11px] font-bold text-slate-300 uppercase tracking-wider">
             <span class="flex items-center gap-1.5">
@@ -465,9 +476,9 @@ export function renderKasirStandalone() {
         </div>
       </div>
 
-      <!-- 4. FOOTER FINANSIAL, PEMBAYARAN KASIR & ACTION BUTTONS (F-POS26) -->
+      <!-- 4. FOOTER FINANSIAL, PEMBAYARAN KASIR & ACTION BUTTONS (F.OS 26) -->
       <div class="space-y-2.5 pt-2 border-t border-slate-800">
-        <!-- Panel Perhitungan Kasir F-POS26 -->
+        <!-- Panel Perhitungan Kasir F.OS 26 -->
         <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2 text-xs">
           <!-- Total Akhir Display -->
           <div class="flex justify-between items-center pb-2 border-b border-slate-800">
@@ -478,7 +489,7 @@ export function renderKasirStandalone() {
             <span class="text-2xl font-black text-emerald-400 font-mono" id="p-nota-total-txt">Rp 630.000</span>
           </div>
 
-          <!-- Metode Pembayaran F-POS26 -->
+          <!-- Metode Pembayaran F.OS 26 -->
           <div>
             <span class="text-[10px] text-slate-400 font-bold block mb-1">Metode Pembayaran:</span>
             <div class="grid grid-cols-4 gap-1 text-[11px]">
@@ -501,7 +512,7 @@ export function renderKasirStandalone() {
           <div id="p-cash-calc-box" class="space-y-1.5 pt-1.5 border-t border-slate-800/80">
             <div class="flex items-center justify-between">
               <span class="text-[11px] text-slate-400 font-bold">Uang Diterima / Bayar (Rp):</span>
-              <input type="number" id="p-bayar-inp" value="700000" oninput="hitungKembalianPencatat()" class="w-36 bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-right font-mono font-black text-white text-sm focus:border-sky-500 focus:outline-none">
+              <input type="number" id="p-bayar-inp" value="0" oninput="hitungKembalianPencatat()" class="w-36 bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-right font-mono font-black text-white text-sm focus:border-sky-500 focus:outline-none">
             </div>
 
             <!-- Tombol Pecahan Cepat -->
@@ -541,8 +552,13 @@ export function renderKasirStandalone() {
             <span>📡</span> KIRIM KE KASIR (WI-FI DIRECT)
           </button>
         </div>
-        <p class="text-[10px] text-slate-500 text-center">Tersinkronisasi otomatis dengan server tablet kasir F-POS26</p>
+        <p class="text-[10px] text-slate-500 text-center">Tersinkronisasi otomatis dengan server tablet kasir F.OS 26</p>
       </div>
+    </div>
+
+    <!-- FITUR 3 (MODE ONLINE): ANTREAN PESANAN TELEGRAM (NLP DRAFT CONVERTER) -->
+    <div id="pencatat-content-telegram" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3.5 flex-1 flex flex-col justify-between shadow">
+      <div class="text-xs text-slate-400 p-6 text-center">Memuat Antrean Pesanan Telegram (NLP)...</div>
     </div>
   </main>
 

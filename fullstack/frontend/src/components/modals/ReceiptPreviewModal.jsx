@@ -1,6 +1,6 @@
 /**
  * ReceiptPreviewModal.jsx
- * Pratinjau cetak struk thermal kasir ala F-POS26 (58mm / 80mm).
+ * Pratinjau cetak struk thermal kasir ala F.OS 26 (58mm / 80mm).
  */
 
 import React from 'react';

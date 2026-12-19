@@ -28,6 +28,12 @@ ai-engineering/artifacts/
 *.sqlite
 *.sqlite3
 *.db
+*.bak
+*.apk
+**/db_mode_config.json
+**/db_mode.json
+fullstack/frontend/android/app/release/
+backups/
 
 # Local editor and operating system files.
 .idea/
