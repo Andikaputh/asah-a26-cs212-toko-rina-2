@@ -1,30 +1,28 @@
-# Panduan Deploy Website Online (Cloudflare Pages + Hugging Face Spaces 16GB RAM + Supabase)
+# Panduan & Status Deploy Website Online (100% Full Cloudflare — Always-On & Gratis)
 
-Aplikasi **F.OS 26 Hybrid (RinaFlow A26-CS212)** menggunakan arsitektur gratis terbaik tanpa batas kuota jam Render:
-- **Database**: **Supabase (PostgreSQL)** — sudah terisi **48 item (106 satuan Multi-UOM)** + tabel `telegram_order_drafts` & `ai_interaction_logs`.
-- **Backend + AI Serving (1 Container)**: **Hugging Face Spaces (Docker Free — 2 vCPU, 16 GB RAM)** menjalankan Express POS (`PORT 7860`) + FastAPI AI (`/ai/docs`) + Bot Telegram.
-- **Frontend**: **Cloudflare Pages** — gratis tanpa batas *bandwidth*, *always-on*, dan cepat di Indonesia.
+Aplikasi **F.OS 26 Hybrid (RinaFlow A26-CS212)** berjalan 100% *serverless* di infrastruktur **Cloudflare** (tanpa *sleep*, tanpa kartu kredit, dan *edge latency* rendah di Indonesia):
+
+- **Frontend (Cloudflare Pages)**: `https://rinaflow-pos-tokorina2.pages.dev`
+  - Project: `rinaflow-pos-tokorina2` (dibuild dengan `VITE_ONLINE_API_URL=https://rinaflow-pos-api.rinaflow-tokorina2.workers.dev/api`).
+- **Backend API + AI Serving + Telegram Webhook (Cloudflare Workers)**: `https://rinaflow-pos-api.rinaflow-tokorina2.workers.dev`
+  - Script: `rinaflow-pos-api` (`fullstack/worker/src/index.js`, `fullstack/worker/wrangler.jsonc`).
+  - Swagger / OpenAPI Docs: `https://rinaflow-pos-api.rinaflow-tokorina2.workers.dev/docs`
+- **Database Cloud (Cloudflare D1)**: `rinaflow-pos-db` (binding `DB`, ID: `aec93352-7827-49ce-b695-e22a2ccacc66`)
+  - Sudah terisi **48 item**, **106 satuan Multi-UOM**, **10 pelanggan**, **8 supplier**, **8 gudang/rak**, **3 user**, serta tabel `transactions`, `telegram_order_drafts`, dan `ai_interaction_logs`.
+- **Telegram Bot 24/7 (`@tokorina2_order_bot`)**:
+  - Terhubung langsung via **Webhook** ke `https://rinaflow-pos-api.rinaflow-tokorina2.workers.dev/api/telegram-webhook` (secret `TELEGRAM_BOT_TOKEN` tersimpan aman di Worker).
 
 ---
 
-## 1. Deploy Backend + FastAPI AI ke Hugging Face Spaces (Gratis, 16 GB RAM)
-1. Buka [huggingface.co/new-space](https://huggingface.co/new-space).
-2. Isi nama Space (misal `rinaflow-pos`), pilih **Space SDK: Docker** → **Blank**, lalu klik **Create Space**.
-3. Hubungkan / push repo GitHub `Andikaputh/asah-a26-cs212-toko-rina-2` (branch `main`) ke Space tersebut — `Dockerfile` & `start-hf.sh` otomatis terbaca.
-4. Masuk ke **Settings › Variables and secrets** pada Space dan tambahkan **Secrets**:
-   - `DATABASE_URL` = link PostgreSQL Supabase
-   - `TELEGRAM_BOT_TOKEN` = token `@tokorina2_order_bot`
-   - `LLM_API_KEY` = API key Gemini / Groq / OpenAI
-   - `GEMINI_API_KEY` = API key Gemini (untuk FastAPI `/ai/docs`)
-5. Setelah status Space **Running**, catat URL publiknya (misal `https://<username>-rinaflow-pos.hf.space`).
-6. *(Opsional)* Pasang **UptimeRobot** gratis ping `https://<url-hf-space>/api/v1/health` tiap 12 jam agar Space tidak pernah *sleep* (idle timeout default HF 48 jam).
+## Endpoint Verifikasi Live
+- `GET https://rinaflow-pos-api.rinaflow-tokorina2.workers.dev/api/v1/health`
+- `GET https://rinaflow-pos-api.rinaflow-tokorina2.workers.dev/api/v1/items` *(48 item + Multi-UOM)*
+- `GET https://rinaflow-pos-api.rinaflow-tokorina2.workers.dev/api/v1/analytics/ai-overview` *(DS Restock Forecasting + Gen AI Sentiment & Logs)*
+- `GET https://rinaflow-pos-api.rinaflow-tokorina2.workers.dev/docs` *(Swagger UI)*
 
-## 2. Deploy Frontend Vite ke Cloudflare Pages
-- Project `rinaflow-pos-tokorina2` di Cloudflare Pages (`https://rinaflow-pos-tokorina2.pages.dev`) menyajikan `fullstack/frontend/dist`.
-- Set Environment Variable / rebuild dengan `VITE_ONLINE_API_URL=https://<url-hf-space>/api`.
-
-## 3. Verifikasi Endpoint Online
-- `GET https://<url-hf-space>/api/v1/health`
-- `GET https://<url-hf-space>/api/v1/market-radar/llm-status`
-- `GET https://<url-hf-space>/api/v1/analytics/ai-overview`
-- `GET https://<url-hf-space>/ai/docs` *(Swagger UI FastAPI)*
+## Menambahkan Opsional `LLM_API_KEY` (Untuk Gen AI Ringkasan Berita)
+Jika rekan tim sudah menyiapkan API Key Gemini/LLM, tambahkan secret `LLM_API_KEY` pada Worker `rinaflow-pos-api` di Cloudflare Dashboard (**Workers & Pages › rinaflow-pos-api › Settings › Variables and Secrets**) atau via Wrangler:
+```bash
+cd fullstack/worker
+npx wrangler secret put LLM_API_KEY
+```

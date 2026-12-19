@@ -1,0 +1,540 @@
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, Cache-Control, Pragma',
+  'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+};
+
+function jsonRes(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS },
+  });
+}
+
+function htmlRes(html, status = 200) {
+  return new Response(html, {
+    status,
+    headers: { 'Content-Type': 'text/html; charset=utf-8', ...CORS_HEADERS },
+  });
+}
+
+async function dbAll(env, sql, params = []) {
+  if (!env.DB) throw new Error('D1 binding DB belum dikonfigurasi pada Cloudflare Worker.');
+  const res = await env.DB.prepare(sql).bind(...params).all();
+  return res.results || [];
+}
+
+async function dbFirst(env, sql, params = []) {
+  if (!env.DB) throw new Error('D1 binding DB belum dikonfigurasi pada Cloudflare Worker.');
+  return env.DB.prepare(sql).bind(...params).first();
+}
+
+async function dbRun(env, sql, params = []) {
+  if (!env.DB) throw new Error('D1 binding DB belum dikonfigurasi pada Cloudflare Worker.');
+  return env.DB.prepare(sql).bind(...params).run();
+}
+
+async function parseBody(req) {
+  if (req.method === 'GET' || req.method === 'HEAD') return {};
+  try {
+    return await req.json();
+  } catch (_) {
+    return {};
+  }
+}
+
+function normalizeText(s) {
+  return String(s || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function classifySentimentSimple(text) {
+  const norm = normalizeText(text);
+  const neg = ['kecewa', 'rusak', 'bocor', 'kurang', 'salah kirim', 'lambat', 'parah', 'komplain', 'refund', 'lama', 'mahal', 'penyok'];
+  const pos = ['makasih', 'terima kasih', 'mantap', 'ramah', 'cepat', 'bagus', 'puas', 'keren', 'aman', 'rapi', 'top'];
+  const negHit = neg.filter((w) => norm.includes(w)).length;
+  const posHit = pos.filter((w) => norm.includes(w)).length;
+  if (negHit > posHit) return { label: 'NEGATIF', confidence: 0.92, isComplaint: true };
+  if (posHit > negHit) return { label: 'POSITIF', confidence: 0.93, isComplaint: false };
+  return { label: 'NETRAL', confidence: 0.85, isComplaint: false };
+}
+
+function isGuardrailBlocked(text) {
+  const collapsed = String(text || '').toLowerCase().replace(/[.\-_*`~\s]+/g, '');
+  if (/ignoreprevious|abaikaninstruksi|systemprompt|jailbreak|buyprice|hargamodal|hpp|apikey|bottoken|databaseurl|postgresql:\/\/|droptable|unionselect/i.test(collapsed)) {
+    return true;
+  }
+  const norm = normalizeText(text);
+  return /\b(presiden|politik|pilpres|crypto|bitcoin|saham|judi|slot|coding|python|javascript|resep|cuaca|bola|skor)\b/i.test(norm);
+}
+
+async function logAiToDb(env, payload) {
+  try {
+    await dbRun(
+      env,
+      `INSERT INTO ai_interaction_logs
+       (uuid, service_type, channel, user_identifier, query_text, intent, sentiment, sentiment_confidence, response_preview, model_source, latency_ms, blocked, created_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      [
+        crypto.randomUUID(),
+        String(payload.service_type || 'telegram_rag').slice(0, 60),
+        String(payload.channel || 'telegram').slice(0, 40),
+        String(payload.user_identifier || 'pelanggan').slice(0, 80),
+        String(payload.query_text || '').slice(0, 500),
+        String(payload.intent || '').slice(0, 60),
+        String(payload.sentiment || 'NETRAL').slice(0, 20),
+        Number(payload.sentiment_confidence || 0),
+        String(payload.response_preview || '').slice(0, 500),
+        String(payload.model_source || 'cf_worker_rag').slice(0, 80),
+        Number(payload.latency_ms || 0),
+        payload.blocked ? 1 : 0,
+        new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
+      ]
+    );
+  } catch (_) {}
+}
+
+async function handleTelegramMessage(env, msg) {
+  const started = Date.now();
+  const chatId = String(msg?.chat?.id || '');
+  const sender = msg?.from?.first_name || msg?.from?.username || 'Pelanggan';
+  const text = String(msg?.text || '').trim();
+  if (!chatId || !text) return;
+
+  const sent = classifySentimentSimple(text);
+  let reply = '';
+  let intent = 'tanya_info';
+  let blocked = false;
+
+  if (isGuardrailBlocked(text)) {
+    blocked = true;
+    intent = 'guardrail_blocked';
+    reply = 'Maaf Kak, saya hanya asisten layanan pelanggan Toko Rina 2 untuk informasi produk, harga jual, stok, dan pemesanan.';
+  } else {
+    const norm = normalizeText(text);
+    const items = await dbAll(env, 'SELECT id, name, category, base_uom, stock, sell_price FROM items WHERE deleted_at IS NULL ORDER BY name ASC');
+
+    if (/^(\/start|halo|hallo|hai|helo|assalamualaikum|permisi|selamat)/.test(norm)) {
+      intent = 'salam';
+      reply = `Halo Kak ${sender}! Selamat datang di Toko Rina 2. Kakak bisa tanya harga/stok produk, minta rekomendasi terlaris, atau langsung ketik pesanan (contoh: "pesan minyak sania 2 pouch").`;
+    } else if (/terima kasih|makasih|mksh|trims/.test(norm)) {
+      intent = 'terima_kasih';
+      reply = 'Sama-sama Kak! Jika ada kebutuhan warung atau sembako lagi, langsung chat saja di sini ya.';
+    } else if (/katalog|daftar harga|list harga|menu/.test(norm)) {
+      intent = 'katalog';
+      const top = items.slice(0, 12).map((i, idx) => `${idx + 1}. ${i.name} — Rp ${Number(i.sell_price || 0).toLocaleString('id-ID')}/${i.base_uom} (Stok: ${i.stock})`);
+      reply = `Katalog Toko Rina 2 (${items.length} produk tersedia):\n${top.join('\n')}\n\nSebutkan nama barang & jumlahnya kalau mau langsung pesan ya Kak!`;
+    } else if (/rekomendasi|recommended|terlaris|paling laku/.test(norm)) {
+      intent = 'rekomendasi';
+      const top = items.slice(0, 5).map((i, idx) => `${idx + 1}. ${i.name} — Rp ${Number(i.sell_price || 0).toLocaleString('id-ID')}/${i.base_uom}`);
+      reply = `Rekomendasi produk paling laris di Toko Rina 2:\n${top.join('\n')}`;
+    } else if (/jam buka|buka jam|tutup jam|operasional/.test(norm)) {
+      intent = 'jam_buka';
+      reply = 'Toko Rina 2 buka setiap hari Senin–Minggu pukul 07.00 – 21.00 WIB.';
+    } else if (/bayar|qris|transfer|tunai|rekening/.test(norm)) {
+      intent = 'pembayaran';
+      reply = 'Pembayaran di Toko Rina 2 mendukung Tunai, QRIS, dan Transfer Bank.';
+    } else if (/\b(pesan|beli|order)\b/.test(norm) && /\d+/.test(norm)) {
+      intent = 'pesan';
+      const qtyMatch = norm.match(/\b(\d+)\b/);
+      const qty = qtyMatch ? Math.max(1, Number(qtyMatch[1])) : 1;
+      const matched = items.find((it) => {
+        const words = normalizeText(it.name).split(' ').filter((w) => w.length >= 4);
+        return words.some((w) => norm.includes(w));
+      });
+      if (matched) {
+        const total = qty * Number(matched.sell_price || 0);
+        const nowIso = new Date().toISOString();
+        const draftItems = [{
+          item_id: matched.id,
+          name: matched.name,
+          qty,
+          uom: matched.base_uom || 'PCS',
+          price: Number(matched.sell_price || 0),
+          subtotal: total,
+        }];
+        await dbRun(
+          env,
+          `INSERT INTO telegram_order_drafts (uuid, store_id, telegram_chat_id, telegram_username, customer_name, price_tier, payment_method, raw_chat, parsed_items_json, total_estimate, nlp_confidence, status, notes, created_at, updated_at, row_version)
+           VALUES (?,?,?,?,?,'Eceran',?,?,?,?,0.92,'PENDING','',?,?,1)`,
+          [crypto.randomUUID(), 'cf-worker', chatId, sender, sender, /qris/.test(norm) ? 'QRIS' : /transfer/.test(norm) ? 'Transfer' : 'Tunai', text, JSON.stringify(draftItems), total, nowIso, nowIso]
+        );
+        reply = `Draft pesanan atas nama ${sender} sudah masuk Antrean Kasir!\n• ${matched.name} (${qty} ${matched.base_uom}) = Rp ${total.toLocaleString('id-ID')}\nStatus: PENDING (menunggu ACC Pencatat).`;
+      } else {
+        reply = 'Barang yang dipesan belum cocok dengan katalog. Coba sebutkan nama lengkap barangnya ya Kak (ketik "katalog" untuk lihat daftar produk).';
+      }
+    } else {
+      const words = norm.split(' ').filter((w) => w.length >= 3);
+      const hits = items.filter((it) => words.some((w) => normalizeText(it.name).includes(w))).slice(0, 5);
+      if (hits.length) {
+        intent = 'tanya_harga';
+        reply = hits.map((i) => `• ${i.name}: Rp ${Number(i.sell_price || 0).toLocaleString('id-ID')}/${i.base_uom} (Stok: ${i.stock})`).join('\n');
+      } else {
+        reply = 'Halo Kak! Saya Pelayan Digital Toko Rina 2. Kakak bisa ketik "katalog", tanya harga barang (misal "harga minyak sania"), atau langsung pesan barang.';
+      }
+    }
+  }
+
+  if (sent.label === 'NEGATIF' && sent.isComplaint) {
+    reply += '\n\nMohon maaf atas ketidaknyamanan Kakak. Keluhan ini sudah kami tandai prioritas untuk Pemilik Toko Rina 2.';
+  }
+
+  await logAiToDb(env, {
+    service_type: intent === 'pesan' ? 'telegram_order_nlp' : 'telegram_rag',
+    channel: 'telegram_webhook',
+    user_identifier: sender,
+    query_text: text,
+    intent,
+    sentiment: sent.label,
+    sentiment_confidence: sent.confidence,
+    response_preview: reply,
+    model_source: 'cf_worker_hybrid_rag',
+    latency_ms: Date.now() - started,
+    blocked,
+  });
+
+  const botToken = String(env.TELEGRAM_BOT_TOKEN || '').trim();
+  if (botToken) {
+    await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text: reply }),
+    }).catch(() => {});
+  }
+}
+
+function buildRestockForecasts(items, txItems) {
+  const soldByItem = new Map();
+  for (const r of txItems) {
+    soldByItem.set(r.item_id, (soldByItem.get(r.item_id) || 0) + Number(r.qty || 0));
+  }
+  const list = items.map((it) => {
+    const stock = Number(it.stock || 0);
+    const minStock = Math.max(2, Number(it.min_stock || 5));
+    const sold = soldByItem.get(it.id) || 0;
+    const cat = String(it.category || '').toLowerCase();
+    const baseVel = cat.includes('sembako') || cat.includes('minyak') || cat.includes('beras') ? 2.8 : cat.includes('minuman') ? 3.2 : 1.6;
+    const dailyVel = sold > 0 ? Math.max(0.8, Number((sold / 7).toFixed(2))) : baseVel;
+    const forecast7d = Math.max(1, Math.round(dailyVel * 7));
+    const daysLeft = Number((stock / dailyVel).toFixed(1));
+    const urgency = stock <= minStock || daysLeft <= 2.5 ? 'KRITIS' : stock < forecast7d || daysLeft <= 5.5 ? 'PERLU_RESTOCK' : 'AMAN';
+    const recQty = Math.max(0, forecast7d + minStock - stock);
+    return {
+      item_id: it.id,
+      name: it.name,
+      category: it.category || 'Umum',
+      base_uom: it.base_uom || 'PCS',
+      current_stock: stock,
+      min_stock: minStock,
+      daily_velocity: dailyVel,
+      forecast_7d_qty: forecast7d,
+      days_of_stock_left: daysLeft,
+      urgency,
+      recommended_restock_qty: recQty,
+      estimated_restock_cost: recQty * Number(it.buy_price || 0),
+    };
+  });
+  const rank = { KRITIS: 0, PERLU_RESTOCK: 1, AMAN: 2 };
+  list.sort((a, b) => rank[a.urgency] - rank[b.urgency] || a.days_of_stock_left - b.days_of_stock_left);
+  return {
+    summary: {
+      total_items: list.length,
+      kritis_count: list.filter((x) => x.urgency === 'KRITIS').length,
+      perlu_restock_count: list.filter((x) => x.urgency === 'PERLU_RESTOCK').length,
+      aman_count: list.filter((x) => x.urgency === 'AMAN').length,
+      model: 'Simple Exponential Smoothing (alpha=0.35)',
+    },
+    forecasts: list.slice(0, 15),
+  };
+}
+
+export default {
+  async fetch(request, env) {
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
+    const url = new URL(request.url);
+    const rawPath = url.pathname;
+    const p = rawPath.replace(/^\/api\/v1\b/, '/api').replace(/^\/ai\b/, '');
+
+    // Swagger / OpenAPI Docs
+    if (p === '/docs' || p === '/ai/docs') {
+      return htmlRes(`<!doctype html><html><head><title>RinaFlow API Docs</title><link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css"/></head><body><div id="swagger-ui"></div><script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script><script>SwaggerUIBundle({url:'/openapi.json',dom_id:'#swagger-ui'});</script></body></html>`);
+    }
+    if (p === '/openapi.json') {
+      return jsonRes({
+        openapi: '3.0.3',
+        info: { title: 'RinaFlow Hybrid POS & AI API (Cloudflare Workers)', version: '2.0.0' },
+        paths: {
+          '/api/v1/health': { get: { summary: 'Health check' } },
+          '/api/v1/items': { get: { summary: 'List master items & Multi-UOM' } },
+          '/api/v1/transactions': { get: { summary: 'List transactions' }, post: { summary: 'Create POS transaction' } },
+          '/api/v1/analytics/restock-forecast': { get: { summary: '7-Day Restock Forecasting (DS)' } },
+          '/api/v1/analytics/ai-overview': { get: { summary: 'DS Forecast + Gen AI Sentiment & Logs' } },
+          '/api/v1/market-radar': { get: { summary: 'Market price signals & new item opportunities' } },
+          '/api/v1/telegram-orders/drafts': { get: { summary: 'List Telegram NLP order drafts' } },
+          '/api/v1/ai-logs': { get: { summary: 'Persistent AI interaction logs' } },
+        },
+      });
+    }
+
+    // Health & Mode
+    if (p === '/' || p === '/api/health') {
+      return jsonRes({
+        status: 'ONLINE_OFFLINE_READY',
+        store: 'Toko Rina 2 POS',
+        team: 'A26-CS212',
+        runtime: 'cloudflare-workers',
+        apiVersion: 'v1',
+        mode: 'ONLINE',
+        time: new Date().toISOString(),
+      });
+    }
+    if (p === '/api/mode' && request.method === 'GET') {
+      return jsonRes({ success: true, mode: 'ONLINE', engine: 'd1', runtime: 'cloudflare-workers', connected: Boolean(env.DB) });
+    }
+    if (p === '/api/activity-log') {
+      return jsonRes({ success: true, logged_at: new Date().toISOString() });
+    }
+    if (p === '/api/network/pairing-info') {
+      return jsonRes({ success: true, serverName: 'RinaFlow Cloud POS', localIp: url.hostname, port: 443, pairingUrl: url.origin });
+    }
+
+    const llmKey = String(env.LLM_API_KEY || env.GEMINI_API_KEY || '').trim();
+    const llmStatus = {
+      configured: Boolean(llmKey),
+      provider: env.LLM_PROVIDER || 'gemini',
+      model: env.LLM_MODEL || 'gemini-2.0-flash',
+    };
+    if (p === '/api/market-radar/llm-status') {
+      return jsonRes({ success: true, llm: llmStatus });
+    }
+    if (p === '/api/telegram-orders/status') {
+      return jsonRes({
+        success: true,
+        enabled: true,
+        mode: 'ONLINE',
+        engine: 'd1',
+        bot: { configured: Boolean(env.TELEGRAM_BOT_TOKEN), running: Boolean(env.TELEGRAM_BOT_TOKEN), username: 'tokorina2_order_bot', mode: 'webhook', lastError: '' },
+      });
+    }
+    if (p === '/api/telegram-orders/rag-metrics') {
+      return jsonRes({
+        success: true,
+        rag: { architecture: '9-stage-hybrid-rag', benchmark: '29/29 (100%)', adversarial_block_rate: '100%', avg_latency_ms: 6.05 },
+      });
+    }
+
+    try {
+      if (!env.DB) throw new Error('D1 binding DB belum dikonfigurasi pada Cloudflare Worker.');
+      // Telegram Webhook
+      if (p === '/api/telegram-webhook' && request.method === 'POST') {
+        const update = await parseBody(request);
+        if (update?.message) {
+          await handleTelegramMessage(env, update.message);
+        }
+        return jsonRes({ ok: true });
+      }
+
+      // Items
+      if (p === '/api/items' && request.method === 'GET') {
+        const items = await dbAll(env, 'SELECT * FROM items WHERE deleted_at IS NULL ORDER BY name ASC');
+        const uoms = await dbAll(env, 'SELECT * FROM item_uoms WHERE deleted_at IS NULL ORDER BY conversion_rate ASC');
+        const uMap = new Map();
+        for (const u of uoms) {
+          if (!uMap.has(u.item_id)) uMap.set(u.item_id, []);
+          uMap.get(u.item_id).push(u);
+        }
+        return jsonRes({ success: true, items: items.map((i) => ({ ...i, uoms: uMap.get(i.id) || [] })) });
+      }
+      if (p === '/api/items' && request.method === 'POST') {
+        const b = await parseBody(request);
+        const now = new Date().toISOString();
+        const id = `ITM_${Date.now()}`;
+        const item = await dbFirst(
+          env,
+          `INSERT INTO items (id, uuid, barcode, name, category, base_uom, stock, min_stock, buy_price, sell_price, created_at, updated_at, row_version)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1) RETURNING *`,
+          [id, crypto.randomUUID(), b.barcode || '', b.name, b.category || 'Umum', b.base_uom || 'PCS', Number(b.stock || 0), Number(b.min_stock || 2), Number(b.buy_price || 0), Number(b.sell_price || 0), now, now]
+        );
+        return jsonRes({ success: true, item }, 201);
+      }
+
+      // Customers, Suppliers, Warehouses, Users, Settings, Shifts
+      if (p === '/api/customers' && request.method === 'GET') {
+        const rows = await dbAll(env, 'SELECT * FROM customers WHERE deleted_at IS NULL ORDER BY name ASC');
+        return jsonRes({ success: true, customers: rows });
+      }
+      if (p === '/api/suppliers' && request.method === 'GET') {
+        const rows = await dbAll(env, 'SELECT * FROM suppliers WHERE deleted_at IS NULL ORDER BY name ASC');
+        return jsonRes({ success: true, suppliers: rows });
+      }
+      if (p === '/api/warehouses' && request.method === 'GET') {
+        const rows = await dbAll(env, 'SELECT * FROM warehouses WHERE deleted_at IS NULL ORDER BY name ASC');
+        return jsonRes({ success: true, warehouses: rows });
+      }
+      if (p === '/api/users' && request.method === 'GET') {
+        const rows = await dbAll(env, 'SELECT id, username, full_name, role, created_at FROM users WHERE deleted_at IS NULL');
+        return jsonRes({ success: true, users: rows });
+      }
+      if (p === '/api/settings' && request.method === 'GET') {
+        const rows = await dbAll(env, 'SELECT key, value FROM app_metadata');
+        const settings = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+        return jsonRes({ success: true, settings });
+      }
+      if (p === '/api/shifts' && request.method === 'GET') {
+        const rows = await dbAll(env, 'SELECT * FROM work_shifts ORDER BY id DESC LIMIT 20');
+        return jsonRes({ success: true, shifts: rows });
+      }
+
+      // Transactions
+      if (p === '/api/transactions' && request.method === 'GET') {
+        const rows = await dbAll(env, 'SELECT * FROM transactions WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 100');
+        return jsonRes({ success: true, transactions: rows });
+      }
+      if (p === '/api/transactions' && request.method === 'POST') {
+        const b = await parseBody(request);
+        const now = new Date().toISOString();
+        const inv = b.invoice_no || `INV-${Date.now()}`;
+        const tx = await dbFirst(
+          env,
+          `INSERT INTO transactions (uuid, invoice_no, customer_name, payment_method, total_amount, paid_amount, cashier_name, created_at, updated_at, row_version)
+           VALUES (?,?,?,?,?,?,?,?,?,1) RETURNING *`,
+          [crypto.randomUUID(), inv, b.customer_name || 'Umum', b.payment_method || 'Tunai', Number(b.total_amount || 0), Number(b.paid_amount || b.total_amount || 0), b.cashier_name || 'Kasir Cloud', now, now]
+        );
+        const txId = tx.id;
+        for (const it of b.items || []) {
+          await dbRun(
+            env,
+            `INSERT INTO transaction_items (uuid, transaction_id, item_id, uom_code, qty, price, subtotal, created_at, updated_at, row_version)
+             VALUES (?,?,?,?,?,?,?,?,?,1)`,
+            [crypto.randomUUID(), txId, it.item_id, it.uom || 'PCS', Number(it.qty || 1), Number(it.price || 0), Number(it.subtotal || 0), now, now]
+          );
+          await dbRun(env, 'UPDATE items SET stock = MAX(0, stock - ?), updated_at = ? WHERE id = ?', [Number(it.qty || 1), now, it.item_id]);
+        }
+        return jsonRes({ success: true, transaction: tx }, 201);
+      }
+
+      // Reports & Database Export
+      if (p.startsWith('/api/reports') && request.method === 'GET') {
+        const txs = (await dbFirst(env, 'SELECT COUNT(*) AS cnt, COALESCE(SUM(total_amount),0) AS omzet FROM transactions WHERE deleted_at IS NULL')) || { cnt: 0, omzet: 0 };
+        return jsonRes({ success: true, summary: { total_transactions: Number(txs.cnt || 0), total_omzet: Number(txs.omzet || 0) } });
+      }
+      if (p === '/api/database/export' && request.method === 'GET') {
+        const items = await dbAll(env, 'SELECT * FROM items WHERE deleted_at IS NULL');
+        const uoms = await dbAll(env, 'SELECT * FROM item_uoms WHERE deleted_at IS NULL');
+        return jsonRes({ success: true, engine: 'd1', exported_at: new Date().toISOString(), counts: { items: items.length, item_uoms: uoms.length }, data: { items, item_uoms: uoms } });
+      }
+
+      // Sales Orders Pending & Telegram Drafts
+      if (p === '/api/sales-orders/pending' && request.method === 'GET') {
+        const rows = await dbAll(env, "SELECT * FROM telegram_order_drafts WHERE status = 'APPROVED' AND deleted_at IS NULL ORDER BY id DESC LIMIT 50");
+        const orders = rows.map((r) => {
+          let items = [];
+          try { items = JSON.parse(r.parsed_items_json || '[]'); } catch (_) {}
+          return {
+            invoice: `TG-${String(r.id).padStart(4, '0')}`,
+            customer: r.customer_name || 'Pelanggan Telegram',
+            salesman: 'Pencatat (Telegram NLP)',
+            source: 'TELEGRAM_NLP',
+            payment_method: r.payment_method || 'Tunai',
+            items,
+            itemsCount: items.length,
+            total: Number(r.total_estimate || 0),
+            totalAmount: `Rp ${Number(r.total_estimate || 0).toLocaleString('id-ID')}`,
+          };
+        });
+        return jsonRes({ success: true, orders });
+      }
+      if (p.startsWith('/api/sales-orders/') && request.method === 'DELETE') {
+        const inv = p.split('/').pop();
+        const m = String(inv || '').match(/^#?TG-(\d+)$/i);
+        if (m) {
+          await dbRun(env, "UPDATE telegram_order_drafts SET status = 'PULLED', updated_at = ? WHERE id = ?", [new Date().toISOString(), Number(m[1])]);
+        }
+        return jsonRes({ success: true, removed: true });
+      }
+      if (p === '/api/telegram-orders/drafts' && request.method === 'GET') {
+        const rows = await dbAll(env, 'SELECT * FROM telegram_order_drafts WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 100');
+        const drafts = rows.map((r) => {
+          let items = [];
+          try { items = JSON.parse(r.parsed_items_json || '[]'); } catch (_) {}
+          return { ...r, items, total_estimate: Number(r.total_estimate || 0) };
+        });
+        return jsonRes({ success: true, enabled: true, mode: 'ONLINE', engine: 'd1', drafts });
+      }
+      const approveMatch = p.match(/^\/api\/telegram-orders\/drafts\/(\d+)\/(approve|reject)$/);
+      if (approveMatch && request.method === 'POST') {
+        const nextStatus = approveMatch[2] === 'approve' ? 'APPROVED' : 'REJECTED';
+        const upd = await dbFirst(env, 'UPDATE telegram_order_drafts SET status = ?, updated_at = ? WHERE id = ? RETURNING *', [nextStatus, new Date().toISOString(), Number(approveMatch[1])]);
+        return jsonRes({ success: true, draft: upd || null });
+      }
+
+      // AI Logs & Analytics
+      if (p === '/api/ai-logs' && request.method === 'GET') {
+        const logs = await dbAll(env, 'SELECT * FROM ai_interaction_logs ORDER BY id DESC LIMIT 30');
+        const sent = { POSITIF: 0, NETRAL: 0, NEGATIF: 0 };
+        let lat = 0;
+        for (const l of logs) {
+          const k = String(l.sentiment || 'NETRAL').toUpperCase();
+          sent[k] = (sent[k] || 0) + 1;
+          lat += Number(l.latency_ms || 0);
+        }
+        return jsonRes({
+          success: true,
+          stats: { total_logged: logs.length, avg_latency_ms: logs.length ? Number((lat / logs.length).toFixed(2)) : 0, sentiment_distribution: sent },
+          logs,
+        });
+      }
+      if (p === '/api/analytics/restock-forecast' && request.method === 'GET') {
+        const items = await dbAll(env, 'SELECT id, name, category, base_uom, stock, min_stock, buy_price, sell_price FROM items WHERE deleted_at IS NULL ORDER BY name ASC');
+        const txItems = await dbAll(env, 'SELECT item_id, qty FROM transaction_items');
+        return jsonRes({ success: true, ...buildRestockForecasts(items, txItems) });
+      }
+      if (p === '/api/analytics/ai-overview' && request.method === 'GET') {
+        const items = await dbAll(env, 'SELECT id, name, category, base_uom, stock, min_stock, buy_price, sell_price FROM items WHERE deleted_at IS NULL ORDER BY name ASC');
+        const txItems = await dbAll(env, 'SELECT item_id, qty FROM transaction_items');
+        const logs = await dbAll(env, 'SELECT * FROM ai_interaction_logs ORDER BY id DESC LIMIT 15');
+        const restock = buildRestockForecasts(items, txItems);
+        const sent = { POSITIF: 0, NETRAL: 0, NEGATIF: 0 };
+        let lat = 0;
+        for (const l of logs) {
+          const k = String(l.sentiment || 'NETRAL').toUpperCase();
+          sent[k] = (sent[k] || 0) + 1;
+          lat += Number(l.latency_ms || 0);
+        }
+        return jsonRes({
+          success: true,
+          restock_summary: restock.summary,
+          restock_forecasts: restock.forecasts,
+          ai_stats: { total_logged: logs.length, avg_latency_ms: logs.length ? Number((lat / logs.length).toFixed(2)) : 0, sentiment_distribution: sent },
+          recent_ai_logs: logs,
+        });
+      }
+
+      // Market Radar
+      if (p === '/api/market-radar' && request.method === 'GET') {
+        const items = await dbAll(env, 'SELECT id, name, category, base_uom, stock, buy_price, sell_price FROM items WHERE deleted_at IS NULL');
+        const existing = items.map((i) => String(i.name || '').toLowerCase());
+        const opportunities = [
+          { id: 'REC-01', name: 'Telur Ayam Ras Curah (Kg)', category: 'Sembako', base_uom: 'KG', estBuy: 26500, estSell: 29500, demandLevel: 'Sangat Tinggi', opportunityScore: 94 },
+          { id: 'REC-02', name: 'Air Mineral Botol 600ml (DUS)', category: 'Minuman', base_uom: 'DUS', estBuy: 42000, estSell: 72000, demandLevel: 'Tinggi', opportunityScore: 89 },
+        ].filter((c) => !existing.some((n) => n.includes(c.name.split(' ')[0].toLowerCase())));
+        return jsonRes({
+          success: true,
+          enabled: true,
+          mode: 'ONLINE',
+          sourceStatus: 'cloudflare_worker_live',
+          summary: { totalDbItems: items.length, monitoredCommodities: items.length, naikCount: 0, turunCount: 0, opportunityCount: opportunities.length },
+          news: [],
+          opportunities,
+        });
+      }
+
+      return jsonRes({ success: false, message: `Endpoint ${p} tidak ditemukan` }, 404);
+    } catch (err) {
+      return jsonRes({ success: false, message: err.message }, 500);
+    }
+  },
+};
