@@ -211,11 +211,14 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`💾 Database      : SQLite3 Offline (pos_tokorina2.sqlite)`);
   console.log(`======================================================`);
 
-  setTimeout(async () => {
+  const tryStartTelegramBot = async (attempt = 1) => {
     const token = String(process.env.TELEGRAM_BOT_TOKEN || '').trim();
     if (!token) return;
     const modeStatus = typeof db.getModeStatus === 'function' ? db.getModeStatus() : { mode: 'OFFLINE' };
-    if (modeStatus.mode !== 'ONLINE') return;
+    if (modeStatus.mode !== 'ONLINE') {
+      if (attempt < 4) setTimeout(() => tryStartTelegramBot(attempt + 1), 3500);
+      return;
+    }
     try {
       const res = await startTelegramBotPolling(db, token);
       if (res?.success) {
@@ -226,5 +229,6 @@ server.listen(PORT, '0.0.0.0', () => {
     } catch (err) {
       console.warn(`⚠️ [Telegram Bot] Error auto-start: ${err.message}`);
     }
-  }, 3500);
+  };
+  setTimeout(() => tryStartTelegramBot(1), 3500);
 });

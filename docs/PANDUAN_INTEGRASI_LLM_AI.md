@@ -64,3 +64,8 @@ Set `GEMINI_API_KEY=...` di environment FastAPI dan set `AI_FASTAPI_URL=http://l
 
 ## 4. Kustomisasi Prompt & Output
 Ubah fungsi `buildGroundedPrompt()` di `ai-engineering/market-intelligence/llmProviderAdapter.js` bila ingin menyesuaikan format JSON, gaya bahasa, atau aturan prediksi kenaikan/penurunan harga stok barang.
+
+---
+
+## 5. Aktivasi Otomatis ke Chatbot RAG Telegram (AI #2)
+Begitu `LLM_API_KEY` diisi di `fullstack/.env`, modul **Hardened RAG** di `ai-engineering/telegram-rag/ragEngine.js` juga otomatis memakai LLM tersebut untuk menjawab pertanyaan pelanggan di Telegram (`@tokorina2_order_bot`) secara natural, tetap terproteksi oleh 5 lapisan guardrail di `ai-engineering/telegram-rag/ragGuardrails.js` (anti-jailbreak, anti-bocor HPP/kredensial, domain lock, dan output sanitizer).

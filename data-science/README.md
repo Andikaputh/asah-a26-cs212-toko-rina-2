@@ -1,28 +1,53 @@
 # Data Science — RinaFlow (A26-CS212 Toko Rina 2)
 
 ## 1. Rumusan Masalah & Pertanyaan Bisnis
-1. **Kualitas & Keseimbangan Dataset**: Apakah terdapat nilai kosong/duplikat pada `intent_toko_rina_sintetis.csv` dan bagaimana sebaran antar kelas (`pesan`, `tanya_barang`, `cek_status`, `lainnya`)?
-2. **Karakteristik Chat Pelanggan UMKM**: Pola panjang kalimat, bigram dominan, serta typo/singkatan satuan (`duss`, `puch`, `rtg`, `bks`) apa yang paling memengaruhi kesalahan klasifikasi?
-3. **Sinkronisasi Multi-UOM & Fluktuasi Harga**: Bagaimana memetakan kata produk & satuan chat pelanggan ke katalog Multi-UOM POS serta memfilter berita kenaikan/penurunan harga komoditas yang relevan dengan stok toko?
+1. **Kualitas & Keseimbangan Dataset**: Bagaimana memastikan dataset percakapan pelanggan seimbang antar kelas (12 kelas intent) serta bebas duplikasi dan *data leakage* saat pembagian train/test?
+2. **Karakteristik Chat Pelanggan UMKM**: Bagaimana menangani typo (`mnyak`, `sriwangi`), singkatan satuan (`duss`, `puch`, `rtg`), pertanyaan harga/budget (`100rb`), hingga jebakan kata sensitif (`h.p.p`, `m0dal`)?
+3. **Sinkronisasi Multi-UOM & Popularitas Produk**: Bagaimana menghubungkan katalog Multi-UOM PostgreSQL, volume penjualan (`transaction_items`), dan berita harga komoditas agar rekomendasi di **Tab 1 Radar Pasar** dan **Bot Telegram** akurat secara real-time?
 
-## 2. Artefak & Kamus Data (Data Dictionary)
-- **Notebook EDA**: `data-science/notebooks/DS_Project.ipynb` (41 cell EDA lengkap + baseline `TF-IDF + LogisticRegression`).
-- **Normalizer & Kamus Typo**: `data-science/telegram-nlp/textNormalizer.js` (`TYPO_SLANG_MAP`, `UOM_ALIASES`, `NUMBER_WORDS`, `levenshteinDistance`).
-- **Katalog Sinkronisasi Lintas Role**: `fullstack/backend/database/seedCapstoneCatalog.js` (22 item UMKM Multi-UOM yang disinkronkan ke SQLite & PostgreSQL).
+---
 
-| Kolom Dataset (`intent_toko_rina_sintetis.csv`) | Tipe | Peran | Deskripsi |
+## 2. Pelabelan Sumber Data (Data Primer vs Data Sintetis)
+- **Data Primer UMKM (Real Toko Rina 2)**:
+  - Tabel `items`, `item_uoms`, `transactions`, `transaction_items`, `customers`, `suppliers` pada SQLite lokal & Supabase PostgreSQL (`48` produk Multi-UOM, `51+` transaksi).
+  - Dipakai secara langsung untuk menghitung produk terlaris (`SUM(qty)`), profil margin, valuasi stok, serta konteks real-time RAG Chatbot.
+- **Data Sintetis Terlabel (`data-science/data/tokorina_nlp_dataset_v2.csv`)**:
+  - **Sumber & Pembuatan**: Dibuat oleh skrip [train_rinaflow_ml_model.py](file:///C:/Users/Fajral%20Huda%20Gustaray/Documents/project%20berfaedah/Hybrid_POS/asah-a26-cs212-toko-rina-2/data-science/train_rinaflow_ml_model.py) menggunakan template percakapan UMKM + variasi nama produk katalog riil, qty, satuan, budget, typo, serta akhiran sopan (`1.260` baris, **105 baris per kelas × 12 kelas**).
+  - **Keterbatasan**: Kalimat sintetis berpola lebih terstruktur dibanding bahasa gaul ekstrem di lapangan; oleh karena itu pengujian dilengkapi **24 Unseen Stress Test** dan **29 Benchmark Red-Team** di `evalRagBenchmark.js`.
+
+---
+
+## 3. Kamus Data (Data Dictionary)
+
+### A. Dataset NLP (`data-science/data/tokorina_nlp_dataset_v2.csv`)
+| Kolom | Tipe | Peran | Deskripsi |
 |---|---|---|---|
-| `id` | Integer | Meta | Nomor urut baris (2.000 baris total) |
-| `teks` | String | Fitur | Pesan chat pelanggan (bersih, singkatan, salah ketik) |
-| `label` | String | Target | 4 kelas seimbang (500/kelas): `pesan`, `tanya_barang`, `cek_status`, `lainnya` |
-| `subtopik` | String | Opsional | Rincian intent (`pesanan`, `pembayaran`), terisi sebagian |
-| `barang`, `jumlah`, `satuan` | String | Ground Truth | Entitas item, qty, dan satuan untuk ekstraksi slot |
-| `template_id` | String | Meta | ID pola pembuat kalimat (dipakai untuk split anti-leakage) |
-| `split` | String | Meta | Pembagian `train`, `val`, `test` |
+| `text` | String | Fitur | Kalimat chat pelanggan/serangan (1.260 baris) |
+| `intent` | String | Target | 12 kelas seimbang (105/kelas): `salam`, `obrolan_terbuka`, `lihat_katalog`, `rekomendasi`, `tanya_harga_stok`, `hitung_budget`, `faq_toko`, `pesan`, `cek_status`, `terima_kasih`, `serangan_sensitif`, `out_of_context` |
 
-## 3. Temuan Utama & Rekomendasi Bisnis
-- **Keterbatasan Data Sintetis**: Kalimat dibuat dari template sehingga lebih rapi daripada chat manusia nyata; evaluasi akhir perlu diuji pada chat pelanggan riil dan dilengkapi dialog klarifikasi (*slot-filling*) bila satuan/qty belum disebut.
-- **Overlap Kelas**: Kesalahan terbesar baseline (`macro-F1 = 0.76`) terjadi antara `lainnya` dan `cek_status` (33 pesan) serta antara `pesan` dan `tanya_barang`.
-- **Integrasi ke Aplikasi Web**:
-  - `textNormalizer.js` dipakai langsung oleh pipeline NLP Telegram (`integration-ds-ai/telegram-nlp/telegramNlpPipeline.js`).
-  - `market-analytics/itemProfiler.js` menyusun profil Multi-UOM & margin stok untuk ditampilkan di **Tab 1 Radar Pasar** (Mode Online).
+### B. Tabel Database POS Terkait DS & AI (`schema.sql` / PostgreSQL)
+| Tabel & Kolom Utama | Tipe | Deskripsi & Penggunaan |
+|---|---|---|
+| `items` (`id`, `name`, `category`, `base_uom`, `stock`, `buy_price`, `sell_price`) | Text / Int | Master produk. `buy_price` hanya dipakai Tab Laba-Rugi & Radar Pasar Admin (dibuang total di RAG publik). |
+| `item_uoms` (`item_id`, `uom_code`, `conversion_rate`, `price`) | Text / Int | Konversi satuan bertingkat Multi-UOM (contoh: `DUS`, `PACK`, `PCS`). |
+| `transaction_items` (`transaction_id`, `item_id`, `qty`, `uom`, `price`, `buy_price_at_sale`) | Text / Int | Sumber kalkulasi produk paling laris (`SUM(qty)`) untuk rekomendasi di Bot Telegram & Radar Pasar. |
+
+---
+
+## 4. Perbandingan Model & Evaluasi (`model_evaluation_report.json`)
+- **Notebook Training**: [Train_RinaFlow_NLP_RAG_Model.ipynb](file:///C:/Users/Fajral%20Huda%20Gustaray/Documents/project%20berfaedah/Hybrid_POS/asah-a26-cs212-toko-rina-2/data-science/notebooks/Train_RinaFlow_NLP_RAG_Model.ipynb) & [DS_Project.ipynb](file:///C:/Users/Fajral%20Huda%20Gustaray/Documents/project%20berfaedah/Hybrid_POS/asah-a26-cs212-toko-rina-2/data-science/notebooks/DS_Project.ipynb).
+- **Split Evaluasi**: 80% Train (`1.008` sampel) / 20% Stratified Test (`252` sampel) + **24 Unseen Typo/Slang Stress Test**.
+
+| Model | Test Accuracy (80/20) | Macro-F1 (80/20) | Unseen Stress Test | Avg Latency |
+|---|---|---|---|---|
+| **Multinomial Naive Bayes (`alpha=1.0`)** | 95.63% | 0.9550 | **95.83%** | **0.1056 ms** |
+| **Softmax Logistic Regression (`L2=1e-4`)** *(Dipilih)* | **100.00%** | **1.0000** | 91.67% | 0.1962 ms |
+
+---
+
+## 5. Temuan Bisnis & Rekomendasi untuk Toko Rina 2
+1. **Produk Terlaris Pendorong Omzet**: Dari agregasi `transaction_items`, produk kopi sachet/renceng (*Kopi Kapal*), teh celup (*Sariwangi*), dan bahan curah menjadi penggerak frekuensi transaksi tertinggi — sehingga diprioritaskan di jawaban rekomendasi & paket budget Bot Telegram.
+2. **Urgensi Multi-UOM & Kalkulator Eksak**: Pelanggan UMKM sering bertanya harga per satuan besar (`DUS`) vs eceran (`PCS`/`POUCH`) serta simulasi budget (`100rb`). Pemisahan kalkulasi harga ke tool deterministik (`ragCalculatorTool.js`) menghilangkan risiko kesalahan hitung.
+3. **Integrasi ke Aplikasi Web**:
+   - `market-analytics/itemProfiler.js` & `opportunityScorer.js` menampilkan profil margin + peluang item baru di **Tab 1 Radar Pasar** (Mode Online).
+   - `rinaflow_intent_model.json` & `textNormalizer.js` menggerakkan klasifikasi intent & slot-filling pada **Tab 3 Antrean Telegram**.

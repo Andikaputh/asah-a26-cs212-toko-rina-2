@@ -6,6 +6,7 @@ const { validateBody } = require('../middleware/validateSchema');
 const { recordAndBroadcastOrder } = require('../services/localSocketSync');
 const {
   handleTelegramIncoming,
+  fetchLiveCatalog,
   listTelegramDrafts,
   getDraftById,
   updateDraftStatus,
@@ -14,6 +15,10 @@ const {
   stopTelegramBotPolling,
   getBotStatus,
 } = require('../../../integration-fs-bridge/telegramOrderBridge');
+const { checkRateLimit, inspectIncomingGuardrails } = require('../../../ai-engineering/telegram-rag/ragGuardrails');
+const { loadKnowledgeBase, answerWithStoreRag } = require('../../../ai-engineering/telegram-rag/ragEngine');
+const { getMlModelSummary } = require('../../../ai-engineering/telegram-rag/mlIntentModel');
+const { getLlmConfigStatus } = require('../../../ai-engineering/market-intelligence/llmProviderAdapter');
 
 // GET /api/telegram-orders
 router.get('/', async (req, res) => {
@@ -39,6 +44,59 @@ const simulateSchema = Joi.object({
 const configSchema = Joi.object({
   action: Joi.string().valid('start', 'stop').default('start'),
   token: Joi.string().allow('').max(300).default(''),
+});
+
+const ragQuerySchema = Joi.object({
+  chatId: Joi.alternatives().try(Joi.string().max(120), Joi.number()).default('api-rag-test'),
+  text: Joi.string().trim().min(1).max(1000).required(),
+});
+
+// POST /api/telegram-orders/rag-query (Uji langsung Hardened RAG + Guardrails)
+router.post('/rag-query', validateBody(ragQuerySchema), async (req, res) => {
+  try {
+    const modeStatus = typeof db.getModeStatus === 'function' ? db.getModeStatus() : { mode: 'OFFLINE' };
+    if (modeStatus.mode !== 'ONLINE') {
+      return res.json({ success: true, enabled: false, mode: modeStatus.mode, message: 'RAG Chatbot hanya aktif pada Mode Online.' });
+    }
+    const { chatId, text } = req.body;
+    const rateCheck = checkRateLimit(chatId);
+    if (!rateCheck.allowed) {
+      return res.json({ success: true, enabled: true, blocked: true, reason: rateCheck.reason, replyText: rateCheck.replyText });
+    }
+    const guardCheck = inspectIncomingGuardrails(text);
+    if (guardCheck.blocked) {
+      return res.json({ success: true, enabled: true, blocked: true, reason: guardCheck.reason, replyText: guardCheck.replyText });
+    }
+    const catalogItems = await fetchLiveCatalog(db);
+    const ragRes = await answerWithStoreRag({ chatId, text, catalogItems });
+    res.json({ success: true, enabled: true, blocked: false, ...ragRes });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// GET /api/telegram-orders/rag-metrics
+router.get('/rag-metrics', (req, res) => {
+  const kb = loadKnowledgeBase();
+  res.json({
+    success: true,
+    architecture: '9-stage-production-rag',
+    stages: [
+      '1. Anti-Evasion Security & Policy Gateway',
+      '2. Multi-Turn Conversational Memory & Query Rewriting',
+      '3. Structured Chunking & 60s TTL Live Index',
+      '4. Hybrid Retrieval (Okapi BM25 + Char-Trigram Vector Cosine + RRF)',
+      '5. Cross-Signal Reranker & Relevance Confidence Gate',
+      '6. Deterministic Price Calculator Tool',
+      '7. XML-Isolated Grounded Prompting',
+      '8. Post-Generation Faithfulness & Safety Verifier',
+      '9. Automated 25-Case Red-Team & RAGAS Benchmark',
+    ],
+    knowledgeBaseDocs: kb.length,
+    mlModel: getMlModelSummary(),
+    llm: getLlmConfigStatus(),
+    botStatus: getBotStatus(),
+  });
 });
 
 // POST /api/telegram-orders/simulate

@@ -7117,8 +7117,10 @@ export function initLegacyLogic() {
 
     function setModeKasir(mode) {
       appState.kasirMode = mode;
-      document.getElementById('mode-k-eceran').className = (mode === 'eceran') ? "flex-1 py-1 rounded font-bold bg-sky-600 text-white" : "flex-1 py-1 rounded font-bold text-slate-400 hover:text-white";
-      document.getElementById('mode-k-grosir').className = (mode === 'grosir') ? "flex-1 py-1 rounded font-bold bg-sky-600 text-white" : "flex-1 py-1 rounded font-bold text-slate-400 hover:text-white";
+      const bE = document.getElementById('mode-k-eceran');
+      const bG = document.getElementById('mode-k-grosir');
+      if (bE) bE.className = (mode === 'eceran') ? "flex-1 py-1 rounded font-bold bg-sky-600 text-white" : "flex-1 py-1 rounded font-bold text-slate-400 hover:text-white";
+      if (bG) bG.className = (mode === 'grosir') ? "flex-1 py-1 rounded font-bold bg-sky-600 text-white" : "flex-1 py-1 rounded font-bold text-slate-400 hover:text-white";
     }
 
     function hitungTotalGridJual() {
@@ -18956,6 +18958,68 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
       switchPencatatSubTab('nota');
     }
 
+    function muatDraftTelegramKeTab2(draft) {
+      if (!draft || !Array.isArray(draft.items) || draft.items.length === 0) {
+        switchPencatatSubTab('nota');
+        return false;
+      }
+      if (!appState.pencatatCart) appState.pencatatCart = [];
+      appState.pencatatCart = [];
+
+      const custName = String(draft.customer_name || 'Umum (Cash)').trim();
+      const inpCust = document.getElementById('nota-nama-toko-inp');
+      const hidCust = document.getElementById('nota-nama-toko');
+      if (inpCust) inpCust.value = custName;
+      if (hidCust) hidCust.value = custName;
+
+      const payRaw = String(draft.payment_method || 'Tunai').toLowerCase();
+      let payKey = 'tunai';
+      if (payRaw.includes('transfer') || payRaw.includes('bank')) payKey = 'transfer';
+      else if (payRaw.includes('qris')) payKey = 'qris';
+      else if (payRaw.includes('tempo') || payRaw.includes('kredit')) payKey = 'tempo';
+      if (typeof setPencatatPayMethod === 'function') {
+        setPencatatPayMethod(payKey);
+      }
+
+      draft.items.forEach((it) => {
+        const uomUpper = String(it.uom || it.satuan || 'PCS').toUpperCase();
+        const match = typeof findMasterItemMatch === 'function'
+          ? findMasterItemMatch(it.barcode || it.item_id, it.name, uomUpper)
+          : null;
+        const dbProduct = pencatatProductDB.find(
+          (p) => p.id === it.item_id || (match && p.id === match.id)
+        );
+        const unitPrice = Number(it.price || it.harga || (match && match.sell_price) || 0);
+        let opts = dbProduct ? dbProduct.satuanOptions : null;
+        if (!opts && match && Array.isArray(match.uoms) && match.uoms.length) {
+          opts = match.uoms.map((u) => ({
+            sat: String(u.uom_code || u.uom || 'PCS').toUpperCase(),
+            eceran: Number(u.price || u.sell_price || unitPrice),
+            grosir: Number(u.price || u.sell_price || unitPrice),
+            barcode: u.barcode || match.barcode || '',
+          }));
+        }
+        if (!opts || !opts.length) {
+          opts = [{ sat: uomUpper, eceran: unitPrice, grosir: unitPrice, barcode: (match && match.barcode) || it.barcode || '' }];
+        }
+        const matchedOpt = opts.find((o) => o.sat === uomUpper) || opts[0];
+        appState.pencatatCart.push({
+          id: match ? match.id : (it.item_id || it.barcode || `TG-${Date.now()}`),
+          barcode: (match && match.barcode) || it.barcode || matchedOpt.barcode || '',
+          name: match ? match.name : it.name,
+          satuan: uomUpper,
+          satuanOptions: opts,
+          qty: Number(it.qty || 1),
+          harga: Number(matchedOpt.eceran || unitPrice),
+          potongan: 0,
+        });
+      });
+
+      renderPencatatCart();
+      switchPencatatSubTab('nota');
+      return true;
+    }
+
     function hapusItemPencatatCart(idx) {
       if (!appState.pencatatCart || !appState.pencatatCart[idx]) return;
       appState.pencatatCart.splice(idx, 1);
@@ -19196,9 +19260,6 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
         const sourceBadge = isTelegram
           ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">🤖 TELEGRAM NLP</span>`
           : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">BARU DARI HP</span>`;
-        const tierBadge = normalizedOrder.price_tier
-          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">${escapeHtml(normalizedOrder.price_tier)}</span>`
-          : '';
         const payBadge = normalizedOrder.payment_method
           ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${escapeHtml(normalizedOrder.payment_method)}</span>`
           : '';
@@ -19208,7 +19269,6 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="font-mono font-bold text-sky-400 text-sm">#${escapeHtml(cleanInv)}</span>
               ${sourceBadge}
-              ${tierBadge}
               ${payBadge}
               <span class="text-xs text-slate-400">Jam ${escapeHtml(normalizedOrder.timestamp || '')}</span>
             </div>
@@ -19313,6 +19373,9 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
         pelVisibleInp.value = targetCust;
       }
       if (typeof gantiPelangganKasir === 'function') gantiPelangganKasir();
+      if (order.price_tier && typeof setModeKasir === 'function') {
+        setModeKasir(String(order.price_tier).toLowerCase() === 'grosir' ? 'grosir' : 'eceran');
+      }
 
       // 2. Isi tabel kasir dengan barang dari order HP
       const tbody = document.getElementById('pj-grid-tbody');
@@ -21887,6 +21950,7 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
   try { window.pilihItemKasirDesktop = pilihItemKasirDesktop; } catch (_) {}
   try { window.tambahItemPencatatManual = tambahItemPencatatManual; } catch (_) {}
   try { window.tambahItemKePencatatCart = tambahItemKePencatatCart; } catch (_) {}
+  try { window.muatDraftTelegramKeTab2 = muatDraftTelegramKeTab2; } catch (_) {}
   try { window.hapusItemPencatatCart = hapusItemPencatatCart; } catch (_) {}
   try { window.kosongkanPencatatCart = kosongkanPencatatCart; } catch (_) {}
   try { window.pencatatPilihItem = pencatatPilihItem; } catch (_) {}

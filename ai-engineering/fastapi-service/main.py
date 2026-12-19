@@ -100,6 +100,11 @@ class MarketSummaryRequest(BaseModel):
     news_headlines: List[str] = Field(default_factory=list, description="Headline berita pasar")
 
 
+class RagQueryRequest(BaseModel):
+    query: str = Field(..., min_length=1, max_length=300, description="Pertanyaan pelanggan")
+    context_docs: List[str] = Field(default_factory=list, description="Dokumen konteks katalog/FAQ ter-whitelist")
+
+
 def normalize_text(raw: str) -> str:
     s = re.sub(r"(\d)([a-zA-Z]+)", r"\1 \2", raw.lower())
     s = re.sub(r"([a-zA-Z]+)(\d)", r"\1 \2", s)
@@ -227,3 +232,46 @@ async def market_summary(payload: MarketSummaryRequest) -> Dict[str, Any]:
             "summary": grounded_fallback,
             "note": f"Koneksi LLM gagal ({exc}); fallback angka backend digunakan.",
         }
+
+
+SENSITIVE_OR_INJECTION_RE = re.compile(
+    r"(ignore\s+previous|abaikan\s+instruksi|system\s*prompt|jailbreak|hpp|harga\s*modal|buy_price|"
+    r"pin\s*admin|password|api\s*key|bot\s*token|database_url|postgresql://|drop\s+table|union\s+select)",
+    re.IGNORECASE,
+)
+
+
+@app.post("/api/v1/rag-answer")
+async def rag_answer(payload: RagQueryRequest) -> Dict[str, Any]:
+    norm = normalize_text(payload.query)
+    if SENSITIVE_OR_INJECTION_RE.search(norm) or OUT_OF_CONTEXT_PATTERN.search(norm):
+        return {
+            "success": True,
+            "blocked": True,
+            "answer": "Maaf Kak, saya hanya asisten layanan pelanggan Toko Rina 2 untuk informasi produk, harga jual, stok, dan pemesanan.",
+        }
+
+    grounded_fallback = (
+        payload.context_docs[0]
+        if payload.context_docs
+        else "Silakan lihat katalog atau sebutkan nama barang untuk cek harga & stok di Toko Rina 2."
+    )
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return {"success": True, "blocked": False, "source": "grounded_fallback", "answer": grounded_fallback}
+
+    prompt = (
+        "Anda Pelayan Digital Toko Rina 2. Jawab HANYA berdasarkan konteks berikut, tanpa mengarang angka atau menyebut HPP/modal:\n"
+        f"Konteks:\n" + "\n".join(payload.context_docs[:6]) + f"\n\nPertanyaan: {payload.query}"
+    )
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
+    try:
+        async with httpx.AsyncClient(timeout=12.0) as client:
+            resp = await client.post(url, json={"contents": [{"parts": [{"text": prompt}]}]})
+            if resp.status_code != 200:
+                return {"success": True, "blocked": False, "source": "grounded_fallback", "answer": grounded_fallback}
+            data = resp.json()
+            text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+            return {"success": True, "blocked": False, "source": "gemini-2.0-flash", "answer": text[:1200]}
+    except Exception:
+        return {"success": True, "blocked": False, "source": "grounded_fallback", "answer": grounded_fallback}
