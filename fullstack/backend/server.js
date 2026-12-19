@@ -67,6 +67,27 @@ app.post('/api/activity-log', (req, res) => {
   res.json({ success: true, logged_at: new Date().toISOString() });
 });
 
+// Reverse-Proxy ringan ke FastAPI AI Service (/ai/docs, /ai/openapi.json, /ai/api/v1/*)
+app.use('/ai', async (req, res) => {
+  const aiBase = (process.env.AI_FASTAPI_URL || 'http://127.0.0.1:8000').trim().replace(/\/$/, '');
+  const targetUrl = `${aiBase}${req.url || '/'}`;
+  try {
+    const headers = { 'content-type': req.headers['content-type'] || 'application/json' };
+    const init = { method: req.method, headers, signal: AbortSignal.timeout(15000) };
+    if (req.method !== 'GET' && req.method !== 'HEAD' && req.body !== undefined) {
+      init.body = typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
+    }
+    const upstream = await fetch(targetUrl, init);
+    res.status(upstream.status);
+    const ct = upstream.headers.get('content-type');
+    if (ct) res.setHeader('content-type', ct);
+    const buf = Buffer.from(await upstream.arrayBuffer());
+    res.send(buf);
+  } catch (err) {
+    res.status(502).json({ success: false, message: `FastAPI AI service tidak terjangkau: ${err.message}` });
+  }
+});
+
 // Inisialisasi WebSocket Sync Server (Port 8080 bersamaan dengan HTTP)
 initWebSocket(server);
 
