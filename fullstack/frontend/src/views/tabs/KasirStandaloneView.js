@@ -397,21 +397,15 @@ export function renderKasirStandalone() {
             </div>
           </div>
 
-          <!-- Gudang & Mode Tarif Harga (Eceran / Grosir) -->
-          <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800/60">
+          <!-- Gudang / Lokasi (Harga Tunggal Multi-UOM) -->
+          <div class="pt-1 border-t border-slate-800/60 flex items-center justify-between gap-2">
             <div>
               <span class="text-[10px] text-slate-400 font-bold block mb-1">Gudang / Lokasi:</span>
               <div class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 text-[11px] text-slate-300 font-medium">
                 🏢 Toko Utama
               </div>
             </div>
-            <div>
-              <span class="text-[10px] text-slate-400 font-bold block mb-1">Tarif Penjualan:</span>
-              <div class="flex items-center bg-slate-900 p-0.5 rounded-lg border border-slate-800 text-xs">
-                <button type="button" onclick="setModePencatat('eceran')" id="mode-p-eceran" class="flex-1 py-1 rounded font-bold text-slate-400 hover:text-white cursor-pointer transition text-[11px]">Eceran</button>
-                <button type="button" onclick="setModePencatat('grosir')" id="mode-p-grosir" class="flex-1 py-1 rounded font-bold bg-sky-600 text-white shadow cursor-pointer transition text-[11px]">Grosir</button>
-              </div>
-            </div>
+            <span class="text-[10px] text-sky-400/90 font-semibold self-end pb-1">Harga mengikuti satuan (Multi-UOM)</span>
           </div>
         </div>
 

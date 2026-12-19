@@ -1,0 +1,44 @@
+[
+  {
+    "id": "store_identity",
+    "title": "Profil & Alamat Toko Rina 2",
+    "tags": ["toko", "alamat", "lokasi", "dimana", "siapa", "rina", "kontak", "telepon"],
+    "content": "Toko Rina 2 adalah toko sembako & kebutuhan harian UMKM (eceran maupun partai/dus). Alamat: Jl. Raya Pasar Tradisional No. 12. Telepon/WA Toko: 0812-3456-7890."
+  },
+  {
+    "id": "operating_hours",
+    "title": "Jam Operasional Toko",
+    "tags": ["jam", "buka", "tutup", "operasional", "hari", "libur", "kapan", "minggu"],
+    "content": "Toko Rina 2 buka setiap hari Senin sampai Minggu pukul 07.00 - 21.00 WIB. Pesanan lewat Bot Telegram di luar jam buka tetap tercatat dan diproses saat toko buka."
+  },
+  {
+    "id": "payment_methods",
+    "title": "Metode Pembayaran",
+    "tags": ["bayar", "pembayaran", "tunai", "cash", "transfer", "bca", "qris", "tempo", "kredit", "hutang"],
+    "content": "Pembayaran yang diterima di Toko Rina 2: Tunai (Cash), Transfer Bank, QRIS, dan Tempo/Kredit (khusus pelanggan warung terdaftar sesuai persetujuan kasir)."
+  },
+  {
+    "id": "how_to_order",
+    "title": "Cara Pemesanan via Bot Telegram",
+    "tags": ["cara", "pesan", "order", "beli", "kirim", "antrean", "kasir", "draft"],
+    "content": "Untuk memesan lewat Bot Telegram: ketik nama barang & jumlah (contoh: 'beli sariwangi 1') atau pilih dari menu 'Lihat Katalog & Harga', lalu klik tombol satuan, ketik nama pembeli/warung, dan pilih metode bayar. Pesanan otomatis masuk ke antrean kasir toko."
+  },
+  {
+    "id": "uom_info",
+    "title": "Satuan Barang (Multi-UOM)",
+    "tags": ["satuan", "uom", "dus", "karton", "pouch", "renceng", "pcs", "pack", "kg", "bal", "ecer", "grosir"],
+    "content": "Barang di Toko Rina 2 tersedia dalam berbagai satuan bertingkat (Multi-UOM) seperti PCS, POUCH, RENCENG, PACK, DUS, KARTON, BAL, atau KG. Harga mengikuti satuan yang dipilih di katalog."
+  },
+  {
+    "id": "delivery_pickup",
+    "title": "Pengambilan & Pengiriman Barang",
+    "tags": ["antar", "kirim", "delivery", "ambil", "jemput", "ongkir", "kurir"],
+    "content": "Barang pesanan dapat diambil langsung di Toko Rina 2 atau diantar oleh kurir toko untuk area sekitar pasar/warung langganan setelah dikonfirmasi kasir."
+  },
+  {
+    "id": "return_policy",
+    "title": "Kebijakan Retur & Penukaran",
+    "tags": ["retur", "tukar", "rusak", "kadaluarsa", "komplain", "kembali"],
+    "content": "Barang yang rusak atau cacat produksi dapat ditukar/diretur di toko dengan membawa nota/faktur resmi pada hari yang sama atau maksimal 1x24 jam selama kemasan masih utuh."
+  }
+]

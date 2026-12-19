@@ -549,7 +549,6 @@ function renderTelegramPanel() {
                   <div class="text-xs font-bold text-white">📩 ${escapeHtml(d.customer_name)} <span class="text-[10px] font-normal text-slate-400">(${escapeHtml(d.telegram_username)})</span></div>
                   <div class="text-[10px] text-slate-400 mt-0.5 italic">"${escapeHtml(d.raw_chat)}"</div>
                   <div class="flex flex-wrap gap-1 mt-1">
-                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold">Tarif: ${escapeHtml(d.price_tier || 'Eceran')}</span>
                     <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">Bayar: ${escapeHtml(d.payment_method || 'Tunai')}</span>
                   </div>
                 </div>
@@ -763,12 +762,19 @@ async function rejectDraft(id) {
 function reviseDraft(id) {
   const draft = (state.drafts || []).find((d) => Number(d.id) === Number(id));
   if (!draft) return;
-  if (typeof window.switchPencatatSubTab === 'function') {
+  let loaded = false;
+  if (typeof window.muatDraftTelegramKeTab2 === 'function') {
+    loaded = window.muatDraftTelegramKeTab2(draft);
+  } else if (typeof window.switchPencatatSubTab === 'function') {
     window.switchPencatatSubTab('nota');
   }
   if (typeof window !== 'undefined' && window.alert) {
     const itemSummary = (draft.items || []).map((it) => `${it.name} (${it.qty} ${it.uom})`).join(', ');
-    window.alert(`✏️ Revisi Draft #${draft.id} untuk "${draft.customer_name}":\n${itemSummary}\n\nSilakan sesuaikan item/qty di Tab 2 lalu klik Kirim ke Kasir.`);
+    window.alert(
+      loaded
+        ? `✏️ Draft #${draft.id} untuk "${draft.customer_name}" (${itemSummary}) sudah dimuat ke Tab 2!\n\nSilakan ubah qty/satuan/item di Tab 2 lalu klik Kirim ke Kasir.`
+        : `✏️ Revisi Draft #${draft.id} untuk "${draft.customer_name}":\n${itemSummary}\n\nSilakan sesuaikan item/qty di Tab 2 lalu klik Kirim ke Kasir.`
+    );
   }
 }
 

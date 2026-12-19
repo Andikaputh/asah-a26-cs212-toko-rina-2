@@ -14,13 +14,17 @@ const {
   splitOrderClauses,
   computeFuzzySimilarity,
 } = require('../../data-science/telegram-nlp/textNormalizer');
+const { predictMlIntent } = require('../telegram-rag/mlIntentModel');
 
 const STOPWORDS = new Set([
-  'pak', 'bu', 'mas', 'mbak', 'kak', 'bang', 'min', 'admin', 'toko', 'rina',
-  'tolong', 'minta', 'dong', 'nih', 'ya', 'yah', 'saya', 'aku', 'kami',
-  'pesan', 'order', 'beli', 'kirim', 'kirimkan', 'antar', 'mau', 'butuh',
-  'ambil', 'tambah', 'untuk', 'buat', 'dari', 'ke', 'di', 'yang', 'ada',
+  'pak', 'bu', 'mas', 'mbak', 'kak', 'kakak', 'bang', 'min', 'admin', 'om', 'tante', 'bos', 'gan', 'sis', 'bro',
+  'toko', 'rina', 'tolong', 'minta', 'dong', 'nih', 'ya', 'yah', 'yaa', 'yahh', 'sih', 'deh', 'kok', 'kan',
+  'saya', 'aku', 'kami', 'gue', 'gua', 'gw', 'ane',
+  'pesan', 'pesen', 'psn', 'order', 'orderan', 'pesanan', 'beli', 'belanja', 'belanjaan',
+  'kirim', 'kirimkan', 'antar', 'mau', 'pengen', 'ingin', 'pingin', 'pgn', 'pengin', 'butuh',
+  'boleh', 'bisa', 'coba', 'ambil', 'tambah', 'untuk', 'buat', 'dari', 'ke', 'di', 'yang', 'ada',
   'sama', 'dan', 'terus', 'lagi', 'aja', 'saja', 'sekarang', 'hari', 'ini',
+  'barang', 'barangnya', 'produk', 'produknya', 'sesuatu',
 ]);
 
 function classifyIntent(rawText) {
@@ -31,10 +35,14 @@ function classifyIntent(rawText) {
     return { intent: 'batal', confidence: 0.98, normalized: norm };
   }
 
+  const hasExplicitBuyVerb = /\b(pesan|pesen|order|kirim|kirimkan|antar|beli|belanja|bungkus|checkout)\b/.test(norm);
+  const isInquiryMeta = /\b(nanya|tanya|bertanya|ngobrol|bisa\s+bantu|kamu\s+bisa|bot\s+apa|siapa\s+kamu|fitur\s+apa|boleh\s+ga|boleh\s+gak|boleh\s+tidak)\b/.test(norm);
+
   const orderScore =
-    (/\b(pesan|order|kirim|kirimkan|antar|beli|ambil|butuh|mau)\b/.test(norm) ? 0.5 : 0) +
+    (hasExplicitBuyVerb ? 0.55 : 0) +
     (/\b\d+\b/.test(norm) ? 0.25 : 0) +
-    (Object.keys(UOM_ALIASES).some((u) => new RegExp(`\\b${u}\\b`).test(norm)) ? 0.2 : 0);
+    (Object.keys(UOM_ALIASES).some((u) => new RegExp(`\\b${u}\\b`).test(norm)) ? 0.2 : 0) -
+    (isInquiryMeta && !hasExplicitBuyVerb ? 0.5 : 0);
 
   const askStockScore =
     (/\b(masih|ada|stok|ready|tersedia|harga|berapa|jual)\b/.test(norm) ? 0.55 : 0) +
@@ -45,6 +53,7 @@ function classifyIntent(rawText) {
     (/\b(status|sampai mana|sudah dikirim|dikirim belum|resi|antrean|nota saya|pesanan saya)\b/.test(norm) ? 0.8 : 0);
 
   const otherScore =
+    (isInquiryMeta && !hasExplicitBuyVerb ? 0.85 : 0) ||
     (/\b(rekening|transfer|alamat|buka jam|tutup jam|lokasi|wa|terima kasih|makasih|halo|hai|assalamualaikum)\b/.test(norm) && orderScore < 0.4
       ? 0.75
       : 0);
@@ -56,7 +65,27 @@ function classifyIntent(rawText) {
     { intent: 'lainnya', score: Math.min(0.99, Math.max(0.1, otherScore)) },
   ];
   scores.sort((a, b) => b.score - a.score);
-  return { intent: scores[0].intent, confidence: Number(scores[0].score.toFixed(2)), normalized: norm };
+  const topRule = scores[0];
+
+  // Gabungkan dengan Model ML Lokal terlatih (Softmax + Hybrid TF-IDF)
+  const ml = predictMlIntent(rawText);
+  const isBudgetAsk = /\b(budget|anggaran|punya\s*uang|bawa\s*uang|dana|paket\s*belanja)\b/i.test(rawText);
+  if (isBudgetAsk || (ml.loaded && ml.confidence >= 0.52 && ml.intent === 'hitung_budget')) {
+    return { intent: 'lainnya', confidence: Math.max(0.85, ml.confidence || 0), normalized: norm, mlIntent: 'hitung_budget', mlUsed: true };
+  }
+  if (ml.loaded && ml.confidence >= 0.52) {
+    if (ml.intent === 'salam') return { intent: 'salam', confidence: ml.confidence, normalized: norm, mlUsed: true };
+    if (ml.intent === 'terima_kasih') return { intent: 'terima_kasih', confidence: ml.confidence, normalized: norm, mlUsed: true };
+    if (ml.intent === 'cek_status') return { intent: 'cek_status', confidence: ml.confidence, normalized: norm, mlUsed: true };
+    if (ml.intent === 'pesan' && hasExplicitBuyVerb) {
+      return { intent: 'pesan', confidence: ml.confidence, normalized: norm, mlUsed: true };
+    }
+    if (['obrolan_terbuka', 'lihat_katalog', 'rekomendasi', 'faq_toko', 'tanya_harga_stok'].includes(ml.intent) && !hasExplicitBuyVerb) {
+      return { intent: 'lainnya', confidence: ml.confidence, normalized: norm, mlIntent: ml.intent, mlUsed: true };
+    }
+  }
+
+  return { intent: topRule.intent, confidence: Number(topRule.score.toFixed(2)), normalized: norm, mlIntent: ml.intent };
 }
 
 function extractCustomerHint(rawText) {
@@ -232,6 +261,123 @@ function buildItemPayload(parsed) {
   };
 }
 
+function mainMenuButtons() {
+  return [
+    [
+      { text: '📋 Lihat Katalog & Harga', callback_data: 'CMD_KATALOG' },
+      { text: '🔍 Cek Harga / Stok', callback_data: 'CMD_CEK_HARGA' },
+    ],
+    [
+      { text: '🛒 Mulai Pesan Barang', callback_data: 'CMD_MULAI_PESAN' },
+      { text: '📦 Cek Status Pesanan', callback_data: 'CMD_STATUS' },
+    ],
+  ];
+}
+
+function formatItemUomPrices(item) {
+  if (Array.isArray(item.uoms) && item.uoms.length) {
+    return item.uoms
+      .map((u) => `${String(u.uom || '').toUpperCase()}: Rp ${Number(u.sell_price || 0).toLocaleString('id-ID')}`)
+      .join(' | ');
+  }
+  return `${String(item.base_uom || 'PCS').toUpperCase()}: Rp ${Number(item.sell_price || 0).toLocaleString('id-ID')}`;
+}
+
+function buildCatalogCategoriesResponse(catalogItems = []) {
+  const cats = Array.from(
+    new Set(
+      (catalogItems || [])
+        .map((it) => String(it.category || 'Umum').trim())
+        .filter(Boolean)
+    )
+  ).sort();
+
+  const available = (catalogItems || []).filter((it) => Number(it.stock || 0) > 0);
+  const sample = (available.length ? available : catalogItems).slice(0, 8);
+  const lines = sample.map(
+    (it, i) =>
+      `${i + 1}. *${it.name}* (${it.category || 'Umum'})\n   💰 ${formatItemUomPrices(it)} • Stok: ${Number(it.stock || 0)} ${String(it.base_uom || 'PCS').toUpperCase()}`
+  );
+
+  return {
+    action: 'REPLY_ONLY',
+    intent: 'katalog',
+    confidence: 1,
+    replyText:
+      `📋 *Katalog & Daftar Harga Toko Rina 2* (${(catalogItems || []).length} produk tersedia)\n` +
+      `📂 Kategori: ${cats.join(', ')}\n\n` +
+      `${lines.join('\n')}\n\n` +
+      `Mau cek barang lain atau kategori tertentu? Ketik saja nama barang/kategorinya (cth: *"harga beras"*, *"ada kopi apa?"*, atau *"beli sariwangi 1 dus"*).`,
+  };
+}
+
+function buildCategoryPageResponse(catalogItems = [], category = 'ALL', page = 0) {
+  const catLower = String(category || 'ALL').trim().toLowerCase();
+  const filtered = catLower === 'all'
+    ? (catalogItems || [])
+    : (catalogItems || []).filter((it) => String(it.category || 'Umum').trim().toLowerCase() === catLower);
+
+  const pageSize = 5;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.max(0, Math.min(page, totalPages - 1));
+  const slice = filtered.slice(safePage * pageSize, (safePage + 1) * pageSize);
+
+  const lines = slice.map((it, idx) => {
+    const num = safePage * pageSize + idx + 1;
+    return `${num}. *${it.name}*\n   💰 ${formatItemUomPrices(it)}\n   📦 Stok: ${Number(it.stock || 0)} ${String(it.base_uom || 'PCS').toUpperCase()}`;
+  });
+
+  const rows = slice.map((it) => {
+    const shortName = String(it.name || '').slice(0, 24);
+    return [{ text: `🛒 Pesan: ${shortName}`, callback_data: `CMD_ORDER:${String(it.id).slice(0, 45)}` }];
+  });
+
+  const navRow = [];
+  if (safePage > 0) {
+    navRow.push({ text: '⬅️ Sebelumnya', callback_data: `CMD_CAT:${String(category).slice(0, 40)}:${safePage - 1}` });
+  }
+  if (safePage + 1 < totalPages) {
+    navRow.push({ text: '➡️ Berikutnya', callback_data: `CMD_CAT:${String(category).slice(0, 40)}:${safePage + 1}` });
+  }
+  if (navRow.length) rows.push(navRow);
+
+  rows.push([
+    { text: '📂 Kategori Lain', callback_data: 'CMD_KATALOG' },
+    { text: '🏠 Menu Utama', callback_data: 'CMD_MENU' },
+  ]);
+
+  const titleCat = catLower === 'all' ? 'Semua Barang' : category;
+  return {
+    action: 'REPLY_ONLY',
+    intent: 'katalog',
+    confidence: 1,
+    inlineButtons: rows,
+    replyText: slice.length
+      ? `🛍️ *Kategori: ${titleCat}* (Hal. ${safePage + 1}/${totalPages})\n\n${lines.join('\n\n')}\n\nKlik tombol barang di bawah jika ingin langsung pesan:`
+      : `Belum ada barang di kategori *${titleCat}*.`,
+  };
+}
+
+function buildItemPriceDetailResponse(item) {
+  return {
+    action: 'REPLY_ONLY',
+    intent: 'tanya_barang',
+    confidence: 0.96,
+    inlineButtons: [
+      [{ text: `🛒 Pesan ${String(item.name || '').slice(0, 24)}`, callback_data: `CMD_ORDER:${String(item.id).slice(0, 45)}` }],
+      [
+        { text: '🔍 Cek Barang Lain', callback_data: 'CMD_CEK_HARGA' },
+        { text: '📋 Lihat Katalog', callback_data: 'CMD_KATALOG' },
+      ],
+    ],
+    replyText:
+      `📦 *${item.name}*\n` +
+      `Stok Tersedia: *${Number(item.stock || 0)} ${String(item.base_uom || 'PCS').toUpperCase()}*\n` +
+      `Daftar Harga:\n• ${formatItemUomPrices(item).replace(/ \| /g, '\n• ')}\n\n` +
+      `Klik tombol di bawah untuk langsung memesan barang ini ya Kak!`,
+  };
+}
+
 class TelegramDialogManager {
   constructor() {
     this.sessions = new Map();
@@ -247,6 +393,143 @@ class TelegramDialogManager {
 
   processMessage({ chatId, senderName = '', text = '', catalogItems = [] }) {
     const key = String(chatId || 'default');
+    const trimmed = String(text || '').trim();
+
+    if (
+      /^(\/start|CMD_MENU|menu|h+a+l+o+|h+e+l+o+|h+a+i+|h+i+|ass?alamu'?alaikum|permisi|punten|selamat\s+(pagi|siang|sore|malam)|pagi|siang|sore|malam|tes+|test|ping|p)\b/i.test(trimmed) ||
+      /^(kak|min|admin|bang|bos|mas|mbak|pak|bu)[!.,?\s]*$/i.test(trimmed)
+    ) {
+      this.sessions.delete(key);
+      return {
+        action: 'REPLY_ONLY',
+        intent: 'salam',
+        confidence: 1,
+        replyText:
+          'Halo Kak! Selamat datang di *Toko Rina 2* 😊\n\n' +
+          'Saya asisten virtual toko ini. Kakak bisa langsung ngobrol atau tanya apa saja:\n' +
+          '• Cek stok & harga barang (cth: *"harga sariwangi berapa?"* atau *"minyak goreng paling murah apa?"*)\n' +
+          '• Tanya info toko (cth: *"buka jam berapa?"*, *"bisa bayar QRIS?"*)\n' +
+          '• Langsung pesan barang (cth: *"beli sariwangi 1 dus"* atau *"pesan minyak sania 2 pouch"*)',
+      };
+    }
+
+    if (/^(terima\s*kasih|makasih|makasi|thanks|thank\s*you|thx|oke\s*makasih|sip|mantap)(\s+(kak|min|admin|bang|bos|mas|mbak|pak|bu|ya|yah))?[!.,?\s]*$/i.test(trimmed)) {
+      return {
+        action: 'REPLY_ONLY',
+        intent: 'terima_kasih',
+        confidence: 1,
+        replyText: 'Sama-sama Kak! 😊 Senang bisa membantu. Kalau ada yang ingin ditanyakan atau dipesan lagi, langsung chat saja ya!',
+      };
+    }
+
+    if (trimmed === 'CMD_KATALOG' || /^(katalog|daftar harga|list harga|list barang|daftar barang)$/i.test(trimmed)) {
+      this.sessions.delete(key);
+      const cats = Array.from(new Set((catalogItems || []).map((it) => String(it.category || 'Umum').trim()).filter(Boolean))).sort();
+      const sampleLines = (catalogItems || []).slice(0, 6).map((it, i) => `${i + 1}. *${it.name}* — ${formatItemUomPrices(it)} (Stok: ${Number(it.stock || 0)} ${String(it.base_uom || 'PCS').toUpperCase()})`);
+      return {
+        action: 'REPLY_ONLY',
+        intent: 'katalog',
+        confidence: 1,
+        replyText:
+          `📋 *Daftar Produk Toko Rina 2* (${(catalogItems || []).length} item, kategori: ${cats.join(', ')})\n\n` +
+          `${sampleLines.join('\n')}\n\n` +
+          'Kakak mau cek harga barang tertentu atau langsung pesan? Ketik saja nama barangnya ya!',
+      };
+    }
+
+    if (trimmed.startsWith('CMD_CAT:')) {
+      const parts = trimmed.split(':');
+      const cat = parts[1] || 'ALL';
+      const page = Number(parts[2] || 0);
+      return buildCategoryPageResponse(catalogItems, cat, Number.isFinite(page) ? page : 0);
+    }
+
+    if (trimmed === 'CMD_CEK_HARGA') {
+      this.sessions.set(key, {
+        chatId: key,
+        senderName: senderName || 'Pelanggan Telegram',
+        waitingFor: { type: 'check_price_query' },
+        rawMessages: [text],
+        resolvedItems: [],
+        pendingItems: [],
+      });
+      return {
+        action: 'ASK_CLARIFICATION',
+        intent: 'tanya_barang',
+        inlineButtons: [
+          [{ text: '📋 Lihat Katalog Lengkap', callback_data: 'CMD_KATALOG' }],
+          [{ text: '🏠 Menu Utama', callback_data: 'CMD_MENU' }],
+        ],
+        replyText: '🔍 Ketik nama barang yang ingin Kakak cek harga & stoknya (contoh: *sariwangi*, *minyak sania*, atau *beras*).',
+      };
+    }
+
+    if (trimmed === 'CMD_MULAI_PESAN') {
+      return {
+        action: 'REPLY_ONLY',
+        intent: 'pesan',
+        inlineButtons: [
+          [{ text: '📋 Pilih Barang dari Katalog', callback_data: 'CMD_KATALOG' }],
+          [{ text: '🏠 Menu Utama', callback_data: 'CMD_MENU' }],
+        ],
+        replyText:
+          '🛒 *Cara Pesan Cepat:*\n' +
+          '1. Langsung ketik pesanan Kakak (contoh: *beli sariwangi 2 dus* atau *pesan minyak sania 1*)\n' +
+          '2. Atau klik *Pilih Barang dari Katalog* di bawah untuk memilih barang pakai tombol!',
+      };
+    }
+
+    if (trimmed === 'CMD_STATUS') {
+      return {
+        action: 'REPLY_ONLY',
+        intent: 'cek_status',
+        inlineButtons: mainMenuButtons(),
+        replyText: '📦 Pesanan yang sudah selesai dikonfirmasi akan langsung masuk ke antrean Kasir Toko Rina 2 untuk diproses. Sebutkan nama warung/pelanggan bila ingin cek lebih lanjut.',
+      };
+    }
+
+    if (trimmed.startsWith('CMD_ORDER:')) {
+      const targetId = trimmed.slice('CMD_ORDER:'.length).trim();
+      const matched = (catalogItems || []).find((it) => String(it.id) === targetId);
+      if (!matched) {
+        return {
+          action: 'REPLY_ONLY',
+          intent: 'tanya_barang',
+          inlineButtons: mainMenuButtons(),
+          replyText: 'Maaf Kak, barang tersebut tidak ditemukan di katalog aktif. Silakan pilih dari katalog lagi ya.',
+        };
+      }
+      const existingSess = this.sessions.get(key);
+      const session = (existingSess && Array.isArray(existingSess.resolvedItems))
+        ? existingSess
+        : {
+            chatId: key,
+            senderName: senderName || 'Pelanggan Telegram',
+            customerName: '',
+            priceTier: 'Standar',
+            paymentMethod: '',
+            confirmedNoMoreItems: false,
+            rawMessages: [],
+            resolvedItems: [],
+            pendingItems: [],
+            waitingFor: null,
+          };
+      session.rawMessages.push(`Pilih ${matched.name}`);
+      session.confirmedNoMoreItems = false;
+      session.waitingFor = null;
+      session.pendingItems.push({
+        rawClause: matched.name,
+        productQuery: matched.name,
+        qty: null,
+        uom: null,
+        matchedItem: matched,
+        candidates: [],
+        confidence: 0.98,
+        missingSlots: ['qty', 'uom'],
+      });
+      return this._advanceDialog(key, session);
+    }
+
     const existing = this.sessions.get(key);
     const intentRes = classifyIntent(text);
 
@@ -266,25 +549,32 @@ class TelegramDialogManager {
     }
 
     if (intentRes.intent === 'tanya_barang') {
+      if (/\b(katalog|daftar harga|list harga|list barang|daftar barang)\b/i.test(trimmed)) {
+        return buildCatalogCategoriesResponse(catalogItems);
+      }
       const clauses = splitOrderClauses(text);
       const parsed = parseClause(clauses[0] || text, catalogItems);
       if (parsed && parsed.matchedItem) {
-        const it = parsed.matchedItem;
-        const priceInfo = (it.uoms || []).length
-          ? it.uoms.map((u) => `${u.uom}: Rp ${Number(u.sell_price || 0).toLocaleString('id-ID')}`).join(' | ')
-          : `${it.base_uom}: Rp ${Number(it.sell_price || 0).toLocaleString('id-ID')}`;
+        return buildItemPriceDetailResponse(parsed.matchedItem);
+      }
+      if (parsed && Array.isArray(parsed.candidates) && parsed.candidates.length) {
         return {
           action: 'REPLY_ONLY',
           intent: 'tanya_barang',
           confidence: intentRes.confidence,
-          replyText: `Stok *${it.name}* saat ini tersedia *${it.stock} ${it.base_uom}*.\nHarga: ${priceInfo}.\nJika ingin pesan, ketik saja jumlah dan satuannya ya Kak.`,
+          inlineButtons: parsed.candidates.map((c) => [{ text: `🔍 ${String(c.name).slice(0, 28)}`, callback_data: `CMD_ORDER:${String(c.id).slice(0, 45)}` }]),
+          replyText: `Ada beberapa produk mirip "${parsed.productQuery}" Kak. Klik salah satu untuk langsung pesan, atau buka katalog:`,
         };
       }
       return {
         action: 'REPLY_ONLY',
         intent: 'tanya_barang',
         confidence: intentRes.confidence,
-        replyText: 'Maaf Kak, item yang ditanyakan belum ditemukan di katalog toko. Bisa sebutkan nama merek/produk yang lebih spesifik?',
+        inlineButtons: [
+          [{ text: '📋 Lihat Katalog & Harga', callback_data: 'CMD_KATALOG' }],
+          [{ text: '🔍 Cek Barang Lain', callback_data: 'CMD_CEK_HARGA' }],
+        ],
+        replyText: 'Maaf Kak, item yang ditanyakan belum ditemukan di katalog toko. Klik *Lihat Katalog & Harga* untuk melihat semua barang kami.',
       };
     }
 
@@ -293,6 +583,7 @@ class TelegramDialogManager {
         action: 'REPLY_ONLY',
         intent: 'cek_status',
         confidence: intentRes.confidence,
+        inlineButtons: mainMenuButtons(),
         replyText: 'Pesanan Kakak sedang dipantau oleh tim toko kami. Mohon sebutkan nama pelanggan/warung bila ingin dicek lebih lanjut.',
       };
     }
@@ -302,7 +593,8 @@ class TelegramDialogManager {
         action: 'REPLY_ONLY',
         intent: intentRes.intent,
         confidence: intentRes.confidence,
-        replyText: 'Halo Kak! Untuk memesan barang, cukup ketik nama barang, jumlah, dan satuannya ya (contoh: *pesan minyak sania 2 pouch dan kopi kapal api 1 dus*).',
+        inlineButtons: mainMenuButtons(),
+        replyText: 'Halo Kak! Pilih menu di bawah untuk lihat katalog/cek harga, atau langsung ketik pesanan (contoh: *beli sariwangi 1*).',
       };
     }
 
@@ -319,7 +611,21 @@ class TelegramDialogManager {
         action: 'ASK_CLARIFICATION',
         intent: 'pesan',
         confidence: intentRes.confidence,
-        replyText: 'Saya menangkap Kakak ingin memesan, tapi nama barangnya belum terbaca jelas. Bisa sebutkan nama barang, jumlah, dan satuannya? Contoh: *kopi kapal api 2 dus*.',
+        replyText:
+          'Siap Kak! 😊 Mau pesan barang apa dan berapa banyak? Langsung ketik saja nama barang & jumlahnya ya (contoh: *beli sariwangi 1 dus* atau *pesan minyak sania 2 pouch*), atau ketik *daftar harga* kalau mau lihat barang yang tersedia.',
+      };
+    }
+
+    const allUnknownNoQty = parsedList.every(
+      (p) => p.missingSlots.includes('unknown_item') && p.qty === null && !p.uom
+    );
+    if (allUnknownNoQty) {
+      return {
+        action: 'REPLY_ONLY',
+        intent: 'lainnya',
+        confidence: 0.6,
+        replyText:
+          'Siap Kak! 😊 Mau tanya-tanya dulu atau mau pesan barang apa nih? Ketik saja nama barangnya ya!',
       };
     }
 
@@ -351,6 +657,33 @@ class TelegramDialogManager {
     session.rawMessages.push(replyText);
     const w = session.waitingFor;
     const norm = normalizeChatText(replyText);
+
+    if (w.type === 'check_price_query') {
+      this.sessions.delete(key);
+      const parsed = parseClause(replyText, catalogItems);
+      if (parsed && parsed.matchedItem) {
+        return buildItemPriceDetailResponse(parsed.matchedItem);
+      }
+      if (parsed && Array.isArray(parsed.candidates) && parsed.candidates.length) {
+        const rows = parsed.candidates.map((c) => [{ text: `🛒 ${String(c.name).slice(0, 28)}`, callback_data: `CMD_ORDER:${String(c.id).slice(0, 45)}` }]);
+        rows.push([{ text: '📋 Lihat Katalog', callback_data: 'CMD_KATALOG' }]);
+        return {
+          action: 'REPLY_ONLY',
+          intent: 'tanya_barang',
+          inlineButtons: rows,
+          replyText: `Ditemukan beberapa produk mirip "${replyText}". Klik salah satu untuk langsung pesan:`,
+        };
+      }
+      return {
+        action: 'REPLY_ONLY',
+        intent: 'tanya_barang',
+        inlineButtons: [
+          [{ text: '📋 Lihat Katalog Lengkap', callback_data: 'CMD_KATALOG' }],
+          [{ text: '🔍 Coba Cari Lagi', callback_data: 'CMD_CEK_HARGA' }],
+        ],
+        replyText: `Maaf Kak, barang "${replyText}" tidak ditemukan di katalog toko kami.`,
+      };
+    }
 
     if (w.type === 'customer_name') {
       const cleanName = String(replyText || '').replace(/^(nama|untuk|buat|atas nama)\s+/i, '').trim();
@@ -400,12 +733,13 @@ class TelegramDialogManager {
         session.waitingFor = null;
         return this._advanceDialog(key, session);
       }
-      if (/^(ya|iya|ada|mau|tambah|nambah)$/i.test(norm)) {
+      if (/^(ya|iya|ada|mau|tambah|nambah|mau tambah|tambah lagi)$/i.test(norm)) {
         return {
           action: 'ASK_CLARIFICATION',
           intent: 'pesan',
           pendingSlots: ['confirm_more_items'],
-          replyText: 'Baik Kak, silakan ketik nama barang, jumlah, dan satuannya yang ingin ditambahkan.',
+          inlineButtons: [[{ text: '✅ Batal Tambah & Simpan Draft', callback_data: 'cukup' }]],
+          replyText: 'Baik Kak, silakan ketik nama barang & jumlah tambahan ya (contoh: *kopi kapal api 2 dus*).',
         };
       }
       const extraClauses = splitOrderClauses(stripCustomerSegment(replyText));
@@ -531,7 +865,7 @@ class TelegramDialogManager {
           action: 'ASK_CLARIFICATION',
           intent: 'pesan',
           pendingSlots: next.missingSlots,
-          replyText: `Maksudnya yang mana Kak untuk "${next.productQuery}"? Balas angkanya:\n` +
+          replyText: `Maksudnya yang mana Kak untuk "${next.productQuery}"? Balas angkanya ya:\n` +
             next.candidates.map((c, i) => `${i + 1}) ${c.name}`).join('\n'),
         };
       }
@@ -579,17 +913,6 @@ class TelegramDialogManager {
       };
     }
 
-    if (!session.priceTier) {
-      session.waitingFor = { type: 'price_tier' };
-      this.sessions.set(key, session);
-      return {
-        action: 'ASK_CLARIFICATION',
-        intent: 'pesan',
-        pendingSlots: ['price_tier'],
-        replyText: `Siap untuk *${session.customerName}*! Tarif penjualannya pakai *Eceran* atau *Grosir* Kak?`,
-      };
-    }
-
     if (!session.paymentMethod) {
       session.waitingFor = { type: 'payment_method' };
       this.sessions.set(key, session);
@@ -597,7 +920,7 @@ class TelegramDialogManager {
         action: 'ASK_CLARIFICATION',
         intent: 'pesan',
         pendingSlots: ['payment_method'],
-        replyText: 'Metode pembayarannya pakai apa Kak? (*Tunai / Transfer / QRIS / Tempo*)',
+        replyText: `Siap untuk *${session.customerName}*! Metode pembayarannya pakai apa Kak? (*Tunai / Transfer / QRIS / Tempo*)`,
       };
     }
 
@@ -611,7 +934,7 @@ class TelegramDialogManager {
         action: 'ASK_CLARIFICATION',
         intent: 'pesan',
         pendingSlots: ['confirm_more_items'],
-        replyText: `Pesanan saat ini:\n${itemListTxt}\n\nApakah ada yang ingin dipesan lagi Kak? (Ketik nama barang & jumlah untuk tambah, atau balas *tidak* / *cukup* untuk simpan ke draft)`,
+        replyText: `Pesanan saat ini:\n${itemListTxt}\n\nApakah ada yang ingin dipesan lagi Kak? (Ketik barang tambahan, atau balas *cukup* / *tidak* untuk simpan ke antrean)`,
       };
     }
 
@@ -634,14 +957,14 @@ class TelegramDialogManager {
         telegram_chat_id: key,
         telegram_username: session.senderName,
         customer_name: session.customerName,
-        price_tier: session.priceTier,
+        price_tier: 'Standar',
         payment_method: session.paymentMethod,
         raw_chat: session.rawMessages.join(' | '),
         parsed_items: session.resolvedItems,
         total_estimate: totalEstimate,
         nlp_confidence: avgConf,
       },
-      replyText: `✅ Draft pesanan atas nama *${session.customerName}* (${session.priceTier} • ${session.paymentMethod}) sudah masuk ke antrean Pencatat:\n${summaryLines}\nEstimasi Total: *Rp ${totalEstimate.toLocaleString('id-ID')}*`,
+      replyText: `✅ Draft pesanan atas nama *${session.customerName}* (Bayar: ${session.paymentMethod}) sudah masuk ke antrean Pencatat:\n${summaryLines}\nEstimasi Total: *Rp ${totalEstimate.toLocaleString('id-ID')}*`,
     };
   }
 }

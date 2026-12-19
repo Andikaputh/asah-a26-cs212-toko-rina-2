@@ -68,10 +68,9 @@ export function renderPenjualanTab() {
               </div>
             </div>
             <div>
-              <label class="text-slate-400 block mb-1">Mode Tarif Harga:</label>
-              <div class="flex items-center bg-slate-900 p-1 rounded-lg border border-slate-700 gap-1">
-                <button onclick="setModeKasir('eceran')" id="mode-k-eceran" class="flex-1 py-1 rounded font-bold text-slate-400 hover:text-white">Eceran</button>
-                <button onclick="setModeKasir('grosir')" id="mode-k-grosir" class="flex-1 py-1 rounded font-bold bg-sky-600 text-white">Grosir</button>
+              <label class="text-slate-400 block mb-1">Standar Harga Jual:</label>
+              <div class="bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700 text-sky-300 font-bold text-[11px]">
+                📦 Sesuai Satuan (Multi-UOM)
               </div>
             </div>
           </div>

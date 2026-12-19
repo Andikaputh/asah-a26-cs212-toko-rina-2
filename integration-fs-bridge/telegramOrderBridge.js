@@ -7,6 +7,8 @@
 
 const crypto = require('node:crypto');
 const { processTelegramChat } = require('../integration-ds-ai/telegram-nlp/telegramNlpPipeline');
+const { checkRateLimit, inspectIncomingGuardrails } = require('../ai-engineering/telegram-rag/ragGuardrails');
+const { answerWithStoreRag } = require('../ai-engineering/telegram-rag/ragEngine');
 
 function dbAllAsync(db, sql, params = []) {
   return new Promise((resolve, reject) => {
@@ -100,6 +102,16 @@ async function fetchLiveCatalog(db) {
     db,
     'SELECT item_id, uom_code, conversion_rate, price, barcode FROM item_uoms ORDER BY conversion_rate DESC'
   );
+  const soldMap = new Map();
+  try {
+    const soldRows = await dbAllAsync(
+      db,
+      'SELECT item_id, COALESCE(SUM(qty), 0) AS sold_qty FROM transaction_items GROUP BY item_id'
+    );
+    for (const s of soldRows) {
+      soldMap.set(s.item_id, Number(s.sold_qty || 0));
+    }
+  } catch (_) {}
   const uomMap = new Map();
   for (const u of uoms) {
     if (!uomMap.has(u.item_id)) uomMap.set(u.item_id, []);
@@ -122,6 +134,7 @@ async function fetchLiveCatalog(db) {
     }
     return {
       ...it,
+      sold_qty: soldMap.get(it.id) || 0,
       uoms: list,
     };
   });
@@ -155,6 +168,32 @@ async function handleTelegramIncoming({ db, chatId, senderName, text }) {
     };
   }
 
+  const rateCheck = checkRateLimit(chatId);
+  if (!rateCheck.allowed) {
+    return {
+      enabled: true,
+      mode: modeStatus.mode,
+      engine: modeStatus.engine,
+      action: 'GUARDRAIL_BLOCKED',
+      blocked: true,
+      reason: rateCheck.reason,
+      replyText: rateCheck.replyText,
+    };
+  }
+
+  const guardCheck = inspectIncomingGuardrails(text);
+  if (guardCheck.blocked) {
+    return {
+      enabled: true,
+      mode: modeStatus.mode,
+      engine: modeStatus.engine,
+      action: 'GUARDRAIL_BLOCKED',
+      blocked: true,
+      reason: guardCheck.reason,
+      replyText: guardCheck.replyText,
+    };
+  }
+
   const fastApiRes = await queryFastApiIntent(text, senderName);
   if (fastApiRes && fastApiRes.out_of_context) {
     return {
@@ -163,6 +202,7 @@ async function handleTelegramIncoming({ db, chatId, senderName, text }) {
       engine: modeStatus.engine,
       action: 'OUT_OF_CONTEXT',
       intent: 'out_of_context',
+      blocked: true,
       fastApiUsed: true,
       replyText: fastApiRes.reply_suggestion,
     };
@@ -170,7 +210,20 @@ async function handleTelegramIncoming({ db, chatId, senderName, text }) {
 
   await ensureTelegramDraftTable(db);
   const catalogItems = await fetchLiveCatalog(db);
-  const nlpResult = processTelegramChat({ chatId, senderName, text, catalogItems });
+  let nlpResult = processTelegramChat({ chatId, senderName, text, catalogItems });
+
+  const isMenuCmd = /^(\/start|CMD_|menu|h+a+l+o+|h+e+l+o+|h+a+i+|ass?alamu|permisi|katalog|daftar harga|list harga)/i.test(String(text || '').trim());
+  if (
+    !isMenuCmd &&
+    nlpResult.intent !== 'salam' &&
+    nlpResult.intent !== 'terima_kasih' &&
+    nlpResult.action === 'REPLY_ONLY' &&
+    (nlpResult.intent === 'lainnya' || nlpResult.intent === 'tanya_barang')
+  ) {
+    const ragRes = await answerWithStoreRag({ chatId, text, catalogItems });
+    nlpResult = { ...nlpResult, ...ragRes };
+  }
+
   nlpResult.fastApiUsed = Boolean(fastApiRes);
 
   if (nlpResult.action === 'CREATE_DRAFT' && nlpResult.draft) {
@@ -371,6 +424,17 @@ async function sendTelegramReply(token, chatId, text) {
   } catch (_) {}
 }
 
+async function answerCallbackQuery(token, callbackQueryId) {
+  if (!token || !callbackQueryId) return;
+  try {
+    await fetch(`https://api.telegram.org/bot${token}/answerCallbackQuery`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ callback_query_id: callbackQueryId }),
+    });
+  } catch (_) {}
+}
+
 async function pollOnce(db) {
   if (!botState.running || !botState.token) return;
   const modeStatus = typeof db.getModeStatus === 'function' ? db.getModeStatus() : { mode: 'OFFLINE' };
@@ -389,13 +453,26 @@ async function pollOnce(db) {
       botState.lastError = '';
       for (const upd of (data.result || [])) {
         botState.offset = Math.max(botState.offset, upd.update_id + 1);
+        if (upd.callback_query) {
+          const cq = upd.callback_query;
+          await answerCallbackQuery(botState.token, cq.id);
+          const chatId = cq.message?.chat?.id;
+          const cbText = String(cq.data || '').trim();
+          if (!chatId || !cbText) continue;
+          const sender = [cq.from?.first_name, cq.from?.last_name].filter(Boolean).join(' ') || cq.from?.username || 'Pelanggan';
+          const handled = await handleTelegramIncoming({ db, chatId, senderName: sender, text: cbText });
+          if (handled.replyText) {
+            await sendTelegramReply(botState.token, chatId, handled.replyText, handled.inlineButtons);
+          }
+          continue;
+        }
         const msg = upd.message;
         if (!msg || !msg.text) continue;
         const chatId = msg.chat?.id;
         const sender = [msg.from?.first_name, msg.from?.last_name].filter(Boolean).join(' ') || msg.from?.username || 'Pelanggan';
         const handled = await handleTelegramIncoming({ db, chatId, senderName: sender, text: msg.text });
         if (handled.replyText) {
-          await sendTelegramReply(botState.token, chatId, handled.replyText);
+          await sendTelegramReply(botState.token, chatId, handled.replyText, handled.inlineButtons);
         }
       }
     }
