@@ -1095,33 +1095,45 @@ export default {
             }
           }
         }
+        const dstItemRow = pieceItemId
+          ? await dbFirst(env, 'SELECT name, base_uom, buy_price FROM items WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL LIMIT 1', [pieceItemId, pieceItemId, storeId])
+          : null;
+        const srcItemRow = boxItemId
+          ? await dbFirst(env, 'SELECT name, base_uom, buy_price FROM items WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL LIMIT 1', [boxItemId, boxItemId, storeId])
+          : null;
+        const totalModalTransfer = Number(srcItemRow?.buy_price || 0) * boxQty * srcRate;
+        const convNo = `KV-${Date.now()}`;
         const rec = {
-          id: `conv_${Date.now()}`,
+          id: convNo,
+          conversion_no: convNo,
           mode,
           boxItemId,
+          box_item_id: boxItemId,
+          box_item_name: srcItemRow?.name || boxItemId || '-',
           pieceItemId,
+          piece_item_id: pieceItemId,
+          piece_item_name: dstItemRow?.name || pieceItemId || '-',
           boxQty,
+          box_qty: mode === 'gabung' ? -boxQty : boxQty,
+          box_uom: b.sourceUom || (srcRate > 1 ? 'DUS' : (srcItemRow?.base_uom || 'PCS')),
+          piece_qty_added: boxQty * ratio,
+          piece_uom: b.targetUom || dstItemRow?.base_uom || 'PCS',
           conversionRatio: ratio,
+          conversion_ratio: ratio,
           sourceUom: b.sourceUom || '',
           sourceUomRate: srcRate,
           targetUom: b.targetUom || '',
+          total_modal_transfer: totalModalTransfer,
           date: b.date || now.slice(0, 10),
           created_at: now,
         };
         const list = await getMetaJson(env, 'conversions_json', [], storeId);
         const next = [rec, ...(Array.isArray(list) ? list : [])].slice(0, 200);
         await setMetaValue(env, 'conversions_json', next, storeId);
-        const dstItemRow = pieceItemId
-          ? await dbFirst(env, 'SELECT buy_price FROM items WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL LIMIT 1', [pieceItemId, pieceItemId, storeId])
-          : null;
-        const srcItemRow = boxItemId
-          ? await dbFirst(env, 'SELECT buy_price FROM items WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL LIMIT 1', [boxItemId, boxItemId, storeId])
-          : null;
-        const totalModalTransfer = boxItemId === pieceItemId ? 0 : Number(srcItemRow?.buy_price || 0) * boxQty * srcRate;
         return jsonRes({
           success: true,
           conversion: rec,
-          conversionNo: rec.id,
+          conversionNo: convNo,
           totalModalTransfer,
           newTargetBuyPrice: Number(dstItemRow?.buy_price || 0),
         }, 201);
@@ -1321,14 +1333,20 @@ export default {
       if (p === '/api/warehouses/transfer' && request.method === 'POST') {
         const b = await parseBody(request);
         const now = new Date().toISOString();
+        const fromId = String(b.from_warehouse_id || '').trim();
+        const toId = String(b.to_warehouse_id || '').trim();
+        const fromWh = fromId ? await dbFirst(env, 'SELECT name FROM warehouses WHERE (id = ? OR code = ?) AND store_id = ? LIMIT 1', [fromId, fromId, storeId]) : null;
+        const toWh = toId ? await dbFirst(env, 'SELECT name FROM warehouses WHERE (id = ? OR code = ?) AND store_id = ? LIMIT 1', [toId, toId, storeId]) : null;
         const rec = {
           id: String(b.id || b.transfer_no || `trf_${Date.now()}`),
           transfer_no: String(b.transfer_no || `TRF-${Date.now()}`),
           date: b.date || now.slice(0, 10),
           item_id: b.item_id || '',
           item_name: b.item_name || '',
-          from_warehouse_id: b.from_warehouse_id || '',
-          to_warehouse_id: b.to_warehouse_id || '',
+          from_warehouse_id: fromId,
+          from_warehouse_name: b.from_warehouse_name || fromWh?.name || fromId,
+          to_warehouse_id: toId,
+          to_warehouse_name: b.to_warehouse_name || toWh?.name || toId,
           qty: Number(b.qty || 0),
           uom: b.uom || 'PCS',
           notes: b.notes || '',
@@ -1697,8 +1715,9 @@ export default {
           const matchedTxs = txRows.filter((tx) => {
             const txDate = String(tx.created_at || '').slice(0, 10);
             if (shiftDate && txDate !== shiftDate) return false;
-            const txCashier = String(tx.cashier_name || '').toLowerCase();
-            return !txCashier || txCashier === low || txCashier.includes(low) || low.includes(txCashier);
+            const tc = String(tx.cashier_name || '').toLowerCase();
+            const firstWord = low.split(/[\s_]+/)[0] || low;
+            return !tc || tc === low || tc.includes(low) || low.includes(tc) || (firstWord && tc.includes(firstWord)) || (role === 'Kasir POS' && tc.includes('kasir'));
           });
           const txCount = matchedTxs.length;
           const totalSales = matchedTxs.reduce((acc, tx) => acc + Number(tx.total_amount || 0), 0);
@@ -1712,6 +1731,8 @@ export default {
             status: isOpen ? 'Aktif Bertugas' : 'Selesai Bertugas',
             tx_count: txCount,
             total_sales: totalSales,
+            total_transactions: txCount,
+            total_sales_rp: totalSales,
           };
         });
         return jsonRes(mapped);

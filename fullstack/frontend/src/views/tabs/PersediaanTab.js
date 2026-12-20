@@ -303,9 +303,9 @@ export function renderPersediaanTab() {
               <div class="flex flex-wrap items-center gap-3">
                 <div class="flex items-center gap-1.5">
                   <span class="font-semibold text-slate-300">Periode:</span>
-                  <input type="date" value="2026-11-01" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-xs">
+                  <input type="date" value="${new Date().toISOString().slice(0, 8)}01" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-xs">
                   <span class="text-slate-500">s/d</span>
-                  <input type="date" value="2026-11-18" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-xs">
+                  <input type="date" value="${new Date().toISOString().slice(0, 10)}" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-xs">
                 </div>
                 <div class="flex items-center gap-1.5">
                   <span class="font-semibold text-slate-300">Gudang:</span>
