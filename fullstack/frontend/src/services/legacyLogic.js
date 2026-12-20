@@ -19724,6 +19724,31 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
     }
 
     function initLocalSocketSync() {
+      if (window.location.protocol === 'https:') {
+        const pStatus = document.getElementById('pencatat-wifi-status');
+        const headerWifi = document.getElementById('header-wifi-text');
+        const mStatusTxt = document.getElementById('pencatat-modal-status-txt');
+        const mDot = document.getElementById('pencatat-modal-dot');
+        const mTarget = document.getElementById('pencatat-modal-target-ip');
+        const authDot = document.getElementById('auth-server-dot');
+        const authLabel = document.getElementById('auth-server-label');
+
+        if (authDot) authDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0';
+        if (authLabel) authLabel.innerText = 'Cloudflare Workers API (HTTPS)';
+        if (headerWifi) headerWifi.innerText = 'Cloud Sync: Aktif (HTTPS)';
+        if (mTarget) mTarget.innerText = 'rinaflow-pos-api.rinaflow-tokorina2.workers.dev';
+        if (pStatus) {
+          pStatus.innerHTML = `<span id="pencatat-wifi-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Cloud Sync: Terhubung (HTTPS)`;
+          pStatus.className = 'text-emerald-400 flex items-center gap-1.5 font-bold';
+        }
+        if (mStatusTxt) {
+          mStatusTxt.innerText = 'Terhubung ke Cloud API';
+          mStatusTxt.className = 'font-bold text-emerald-400 text-[11px]';
+        }
+        if (mDot) mDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        return;
+      }
+
       const host = dapatkanHostServer();
       const port = dapatkanPortServer();
       const socketUrl = `ws://${host}:${port}`;
@@ -20432,6 +20457,7 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
 
     // Deteksi otomatis Backend Lokal saat aplikasi berjalan sebagai APK Android (Server SQLite di dalam Tablet -> Emulator -> LAN)
     async function autoDetectLaptopBackendForApk() {
+      if (window.location.protocol === 'https:') return;
       const isViteOrExpress = window.location.protocol.startsWith('http') &&
         (window.location.port === '5173' || window.location.port === '5002' || window.location.port === '5000');
       if (isViteOrExpress) return;

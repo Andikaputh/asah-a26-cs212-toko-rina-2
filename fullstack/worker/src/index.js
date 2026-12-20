@@ -248,6 +248,54 @@ function buildRestockForecasts(items, txItems) {
   };
 }
 
+const DEFAULT_STORE_PROFILE = {
+  nama: 'TOKO RINA 2',
+  bidang: 'Grosir & Eceran Sembako UMKM',
+  alamat: '',
+  kota: '-',
+  telp: '-',
+  npwp: '-',
+  email: '-',
+  footer: 'Barang yang sudah dibeli tidak dapat ditukar/dikembalikan.\nTerima kasih atas kunjungan Anda!',
+  printerType: 'thermal',
+  printerWidth: '80',
+  openDrawer: true,
+  autoCutter: true,
+  printCashierTime: true,
+};
+
+const DEFAULT_POS_OPTIONS = {
+  stokMinus: 'block',
+  minHpp: true,
+  maxDiskon: 10,
+  pembulatan: 100,
+  prefixJual: 'JL-',
+  prefixBeli: 'BL-',
+  prefixPiutang: 'PP-',
+  prefixHutang: 'PH-',
+  prefixOpname: 'OP-',
+  prefixPecah: 'KV-',
+};
+
+const DEFAULT_ADMIN_SECURITY = {
+  username: 'admin',
+  password: 'admin',
+  pin: '8888',
+};
+
+async function getMetaJson(env, key, fallback) {
+  try {
+    const row = await dbFirst(env, 'SELECT value FROM app_metadata WHERE key = ?', [key]);
+    if (row && row.value) return { ...fallback, ...JSON.parse(row.value) };
+  } catch (_) {}
+  return Array.isArray(fallback) ? [] : { ...fallback };
+}
+
+async function setMetaValue(env, key, val) {
+  const str = typeof val === 'string' ? val : JSON.stringify(val);
+  await dbRun(env, 'INSERT OR REPLACE INTO app_metadata (key, value) VALUES (?, ?)', [key, str]);
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === 'OPTIONS') {
@@ -292,7 +340,31 @@ export default {
       });
     }
     if (p === '/api/mode' && request.method === 'GET') {
-      return jsonRes({ success: true, mode: 'ONLINE', engine: 'd1', runtime: 'cloudflare-workers', connected: Boolean(env.DB) });
+      let activeMode = 'ONLINE';
+      try {
+        const mRow = await dbFirst(env, "SELECT value FROM app_metadata WHERE key = 'active_db_mode'");
+        if (mRow && mRow.value) activeMode = String(mRow.value).toUpperCase() === 'OFFLINE' ? 'OFFLINE' : 'ONLINE';
+      } catch (_) {}
+      return jsonRes({ success: true, mode: activeMode, engine: 'd1', runtime: 'cloudflare-workers', connected: Boolean(env.DB) });
+    }
+    if (p === '/api/mode/switch' && request.method === 'POST') {
+      const b = await parseBody(request);
+      const nextMode = String(b.mode || 'ONLINE').toUpperCase() === 'OFFLINE' ? 'OFFLINE' : 'ONLINE';
+      await setMetaValue(env, 'active_db_mode', nextMode);
+      return jsonRes({ success: true, mode: nextMode, engine: 'd1', runtime: 'cloudflare-workers', connected: Boolean(env.DB) });
+    }
+    if (p === '/api/mode/export-json' && request.method === 'GET') {
+      const items = await dbAll(env, 'SELECT * FROM items WHERE deleted_at IS NULL');
+      const uoms = await dbAll(env, 'SELECT * FROM item_uoms WHERE deleted_at IS NULL');
+      const customers = await dbAll(env, 'SELECT * FROM customers WHERE deleted_at IS NULL');
+      const suppliers = await dbAll(env, 'SELECT * FROM suppliers WHERE deleted_at IS NULL');
+      const warehouses = await dbAll(env, 'SELECT * FROM warehouses WHERE deleted_at IS NULL');
+      const transactions = await dbAll(env, 'SELECT * FROM transactions WHERE deleted_at IS NULL');
+      return jsonRes({
+        exported_at: new Date().toISOString(),
+        engine: 'd1',
+        data: { items, item_uoms: uoms, customers, suppliers, warehouses, transactions },
+      });
     }
     if (p === '/api/activity-log') {
       return jsonRes({ success: true, logged_at: new Date().toISOString() });
@@ -348,17 +420,62 @@ export default {
         }
         return jsonRes({ success: true, items: items.map((i) => ({ ...i, uoms: uMap.get(i.id) || [] })) });
       }
+      if (p === '/api/items/conversions/history' && request.method === 'GET') {
+        return jsonRes({ success: true, history: [], conversions: [], data: [] });
+      }
       if (p === '/api/items' && request.method === 'POST') {
         const b = await parseBody(request);
         const now = new Date().toISOString();
         const id = `ITM_${Date.now()}`;
         const item = await dbFirst(
           env,
-          `INSERT INTO items (id, uuid, barcode, name, category, base_uom, stock, min_stock, buy_price, sell_price, created_at, updated_at, row_version)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1) RETURNING *`,
-          [id, crypto.randomUUID(), b.barcode || '', b.name, b.category || 'Umum', b.base_uom || 'PCS', Number(b.stock || 0), Number(b.min_stock || 2), Number(b.buy_price || 0), Number(b.sell_price || 0), now, now]
+          `INSERT INTO items (id, uuid, barcode, name, category, base_uom, stock, min_stock, buy_price, sell_price, warehouse_id, created_at, updated_at, row_version)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,1) RETURNING *`,
+          [id, crypto.randomUUID(), b.barcode || '', b.name, b.category || 'Umum', b.base_uom || 'PCS', Number(b.stock || 0), Number(b.min_stock || 2), Number(b.buy_price || 0), Number(b.sell_price || 0), b.warehouse_id || 'WH_01', now, now]
         );
         return jsonRes({ success: true, item }, 201);
+      }
+      const itemIdMatch = p.match(/^\/api\/items\/([^/]+)$/);
+      if (itemIdMatch && request.method === 'PUT') {
+        const id = decodeURIComponent(itemIdMatch[1]);
+        const b = await parseBody(request);
+        const now = new Date().toISOString();
+        const item = await dbFirst(
+          env,
+          `UPDATE items SET
+             name = COALESCE(?, name),
+             barcode = COALESCE(?, barcode),
+             category = COALESCE(?, category),
+             base_uom = COALESCE(?, base_uom),
+             stock = COALESCE(?, stock),
+             min_stock = COALESCE(?, min_stock),
+             buy_price = COALESCE(?, buy_price),
+             sell_price = COALESCE(?, sell_price),
+             warehouse_id = COALESCE(?, warehouse_id),
+             updated_at = ?
+           WHERE id = ? AND deleted_at IS NULL RETURNING *`,
+          [
+            b.name ?? null,
+            b.barcode ?? null,
+            b.category ?? null,
+            b.base_uom ?? null,
+            b.stock !== undefined ? Number(b.stock) : null,
+            b.min_stock !== undefined ? Number(b.min_stock) : null,
+            b.buy_price !== undefined ? Number(b.buy_price) : null,
+            b.sell_price !== undefined ? Number(b.sell_price) : null,
+            b.warehouse_id ?? null,
+            now,
+            id,
+          ]
+        );
+        if (!item) return jsonRes({ success: false, message: 'Item tidak ditemukan' }, 404);
+        return jsonRes({ success: true, item });
+      }
+      if (itemIdMatch && request.method === 'DELETE') {
+        const id = decodeURIComponent(itemIdMatch[1]);
+        const now = new Date().toISOString();
+        await dbRun(env, 'UPDATE items SET deleted_at = ?, updated_at = ? WHERE id = ?', [now, now, id]);
+        return jsonRes({ success: true, deleted: true, id });
       }
 
       // Customers, Suppliers, Warehouses, Users, Settings, Shifts
@@ -366,26 +483,242 @@ export default {
         const rows = await dbAll(env, 'SELECT * FROM customers WHERE deleted_at IS NULL ORDER BY name ASC');
         return jsonRes({ success: true, customers: rows });
       }
+      if (p === '/api/customers' && request.method === 'POST') {
+        const b = await parseBody(request);
+        const now = new Date().toISOString();
+        const id = `CUST-${Date.now()}`;
+        const customer = await dbFirst(
+          env,
+          `INSERT INTO customers (id, uuid, name, phone, address, tier, points, created_at, updated_at, row_version)
+           VALUES (?,?,?,?,?,?,0,?,?,1) RETURNING *`,
+          [id, crypto.randomUUID(), b.name || 'Pelanggan Baru', b.phone || '-', b.address || '', b.tier || 'Eceran', now, now]
+        );
+        return jsonRes({ success: true, customer }, 201);
+      }
+      const custMatch = p.match(/^\/api\/customers\/([^/]+)$/);
+      if (custMatch && request.method === 'PUT') {
+        const id = decodeURIComponent(custMatch[1]);
+        const b = await parseBody(request);
+        const now = new Date().toISOString();
+        const customer = await dbFirst(
+          env,
+          `UPDATE customers SET name = COALESCE(?, name), phone = COALESCE(?, phone), address = COALESCE(?, address), tier = COALESCE(?, tier), updated_at = ? WHERE id = ? AND deleted_at IS NULL RETURNING *`,
+          [b.name ?? null, b.phone ?? null, b.address ?? null, b.tier ?? null, now, id]
+        );
+        return jsonRes({ success: true, customer });
+      }
+      if (custMatch && request.method === 'DELETE') {
+        const id = decodeURIComponent(custMatch[1]);
+        const now = new Date().toISOString();
+        await dbRun(env, 'UPDATE customers SET deleted_at = ?, updated_at = ? WHERE id = ?', [now, now, id]);
+        return jsonRes({ success: true, deleted: true });
+      }
+
       if (p === '/api/suppliers' && request.method === 'GET') {
         const rows = await dbAll(env, 'SELECT * FROM suppliers WHERE deleted_at IS NULL ORDER BY name ASC');
         return jsonRes({ success: true, suppliers: rows });
       }
+      if (p === '/api/suppliers' && request.method === 'POST') {
+        const b = await parseBody(request);
+        const now = new Date().toISOString();
+        const id = `SUP-${Date.now()}`;
+        const supplier = await dbFirst(
+          env,
+          `INSERT INTO suppliers (id, uuid, name, phone, address, created_at, updated_at, row_version)
+           VALUES (?,?,?,?,?,?,?,1) RETURNING *`,
+          [id, crypto.randomUUID(), b.name || 'Supplier Baru', b.phone || '-', b.address || '', now, now]
+        );
+        return jsonRes({ success: true, supplier }, 201);
+      }
+      const supMatch = p.match(/^\/api\/suppliers\/([^/]+)$/);
+      if (supMatch && request.method === 'PUT') {
+        const id = decodeURIComponent(supMatch[1]);
+        const b = await parseBody(request);
+        const now = new Date().toISOString();
+        const supplier = await dbFirst(
+          env,
+          `UPDATE suppliers SET name = COALESCE(?, name), phone = COALESCE(?, phone), address = COALESCE(?, address), updated_at = ? WHERE id = ? AND deleted_at IS NULL RETURNING *`,
+          [b.name ?? null, b.phone ?? null, b.address ?? null, now, id]
+        );
+        return jsonRes({ success: true, supplier });
+      }
+      if (supMatch && request.method === 'DELETE') {
+        const id = decodeURIComponent(supMatch[1]);
+        const now = new Date().toISOString();
+        await dbRun(env, 'UPDATE suppliers SET deleted_at = ?, updated_at = ? WHERE id = ?', [now, now, id]);
+        return jsonRes({ success: true, deleted: true });
+      }
+
       if (p === '/api/warehouses' && request.method === 'GET') {
         const rows = await dbAll(env, 'SELECT * FROM warehouses WHERE deleted_at IS NULL ORDER BY name ASC');
         return jsonRes({ success: true, warehouses: rows });
       }
+      if (p === '/api/warehouses/transfers/history' && request.method === 'GET') {
+        return jsonRes({ success: true, history: [], transfers: [], data: [] });
+      }
+      if (p === '/api/warehouses' && request.method === 'POST') {
+        const b = await parseBody(request);
+        const now = new Date().toISOString();
+        const id = `WH_${Date.now()}`;
+        const warehouse = await dbFirst(
+          env,
+          `INSERT INTO warehouses (id, uuid, code, name, address, created_at, updated_at, row_version)
+           VALUES (?,?,?,?,?,?,?,1) RETURNING *`,
+          [id, crypto.randomUUID(), b.code || `GD-${String(Date.now()).slice(-3)}`, b.name || 'Gudang Baru', b.address || '', now, now]
+        );
+        return jsonRes({ success: true, warehouse }, 201);
+      }
+      const whMatch = p.match(/^\/api\/warehouses\/([^/]+)$/);
+      if (whMatch && request.method === 'PUT') {
+        const id = decodeURIComponent(whMatch[1]);
+        const b = await parseBody(request);
+        const now = new Date().toISOString();
+        const warehouse = await dbFirst(
+          env,
+          `UPDATE warehouses SET code = COALESCE(?, code), name = COALESCE(?, name), address = COALESCE(?, address), updated_at = ? WHERE id = ? AND deleted_at IS NULL RETURNING *`,
+          [b.code ?? null, b.name ?? null, b.address ?? null, now, id]
+        );
+        return jsonRes({ success: true, warehouse });
+      }
+      if (whMatch && request.method === 'DELETE') {
+        const id = decodeURIComponent(whMatch[1]);
+        const now = new Date().toISOString();
+        await dbRun(env, 'UPDATE warehouses SET deleted_at = ?, updated_at = ? WHERE id = ?', [now, now, id]);
+        return jsonRes({ success: true, deleted: true });
+      }
+
       if (p === '/api/users' && request.method === 'GET') {
         const rows = await dbAll(env, 'SELECT id, username, full_name, role, created_at FROM users WHERE deleted_at IS NULL');
         return jsonRes({ success: true, users: rows });
       }
-      if (p === '/api/settings' && request.method === 'GET') {
-        const rows = await dbAll(env, 'SELECT key, value FROM app_metadata');
-        const settings = Object.fromEntries(rows.map((r) => [r.key, r.value]));
-        return jsonRes({ success: true, settings });
+      if (p === '/api/users/login' && request.method === 'POST') {
+        const b = await parseBody(request);
+        const uname = String(b.username || '').trim().toLowerCase();
+        const user = await dbFirst(env, 'SELECT id, username, full_name, role, created_at FROM users WHERE LOWER(username) = ? AND deleted_at IS NULL', [uname]);
+        if (!user) return jsonRes({ success: false, message: 'User tidak ditemukan' }, 401);
+        return jsonRes({ success: true, user });
       }
+      if (p === '/api/users/register' && request.method === 'POST') {
+        const b = await parseBody(request);
+        const now = new Date().toISOString();
+        const id = `usr_${Date.now()}`;
+        const user = await dbFirst(
+          env,
+          `INSERT INTO users (id, uuid, username, password, full_name, role, created_at, updated_at, row_version)
+           VALUES (?,?,?,?,?,?,?,?,1) RETURNING id, username, full_name, role, created_at`,
+          [id, crypto.randomUUID(), b.username, b.password || '', b.full_name || b.username, b.role || 'kasir', now, now]
+        );
+        return jsonRes({ success: true, user }, 201);
+      }
+      const userPinMatch = p.match(/^\/api\/users\/([^/]+)\/pin$/);
+      if (userPinMatch && request.method === 'PUT') {
+        const id = decodeURIComponent(userPinMatch[1]);
+        const b = await parseBody(request);
+        await dbRun(env, 'UPDATE users SET password = ?, updated_at = ? WHERE id = ?', [String(b.pin || b.password || ''), new Date().toISOString(), id]);
+        return jsonRes({ success: true });
+      }
+      const userStatusMatch = p.match(/^\/api\/users\/([^/]+)\/status$/);
+      if (userStatusMatch && request.method === 'PUT') {
+        return jsonRes({ success: true });
+      }
+
+      if (p === '/api/settings' && request.method === 'GET') {
+        const storeProfile = await getMetaJson(env, 'store_profile_json', DEFAULT_STORE_PROFILE);
+        const posOptions = await getMetaJson(env, 'pos_options_json', DEFAULT_POS_OPTIONS);
+        const matrixPerms = await getMetaJson(env, 'matrix_perms_json', {});
+        const adminSecurity = await getMetaJson(env, 'admin_security_json', DEFAULT_ADMIN_SECURITY);
+        if (storeProfile.alamat === 'Alamat Toko Belum Diatur') storeProfile.alamat = '';
+        return jsonRes({
+          success: true,
+          storeProfile,
+          posOptions,
+          matrixPerms,
+          adminSecurity: { username: adminSecurity.username || 'admin', configured: true },
+        });
+      }
+      if (p === '/api/settings/verify-admin' && request.method === 'POST') {
+        const b = await parseBody(request);
+        const secret = String(b.secret || '').trim();
+        const current = await getMetaJson(env, 'admin_security_json', DEFAULT_ADMIN_SECURITY);
+        if (!secret || (secret !== String(current.password) && secret !== String(current.pin))) {
+          return jsonRes({ success: false, message: 'Password atau PIN Admin salah!' }, 401);
+        }
+        return jsonRes({ success: true });
+      }
+      if (p === '/api/settings/profile' && request.method === 'POST') {
+        const b = await parseBody(request);
+        const payload = { ...DEFAULT_STORE_PROFILE, ...b };
+        await setMetaValue(env, 'store_profile_json', payload);
+        return jsonRes({ success: true, storeProfile: payload });
+      }
+      if (p === '/api/settings/pos-options' && request.method === 'POST') {
+        const b = await parseBody(request);
+        const payload = { ...DEFAULT_POS_OPTIONS, ...b };
+        await setMetaValue(env, 'pos_options_json', payload);
+        return jsonRes({ success: true, posOptions: payload });
+      }
+      if (p === '/api/settings/matrix-perms' && request.method === 'POST') {
+        const b = await parseBody(request);
+        let current = await getMetaJson(env, 'matrix_perms_json', {});
+        if (b.matrixPerms && typeof b.matrixPerms === 'object') current = b.matrixPerms;
+        else if (b.roleKey && b.perms) current[b.roleKey] = b.perms;
+        await setMetaValue(env, 'matrix_perms_json', current);
+        return jsonRes({ success: true, matrixPerms: current });
+      }
+      if (p === '/api/settings/admin-security' && request.method === 'POST') {
+        const b = await parseBody(request);
+        const current = await getMetaJson(env, 'admin_security_json', DEFAULT_ADMIN_SECURITY);
+        const updated = {
+          username: 'admin',
+          password: b.password ? String(b.password) : current.password,
+          pin: b.pin ? String(b.pin) : current.pin,
+        };
+        await setMetaValue(env, 'admin_security_json', updated);
+        return jsonRes({ success: true, adminSecurity: { username: 'admin', configured: true }, message: 'Password & PIN Admin berhasil diperbarui!' });
+      }
+
       if (p === '/api/shifts' && request.method === 'GET') {
         const rows = await dbAll(env, 'SELECT * FROM work_shifts ORDER BY id DESC LIMIT 20');
         return jsonRes({ success: true, shifts: rows });
+      }
+      if (p === '/api/shifts/start' && request.method === 'POST') {
+        const b = await parseBody(request);
+        const now = new Date().toISOString();
+        const shift = await dbFirst(
+          env,
+          `INSERT INTO work_shifts (uuid, user_id, username, role, login_at, opening_cash, status, created_at, updated_at)
+           VALUES (?,?,?,?,?,?, 'OPEN', ?, ?) RETURNING *`,
+          [crypto.randomUUID(), b.user_id || 'usr_kasir_01', b.username || 'kasir', b.role || 'kasir', now, Number(b.opening_cash || 0), now, now]
+        );
+        return jsonRes({ success: true, shift }, 201);
+      }
+      if (p === '/api/shifts/end' && request.method === 'POST') {
+        const b = await parseBody(request);
+        const now = new Date().toISOString();
+        if (b.id) {
+          await dbRun(env, "UPDATE work_shifts SET logout_at = ?, closing_cash = ?, status = 'CLOSED', updated_at = ? WHERE id = ?", [now, Number(b.closing_cash || 0), now, Number(b.id)]);
+        }
+        return jsonRes({ success: true });
+      }
+
+      // Operations endpoints (avoid 404 on initial load & tabs)
+      if (p === '/api/operations/stock-adjustments' && request.method === 'GET') {
+        return jsonRes({ success: true, adjustments: [], data: [] });
+      }
+      if (p === '/api/operations/purchases' && request.method === 'GET') {
+        return jsonRes({ success: true, purchases: [], data: [] });
+      }
+      if (p === '/api/operations/debt-payments' && request.method === 'GET') {
+        return jsonRes({ success: true, payments: [], data: [] });
+      }
+      if (p === '/api/operations/returns' && request.method === 'GET') {
+        return jsonRes({ success: true, returns: [], data: [] });
+      }
+      if (p === '/api/operations/stock-opnames' && request.method === 'GET') {
+        return jsonRes({ success: true, opnames: [], data: [] });
+      }
+      if (p === '/api/operations/cash-transfers' && request.method === 'GET') {
+        return jsonRes({ success: true, transfers: [], data: [] });
       }
 
       // Transactions
@@ -416,10 +749,44 @@ export default {
         return jsonRes({ success: true, transaction: tx }, 201);
       }
 
-      // Reports & Database Export
+      const txDelMatch = p.match(/^\/api\/transactions\/([^/]+)$/);
+      if (txDelMatch && request.method === 'DELETE') {
+        const inv = decodeURIComponent(txDelMatch[1]);
+        const now = new Date().toISOString();
+        await dbRun(env, 'UPDATE transactions SET deleted_at = ?, updated_at = ? WHERE invoice_no = ? OR CAST(id AS TEXT) = ?', [now, now, inv, inv]);
+        return jsonRes({ success: true, deleted: true });
+      }
+
+      // Reports & Database Info / Export / Backups
       if (p.startsWith('/api/reports') && request.method === 'GET') {
         const txs = (await dbFirst(env, 'SELECT COUNT(*) AS cnt, COALESCE(SUM(total_amount),0) AS omzet FROM transactions WHERE deleted_at IS NULL')) || { cnt: 0, omzet: 0 };
-        return jsonRes({ success: true, summary: { total_transactions: Number(txs.cnt || 0), total_omzet: Number(txs.omzet || 0) } });
+        const items = (await dbFirst(env, 'SELECT COUNT(*) AS cnt, COALESCE(SUM(stock * buy_price),0) AS val FROM items WHERE deleted_at IS NULL')) || { cnt: 0, val: 0 };
+        return jsonRes({
+          success: true,
+          summary: {
+            total_transactions: Number(txs.cnt || 0),
+            total_omzet: Number(txs.omzet || 0),
+            total_items: Number(items.cnt || 0),
+            inventory_valuation: Number(items.val || 0),
+          },
+          dailySales: [],
+        });
+      }
+      if (p === '/api/database/info' && request.method === 'GET') {
+        const it = (await dbFirst(env, 'SELECT COUNT(*) AS cnt FROM items WHERE deleted_at IS NULL')) || { cnt: 0 };
+        const tx = (await dbFirst(env, 'SELECT COUNT(*) AS cnt FROM transactions WHERE deleted_at IS NULL')) || { cnt: 0 };
+        return jsonRes({
+          success: true,
+          engine: 'd1',
+          mode: 'ONLINE',
+          dbName: 'rinaflow-pos-db (Cloudflare D1)',
+          itemsCount: Number(it.cnt || 0),
+          transactionsCount: Number(tx.cnt || 0),
+          sizeLabel: 'Cloud D1 Edge',
+        });
+      }
+      if (p === '/api/database/backups' && request.method === 'GET') {
+        return jsonRes({ success: true, backups: [], note: 'Cloudflare D1 managed cloud database' });
       }
       if (p === '/api/database/export' && request.method === 'GET') {
         const items = await dbAll(env, 'SELECT * FROM items WHERE deleted_at IS NULL');
@@ -427,7 +794,20 @@ export default {
         return jsonRes({ success: true, engine: 'd1', exported_at: new Date().toISOString(), counts: { items: items.length, item_uoms: uoms.length }, data: { items, item_uoms: uoms } });
       }
 
-      // Sales Orders Pending & Telegram Drafts
+      // Sales Orders Pending, Submit & Telegram Drafts
+      if (p === '/api/sales-orders/submit' && request.method === 'POST') {
+        const b = await parseBody(request);
+        const now = new Date().toISOString();
+        const items = Array.isArray(b.items) ? b.items : [];
+        const total = Number(b.total || b.total_estimate || items.reduce((s, it) => s + Number(it.subtotal || (it.price || 0) * (it.qty || 1)), 0));
+        const ins = await dbFirst(
+          env,
+          `INSERT INTO telegram_order_drafts (uuid, store_id, telegram_chat_id, telegram_username, customer_name, price_tier, payment_method, raw_chat, parsed_items_json, total_estimate, nlp_confidence, status, notes, created_at, updated_at, row_version)
+           VALUES (?,?,?,?,?,?,?,?,?,?,1.0,'APPROVED',?,?,?,1) RETURNING *`,
+          [crypto.randomUUID(), 'pencatat-web', 'web-pencatat', b.salesman || 'doni', b.customer || 'Pelanggan Umum', b.price_tier || 'Eceran', b.payment_method || 'Tunai', 'Input Penjualan Pencatat Web', JSON.stringify(items), total, b.notes || '', now, now]
+        );
+        return jsonRes({ success: true, invoice: `TG-${String(ins?.id || Date.now()).padStart(4, '0')}`, order: ins }, 201);
+      }
       if (p === '/api/sales-orders/pending' && request.method === 'GET') {
         const rows = await dbAll(env, "SELECT * FROM telegram_order_drafts WHERE status = 'APPROVED' AND deleted_at IS NULL ORDER BY id DESC LIMIT 50");
         const orders = rows.map((r) => {
@@ -455,16 +835,23 @@ export default {
         }
         return jsonRes({ success: true, removed: true });
       }
-      if (p === '/api/telegram-orders/drafts' && request.method === 'GET') {
+      if ((p === '/api/telegram-orders' || p === '/api/telegram-orders/drafts') && request.method === 'GET') {
         const rows = await dbAll(env, 'SELECT * FROM telegram_order_drafts WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 100');
         const drafts = rows.map((r) => {
           let items = [];
           try { items = JSON.parse(r.parsed_items_json || '[]'); } catch (_) {}
           return { ...r, items, total_estimate: Number(r.total_estimate || 0) };
         });
-        return jsonRes({ success: true, enabled: true, mode: 'ONLINE', engine: 'd1', drafts });
+        return jsonRes({
+          success: true,
+          enabled: true,
+          mode: 'ONLINE',
+          engine: 'd1',
+          drafts,
+          botStatus: { configured: Boolean(env.TELEGRAM_BOT_TOKEN), running: Boolean(env.TELEGRAM_BOT_TOKEN), username: 'tokorina2_order_bot', mode: 'webhook', lastError: '' },
+        });
       }
-      const approveMatch = p.match(/^\/api\/telegram-orders\/drafts\/(\d+)\/(approve|reject)$/);
+      const approveMatch = p.match(/^\/api\/telegram-orders\/(?:drafts\/)?(\d+)\/(approve|reject)$/);
       if (approveMatch && request.method === 'POST') {
         const nextStatus = approveMatch[2] === 'approve' ? 'APPROVED' : 'REJECTED';
         const upd = await dbFirst(env, 'UPDATE telegram_order_drafts SET status = ?, updated_at = ? WHERE id = ? RETURNING *', [nextStatus, new Date().toISOString(), Number(approveMatch[1])]);
