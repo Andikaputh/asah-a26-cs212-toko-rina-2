@@ -622,7 +622,22 @@ export default {
     const url = new URL(request.url);
     const rawPath = url.pathname;
     const p = rawPath.replace(/^\/api\/v1\b/, '/api').replace(/^\/ai\b/, '');
-    const storeId = String(request.headers.get('X-Store-Id') || url.searchParams.get('store_id') || 'TOKO-RINA-2').trim().toUpperCase() || 'TOKO-RINA-2';
+    const baseStoreId = String(request.headers.get('X-Store-Id') || url.searchParams.get('store_id') || 'TOKO-RINA-2').trim().toUpperCase() || 'TOKO-RINA-2';
+    let activeDbMode = 'ONLINE';
+    try {
+      let mRow = await dbFirst(env, 'SELECT value FROM app_metadata WHERE key = ?', [`${baseStoreId}:active_db_mode`]);
+      if ((!mRow || !mRow.value) && baseStoreId === 'TOKO-RINA-2') {
+        mRow = await dbFirst(env, "SELECT value FROM app_metadata WHERE key = 'active_db_mode'");
+      }
+      if (mRow && mRow.value) activeDbMode = String(mRow.value).toUpperCase() === 'OFFLINE' ? 'OFFLINE' : 'ONLINE';
+    } catch (_) {}
+    const isSystemOrAuthPath =
+      p === '/api/stores' || p.startsWith('/api/stores/') ||
+      p === '/api/mode' || p === '/api/mode/switch' ||
+      p.startsWith('/api/users') || p.startsWith('/api/settings') ||
+      p.startsWith('/api/license') || p.startsWith('/api/telegram') ||
+      p.startsWith('/api/market-radar') || p.startsWith('/api/sales-orders');
+    const storeId = (!isSystemOrAuthPath && activeDbMode === 'OFFLINE') ? `${baseStoreId}__OFFLINE` : baseStoreId;
 
     // Swagger / OpenAPI Docs
     if (p === '/docs' || p === '/ai/docs') {
@@ -662,21 +677,42 @@ export default {
       return jsonRes({ success: true, stores });
     }
     if (p === '/api/mode' && request.method === 'GET') {
-      let activeMode = 'ONLINE';
-      try {
-        let mRow = await dbFirst(env, 'SELECT value FROM app_metadata WHERE key = ?', [`${storeId}:active_db_mode`]);
-        if ((!mRow || !mRow.value) && storeId === 'TOKO-RINA-2') {
-          mRow = await dbFirst(env, "SELECT value FROM app_metadata WHERE key = 'active_db_mode'");
-        }
-        if (mRow && mRow.value) activeMode = String(mRow.value).toUpperCase() === 'OFFLINE' ? 'OFFLINE' : 'ONLINE';
-      } catch (_) {}
-      return jsonRes({ success: true, mode: activeMode, storeId, engine: 'd1', runtime: 'cloudflare-workers', connected: Boolean(env.DB) });
+      return jsonRes({
+        success: true,
+        mode: activeDbMode,
+        storeId: baseStoreId,
+        engine: activeDbMode === 'OFFLINE' ? 'sqlite' : 'd1',
+        runtime: 'cloudflare-workers',
+        connected: Boolean(env.DB),
+      });
     }
     if (p === '/api/mode/switch' && request.method === 'POST') {
       const b = await parseBody(request);
       const nextMode = String(b.mode || 'ONLINE').toUpperCase() === 'OFFLINE' ? 'OFFLINE' : 'ONLINE';
-      await setMetaValue(env, 'active_db_mode', nextMode, storeId);
-      return jsonRes({ success: true, mode: nextMode, storeId, engine: 'd1', runtime: 'cloudflare-workers', connected: Boolean(env.DB) });
+      await setMetaValue(env, 'active_db_mode', nextMode, baseStoreId);
+      if (nextMode === 'OFFLINE') {
+        const offStoreId = `${baseStoreId}__OFFLINE`;
+        try {
+          const whCnt = await dbFirst(env, 'SELECT COUNT(*) AS cnt FROM warehouses WHERE store_id = ? AND deleted_at IS NULL', [offStoreId]);
+          if (!whCnt || Number(whCnt.cnt || 0) === 0) {
+            const now = new Date().toISOString();
+            await dbRun(
+              env,
+              `INSERT OR IGNORE INTO warehouses (id, uuid, code, name, address, store_id, created_at, updated_at, row_version)
+               VALUES (?, ?, ?, 'Gudang Utama (Offline)', 'Penyimpanan Lokal Perangkat', ?, ?, ?, 1)`,
+              [`WH_OFF_${baseStoreId}`, crypto.randomUUID(), `GD-OFF-${baseStoreId}`, offStoreId, now, now]
+            );
+          }
+        } catch (_) {}
+      }
+      return jsonRes({
+        success: true,
+        mode: nextMode,
+        storeId: baseStoreId,
+        engine: nextMode === 'OFFLINE' ? 'sqlite' : 'd1',
+        runtime: 'cloudflare-workers',
+        connected: Boolean(env.DB),
+      });
     }
     if (p === '/api/mode/export-json' && request.method === 'GET') {
       const items = await dbAll(env, 'SELECT * FROM items WHERE store_id = ? AND deleted_at IS NULL', [storeId]);
@@ -1361,12 +1397,12 @@ export default {
         };
         return jsonRes({
           success: true,
-          engine: 'd1',
-          mode: 'ONLINE',
-          storeId,
-          dbName: `${storeId} (Cloudflare D1)`,
-          fileSizeFormatted: 'Cloud D1 Edge',
-          sizeLabel: 'Cloud D1 Edge',
+          engine: activeDbMode === 'OFFLINE' ? 'sqlite' : 'd1',
+          mode: activeDbMode,
+          storeId: baseStoreId,
+          dbName: activeDbMode === 'OFFLINE' ? `${baseStoreId} (SQLite Offline Terpisah)` : `${baseStoreId} (Cloud Online)`,
+          fileSizeFormatted: activeDbMode === 'OFFLINE' ? 'SQLite Offline (Terpisah)' : 'Cloud D1 Edge',
+          sizeLabel: activeDbMode === 'OFFLINE' ? 'SQLite Offline (Terpisah)' : 'Cloud D1 Edge',
           stats,
           itemsCount: stats.items,
           transactionsCount: stats.transactions,
@@ -1535,13 +1571,71 @@ export default {
         }
 
         await wipeStoreData(env, storeId);
+        const isOfflineNs = storeId.endsWith('__OFFLINE');
+        const idMap = { items: new Map(), transactions: new Map() };
+        const remapPk = (rawId, prefix) => {
+          const s = String(rawId || '').trim();
+          if (!s) return `${prefix}${crypto.randomUUID().slice(0, 8)}`;
+          if (isOfflineNs) return s.startsWith('OFF_') ? s : `OFF_${s}`;
+          return s.startsWith('OFF_') ? s.slice(4) : s;
+        };
+
+        const restoreWithMap = async (tableName, rows, opts = {}) => {
+          if (!Array.isArray(rows) || rows.length === 0) return 0;
+          const info = await dbAll(env, `PRAGMA table_info(${tableName})`);
+          const validCols = new Set(info.map((c) => c.name));
+          if (validCols.size === 0) return 0;
+          let inserted = 0;
+          for (const rawRow of rows) {
+            if (!rawRow || typeof rawRow !== 'object') continue;
+            const row = { ...rawRow };
+            if (opts.forceStoreId && validCols.has('store_id')) row.store_id = storeId;
+            if (opts.remapIdPrefix && row.id !== undefined) {
+              const oldId = String(row.id);
+              const newId = remapPk(oldId, opts.remapIdPrefix);
+              if (opts.idMapTarget) idMap[opts.idMapTarget].set(oldId, newId);
+              row.id = newId;
+            }
+            if (opts.omitId) delete row.id;
+            if (opts.remapItemId && row.item_id !== undefined) {
+              const mapped = idMap.items.get(String(row.item_id));
+              row.item_id = mapped || (isOfflineNs ? remapPk(row.item_id, 'itm_') : String(row.item_id).replace(/^OFF_/, ''));
+            }
+            if (opts.remapTxId && row.transaction_id !== undefined) {
+              const mappedTx = idMap.transactions.get(String(row.transaction_id));
+              if (mappedTx !== undefined) row.transaction_id = mappedTx;
+            }
+            if (opts.remapInvoice && row.invoice_no) {
+              const inv = String(row.invoice_no);
+              row.invoice_no = isOfflineNs ? (inv.startsWith('OFF-') ? inv : `OFF-${inv}`) : inv.replace(/^OFF-/, '');
+            }
+            if (opts.uuidRefresh && validCols.has('uuid') && isOfflineNs) {
+              row.uuid = crypto.randomUUID();
+            }
+            const cols = Object.keys(row).filter((k) => validCols.has(k) && row[k] !== undefined);
+            if (cols.length === 0) continue;
+            const placeholders = cols.map(() => '?').join(', ');
+            const vals = cols.map((k) => (row[k] === undefined ? null : row[k]));
+            if (opts.captureAutoId) {
+              const ins = await dbFirst(env, `INSERT INTO ${tableName} (${cols.join(', ')}) VALUES (${placeholders}) RETURNING id`, vals);
+              if (ins && ins.id !== undefined && rawRow.id !== undefined) {
+                idMap.transactions.set(String(rawRow.id), ins.id);
+              }
+            } else {
+              await dbRun(env, `INSERT OR REPLACE INTO ${tableName} (${cols.join(', ')}) VALUES (${placeholders})`, vals);
+            }
+            inserted += 1;
+          }
+          return inserted;
+        };
+
         const counts = {
-          customers: await restoreTableRows('customers', dataObj.customers, true),
-          suppliers: await restoreTableRows('suppliers', dataObj.suppliers, true),
-          items: await restoreTableRows('items', dataObj.items, true),
-          item_uoms: await restoreTableRows('item_uoms', dataObj.item_uoms, false),
-          transactions: await restoreTableRows('transactions', dataObj.transactions, true),
-          transaction_items: await restoreTableRows('transaction_items', dataObj.transaction_items, false),
+          customers: await restoreWithMap('customers', dataObj.customers, { forceStoreId: true, remapIdPrefix: 'cust_', uuidRefresh: true }),
+          suppliers: await restoreWithMap('suppliers', dataObj.suppliers, { forceStoreId: true, remapIdPrefix: 'sup_', uuidRefresh: true }),
+          items: await restoreWithMap('items', dataObj.items, { forceStoreId: true, remapIdPrefix: 'itm_', idMapTarget: 'items', uuidRefresh: true }),
+          item_uoms: await restoreWithMap('item_uoms', dataObj.item_uoms, { omitId: true, remapItemId: true, uuidRefresh: true }),
+          transactions: await restoreWithMap('transactions', dataObj.transactions, { forceStoreId: true, omitId: true, remapInvoice: true, captureAutoId: true, uuidRefresh: true }),
+          transaction_items: await restoreWithMap('transaction_items', dataObj.transaction_items, { omitId: true, remapTxId: true, remapItemId: true, uuidRefresh: true }),
         };
         return jsonRes({
           success: true,

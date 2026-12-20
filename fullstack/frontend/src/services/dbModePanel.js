@@ -56,9 +56,13 @@ let selectedDraftMode = currentModeState.mode;
 async function applyModeSwitchUnified(nextMode, postgresUrl) {
   const targetMode = String(nextMode || '').toUpperCase() === 'OFFLINE' ? 'OFFLINE' : 'ONLINE';
   try {
+    const activeStore = localStorage.getItem('tokorina_active_store_id') || 'TOKO-RINA-2';
     const res = await fetch(`${resolveApiBase()}/api/mode/switch`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Store-Id': activeStore,
+      },
       body: JSON.stringify({
         mode: targetMode,
         postgresUrl: postgresUrl !== undefined && postgresUrl !== '' ? postgresUrl : undefined,
@@ -79,6 +83,23 @@ async function applyModeSwitchUnified(nextMode, postgresUrl) {
       return { success: false, message: data?.message || 'Periksa konfigurasi PostgreSQL.' };
     }
     saveLocalMode(data.mode);
+    try {
+      [
+        'pos_cached_master_items',
+        'pos_cached_transactions',
+        'pos_cached_purchases',
+        'pos_cached_suppliers',
+        'pos_cached_customers',
+        'pos_cached_debt_payments',
+        'pos_cached_piutang_payments',
+        'pos_cached_returns',
+        'pos_cached_cash_transfers',
+        'pos_cached_stock_opnames',
+        'pos_cached_transfers',
+        'pos_cached_conversions',
+        'pos_recent_sales_orders',
+      ].forEach((k) => localStorage.removeItem(k));
+    } catch (_) {}
     return data;
   } catch (err) {
     // Jika berjalan di APK mandiri tanpa Node.js
@@ -317,7 +338,11 @@ function renderDbModePanel() {
 
 async function fetchDbModeStatus() {
   try {
-    const res = await fetch(`${resolveApiBase()}/api/mode`, { cache: 'no-store' });
+    const activeStore = localStorage.getItem('tokorina_active_store_id') || 'TOKO-RINA-2';
+    const res = await fetch(`${resolveApiBase()}/api/mode`, {
+      cache: 'no-store',
+      headers: { 'X-Store-Id': activeStore },
+    });
     if (res.ok) {
       const data = await res.json();
       if (data && data.success) {
