@@ -622,7 +622,8 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
 
-    const url = new URL(request.url);
+    try {
+      const url = new URL(request.url);
     const rawPath = url.pathname;
     const p = rawPath.replace(/^\/api\/v1\b/, '/api').replace(/^\/ai\b/, '');
     const baseStoreId = String(request.headers.get('X-Store-Id') || url.searchParams.get('store_id') || 'TOKO-RINA-2').trim().toUpperCase() || 'TOKO-RINA-2';
@@ -790,7 +791,16 @@ export default {
           await dbRun(env, sql, params);
         } catch (_) {}
       }
-      for (const metaKey of ['purchases_json', 'stock_adjustments_json', 'stock_opnames_json']) {
+      for (const metaKey of [
+        'purchases_json',
+        'stock_adjustments_json',
+        'stock_opnames_json',
+        'debt_payments_json',
+        'returns_json',
+        'conversions_json',
+        'transfers_json',
+        'cash_transfers_json',
+      ]) {
         try {
           await dbRun(env, 'DELETE FROM app_metadata WHERE key = ?', [`${targetStoreId}:${metaKey}`]);
         } catch (_) {}
@@ -836,7 +846,13 @@ export default {
           }
           if (opts.remapInvoice && row.invoice_no) {
             const inv = String(row.invoice_no);
-            row.invoice_no = isOfflineNs ? (inv.startsWith('OFF-') ? inv : `OFF-${inv}`) : inv.replace(/^OFF-/, '');
+            let nextInv = isOfflineNs ? (inv.startsWith('OFF-') ? inv : `OFF-${inv}`) : inv.replace(/^OFF-/, '');
+            const existingInv = await dbFirst(env, 'SELECT id FROM transactions WHERE invoice_no = ? LIMIT 1', [nextInv]);
+            if (existingInv) {
+              const tag = targetStoreId.replace(/[^A-Z0-9]/gi, '').slice(-4) || 'ST';
+              nextInv = `${nextInv}-${tag}-${Math.floor(Math.random() * 900 + 100)}`;
+            }
+            row.invoice_no = nextInv;
           }
           if (opts.uuidRefresh && validCols.has('uuid') && isOfflineNs) {
             row.uuid = crypto.randomUUID();
@@ -990,7 +1006,6 @@ export default {
       });
     }
 
-    try {
       if (!env.DB) throw new Error('D1 binding DB belum dikonfigurasi pada Cloudflare Worker.');
       // Telegram Webhook (supports ?dry_run=1 for automated QA without Telegram/DB side effects)
       if (p === '/api/telegram-webhook' && request.method === 'POST') {
@@ -1015,7 +1030,66 @@ export default {
         return jsonRes(items.map((i) => ({ ...i, uoms: uMap.get(i.id) || [] })));
       }
       if (p === '/api/items/conversions/history' && request.method === 'GET') {
-        return jsonRes([]);
+        const list = await getMetaJson(env, 'conversions_json', [], storeId);
+        return jsonRes(Array.isArray(list) ? list : []);
+      }
+      if (p === '/api/items/break-box' && request.method === 'POST') {
+        const b = await parseBody(request);
+        const now = new Date().toISOString();
+        const boxItemId = String(b.boxItemId || b.box_item_id || '').trim();
+        const pieceItemId = String(b.pieceItemId || b.piece_item_id || '').trim();
+        const boxQty = Number(b.boxQty ?? b.qty ?? 1);
+        const ratio = Math.max(1, Number(b.conversionRatio ?? b.conversion_ratio ?? 1));
+        const srcRate = Math.max(1, Number(b.sourceUomRate ?? b.source_uom_rate ?? 1));
+        const mode = String(b.mode || 'pecah').toLowerCase();
+        if (mode === 'gabung') {
+          if (pieceItemId) {
+            await dbRun(
+              env,
+              'UPDATE items SET stock = MAX(0, stock - ?), updated_at = ? WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL',
+              [boxQty * ratio, now, pieceItemId, pieceItemId, storeId]
+            );
+          }
+          if (boxItemId) {
+            await dbRun(
+              env,
+              'UPDATE items SET stock = stock + ?, updated_at = ? WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL',
+              [boxQty, now, boxItemId, boxItemId, storeId]
+            );
+          }
+        } else {
+          if (boxItemId) {
+            await dbRun(
+              env,
+              'UPDATE items SET stock = MAX(0, stock - ?), updated_at = ? WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL',
+              [boxQty * srcRate, now, boxItemId, boxItemId, storeId]
+            );
+          }
+          if (pieceItemId) {
+            await dbRun(
+              env,
+              'UPDATE items SET stock = stock + ?, updated_at = ? WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL',
+              [boxQty * ratio, now, pieceItemId, pieceItemId, storeId]
+            );
+          }
+        }
+        const rec = {
+          id: `conv_${Date.now()}`,
+          mode,
+          boxItemId,
+          pieceItemId,
+          boxQty,
+          conversionRatio: ratio,
+          sourceUom: b.sourceUom || '',
+          sourceUomRate: srcRate,
+          targetUom: b.targetUom || '',
+          date: b.date || now.slice(0, 10),
+          created_at: now,
+        };
+        const list = await getMetaJson(env, 'conversions_json', [], storeId);
+        const next = [rec, ...(Array.isArray(list) ? list : [])].slice(0, 200);
+        await setMetaValue(env, 'conversions_json', next, storeId);
+        return jsonRes({ success: true, conversion: rec }, 201);
       }
       const syncItemUoms = async (itemId, uomsArr, baseUom, buyPrice, sellPrice, barcode) => {
         if (!Array.isArray(uomsArr) || uomsArr.length === 0) {
@@ -1026,7 +1100,7 @@ export default {
         const stmts = [];
         for (const u of uomsArr) {
           if (!u) continue;
-          const uCode = String(u.uom_code || u.code || baseUom || 'PCS').trim().toUpperCase();
+          const uCode = String(u.uom_code || u.unit_name || u.uom_name || u.uom || u.code || baseUom || 'PCS').trim().toUpperCase();
           if (!uCode) continue;
           const conv = Math.max(1, Number(u.conversion_rate ?? u.conversion ?? u.qty ?? 1) || 1);
           const uPrice = Number(u.price ?? u.sell_price ?? sellPrice ?? 0) || 0;
@@ -1074,7 +1148,7 @@ export default {
            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,1) RETURNING *`,
           [id, crypto.randomUUID(), b.barcode || '', b.name, b.category || 'Umum', b.base_uom || 'PCS', Number(b.stock || 0), Number(b.min_stock || 2), Number(b.buy_price || 0), Number(b.sell_price || 0), b.warehouse_id || 'WH_01', storeId, now, now]
         );
-        const uoms = await syncItemUoms(item.id, b.uoms, item.base_uom, item.buy_price, item.sell_price, item.barcode);
+        const uoms = await syncItemUoms(item.id, b.uoms || b.uomList || b.units, item.base_uom, item.buy_price, item.sell_price, item.barcode);
         return jsonRes({ success: true, item: { ...item, uoms } }, 201);
       }
       const itemIdMatch = p.match(/^\/api\/items\/([^/]+)$/);
@@ -1120,7 +1194,7 @@ export default {
           ]
         );
         if (!item) return jsonRes({ success: false, message: 'Item tidak ditemukan' }, 404);
-        const uoms = await syncItemUoms(item.id, b.uoms, item.base_uom, item.buy_price, item.sell_price, item.barcode);
+        const uoms = await syncItemUoms(item.id, b.uoms || b.uomList || b.units, item.base_uom, item.buy_price, item.sell_price, item.barcode);
         return jsonRes({ success: true, item: { ...item, uoms } });
       }
       if (itemIdMatch && request.method === 'DELETE') {
@@ -1206,7 +1280,37 @@ export default {
         return jsonRes(rows);
       }
       if (p === '/api/warehouses/transfers/history' && request.method === 'GET') {
-        return jsonRes([]);
+        const list = await getMetaJson(env, 'transfers_json', [], storeId);
+        return jsonRes(Array.isArray(list) ? list : []);
+      }
+      if (p === '/api/warehouses/transfer' && request.method === 'POST') {
+        const b = await parseBody(request);
+        const now = new Date().toISOString();
+        const rec = {
+          id: String(b.id || b.transfer_no || `trf_${Date.now()}`),
+          transfer_no: String(b.transfer_no || `TRF-${Date.now()}`),
+          date: b.date || now.slice(0, 10),
+          item_id: b.item_id || '',
+          item_name: b.item_name || '',
+          from_warehouse_id: b.from_warehouse_id || '',
+          to_warehouse_id: b.to_warehouse_id || '',
+          qty: Number(b.qty || 0),
+          uom: b.uom || 'PCS',
+          notes: b.notes || '',
+          created_at: now,
+        };
+        const list = await getMetaJson(env, 'transfers_json', [], storeId);
+        const next = [rec, ...(Array.isArray(list) ? list : [])].slice(0, 200);
+        await setMetaValue(env, 'transfers_json', next, storeId);
+        return jsonRes({ success: true, transfer: rec }, 201);
+      }
+      const whTrfDelMatch = p.match(/^\/api\/warehouses\/transfers\/([^/]+)$/);
+      if (whTrfDelMatch && request.method === 'DELETE') {
+        const id = decodeURIComponent(whTrfDelMatch[1]);
+        const list = await getMetaJson(env, 'transfers_json', [], storeId);
+        const arr = Array.isArray(list) ? list : [];
+        await setMetaValue(env, 'transfers_json', arr.filter((x) => String(x.id) !== id && String(x.transfer_no) !== id), storeId);
+        return jsonRes({ success: true, deleted: true });
       }
       if (p === '/api/warehouses' && request.method === 'POST') {
         const b = await parseBody(request);
@@ -1447,6 +1551,15 @@ export default {
       }
       const userStatusMatch = p.match(/^\/api\/users\/([^/]+)\/status$/);
       if (userStatusMatch && request.method === 'PUT') {
+        const ref = decodeURIComponent(userStatusMatch[1]);
+        const b = await parseBody(request);
+        if (b && b.role) {
+          await dbRun(
+            env,
+            'UPDATE users SET role = ?, updated_at = ? WHERE (id = ? OR LOWER(username) = LOWER(?)) AND store_id = ? AND deleted_at IS NULL',
+            [String(b.role).toLowerCase(), new Date().toISOString(), ref, ref, baseStoreId]
+          );
+        }
         return jsonRes({ success: true });
       }
       const userDelMatch = p.match(/^\/api\/users\/([^/]+)$/);
@@ -1682,10 +1795,136 @@ export default {
       }
 
       if (p === '/api/operations/debt-payments' && request.method === 'GET') {
-        return jsonRes([]);
+        const list = await getMetaJson(env, 'debt_payments_json', [], storeId);
+        return jsonRes(Array.isArray(list) ? list : []);
+      }
+      if (p === '/api/operations/debt-payments' && request.method === 'POST') {
+        const b = await parseBody(request);
+        const now = new Date().toISOString();
+        const amt = Number(b.amount || 0);
+        const type = String(b.type || 'PIUTANG_PELANGGAN').toUpperCase();
+        const refId = String(b.ref_id || '').trim();
+        const rec = {
+          id: String(b.id || `dp_${Date.now()}`),
+          type,
+          ref_id: refId,
+          contact_name: b.contact_name || '',
+          amount: amt,
+          payment_method: b.payment_method || 'TUNAI',
+          payment_date: b.payment_date || now.slice(0, 10),
+          notes: b.notes || '',
+          created_at: now,
+        };
+        if (type === 'HUTANG_SUPPLIER' && refId) {
+          const pList = await getMetaJson(env, 'purchases_json', [], storeId);
+          const nextPurchases = (Array.isArray(pList) ? pList : []).map((pur) => {
+            if (String(pur.invoice_no) === refId || String(pur.id) === refId) {
+              const paid = Number(pur.paid_amount || 0) + amt;
+              const tot = Number(pur.total_amount || 0);
+              const debt = Math.max(0, tot - paid);
+              return { ...pur, paid_amount: paid, debt_amount: debt, payment_status: debt <= 0 ? 'LUNAS' : 'TEMPO' };
+            }
+            return pur;
+          });
+          await setMetaValue(env, 'purchases_json', nextPurchases, storeId);
+        } else if (type === 'PIUTANG_PELANGGAN' && refId) {
+          try {
+            await dbRun(
+              env,
+              'UPDATE transactions SET paid_amount = COALESCE(paid_amount, 0) + ?, updated_at = ? WHERE (invoice_no = ? OR CAST(id AS TEXT) = ?) AND store_id = ? AND deleted_at IS NULL',
+              [amt, now, refId, refId, storeId]
+            );
+          } catch (_) {}
+        }
+        const list = await getMetaJson(env, 'debt_payments_json', [], storeId);
+        const next = [rec, ...(Array.isArray(list) ? list : [])].slice(0, 300);
+        await setMetaValue(env, 'debt_payments_json', next, storeId);
+        return jsonRes({ success: true, payment: rec }, 201);
+      }
+      const debtPayDelMatch = p.match(/^\/api\/operations\/debt-payments\/([^/]+)$/);
+      if (debtPayDelMatch && request.method === 'DELETE') {
+        const id = decodeURIComponent(debtPayDelMatch[1]);
+        const list = await getMetaJson(env, 'debt_payments_json', [], storeId);
+        const arr = Array.isArray(list) ? list : [];
+        await setMetaValue(env, 'debt_payments_json', arr.filter((x) => String(x.id) !== id), storeId);
+        return jsonRes({ success: true, deleted: true });
       }
       if (p === '/api/operations/returns' && request.method === 'GET') {
-        return jsonRes([]);
+        const list = await getMetaJson(env, 'returns_json', [], storeId);
+        return jsonRes(Array.isArray(list) ? list : []);
+      }
+      if (p === '/api/operations/returns' && request.method === 'POST') {
+        const b = await parseBody(request);
+        const now = new Date().toISOString();
+        const type = String(b.type || 'RETUR_JUAL').toUpperCase();
+        const retNo = String(b.return_no || `RET-${Date.now()}`);
+        const retItems = Array.isArray(b.items) ? b.items : [];
+        for (const it of retItems) {
+          const ref = String(it.item_id || it.id || it.barcode || '').trim();
+          const delta = Number(it.qty || 0) * Math.max(1, Number(it.conversion || it.conversion_rate || 1));
+          if (ref && delta > 0) {
+            if (type === 'RETUR_BELI') {
+              await dbRun(
+                env,
+                'UPDATE items SET stock = MAX(0, stock - ?), updated_at = ? WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL',
+                [delta, now, ref, ref, storeId]
+              );
+            } else {
+              await dbRun(
+                env,
+                'UPDATE items SET stock = stock + ?, updated_at = ? WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL',
+                [delta, now, ref, ref, storeId]
+              );
+            }
+          }
+        }
+        const rec = {
+          id: String(b.id || retNo),
+          return_no: retNo,
+          type,
+          return_date: b.return_date || now.slice(0, 10),
+          invoice_no: b.invoice_no || '',
+          contact_name: b.contact_name || '',
+          total_amount: Number(b.total_amount || 0),
+          reason: b.reason || '',
+          items: retItems,
+          created_at: now,
+        };
+        const list = await getMetaJson(env, 'returns_json', [], storeId);
+        const next = [rec, ...(Array.isArray(list) ? list : [])].slice(0, 300);
+        await setMetaValue(env, 'returns_json', next, storeId);
+        return jsonRes({ success: true, return: rec }, 201);
+      }
+      const retDelMatch = p.match(/^\/api\/operations\/returns\/([^/]+)$/);
+      if (retDelMatch && request.method === 'DELETE') {
+        const retNo = decodeURIComponent(retDelMatch[1]);
+        const list = await getMetaJson(env, 'returns_json', [], storeId);
+        const arr = Array.isArray(list) ? list : [];
+        const target = arr.find((x) => String(x.return_no) === retNo || String(x.id) === retNo);
+        if (target && Array.isArray(target.items)) {
+          const now = new Date().toISOString();
+          for (const it of target.items) {
+            const ref = String(it.item_id || it.id || it.barcode || '').trim();
+            const delta = Number(it.qty || 0) * Math.max(1, Number(it.conversion || it.conversion_rate || 1));
+            if (ref && delta > 0) {
+              if (String(target.type || '').toUpperCase() === 'RETUR_BELI') {
+                await dbRun(
+                  env,
+                  'UPDATE items SET stock = stock + ?, updated_at = ? WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL',
+                  [delta, now, ref, ref, storeId]
+                );
+              } else {
+                await dbRun(
+                  env,
+                  'UPDATE items SET stock = MAX(0, stock - ?), updated_at = ? WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL',
+                  [delta, now, ref, ref, storeId]
+                );
+              }
+            }
+          }
+        }
+        await setMetaValue(env, 'returns_json', arr.filter((x) => String(x.return_no) !== retNo && String(x.id) !== retNo), storeId);
+        return jsonRes({ success: true, deleted: true });
       }
       if (p === '/api/operations/stock-opnames' && request.method === 'GET') {
         const list = await getMetaJson(env, 'stock_opnames_json', [], storeId);
@@ -1714,7 +1953,33 @@ export default {
         return jsonRes({ success: true, opname: entry }, 201);
       }
       if (p === '/api/operations/cash-transfers' && request.method === 'GET') {
-        return jsonRes([]);
+        const list = await getMetaJson(env, 'cash_transfers_json', [], storeId);
+        return jsonRes(Array.isArray(list) ? list : []);
+      }
+      if (p === '/api/operations/cash-transfers' && request.method === 'POST') {
+        const b = await parseBody(request);
+        const now = new Date().toISOString();
+        const rec = {
+          id: String(b.id || `ct_${Date.now()}`),
+          date: b.date || now.slice(0, 10),
+          from_account: b.from_account || 'KAS_TOKO',
+          to_account: b.to_account || 'BANK',
+          amount: Number(b.amount || 0),
+          notes: b.notes || '',
+          created_at: now,
+        };
+        const list = await getMetaJson(env, 'cash_transfers_json', [], storeId);
+        const next = [rec, ...(Array.isArray(list) ? list : [])].slice(0, 300);
+        await setMetaValue(env, 'cash_transfers_json', next, storeId);
+        return jsonRes({ success: true, transfer: rec }, 201);
+      }
+      const ctDelMatch = p.match(/^\/api\/operations\/cash-transfers\/([^/]+)$/);
+      if (ctDelMatch && request.method === 'DELETE') {
+        const id = decodeURIComponent(ctDelMatch[1]);
+        const list = await getMetaJson(env, 'cash_transfers_json', [], storeId);
+        const arr = Array.isArray(list) ? list : [];
+        await setMetaValue(env, 'cash_transfers_json', arr.filter((x) => String(x.id) !== id), storeId);
+        return jsonRes({ success: true, deleted: true });
       }
 
       // Transactions
@@ -1750,12 +2015,17 @@ export default {
       if (p === '/api/transactions' && request.method === 'POST') {
         const b = await parseBody(request);
         const now = new Date().toISOString();
-        const inv = b.invoice_no || `INV-${Date.now()}`;
+        let inv = b.invoice_no || `INV-${Date.now()}`;
         await dbRun(
           env,
           "UPDATE transactions SET invoice_no = invoice_no || '_VOID_' || CAST(id AS TEXT) WHERE invoice_no = ? AND deleted_at IS NOT NULL",
           [inv]
         );
+        const dupInv = await dbFirst(env, 'SELECT id FROM transactions WHERE invoice_no = ? LIMIT 1', [inv]);
+        if (dupInv) {
+          const tag = baseStoreId.replace(/[^A-Z0-9]/gi, '').slice(-4) || 'ST';
+          inv = `${inv}-${tag}-${String(Date.now()).slice(-3)}`;
+        }
         const totalAmt = Number(b.grand_total ?? b.total_amount ?? b.total ?? b.subtotal ?? 0);
         const paidAmt = Number(b.paid_amount ?? b.cash_given ?? totalAmt);
         const custName = b.customer_name || b.customer_id || 'Umum';
@@ -1795,11 +2065,38 @@ export default {
       if (txDelMatch && request.method === 'DELETE') {
         const inv = decodeURIComponent(txDelMatch[1]);
         const now = new Date().toISOString();
-        await dbRun(
+        const tx = await dbFirst(
           env,
-          "UPDATE transactions SET invoice_no = invoice_no || '_VOID_' || CAST(id AS TEXT), deleted_at = ?, updated_at = ? WHERE (invoice_no = ? OR CAST(id AS TEXT) = ?) AND store_id = ? AND deleted_at IS NULL",
-          [now, now, inv, inv, storeId]
+          'SELECT id FROM transactions WHERE (invoice_no = ? OR CAST(id AS TEXT) = ?) AND store_id = ? AND deleted_at IS NULL',
+          [inv, inv, storeId]
         );
+        if (tx) {
+          const txItems = await dbAll(
+            env,
+            'SELECT item_id, qty FROM transaction_items WHERE transaction_id = ? AND deleted_at IS NULL',
+            [tx.id]
+          );
+          for (const ti of txItems) {
+            const qty = Number(ti.qty || 0);
+            if (ti.item_id && qty > 0) {
+              await dbRun(
+                env,
+                'UPDATE items SET stock = stock + ?, updated_at = ? WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL',
+                [qty, now, ti.item_id, ti.item_id, storeId]
+              );
+            }
+          }
+          await dbRun(
+            env,
+            'UPDATE transaction_items SET deleted_at = ?, updated_at = ? WHERE transaction_id = ? AND deleted_at IS NULL',
+            [now, now, tx.id]
+          );
+          await dbRun(
+            env,
+            "UPDATE transactions SET invoice_no = invoice_no || '_VOID_' || CAST(id AS TEXT), deleted_at = ?, updated_at = ? WHERE id = ?",
+            [now, now, tx.id]
+          );
+        }
         return jsonRes({ success: true, deleted: true });
       }
 
