@@ -781,6 +781,11 @@ export default {
         const b = await parseBody(request);
         const now = new Date().toISOString();
         const inv = b.invoice_no || `INV-${Date.now()}`;
+        await dbRun(
+          env,
+          "UPDATE transactions SET invoice_no = invoice_no || '_VOID_' || CAST(id AS TEXT) WHERE invoice_no = ? AND deleted_at IS NOT NULL",
+          [inv]
+        );
         const totalAmt = Number(b.grand_total ?? b.total_amount ?? b.total ?? b.subtotal ?? 0);
         const paidAmt = Number(b.paid_amount ?? b.cash_given ?? totalAmt);
         const custName = b.customer_name || b.customer_id || 'Umum';
@@ -820,7 +825,11 @@ export default {
       if (txDelMatch && request.method === 'DELETE') {
         const inv = decodeURIComponent(txDelMatch[1]);
         const now = new Date().toISOString();
-        await dbRun(env, 'UPDATE transactions SET deleted_at = ?, updated_at = ? WHERE invoice_no = ? OR CAST(id AS TEXT) = ?', [now, now, inv, inv]);
+        await dbRun(
+          env,
+          "UPDATE transactions SET invoice_no = invoice_no || '_VOID_' || CAST(id AS TEXT), deleted_at = ?, updated_at = ? WHERE (invoice_no = ? OR CAST(id AS TEXT) = ?) AND deleted_at IS NULL",
+          [now, now, inv, inv]
+        );
         return jsonRes({ success: true, deleted: true });
       }
 
