@@ -7,10 +7,10 @@ export function renderHeaderBar() {
     <div class="flex-1 min-h-0 flex flex-col min-w-0">
       <div class="sidebar-brand-header px-2.5 py-2.5 border-b border-slate-800 flex items-center justify-between gap-1.5 shrink-0">
         <div class="sidebar-brand-group flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
-          <img src="./logo-fpos26-light.svg" alt="F.OS 26" class="fpos-brand-logo w-7 h-7 rounded-lg object-cover border border-sky-500/40 shadow shrink-0" />
+          <img src="./logo-fpos26-light.svg" alt="RinaFlow" class="fpos-brand-logo w-7 h-7 rounded-lg object-cover border border-sky-500/40 shadow shrink-0" />
           <div class="sidebar-label min-w-0 flex-1 overflow-hidden">
-            <div class="font-extrabold text-white text-xs tracking-wide whitespace-nowrap truncate leading-tight">F.OS 26</div>
-            <span class="fpos-version-license-badge text-[10px] font-mono text-sky-400 block max-w-full truncate leading-tight" title="Status Versi &amp; Lisensi F.OS 26">v1.1.5</span>
+            <div class="font-extrabold text-white text-xs tracking-wide whitespace-nowrap truncate leading-tight">RinaFlow</div>
+            <span class="fpos-version-license-badge text-[10px] font-mono text-sky-400 block max-w-full truncate leading-tight" title="Status Versi &amp; Lisensi RinaFlow">v1.1.5</span>
           </div>
         </div>
         <button type="button" onclick="window.toggleAppSidebar && window.toggleAppSidebar()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer shrink-0" title="Lipat / Perlebar Sidebar">

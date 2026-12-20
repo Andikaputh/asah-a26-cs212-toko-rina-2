@@ -7,7 +7,7 @@ export function renderLoginModal() {
       <div class="text-center space-y-1.5 border-b border-slate-800 pb-3">
         <div class="flex items-center justify-between gap-2">
           <div class="inline-flex items-center gap-2 bg-slate-950 px-2.5 py-1 rounded-xl border border-sky-500/30 text-sky-400 font-bold text-xs">
-            <img src="./logo-fpos26-light.svg" alt="F.OS 26" class="fpos-brand-logo w-6 h-6 rounded-md object-cover" /> F.OS 26 <span class="text-[10px] font-mono opacity-80">v1.1.5</span>
+            <img src="./logo-fpos26-light.svg" alt="RinaFlow" class="fpos-brand-logo w-6 h-6 rounded-md object-cover" /> RinaFlow <span class="text-[10px] font-mono opacity-80">v1.1.5</span>
           </div>
           <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg overflow-hidden text-xs shadow" title="Atur Ukuran Tampilan Layar">
             <button type="button" onclick="adjustUiZoom(-10)" class="px-2 py-1 font-bold text-slate-200 hover:bg-slate-800 cursor-pointer transition" title="Perkecil Tampilan">A-</button>

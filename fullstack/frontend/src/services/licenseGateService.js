@@ -355,9 +355,9 @@ function ensureLicenseModalDom(deviceId, initialError = '') {
       <div style="width:100%;max-width:430px;background:#111827;color:#f8fafc;border:1px solid #334155;border-radius:20px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,0.55);font-family:Inter,system-ui,sans-serif;">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
           <div style="display:flex;align-items:center;gap:10px;">
-            <img src="${document.documentElement.getAttribute('data-theme') === 'dark' ? './logo-fpos26-dark.svg' : './logo-fpos26-light.svg'}" alt="F.OS 26" class="fpos-brand-logo" style="width:36px;height:36px;border-radius:10px;object-fit:cover;" />
+            <img src="${document.documentElement.getAttribute('data-theme') === 'dark' ? './logo-fpos26-dark.svg' : './logo-fpos26-light.svg'}" alt="RinaFlow" class="fpos-brand-logo" style="width:36px;height:36px;border-radius:10px;object-fit:cover;" />
             <div>
-              <div style="font-size:16px;font-weight:800;letter-spacing:-0.01em;">Aktivasi F.OS 26</div>
+              <div style="font-size:16px;font-weight:800;letter-spacing:-0.01em;">Aktivasi RinaFlow</div>
               <div style="font-size:11px;color:#94a3b8;">Lisensi Offline · ${APP_VERSION}</div>
             </div>
           </div>
@@ -387,7 +387,7 @@ function ensureLicenseModalDom(deviceId, initialError = '') {
         <div id="fpos-lic-error" style="display:none;background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.35);color:#fda4af;border-radius:10px;padding:9px 12px;font-size:11.5px;line-height:1.45;margin-bottom:12px;"></div>
 
         <button type="button" id="fpos-lic-activate-btn" style="width:100%;background:linear-gradient(90deg,#0284c7,#059669);color:#ffffff;border:none;border-radius:12px;padding:12px;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(2,132,199,0.3);">
-          🔓 Aktifkan F.OS 26 Sekarang
+          🔓 Aktifkan RinaFlow Sekarang
         </button>
 
         <div style="margin-top:12px;text-align:center;font-size:10.5px;color:#64748b;">

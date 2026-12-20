@@ -1,22 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="512" height="512">
-  <rect width="180" height="180" rx="36" fill="#ffffff"/>
-  <g transform="translate(-20, -2)">
-    <!-- Bag handle -->
-    <path d="M98 42 C98 16 128 16 128 40" fill="none" stroke="#133147" stroke-width="6.5" stroke-linecap="round"/>
-    <circle cx="98" cy="43" r="3.4" fill="#133147"/>
-    <circle cx="128" cy="41" r="3.4" fill="#133147"/>
-    <!-- Bag side folds (orange/rust) -->
-    <path d="M84 34 L69 102 L80 103 L86 38 Z" fill="#d9480f"/>
-    <path d="M88 38 L83 103 L95 102 L91 38 Z" fill="#ea580c"/>
-    <!-- Bag front outline (orange) -->
-    <path d="M91 36 C108 40 128 38 140 31 L142 86" fill="none" stroke="#f97316" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    <line x1="91" y1="36" x2="98" y2="103" stroke="#f97316" stroke-width="5" stroke-linecap="round"/>
-    <!-- Upward growth arrow swoosh (navy) -->
-    <path d="M68 72 C42 82 46 112 86 114 C118 115 148 94 164 62" fill="none" stroke="#133147" stroke-width="9.5" stroke-linecap="round"/>
-    <path d="M152 63 L168 55 L169 73" fill="none" stroke="#133147" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- Orange lower accent swoosh -->
-    <path d="M56 108 C76 128 122 126 156 90" fill="none" stroke="#f97316" stroke-width="4.8" stroke-linecap="round"/>
-  </g>
-  <!-- Bold F.OS 26 -->
-  <text x="90" y="159" text-anchor="middle" fill="#133147" font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="31" font-weight="900" letter-spacing="1.5">F.OS 26</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="rf-bg-light" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1329"/>
+      <stop offset="100%" stop-color="#111C3D"/>
+    </linearGradient>
+    <linearGradient id="rf-wave-light" x1="28" y1="24" x2="104" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="52%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="rf-accent-light" x1="36" y1="68" x2="96" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#rf-bg-light)" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="3"/>
+  <path d="M36 98V34C36 30.6863 38.6863 28 42 28H69C84.464 28 95 37.536 95 51.5C95 62.6 87.9 71.1 76.2 74.1L95.5 94.8C97.8 97.3 96.1 101 92.6 101H78.2C76.3 101 74.5 100.2 73.3 98.7L55.5 76.5H51V98C51 99.6569 49.6569 101 48 101H39C37.3431 101 36 99.6569 36 98Z" fill="url(#rf-wave-light)"/>
+  <path d="M51 42V63H67.5C75.2 63 80 58.6 80 52.5C80 46.4 75.2 42 67.5 42H51Z" fill="#0B1329"/>
+  <path d="M36 81C49 74 63 76 74 84C82 89.8 89 92 96 90" stroke="url(#rf-accent-light)" stroke-width="4.5" stroke-linecap="round" stroke-opacity="0.55"/>
 </svg>

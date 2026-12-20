@@ -1,6 +1,6 @@
 {
   "appId": "com.tokorina.hybridpos",
-  "appName": "F.OS 26 Hybrid",
+  "appName": "RinaFlow",
   "webDir": "dist",
   "server": {
     "androidScheme": "http",
