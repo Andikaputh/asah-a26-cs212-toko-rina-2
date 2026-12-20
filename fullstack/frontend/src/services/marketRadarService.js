@@ -530,6 +530,7 @@ window.loadMarketRadarData = async function loadMarketRadarData(forceRefresh = f
     renderNewsGrid();
     renderRecGrid();
     loadDsAiInsightsPanel();
+    loadMarketBotConfig();
     if (banner) {
       if (data.sourceStatus === 'rss_unavailable') {
         banner.textContent = '⚠️ Berita live RSS sedang tidak terjangkau; rekomendasi peluang item baru tetap tersedia.';
@@ -554,6 +555,88 @@ window.loadMarketRadarData = async function loadMarketRadarData(forceRefresh = f
     renderNewsGrid();
     renderRecGrid();
     if (banner) banner.classList.add('hidden');
+  }
+};
+
+async function loadMarketBotConfig() {
+  const badge = document.getElementById('radar-bot-status-badge');
+  const tokEl = document.getElementById('radar-bot-token');
+  const chatEl = document.getElementById('radar-bot-chat-id');
+  const schedEl = document.getElementById('radar-bot-schedule');
+  const fb = document.getElementById('radar-bot-feedback');
+  try {
+    const resp = await apiClient.get(`/api/v1/market-radar/bot-config?_t=${Date.now()}`);
+    const d = resp?.data || {};
+    if (badge) {
+      if (d.configured) {
+        badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 self-start sm:self-center';
+        badge.textContent = d.bot_username ? `🟢 Bot Terhubung (@${d.bot_username})` : '🟢 Token Tersimpan';
+      } else {
+        badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 self-start sm:self-center';
+        badge.textContent = '⚪ Belum Dikonfigurasi';
+      }
+    }
+    if (tokEl && d.configured && d.token_masked) {
+      tokEl.placeholder = `Tersimpan (${d.token_masked}) — isi jika ingin ganti`;
+    }
+    if (chatEl && d.chat_id) chatEl.value = d.chat_id;
+    if (schedEl && d.schedule) schedEl.value = d.schedule;
+    if (fb && d.configured) {
+      fb.textContent = `Token aktif${d.bot_username ? ` (@${d.bot_username})` : ''}. Klik "Kirim Tes Berita ke Telegram" untuk uji pengiriman.`;
+    }
+  } catch (_) {}
+}
+
+window.saveMarketBotConfig = async function saveMarketBotConfig() {
+  const tokEl = document.getElementById('radar-bot-token');
+  const chatEl = document.getElementById('radar-bot-chat-id');
+  const schedEl = document.getElementById('radar-bot-schedule');
+  const fb = document.getElementById('radar-bot-feedback');
+  const btn = document.getElementById('btn-radar-bot-save');
+  const bot_token = String(tokEl?.value || '').trim();
+  const chat_id = String(chatEl?.value || '').trim();
+  const schedule = String(schedEl?.value || '06:00, 12:00, 18:00 WIB').trim();
+  if (fb) fb.textContent = '⏳ Memvalidasi & menyimpan konfigurasi bot...';
+  if (btn) btn.disabled = true;
+  try {
+    const resp = await apiClient.post('/api/v1/market-radar/bot-config', { bot_token, chat_id, schedule });
+    const d = resp?.data || {};
+    if (!d.success) {
+      if (fb) fb.textContent = `❌ ${d.message || 'Gagal menyimpan konfigurasi bot.'}`;
+      return;
+    }
+    if (tokEl) tokEl.value = '';
+    await loadMarketBotConfig();
+    if (fb) {
+      fb.textContent = `✅ Berhasil disimpan${d.bot_username ? ` (@${d.bot_username})` : ''}! Jadwal: ${d.schedule}`;
+    }
+  } catch (err) {
+    if (fb) fb.textContent = `❌ ${err?.response?.data?.message || err?.message || 'Gagal menyimpan token bot.'}`;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+};
+
+window.sendMarketBotTest = async function sendMarketBotTest() {
+  const fb = document.getElementById('radar-bot-feedback');
+  const btn = document.getElementById('btn-radar-bot-test');
+  if (fb) fb.textContent = '⏳ Mengirim ringkasan berita pasar ke Telegram...';
+  if (btn) btn.disabled = true;
+  try {
+    const resp = await apiClient.post('/api/v1/market-radar/bot-test', {});
+    const d = resp?.data || {};
+    if (!d.success) {
+      if (fb) fb.textContent = `❌ ${d.message || 'Gagal mengirim pesan tes.'}`;
+      return;
+    }
+    await loadMarketBotConfig();
+    if (fb) {
+      fb.textContent = `✅ Pesan tes berita berhasil dikirim ke Chat ID ${d.chat_id}${d.bot_username ? ` via @${d.bot_username}` : ''}!`;
+    }
+  } catch (err) {
+    if (fb) fb.textContent = `❌ ${err?.response?.data?.message || err?.message || 'Gagal mengirim tes ke Telegram.'}`;
+  } finally {
+    if (btn) btn.disabled = false;
   }
 };
 

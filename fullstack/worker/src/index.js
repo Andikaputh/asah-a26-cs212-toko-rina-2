@@ -284,34 +284,25 @@ async function handleTelegramMessage(env, msg) {
     const norm = normalizeText(text);
     const items = await dbAll(env, 'SELECT id, name, category, base_uom, stock, sell_price FROM items WHERE deleted_at IS NULL ORDER BY name ASC');
 
-    if (/^(\/start|halo|hallo|hai|helo|assalamualaikum|permisi|selamat)/.test(norm)) {
-      intent = 'salam';
-      reply = `Halo Kak ${sender}! Selamat datang di Toko Rina 2. Kakak bisa tanya harga/stok produk, minta rekomendasi terlaris, atau langsung ketik pesanan (contoh: "pesan minyak sania 2 pouch").`;
-    } else if (/terima kasih|makasih|mksh|trims/.test(norm)) {
-      intent = 'terima_kasih';
-      reply = 'Sama-sama Kak! Jika ada kebutuhan warung atau sembako lagi, langsung chat saja di sini ya.';
-    } else if (/katalog|daftar harga|list harga|menu/.test(norm)) {
-      intent = 'katalog';
-      const top = items.slice(0, 12).map((i, idx) => `${idx + 1}. ${i.name} — Rp ${Number(i.sell_price || 0).toLocaleString('id-ID')}/${i.base_uom} (Stok: ${i.stock})`);
-      reply = `Katalog Toko Rina 2 (${items.length} produk tersedia):\n${top.join('\n')}\n\nSebutkan nama barang & jumlahnya kalau mau langsung pesan ya Kak!`;
-    } else if (/rekomendasi|recommended|terlaris|paling laku/.test(norm)) {
-      intent = 'rekomendasi';
-      const top = items.slice(0, 5).map((i, idx) => `${idx + 1}. ${i.name} — Rp ${Number(i.sell_price || 0).toLocaleString('id-ID')}/${i.base_uom}`);
-      reply = `Rekomendasi produk paling laris di Toko Rina 2:\n${top.join('\n')}`;
-    } else if (/jam buka|buka jam|tutup jam|operasional/.test(norm)) {
-      intent = 'jam_buka';
-      reply = 'Toko Rina 2 buka setiap hari Senin–Minggu pukul 07.00 – 21.00 WIB.';
-    } else if (/bayar|qris|transfer|tunai|rekening/.test(norm)) {
-      intent = 'pembayaran';
-      reply = 'Pembayaran di Toko Rina 2 mendukung Tunai, QRIS, dan Transfer Bank.';
-    } else if (/\b(pesan|beli|order)\b/.test(norm) && /\d+/.test(norm)) {
+    if (/\b(pesan|beli|order)\b/.test(norm) && /\d+/.test(norm)) {
       intent = 'pesan';
       const qtyMatch = norm.match(/\b(\d+)\b/);
       const qty = qtyMatch ? Math.max(1, Number(qtyMatch[1])) : 1;
-      const matched = items.find((it) => {
-        const words = normalizeText(it.name).split(' ').filter((w) => w.length >= 4);
-        return words.some((w) => norm.includes(w));
-      });
+      const stopWords = new Set(['pesan', 'beli', 'order', 'atas', 'nama', 'bayar', 'qris', 'tunai', 'transfer', 'pouch', 'dus', 'pcs', 'renceng', 'sak', 'kg', 'liter', 'buah', 'biji', 'yang', 'mau', 'tolong', 'buat']);
+      const queryTokens = norm.split(' ').filter((w) => w.length >= 3 && !/^\d+$/.test(w) && !stopWords.has(w));
+      let bestMatch = null;
+      let bestScore = 0;
+      for (const it of items) {
+        const itemWords = normalizeText(it.name).split(' ').filter((w) => w.length >= 3);
+        const score = queryTokens.reduce((acc, qt) => acc + (itemWords.some((iw) => iw === qt || iw.includes(qt) || qt.includes(iw)) ? 1 : 0), 0);
+        if (score > bestScore) {
+          bestScore = score;
+          bestMatch = it;
+        }
+      }
+      const matched = bestScore > 0 ? bestMatch : null;
+      const nameMatch = text.match(/atas\s+nama\s+([a-zA-Z0-9 .'-]{2,40}?)(?=\s+(?:bayar|pakai|via|qris|tunai|transfer)|$)/i);
+      const custName = nameMatch ? nameMatch[1].trim() : sender;
       if (matched) {
         const total = qty * Number(matched.sell_price || 0);
         const nowIso = new Date().toISOString();
@@ -327,12 +318,32 @@ async function handleTelegramMessage(env, msg) {
           env,
           `INSERT INTO telegram_order_drafts (uuid, store_id, telegram_chat_id, telegram_username, customer_name, price_tier, payment_method, raw_chat, parsed_items_json, total_estimate, nlp_confidence, status, notes, created_at, updated_at, row_version)
            VALUES (?,?,?,?,?,'Eceran',?,?,?,?,0.92,'PENDING','',?,?,1)`,
-          [crypto.randomUUID(), 'cf-worker', chatId, sender, sender, /qris/.test(norm) ? 'QRIS' : /transfer/.test(norm) ? 'Transfer' : 'Tunai', text, JSON.stringify(draftItems), total, nowIso, nowIso]
+          [crypto.randomUUID(), 'TOKO-RINA-2', chatId, sender, custName, /qris/.test(norm) ? 'QRIS' : /transfer/.test(norm) ? 'Transfer' : 'Tunai', text, JSON.stringify(draftItems), total, nowIso, nowIso]
         );
-        reply = `Draft pesanan atas nama ${sender} sudah masuk Antrean Kasir!\n• ${matched.name} (${qty} ${matched.base_uom}) = Rp ${total.toLocaleString('id-ID')}\nStatus: PENDING (menunggu ACC Pencatat).`;
+        reply = `Draft pesanan atas nama ${custName} sudah masuk Antrean Kasir!\n• ${matched.name} (${qty} ${matched.base_uom}) = Rp ${total.toLocaleString('id-ID')}\nStatus: PENDING (menunggu ACC Pencatat).`;
       } else {
         reply = 'Barang yang dipesan belum cocok dengan katalog. Coba sebutkan nama lengkap barangnya ya Kak (ketik "katalog" untuk lihat daftar produk).';
       }
+    } else if (/jam buka|buka jam|tutup jam|operasional/.test(norm)) {
+      intent = 'jam_buka';
+      reply = 'Toko Rina 2 buka setiap hari Senin–Minggu pukul 07.00 – 21.00 WIB.';
+    } else if (/bayar|qris|transfer|tunai|rekening/.test(norm)) {
+      intent = 'pembayaran';
+      reply = 'Pembayaran di Toko Rina 2 mendukung Tunai, QRIS, dan Transfer Bank.';
+    } else if (/katalog|daftar harga|list harga|menu/.test(norm)) {
+      intent = 'katalog';
+      const top = items.slice(0, 12).map((i, idx) => `${idx + 1}. ${i.name} — Rp ${Number(i.sell_price || 0).toLocaleString('id-ID')}/${i.base_uom} (Stok: ${i.stock})`);
+      reply = `Katalog Toko Rina 2 (${items.length} produk tersedia):\n${top.join('\n')}\n\nSebutkan nama barang & jumlahnya kalau mau langsung pesan ya Kak!`;
+    } else if (/rekomendasi|recommended|terlaris|paling laku/.test(norm)) {
+      intent = 'rekomendasi';
+      const top = items.slice(0, 5).map((i, idx) => `${idx + 1}. ${i.name} — Rp ${Number(i.sell_price || 0).toLocaleString('id-ID')}/${i.base_uom}`);
+      reply = `Rekomendasi produk paling laris di Toko Rina 2:\n${top.join('\n')}`;
+    } else if (/terima kasih|makasih|mksh|trims/.test(norm)) {
+      intent = 'terima_kasih';
+      reply = 'Sama-sama Kak! Jika ada kebutuhan warung atau sembako lagi, langsung chat saja di sini ya.';
+    } else if (/^(\/start|halo|hallo|hai|helo|assalamualaikum|permisi|selamat)/.test(norm)) {
+      intent = 'salam';
+      reply = `Halo Kak ${sender}! Selamat datang di Toko Rina 2. Kakak bisa tanya harga/stok produk, minta rekomendasi terlaris, atau langsung ketik pesanan (contoh: "pesan minyak sania 2 pouch").`;
     } else {
       const words = norm.split(' ').filter((w) => w.length >= 3);
       const hits = items.filter((it) => words.some((w) => normalizeText(it.name).includes(w))).slice(0, 5);
@@ -1629,6 +1640,106 @@ export default {
           vector_backend: 'cloudflare_edge_cosine_128d',
           answer,
         });
+      }
+
+      // Market News Bot Config & Test (RinaInsight LLM Notifier)
+      if ((p === '/api/market-radar/bot-config' || p === '/api/v1/market-radar/bot-config') && request.method === 'GET') {
+        const metaKey = `${storeId}:market_bot_config_json`;
+        const row = await dbFirst(env, 'SELECT value FROM app_metadata WHERE key = ? LIMIT 1', [metaKey]);
+        let cfg = {};
+        try { cfg = row?.value ? JSON.parse(row.value) : {}; } catch (_) {}
+        const tok = String(cfg.bot_token || '');
+        const masked = tok.length > 12 ? `${tok.slice(0, 6)}...${tok.slice(-4)}` : (tok ? '****' : '');
+        return jsonRes({
+          success: true,
+          configured: Boolean(tok),
+          bot_username: cfg.bot_username || '',
+          token_masked: masked,
+          chat_id: cfg.chat_id || '',
+          schedule: cfg.schedule || '06:00, 12:00, 18:00 WIB',
+          updated_at: cfg.updated_at || null,
+        });
+      }
+      if ((p === '/api/market-radar/bot-config' || p === '/api/v1/market-radar/bot-config') && request.method === 'POST') {
+        const b = await parseBody(request);
+        const metaKey = `${storeId}:market_bot_config_json`;
+        const row = await dbFirst(env, 'SELECT value FROM app_metadata WHERE key = ? LIMIT 1', [metaKey]);
+        let prev = {};
+        try { prev = row?.value ? JSON.parse(row.value) : {}; } catch (_) {}
+        const newTok = String(b.bot_token || '').trim();
+        const botToken = newTok || String(prev.bot_token || '').trim();
+        let botUsername = prev.bot_username || '';
+        if (newTok) {
+          try {
+            const tgRes = await fetch(`https://api.telegram.org/bot${newTok}/getMe`);
+            const tgData = await tgRes.json();
+            if (!tgData?.ok) {
+              return jsonRes({ success: false, message: 'Token Bot Telegram ditolak oleh server Telegram. Pastikan HTTP API Token dari @BotFather benar.' }, 400);
+            }
+            botUsername = tgData.result?.username || '';
+          } catch (e) {
+            return jsonRes({ success: false, message: `Gagal memvalidasi token ke Telegram: ${e.message}` }, 400);
+          }
+        }
+        const cfg = {
+          bot_token: botToken,
+          bot_username: botUsername,
+          chat_id: String(b.chat_id ?? prev.chat_id ?? '').trim(),
+          schedule: String(b.schedule || prev.schedule || '06:00, 12:00, 18:00 WIB').trim(),
+          updated_at: new Date().toISOString(),
+        };
+        await dbRun(
+          env,
+          `INSERT INTO app_metadata (key, value, updated_at) VALUES (?, ?, ?)
+           ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+          [metaKey, JSON.stringify(cfg), cfg.updated_at]
+        );
+        const masked = botToken.length > 12 ? `${botToken.slice(0, 6)}...${botToken.slice(-4)}` : (botToken ? '****' : '');
+        return jsonRes({
+          success: true,
+          configured: Boolean(botToken),
+          bot_username: botUsername,
+          token_masked: masked,
+          chat_id: cfg.chat_id,
+          schedule: cfg.schedule,
+          updated_at: cfg.updated_at,
+        });
+      }
+      if ((p === '/api/market-radar/bot-test' || p === '/api/v1/market-radar/bot-test') && request.method === 'POST') {
+        const metaKey = `${storeId}:market_bot_config_json`;
+        const row = await dbFirst(env, 'SELECT value FROM app_metadata WHERE key = ? LIMIT 1', [metaKey]);
+        let cfg = {};
+        try { cfg = row?.value ? JSON.parse(row.value) : {}; } catch (_) {}
+        const botToken = String(cfg.bot_token || '').trim();
+        if (!botToken) {
+          return jsonRes({ success: false, message: 'HTTP API Token Bot Berita belum disimpan. Isi dan simpan token terlebih dahulu.' }, 400);
+        }
+        let chatId = String(cfg.chat_id || '').trim();
+        if (!chatId) {
+          const updRes = await fetch(`https://api.telegram.org/bot${botToken}/getUpdates?limit=5`);
+          const updData = await updRes.json();
+          const lastMsg = (updData?.result || []).slice().reverse().find((u) => u?.message?.chat?.id);
+          if (lastMsg) {
+            chatId = String(lastMsg.message.chat.id);
+            cfg.chat_id = chatId;
+            cfg.updated_at = new Date().toISOString();
+            await dbRun(env, 'UPDATE app_metadata SET value = ?, updated_at = ? WHERE key = ?', [JSON.stringify(cfg), cfg.updated_at, metaKey]);
+          }
+        }
+        if (!chatId) {
+          return jsonRes({ success: false, message: 'Chat ID belum diisi & belum ada chat /start masuk ke bot ini. Kirim /start ke bot Anda di Telegram lalu klik Tes lagi.' }, 400);
+        }
+        const msg = `📡 *RinaInsight AI — Ringkasan Berita Harga Pasar (${storeId})*\n\n• 🔴 *Minyak Goreng Bimoli 2L*: Sinyal naik +6.2% — Amankan stok kulakan.\n• 🔴 *Beras Pandan Wangi 5Kg*: Sinyal naik +4.8% — Prioritaskan restock.\n• 🟢 *Indomie Goreng Original*: Sinyal turun -4.0% — Tambah stok fast-moving.\n\n⏰ Jadwal Otomatis: ${cfg.schedule || '06:00, 12:00, 18:00 WIB'}`;
+        const sendRes = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: chatId, text: msg, parse_mode: 'Markdown' }),
+        });
+        const sendData = await sendRes.json();
+        if (!sendData?.ok) {
+          return jsonRes({ success: false, message: `Gagal kirim ke Telegram: ${sendData?.description || 'Unknown error'}` }, 400);
+        }
+        return jsonRes({ success: true, sent: true, chat_id: chatId, bot_username: cfg.bot_username || '' });
       }
 
       return jsonRes({ success: false, message: `Endpoint ${p} tidak ditemukan` }, 404);
