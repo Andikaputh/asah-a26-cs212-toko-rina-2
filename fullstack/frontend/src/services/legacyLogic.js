@@ -1860,10 +1860,13 @@ export function initLegacyLogic() {
       const host = window.location.hostname;
       const envApiUrl = (import.meta.env && import.meta.env.VITE_ONLINE_API_URL ? String(import.meta.env.VITE_ONLINE_API_URL) : '').trim();
 
-      // Jika berjalan di Website Online publik (Vercel / Netlify / custom HTTPS domain)
+      // Jika berjalan di Website Online publik (Vercel / Netlify / Cloudflare Pages / custom HTTPS domain)
       if (proto.startsWith('http') && host !== 'localhost' && host !== '127.0.0.1' && !/^192\.168\.|^10\.|^172\.(1[6-9]|2\d|3[01])\./.test(host)) {
         if (envApiUrl && !envApiUrl.includes('localhost')) {
           return envApiUrl.replace(/\/api\/?$/, '');
+        }
+        if (host.endsWith('.pages.dev')) {
+          return 'https://rinaflow-pos-api.rinaflow-tokorina2.workers.dev';
         }
         return '';
       }
