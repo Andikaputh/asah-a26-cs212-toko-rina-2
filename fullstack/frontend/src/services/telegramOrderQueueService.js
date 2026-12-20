@@ -7,6 +7,11 @@
 
 const LOCAL_DRAFTS_KEY = 'fos26_tg_local_drafts';
 
+function storeHeaders(extra = {}) {
+  const sid = (typeof localStorage !== 'undefined' && localStorage.getItem('tokorina_active_store_id')) || 'TOKO-RINA-2';
+  return { 'X-Store-Id': sid, ...extra };
+}
+
 function resolveApiBase() {
   if (typeof window !== 'undefined' && typeof window.getApiBase === 'function') {
     return window.getApiBase();
@@ -432,7 +437,7 @@ async function syncModeVisibility(explicitMode = null) {
     isOnline = String(window.__fposDbMode).toUpperCase() === 'ONLINE';
   } else {
     try {
-      const res = await fetch(`${resolveApiBase()}/api/mode`);
+      const res = await fetch(`${resolveApiBase()}/api/mode`, { headers: storeHeaders() });
       const data = await res.json();
       isOnline = data?.mode === 'ONLINE';
     } catch (_) {
@@ -484,7 +489,7 @@ function stopAutoPoll() {
 async function refreshDrafts() {
   if (!state.onlineMode) return;
   try {
-    const res = await fetch(`${resolveApiBase()}/api/telegram-orders`);
+    const res = await fetch(`${resolveApiBase()}/api/telegram-orders`, { headers: storeHeaders() });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     if (data.success && data.enabled) {
@@ -535,7 +540,7 @@ function renderTelegramPanel() {
                 `<li class="flex items-center justify-between text-[11px] py-1 border-b border-slate-800/60 last:border-0">
                   <div>
                     <span class="font-bold text-white">${escapeHtml(it.name)}</span>
-                    <span class="text-slate-400"> • Stok: ${it.stock_base} ${escapeHtml(it.base_uom || 'PCS')}</span>
+                    <span class="text-slate-400"> • Stok: ${it.stock_base ?? it.stock ?? 0} ${escapeHtml(it.base_uom || it.uom || 'PCS')}</span>
                   </div>
                   <div class="font-mono text-sky-300 font-bold">${it.qty} ${escapeHtml(it.uom)} • Rp ${Number(it.subtotal || 0).toLocaleString('id-ID')}</div>
                 </li>`
@@ -646,7 +651,7 @@ async function sendSimChat() {
   try {
     const res = await fetch(`${resolveApiBase()}/api/telegram-orders/simulate`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: storeHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ chatId: state.simChatId, senderName: 'Simulasi Pelanggan', text }),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -685,7 +690,7 @@ async function approveDraft(id) {
   try {
     const res = await fetch(`${resolveApiBase()}/api/telegram-orders/${id}/approve`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: storeHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ pencatatName, sendToKasir: true }),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -726,7 +731,7 @@ async function approveDraft(id) {
       };
       await fetch(`${resolveApiBase()}/api/sales-orders/submit`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: storeHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ order: orderPayload }),
       }).catch(() => {});
       const list = readLocalDrafts().map((d) => (Number(d.id) === Number(id) ? { ...d, status: 'APPROVED' } : d));
@@ -743,7 +748,7 @@ async function rejectDraft(id) {
   try {
     const res = await fetch(`${resolveApiBase()}/api/telegram-orders/${id}/reject`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: storeHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ notes: 'Ditolak oleh Pencatat' }),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -783,7 +788,7 @@ async function toggleBot(action) {
   try {
     const res = await fetch(`${resolveApiBase()}/api/telegram-orders/config`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: storeHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ action, token }),
     });
     const data = await res.json();
