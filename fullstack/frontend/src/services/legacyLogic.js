@@ -20834,11 +20834,17 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
       }
 
       try {
-        const res = await fetch(`${getApiBase()}/api/database/export`, { cache: 'no-store' });
+        const activeStore = localStorage.getItem('tokorina_active_store_id') || 'TOKO-RINA-2';
+        const res = await fetch(`${getApiBase()}/api/database/export`, {
+          cache: 'no-store',
+          headers: { 'X-Store-Id': activeStore },
+        });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const disp = res.headers.get('Content-Disposition') || '';
+        const ct = (res.headers.get('Content-Type') || '').toLowerCase();
         const fnMatch = disp.match(/filename="?([^";]+)"?/i);
-        const resolvedName = (fnMatch && fnMatch[1]) ? fnMatch[1] : dlName;
+        const defaultName = ct.includes('application/json') ? `rinaflow_backup_${dStr}.json` : dlName;
+        const resolvedName = (fnMatch && fnMatch[1]) ? fnMatch[1] : defaultName;
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -20848,12 +20854,12 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
-        const isJsonSnap = resolvedName.endsWith('.json');
+        const isJsonSnap = resolvedName.endsWith('.json') || ct.includes('application/json');
         alert(isJsonSnap
-          ? '📥 Snapshot JSON Database Online (PostgreSQL) berhasil dicadangkan ke backups/online/ & diunduh!'
+          ? '📥 Snapshot JSON Database Online berhasil dicadangkan & diunduh (' + resolvedName + ')!'
           : '📥 Berkas database SQLite berhasil dicadangkan ke folder backups/ & diunduh!');
       } catch (err) {
-        window.location.href = `${getApiBase()}/api/database/export`;
+        alert('❌ Gagal mengekspor database: ' + (err && err.message ? err.message : 'Koneksi server gagal'));
       }
       setTimeout(() => {
         if (typeof loadDatabaseBackupView === 'function') loadDatabaseBackupView();
@@ -20909,9 +20915,13 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
         // Baca file sebagai ArrayBuffer agar kompatibel dan memiliki Content-Length pasti
         const arrayBuffer = await file.arrayBuffer();
 
+        const activeStore = localStorage.getItem('tokorina_active_store_id') || 'TOKO-RINA-2';
         const res = await fetch(`${getApiBase()}/api/database/restore`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/octet-stream' },
+          headers: {
+            'Content-Type': 'application/octet-stream',
+            'X-Store-Id': activeStore,
+          },
           body: arrayBuffer
         });
 
@@ -21196,7 +21206,22 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
             appState.kasirCart = [];
           }
           try {
-            localStorage.clear();
+            const dataCacheKeys = [
+              'pos_cached_master_items',
+              'pos_cached_transactions',
+              'pos_cached_purchases',
+              'pos_cached_suppliers',
+              'pos_cached_customers',
+              'pos_cached_debt_payments',
+              'pos_cached_piutang_payments',
+              'pos_cached_returns',
+              'pos_cached_cash_transfers',
+              'pos_cached_stock_opnames',
+              'pos_cached_transfers',
+              'pos_cached_conversions',
+              'pos_recent_sales_orders',
+            ];
+            dataCacheKeys.forEach((k) => localStorage.removeItem(k));
             sessionStorage.clear();
           } catch (_) {}
 

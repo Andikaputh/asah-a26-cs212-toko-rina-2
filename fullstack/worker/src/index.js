@@ -1375,10 +1375,180 @@ export default {
       if (p === '/api/database/backups' && request.method === 'GET') {
         return jsonRes({ success: true, backups: [], note: 'Cloudflare D1 managed cloud database' });
       }
+      if ((p === '/api/database/backups' || p.startsWith('/api/database/backups/')) && request.method === 'DELETE') {
+        return jsonRes({ success: true, deleted: 0, message: 'Riwayat cadangan cloud bersih.' });
+      }
+
+      const wipeStoreData = async (targetStoreId) => {
+        const stmts = [
+          ['DELETE FROM transaction_items WHERE transaction_id IN (SELECT id FROM transactions WHERE store_id = ?)', [targetStoreId]],
+          ['DELETE FROM item_uoms WHERE item_id IN (SELECT id FROM items WHERE store_id = ?)', [targetStoreId]],
+          ['DELETE FROM transactions WHERE store_id = ?', [targetStoreId]],
+          ['DELETE FROM items WHERE store_id = ?', [targetStoreId]],
+          ['DELETE FROM customers WHERE store_id = ?', [targetStoreId]],
+          ['DELETE FROM suppliers WHERE store_id = ?', [targetStoreId]],
+          ['DELETE FROM telegram_order_drafts WHERE store_id = ?', [targetStoreId]],
+          ['DELETE FROM work_shifts WHERE store_id = ?', [targetStoreId]],
+          ['DELETE FROM ai_interaction_logs WHERE store_id = ?', [targetStoreId]],
+        ];
+        for (const [sql, params] of stmts) {
+          try {
+            await dbRun(env, sql, params);
+          } catch (_) {}
+        }
+      };
+
+      const restoreTableRows = async (tableName, rows, forceStoreId) => {
+        if (!Array.isArray(rows) || rows.length === 0) return 0;
+        const info = await dbAll(env, `PRAGMA table_info(${tableName})`);
+        const validCols = new Set(info.map((c) => c.name));
+        if (validCols.size === 0) return 0;
+        let inserted = 0;
+        for (const rawRow of rows) {
+          if (!rawRow || typeof rawRow !== 'object') continue;
+          const row = { ...rawRow };
+          if (forceStoreId && validCols.has('store_id')) {
+            row.store_id = storeId;
+          }
+          const cols = Object.keys(row).filter((k) => validCols.has(k) && row[k] !== undefined);
+          if (cols.length === 0) continue;
+          const placeholders = cols.map(() => '?').join(', ');
+          const sql = `INSERT OR REPLACE INTO ${tableName} (${cols.join(', ')}) VALUES (${placeholders})`;
+          const vals = cols.map((k) => (row[k] === undefined ? null : row[k]));
+          await dbRun(env, sql, vals);
+          inserted += 1;
+        }
+        return inserted;
+      };
+
       if (p === '/api/database/export' && request.method === 'GET') {
         const items = await dbAll(env, 'SELECT * FROM items WHERE store_id = ? AND deleted_at IS NULL', [storeId]);
-        const uoms = await dbAll(env, 'SELECT * FROM item_uoms WHERE deleted_at IS NULL');
-        return jsonRes({ success: true, engine: 'd1', storeId, exported_at: new Date().toISOString(), counts: { items: items.length, item_uoms: uoms.length }, data: { items, item_uoms: uoms } });
+        const uoms = await dbAll(
+          env,
+          'SELECT * FROM item_uoms WHERE item_id IN (SELECT id FROM items WHERE store_id = ? AND deleted_at IS NULL) AND deleted_at IS NULL',
+          [storeId]
+        );
+        const customers = await dbAll(env, 'SELECT * FROM customers WHERE store_id = ? AND deleted_at IS NULL', [storeId]);
+        const suppliers = await dbAll(env, 'SELECT * FROM suppliers WHERE store_id = ? AND deleted_at IS NULL', [storeId]);
+        const transactions = await dbAll(env, 'SELECT * FROM transactions WHERE store_id = ? AND deleted_at IS NULL', [storeId]);
+        const transactionItems = await dbAll(
+          env,
+          'SELECT * FROM transaction_items WHERE transaction_id IN (SELECT id FROM transactions WHERE store_id = ? AND deleted_at IS NULL)',
+          [storeId]
+        );
+        const warehouses = await dbAll(env, 'SELECT * FROM warehouses WHERE store_id = ? AND deleted_at IS NULL', [storeId]);
+        const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+        const safeStore = String(storeId || 'TOKO-RINA-2').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const payload = {
+          success: true,
+          engine: 'd1',
+          storeId,
+          exported_at: new Date().toISOString(),
+          counts: {
+            items: items.length,
+            item_uoms: uoms.length,
+            customers: customers.length,
+            suppliers: suppliers.length,
+            transactions: transactions.length,
+            transaction_items: transactionItems.length,
+            warehouses: warehouses.length,
+          },
+          data: {
+            items,
+            item_uoms: uoms,
+            customers,
+            suppliers,
+            transactions,
+            transaction_items: transactionItems,
+            warehouses,
+          },
+        };
+        return new Response(JSON.stringify(payload, null, 2), {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Content-Disposition': `attachment; filename="rinaflow_backup_${safeStore}_${ymd}.json"`,
+            'Access-Control-Expose-Headers': 'Content-Disposition',
+            'Cache-Control': 'no-store',
+            ...CORS_HEADERS,
+          },
+        });
+      }
+
+      if (p === '/api/database/wipe' && request.method === 'POST') {
+        await wipeStoreData(env, storeId);
+        return jsonRes({
+          success: true,
+          storeId,
+          message: 'Seluruh isi data barang, pelanggan, supplier, dan transaksi telah berhasil dikosongkan (Database Dihapus)! Silakan uji coba memulihkan data dengan fitur Restore.',
+        });
+      }
+
+      if (p === '/api/database/create-new' && request.method === 'POST') {
+        const b = await parseBody(request);
+        await wipeStoreData(env, storeId);
+        if (b && b.storeName && String(b.storeName).trim()) {
+          try {
+            await dbRun(env, 'UPDATE stores SET name = ?, updated_at = ? WHERE id = ?', [
+              String(b.storeName).trim(),
+              new Date().toISOString(),
+              storeId,
+            ]);
+          } catch (_) {}
+        }
+        return jsonRes({
+          success: true,
+          storeId,
+          message: 'Database baru berhasil disiapkan bersih untuk pembukuan toko!',
+        });
+      }
+
+      if (p === '/api/database/restore' && request.method === 'POST') {
+        const rawText = await request.text();
+        let parsed = null;
+        try {
+          parsed = JSON.parse(rawText);
+        } catch (_) {
+          return jsonRes(
+            {
+              success: false,
+              error: 'Berkas restore harus berupa file cadangan .json hasil Ekspor Database RinaFlow.',
+            },
+            400
+          );
+        }
+        const dataObj = parsed && typeof parsed === 'object' ? (parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed) : null;
+        if (
+          !dataObj ||
+          (!Array.isArray(dataObj.items) &&
+            !Array.isArray(dataObj.customers) &&
+            !Array.isArray(dataObj.suppliers) &&
+            !Array.isArray(dataObj.transactions))
+        ) {
+          return jsonRes(
+            {
+              success: false,
+              error: 'Format snapshot .json tidak valid (tidak ditemukan data items/customers/suppliers/transactions).',
+            },
+            400
+          );
+        }
+
+        await wipeStoreData(env, storeId);
+        const counts = {
+          customers: await restoreTableRows('customers', dataObj.customers, true),
+          suppliers: await restoreTableRows('suppliers', dataObj.suppliers, true),
+          items: await restoreTableRows('items', dataObj.items, true),
+          item_uoms: await restoreTableRows('item_uoms', dataObj.item_uoms, false),
+          transactions: await restoreTableRows('transactions', dataObj.transactions, true),
+          transaction_items: await restoreTableRows('transaction_items', dataObj.transaction_items, false),
+        };
+        return jsonRes({
+          success: true,
+          storeId,
+          counts,
+          message: `Database berhasil dipulihkan (${counts.items} item, ${counts.customers} pelanggan, ${counts.suppliers} supplier, ${counts.transactions} transaksi).`,
+        });
       }
 
       // Sales Orders Pending, Submit & Telegram Drafts
