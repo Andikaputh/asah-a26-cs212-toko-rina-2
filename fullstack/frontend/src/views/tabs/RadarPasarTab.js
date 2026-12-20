@@ -60,48 +60,6 @@ export function renderRadarPasarTab() {
 
         <!-- SUB-VIEW 1: BERITA HARGA ITEM TOKO -->
         <div id="subview-radar-news" class="space-y-4">
-          <!-- KONFIGURASI BOT TELEGRAM BERITA PASAR (RINAINSIGHT LLM) -->
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
-              <div>
-                <h4 class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
-                  <span>🤖</span> Bot Telegram Notifikasi Berita Pasar (RinaInsight LLM)
-                </h4>
-                <p class="text-[11px] text-slate-400">
-                  Pasang HTTP API Token dari <code class="text-sky-300">@BotFather</code> untuk mengirim ringkasan berita &amp; rekomendasi harga langsung ke Telegram Owner/Admin.
-                </p>
-              </div>
-              <span id="radar-bot-status-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 self-start sm:self-center">
-                ⚪ Belum Dikonfigurasi
-              </span>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-              <div>
-                <label class="block text-[10px] font-bold text-slate-400 mb-1">HTTP API Token Bot (@BotFather)</label>
-                <input type="password" id="radar-bot-token" placeholder="Masukkan HTTP API Token dari @BotFather..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none font-mono" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-bold text-slate-400 mb-1">Chat ID Tujuan (Opsional / Auto-Deteksi)</label>
-                <input type="text" id="radar-bot-chat-id" placeholder="Chat ID Telegram (opsional — auto-deteksi setelah /start)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none font-mono" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-bold text-slate-400 mb-1">Jadwal Pengiriman Otomatis</label>
-                <input type="text" id="radar-bot-schedule" value="06:00, 12:00, 18:00 WIB" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none" />
-              </div>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <div id="radar-bot-feedback" class="text-[11px] text-slate-400">Siap menerima HTTP API Token bot berita Anda.</div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="window.saveMarketBotConfig && window.saveMarketBotConfig()" id="btn-radar-bot-save" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow cursor-pointer transition">
-                  💾 Simpan Token Bot
-                </button>
-                <button type="button" onclick="window.sendMarketBotTest && window.sendMarketBotTest()" id="btn-radar-bot-test" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow cursor-pointer transition">
-                  📨 Kirim Tes Berita ke Telegram
-                </button>
-              </div>
-            </div>
-          </div>
-
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex flex-wrap gap-1.5" id="radar-news-filters">
               <button type="button" data-filter="ALL" class="radar-nf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white cursor-pointer">Semua</button>

@@ -1181,7 +1181,34 @@ export default {
 
       if (p === '/api/shifts' && request.method === 'GET') {
         const rows = await dbAll(env, 'SELECT * FROM work_shifts WHERE store_id = ? ORDER BY id DESC LIMIT 30', [storeId]);
-        return jsonRes(rows);
+        const fmtWibTime = (iso) => {
+          if (!iso) return '-';
+          const d = new Date(iso);
+          if (isNaN(d.getTime())) return '-';
+          const wib = new Date(d.getTime() + 7 * 3600 * 1000);
+          return `${String(wib.getUTCHours()).padStart(2, '0')}:${String(wib.getUTCMinutes()).padStart(2, '0')}`;
+        };
+        const mapped = rows.map((r) => {
+          const uname = String(r.cashier_name || r.user_name || 'Admin');
+          const low = uname.toLowerCase();
+          const role = low.includes('budi') || low.includes('kasir')
+            ? 'Kasir POS'
+            : (low.includes('doni') || low.includes('pencatat') || low.includes('sales'))
+            ? 'Pencatat Sales'
+            : 'Administrator';
+          const iso = String(r.start_time || r.created_at || '');
+          const isOpen = String(r.status || 'OPEN').toUpperCase() === 'OPEN';
+          return {
+            ...r,
+            date: iso ? iso.slice(0, 10) : '-',
+            user_name: uname,
+            role,
+            login_time: fmtWibTime(iso),
+            logout_time: r.end_time ? fmtWibTime(r.end_time) : (isOpen ? 'Aktif' : '-'),
+            status: isOpen ? 'Aktif Bertugas' : 'Selesai Bertugas',
+          };
+        });
+        return jsonRes(mapped);
       }
       if (p === '/api/shifts/start' && request.method === 'POST') {
         const b = await parseBody(request);
@@ -1776,7 +1803,66 @@ export default {
         });
       }
 
-      // Market News Bot Config & Test (RinaInsight LLM Notifier)
+      // Order Bot Config (Admin Panel -> Bot Telegram & AI)
+      if ((p === '/api/telegram-orders/bot-config' || p === '/api/v1/telegram-orders/bot-config') && request.method === 'GET') {
+        const metaKey = `${storeId}:order_bot_config_json`;
+        const row = await dbFirst(env, 'SELECT value FROM app_metadata WHERE key = ? LIMIT 1', [metaKey]);
+        let cfg = {};
+        try { cfg = row?.value ? JSON.parse(row.value) : {}; } catch (_) {}
+        const savedTok = String(cfg.bot_token || '').trim();
+        const envTok = String(env.TELEGRAM_BOT_TOKEN || '').trim();
+        const activeTok = savedTok || envTok;
+        const masked = activeTok.length > 12 ? `${activeTok.slice(0, 6)}...${activeTok.slice(-4)}` : (activeTok ? '****' : '');
+        return jsonRes({
+          success: true,
+          configured: Boolean(activeTok),
+          bot_username: cfg.bot_username || 'tokorina2_order_bot',
+          token_masked: masked,
+          source: savedTok ? 'admin_panel' : (envTok ? 'env_default' : 'none'),
+          webhook_url: `${url.origin}/api/telegram-webhook`,
+          updated_at: cfg.updated_at || null,
+        });
+      }
+      if ((p === '/api/telegram-orders/bot-config' || p === '/api/v1/telegram-orders/bot-config') && request.method === 'POST') {
+        const b = await parseBody(request);
+        const newTok = String(b.bot_token || '').trim();
+        if (!newTok) {
+          return jsonRes({ success: false, message: 'HTTP API Token Bot Order wajib diisi!' }, 400);
+        }
+        let botUsername = 'tokorina2_order_bot';
+        try {
+          const tgRes = await fetch(`https://api.telegram.org/bot${newTok}/getMe`);
+          const tgData = await tgRes.json();
+          if (!tgData?.ok) {
+            return jsonRes({ success: false, message: 'Token Bot Order ditolak oleh Telegram. Pastikan HTTP API Token dari @BotFather benar.' }, 400);
+          }
+          botUsername = tgData.result?.username || botUsername;
+          const webhookUrl = `${url.origin}/api/telegram-webhook`;
+          await fetch(`https://api.telegram.org/bot${newTok}/setWebhook?url=${encodeURIComponent(webhookUrl)}`);
+        } catch (e) {
+          return jsonRes({ success: false, message: `Gagal memvalidasi token Bot Order: ${e.message}` }, 400);
+        }
+        const metaKey = `${storeId}:order_bot_config_json`;
+        const cfg = { bot_token: newTok, bot_username: botUsername, updated_at: new Date().toISOString() };
+        await dbRun(
+          env,
+          `INSERT INTO app_metadata (key, value, updated_at) VALUES (?, ?, ?)
+           ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+          [metaKey, JSON.stringify(cfg), cfg.updated_at]
+        );
+        const masked = newTok.length > 12 ? `${newTok.slice(0, 6)}...${newTok.slice(-4)}` : '****';
+        return jsonRes({
+          success: true,
+          configured: true,
+          bot_username: botUsername,
+          token_masked: masked,
+          source: 'admin_panel',
+          webhook_url: `${url.origin}/api/telegram-webhook`,
+          updated_at: cfg.updated_at,
+        });
+      }
+
+      // Market News Bot Config & Test (RinaInsight LLM Notifier — @RinaInsightTokoRina2Bot)
       if ((p === '/api/market-radar/bot-config' || p === '/api/v1/market-radar/bot-config') && request.method === 'GET') {
         const metaKey = `${storeId}:market_bot_config_json`;
         const row = await dbFirst(env, 'SELECT value FROM app_metadata WHERE key = ? LIMIT 1', [metaKey]);
@@ -1787,7 +1873,7 @@ export default {
         return jsonRes({
           success: true,
           configured: Boolean(tok),
-          bot_username: cfg.bot_username || '',
+          bot_username: cfg.bot_username || 'RinaInsightTokoRina2Bot',
           token_masked: masked,
           chat_id: cfg.chat_id || '',
           schedule: cfg.schedule || '06:00, 12:00, 18:00 WIB',

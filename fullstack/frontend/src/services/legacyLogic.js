@@ -85,6 +85,7 @@ export function initLegacyLogic() {
         <button onclick="switchAdminSysSubView('regional')" id="sbtn-a-regional" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:text-white font-medium transition cursor-pointer">🌐 Bahasa, Scanner & Regional</button>
         <button onclick="switchAdminSysSubView('log')" id="sbtn-a-log" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:text-white font-medium transition cursor-pointer">⏱️ Log Histori Jam Kerja</button>
         <button onclick="switchAdminSysSubView('backup')" id="sbtn-a-backup" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:text-white font-medium transition cursor-pointer">💾 Backup & Restore Database</button>
+        <button onclick="switchAdminSysSubView('bot')" id="sbtn-a-bot" class="px-2.5 py-1 rounded bg-slate-800 text-sky-300 hover:text-white font-medium transition cursor-pointer">🤖 Bot Telegram &amp; AI</button>
       `
     };
 
@@ -2037,11 +2038,12 @@ export function initLegacyLogic() {
 
     function isUnifiedMultiUomItem(item) {
       if (!item || getTimbanganConfig(item)) return false;
-      const uoms = Array.isArray(item.uomList) ? item.uomList.filter(u => u && u.code && u.code !== '__TIMBANGAN__') : [];
+      const rawUoms = Array.isArray(item.uomList) && item.uomList.length ? item.uomList : (Array.isArray(item.uoms) ? item.uoms : []);
+      const uoms = rawUoms.filter(u => u && (u.code || u.uom_code) && (u.code || u.uom_code) !== '__TIMBANGAN__');
       if (uoms.length < 2) return false;
       const base = String(item.base_uom || 'PCS').trim().toUpperCase();
-      const hasBaseOne = uoms.some(u => String(u.code || '').trim().toUpperCase() === base && Math.abs((parseFloat(u.conversion) || 1) - 1) < 1e-6);
-      const hasLarger = uoms.some(u => (parseFloat(u.conversion) || 1) > 1);
+      const hasBaseOne = uoms.some(u => String(u.code || u.uom_code || '').trim().toUpperCase() === base && Math.abs((parseFloat(u.conversion ?? u.conversion_rate) || 1) - 1) < 1e-6);
+      const hasLarger = uoms.some(u => (parseFloat(u.conversion ?? u.conversion_rate) || 1) > 1);
       return hasBaseOne && hasLarger;
     }
     window.isUnifiedMultiUomItem = isUnifiedMultiUomItem;
@@ -2086,17 +2088,19 @@ export function initLegacyLogic() {
       }
       const seen = new Set();
       const levels = [];
-      (item.uomList || []).forEach(u => {
-        if (!u || !u.code || u.code === '__TIMBANGAN__') return;
-        const code = String(u.code).trim().toUpperCase();
+      const rawUoms = Array.isArray(item.uomList) && item.uomList.length ? item.uomList : (Array.isArray(item.uoms) ? item.uoms : []);
+      rawUoms.forEach(u => {
+        const rawCode = u && (u.code || u.uom_code);
+        if (!rawCode || rawCode === '__TIMBANGAN__') return;
+        const code = String(rawCode).trim().toUpperCase();
         if (seen.has(code)) return;
         seen.add(code);
-        const parsedConv = parseFloat(u.conversion);
+        const parsedConv = parseFloat(u.conversion ?? u.conversion_rate);
         const conv = normalizeWeightConversion(code, baseCode, (!isNaN(parsedConv) && parsedConv > 0) ? parsedConv : 1);
         levels.push({
           code,
           conversion: conv,
-          price: parseInt(u.price, 10) || (conv === 1 ? baseSell : Math.round(baseSell * conv)),
+          price: parseInt(u.price ?? u.sell_price, 10) || (conv === 1 ? baseSell : Math.round(baseSell * conv)),
           buy_price: parseInt(u.buy_price, 10) || Math.round(baseBuy * conv),
           barcode: u.barcode || item.barcode || ''
         });
@@ -5369,8 +5373,8 @@ export function initLegacyLogic() {
       rows.forEach(r => {
         const qty = parseFloat(r.querySelector('.beli-row-qty')?.value) || 0;
         const harga = parseFloat(r.querySelector('.beli-row-harga')?.value) || 0;
-        const pot = parseFloat(r.querySelector('.beli-row-pot')?.value) || 0;
-        const sub = (qty * harga) - pot;
+        const potPct = Math.min(100, Math.max(0, parseFloat(r.querySelector('.beli-row-pot')?.value) || 0));
+        const sub = Math.round((qty * harga) * (1 - (potPct / 100)));
         subtotalTotal += sub;
         const subEl = r.querySelector('.beli-row-subtotal');
         if (subEl) subEl.innerText = "Rp " + sub.toLocaleString('id-ID');
@@ -5506,7 +5510,7 @@ export function initLegacyLogic() {
       const tCfg = getTimbanganConfig(masterMatch);
       const isUnified = !tCfg && masterMatch && isUnifiedMultiUomItem(masterMatch);
       const allLevels = masterMatch && !tCfg ? getItemUomLevelsSorted(masterMatch) : [];
-      const forcedLvl = (isUnified && forceSat && sat) ? allLevels.find(l => l.code === String(sat).toUpperCase()) : null;
+      const forcedLvl = (isUnified && sat) ? allLevels.find(l => l.code === String(sat).toUpperCase()) : null;
       const largestLvl = forcedLvl || (isUnified ? getLargestUomLevel(masterMatch) : (allLevels[0] || null));
       const effSat = tCfg ? 'DUS' : (largestLvl ? largestLvl.code : String(sat || 'PCS').toUpperCase());
       const effQty = (tCfg || isUnified) ? 1 : 10;
@@ -5716,8 +5720,10 @@ export function initLegacyLogic() {
         delete bayarEl.dataset.manualEdited;
         bayarEl.value = 0;
       }
-      if (typeof setMetodeBayarKasir === 'function') setMetodeBayarKasir('tunai');
       if (typeof hitungTotalGridJual === 'function') hitungTotalGridJual();
+      if (typeof setMetodeBayarKasir === 'function') setMetodeBayarKasir('tunai');
+      if (bayarEl) bayarEl.value = 0;
+      if (typeof hitungKembalianJual === 'function') hitungKembalianJual();
     }
 
     function bukaFormPenjualanBaru() {
@@ -14141,7 +14147,7 @@ export function initLegacyLogic() {
     // ========================================================
     function switchAdminSysSubView(v) {
       if (v === 'role') v = 'user'; // alias kompatibilitas
-      const allViews = ['user', 'toko', 'pos-opt', 'regional', 'log', 'backup'];
+      const allViews = ['user', 'toko', 'pos-opt', 'regional', 'log', 'backup', 'bot'];
       allViews.forEach(view => {
         const el = document.getElementById(`subview-sys-${view}`);
         if (el) el.classList.toggle('hidden', view !== v);
@@ -14150,6 +14156,8 @@ export function initLegacyLogic() {
       });
       if (v === 'backup') {
         if (typeof loadDatabaseBackupView === 'function') loadDatabaseBackupView();
+      } else if (v === 'bot') {
+        if (typeof window.loadAllTelegramBotConfigs === 'function') window.loadAllTelegramBotConfigs();
       } else if (v === 'log') {
         if (typeof loadLogHistoriJamKerja === 'function') loadLogHistoriJamKerja();
       } else if (v === 'toko' || v === 'pos-opt' || v === 'regional') {
@@ -14284,7 +14292,7 @@ export function initLegacyLogic() {
                 <div class="text-[10px] text-slate-500 font-mono">User: ${u.username} • ${u.noHp}</div>
               </td>
               <td class="p-3">${roleBadge}</td>
-              <td class="p-3 text-center font-mono text-slate-400">•••• (${u.pin})</td>
+              <td class="p-3 text-center font-mono text-slate-400">••••</td>
               <td class="p-3 text-center text-sky-400 font-bold">${u.diskonLimit}</td>
               <td class="p-3 text-center ${u.voidIzin ? 'text-emerald-400 font-bold' : 'text-amber-400 text-[11px]'}">${u.voidIzin ? '✓ Penuh' : '✕ Butuh PIN'}</td>
               <td class="p-3 text-center">
@@ -19011,21 +19019,26 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
       if (item) {
         item.qty += 1;
       } else {
-        // Find product definition in DB if available
+        // Find product definition in DB or master multi-UOM levels
         const dbProduct = pencatatProductDB.find(p => p.id === id || (match && p.id === match.id) || p.keywords.some(k => name.toLowerCase().includes(k)));
-        const opts = customOptions || (dbProduct ? dbProduct.satuanOptions : [
+        const masterLevels = match ? getItemUomLevelsSorted(match) : [];
+        const masterOpts = masterLevels.length > 1
+          ? masterLevels.map(lv => ({ sat: lv.code, eceran: lv.price, grosir: lv.price, barcode: lv.barcode || match.barcode || '' }))
+          : null;
+        const opts = customOptions || masterOpts || (dbProduct ? dbProduct.satuanOptions : [
           { sat: satuan, eceran: harga, grosir: harga, barcode: (match && match.barcode) || ('899' + Math.floor(Math.random()*1000000000)) }
         ]);
-        const opt = opts.find(o => o.sat === satuan) || opts[0];
+        const opt = opts.find(o => o.sat === String(satuan || '').toUpperCase()) || opts[0];
+        const effHarga = (opt && opt.eceran > 0) ? opt.eceran : harga;
 
         appState.pencatatCart.push({
           id: match ? match.id : id,
           barcode: (match && match.barcode) || opt.barcode || ('899' + Math.floor(Math.random()*1000000000)),
           name: match ? match.name : name,
-          satuan: satuan || (match && match.base_uom) || 'PCS',
+          satuan: opt.sat || satuan || (match && match.base_uom) || 'PCS',
           satuanOptions: opts,
           qty: 1,
-          harga: harga,
+          harga: effHarga,
           potongan: 0
         });
       }
@@ -21633,7 +21646,27 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
         const res = await apiFetch('/api/shifts');
         const extracted = Array.isArray(res) ? res : (res && Array.isArray(res.shifts) ? res.shifts : []);
         if (extracted.length > 0) {
-          shifts = extracted;
+          shifts = extracted.map(s => {
+            const iso = String(s.start_time || s.created_at || s.date || '');
+            const uname = String(s.user_name || s.cashier_name || 'Admin');
+            const low = uname.toLowerCase();
+            const fmtHm = (raw) => {
+              if (!raw) return '-';
+              const d = new Date(raw);
+              if (isNaN(d.getTime())) return String(raw);
+              return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+            };
+            const isOpen = String(s.status || '').toUpperCase() === 'OPEN' || s.status === 'Aktif Bertugas';
+            return {
+              ...s,
+              date: s.date || (iso ? iso.slice(0, 10) : '-'),
+              user_name: uname,
+              role: s.role || (low.includes('budi') || low.includes('kasir') ? 'Kasir POS' : (low.includes('doni') || low.includes('pencatat') || low.includes('sales') ? 'Pencatat Sales' : 'Administrator')),
+              login_time: s.login_time || fmtHm(s.start_time || s.created_at),
+              logout_time: s.logout_time || (s.end_time ? fmtHm(s.end_time) : (isOpen ? 'Aktif' : '-')),
+              status: isOpen ? 'Aktif Bertugas' : 'Selesai Bertugas',
+            };
+          });
           loadedFromServer = true;
           appState.workShifts = shifts;
           try { localStorage.setItem('pos_work_shifts', JSON.stringify(shifts)); } catch (_) {}

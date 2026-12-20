@@ -1171,6 +1171,84 @@ Terima kasih atas kunjungan Anda!</textarea>
           </div>
         </div>
 
+        <!-- SUB-VIEW 7: KONFIGURASI DUAL BOT TELEGRAM & AI (ADMIN PANEL) -->
+        <div id="subview-sys-bot" class="hidden space-y-5">
+          <!-- BAGIAN 1: BOT TELEGRAM PENCATAT / ORDER PELANGGAN -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div>
+                <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                  <span>🛒</span> 1. Bot Telegram Pencatat &amp; Order Pelanggan (<code class="text-emerald-300">@tokorina2_order_bot</code>)
+                </h4>
+                <p class="text-xs text-slate-400">
+                  Menerima chat pemesanan NLP/RAG dari pelanggan Telegram lalu otomatis membuat draft ke Tab 3 Pencatat → Kasir.
+                </p>
+              </div>
+              <span id="sys-order-bot-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 self-start sm:self-center">
+                ⚪ Memuat Status...
+              </span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">HTTP API Token Bot Order (@BotFather)</label>
+                <input type="password" id="sys-order-bot-token" placeholder="Masukkan HTTP API Token Bot Order dari @BotFather..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none font-mono" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">Endpoint Webhook Aktif</label>
+                <div id="sys-order-bot-webhook" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-sky-400 font-mono truncate">https://rinaflow-pos-api.rinaflow-tokorina2.workers.dev/api/telegram-webhook</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div id="sys-order-bot-feedback" class="text-[11px] text-slate-400">Siap menerima atau memperbarui HTTP API Token Bot Order.</div>
+              <button type="button" onclick="window.saveOrderBotConfig && window.saveOrderBotConfig()" id="btn-sys-order-bot-save" class="bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs px-4 py-2 rounded-xl shadow cursor-pointer transition">
+                💾 Simpan &amp; Aktifkan Bot Order
+              </button>
+            </div>
+          </div>
+
+          <!-- BAGIAN 2: BOT TELEGRAM BERITA PASAR / RINAINSIGHT LLM -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div>
+                <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                  <span>📡</span> 2. Bot Telegram Berita Pasar / RinaInsight LLM (<code class="text-sky-300">@RinaInsightTokoRina2Bot</code>)
+                </h4>
+                <p class="text-xs text-slate-400">
+                  Mengirim ringkasan berita fluktuasi harga pasar &amp; rekomendasi harga (LLM) ke Telegram Owner/Admin secara terjadwal atau manual.
+                </p>
+              </div>
+              <span id="radar-bot-status-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 self-start sm:self-center">
+                ⚪ Belum Dikonfigurasi (@RinaInsightTokoRina2Bot)
+              </span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">HTTP API Token @RinaInsightTokoRina2Bot</label>
+                <input type="password" id="radar-bot-token" placeholder="Masukkan HTTP API Token @RinaInsightTokoRina2Bot dari @BotFather..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none font-mono" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">Chat ID Tujuan (Opsional / Auto-Deteksi)</label>
+                <input type="text" id="radar-bot-chat-id" placeholder="Chat ID Telegram Owner/Admin (opsional — auto-deteksi setelah /start)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none font-mono" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">Jadwal Pengiriman Otomatis</label>
+                <input type="text" id="radar-bot-schedule" value="06:00, 12:00, 18:00 WIB" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div id="radar-bot-feedback" class="text-[11px] text-slate-400">Siap menerima HTTP API Token @RinaInsightTokoRina2Bot.</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="window.saveMarketBotConfig && window.saveMarketBotConfig()" id="btn-radar-bot-save" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2 rounded-xl shadow cursor-pointer transition">
+                  💾 Simpan Token Bot Berita
+                </button>
+                <button type="button" onclick="window.sendMarketBotTest && window.sendMarketBotTest()" id="btn-radar-bot-test" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-4 py-2 rounded-xl shadow cursor-pointer transition">
+                  📨 Kirim Tes Berita ke @RinaInsightTokoRina2Bot
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </section>
 `;
 }

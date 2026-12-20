@@ -530,7 +530,6 @@ window.loadMarketRadarData = async function loadMarketRadarData(forceRefresh = f
     renderNewsGrid();
     renderRecGrid();
     loadDsAiInsightsPanel();
-    loadMarketBotConfig();
     if (banner) {
       if (data.sourceStatus === 'rss_unavailable') {
         banner.textContent = '⚠️ Berita live RSS sedang tidak terjangkau; rekomendasi peluang item baru tetap tersedia.';
@@ -558,6 +557,61 @@ window.loadMarketRadarData = async function loadMarketRadarData(forceRefresh = f
   }
 };
 
+async function loadOrderBotConfig() {
+  const badge = document.getElementById('sys-order-bot-badge');
+  const tokEl = document.getElementById('sys-order-bot-token');
+  const whEl = document.getElementById('sys-order-bot-webhook');
+  const fb = document.getElementById('sys-order-bot-feedback');
+  try {
+    const resp = await apiClient.get(`/api/v1/telegram-orders/bot-config?_t=${Date.now()}`);
+    const d = resp?.data || {};
+    if (badge) {
+      if (d.configured) {
+        badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 self-start sm:self-center';
+        badge.textContent = `🟢 Aktif (@${d.bot_username || 'tokorina2_order_bot'})`;
+      } else {
+        badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 self-start sm:self-center';
+        badge.textContent = '⚪ Belum Dikonfigurasi';
+      }
+    }
+    if (tokEl && d.configured && d.token_masked) {
+      tokEl.placeholder = `Tersimpan (${d.token_masked}) — isi jika ingin ganti`;
+    }
+    if (whEl && d.webhook_url) whEl.textContent = d.webhook_url;
+    if (fb && d.configured) {
+      fb.textContent = `Bot Order aktif (@${d.bot_username || 'tokorina2_order_bot'}) • Sumber: ${d.source === 'admin_panel' ? 'Panel Admin' : 'Environment Default'}.`;
+    }
+  } catch (_) {}
+}
+
+window.saveOrderBotConfig = async function saveOrderBotConfig() {
+  const tokEl = document.getElementById('sys-order-bot-token');
+  const fb = document.getElementById('sys-order-bot-feedback');
+  const btn = document.getElementById('btn-sys-order-bot-save');
+  const bot_token = String(tokEl?.value || '').trim();
+  if (!bot_token) {
+    if (fb) fb.textContent = '❌ Masukkan HTTP API Token Bot Order dari @BotFather terlebih dahulu.';
+    return;
+  }
+  if (fb) fb.textContent = '⏳ Memvalidasi token & mendaftarkan webhook Telegram...';
+  if (btn) btn.disabled = true;
+  try {
+    const resp = await apiClient.post('/api/v1/telegram-orders/bot-config', { bot_token });
+    const d = resp?.data || {};
+    if (!d.success) {
+      if (fb) fb.textContent = `❌ ${d.message || 'Gagal menyimpan Bot Order.'}`;
+      return;
+    }
+    if (tokEl) tokEl.value = '';
+    await loadOrderBotConfig();
+    if (fb) fb.textContent = `✅ Bot Order (@${d.bot_username}) aktif & webhook terhubung!`;
+  } catch (err) {
+    if (fb) fb.textContent = `❌ ${err?.response?.data?.message || err?.message || 'Gagal menyimpan Bot Order.'}`;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+};
+
 async function loadMarketBotConfig() {
   const badge = document.getElementById('radar-bot-status-badge');
   const tokEl = document.getElementById('radar-bot-token');
@@ -567,13 +621,14 @@ async function loadMarketBotConfig() {
   try {
     const resp = await apiClient.get(`/api/v1/market-radar/bot-config?_t=${Date.now()}`);
     const d = resp?.data || {};
+    const uname = d.bot_username || 'RinaInsightTokoRina2Bot';
     if (badge) {
       if (d.configured) {
         badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 self-start sm:self-center';
-        badge.textContent = d.bot_username ? `🟢 Bot Terhubung (@${d.bot_username})` : '🟢 Token Tersimpan';
+        badge.textContent = `🟢 Bot Terhubung (@${uname})`;
       } else {
         badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 self-start sm:self-center';
-        badge.textContent = '⚪ Belum Dikonfigurasi';
+        badge.textContent = `⚪ Belum Dikonfigurasi (@${uname})`;
       }
     }
     if (tokEl && d.configured && d.token_masked) {
@@ -582,10 +637,14 @@ async function loadMarketBotConfig() {
     if (chatEl && d.chat_id) chatEl.value = d.chat_id;
     if (schedEl && d.schedule) schedEl.value = d.schedule;
     if (fb && d.configured) {
-      fb.textContent = `Token aktif${d.bot_username ? ` (@${d.bot_username})` : ''}. Klik "Kirim Tes Berita ke Telegram" untuk uji pengiriman.`;
+      fb.textContent = `Token aktif (@${uname}). Kirim /start ke @${uname} lalu klik "Kirim Tes Berita" untuk uji pengiriman.`;
     }
   } catch (_) {}
 }
+
+window.loadAllTelegramBotConfigs = async function loadAllTelegramBotConfigs() {
+  await Promise.all([loadOrderBotConfig(), loadMarketBotConfig()]);
+};
 
 window.saveMarketBotConfig = async function saveMarketBotConfig() {
   const tokEl = document.getElementById('radar-bot-token');
