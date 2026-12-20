@@ -1155,11 +1155,14 @@ export default {
         const b = await parseBody(request);
         const now = new Date().toISOString();
         const id = `WH_${Date.now()}`;
+        let code = String(b.code || `GD-${String(Date.now()).slice(-4)}`).trim();
+        const dupCode = await dbFirst(env, 'SELECT id FROM warehouses WHERE code = ? LIMIT 1', [code]);
+        if (dupCode) code = `${code}-${String(Date.now()).slice(-4)}`;
         const warehouse = await dbFirst(
           env,
           `INSERT INTO warehouses (id, uuid, code, name, address, store_id, created_at, updated_at, row_version)
            VALUES (?,?,?,?,?,?,?,?,1) RETURNING *`,
-          [id, crypto.randomUUID(), b.code || `GD-${String(Date.now()).slice(-3)}`, b.name || 'Gudang Baru', b.address || '', storeId, now, now]
+          [id, crypto.randomUUID(), code, b.name || 'Gudang Baru', b.address || '', storeId, now, now]
         );
         return jsonRes({ success: true, warehouse }, 201);
       }
@@ -1227,11 +1230,14 @@ export default {
 
         const existingUser = await dbFirst(
           env,
-          'SELECT id FROM users WHERE LOWER(username) = ? AND deleted_at IS NULL LIMIT 1',
+          'SELECT id, deleted_at FROM users WHERE LOWER(username) = ? LIMIT 1',
           [username]
         );
-        if (existingUser) {
+        if (existingUser && !existingUser.deleted_at) {
           return jsonRes({ success: false, message: `Username "${username}" sudah digunakan oleh pengguna lain.` }, 409);
+        }
+        if (existingUser && existingUser.deleted_at) {
+          await dbRun(env, 'DELETE FROM users WHERE id = ?', [existingUser.id]);
         }
 
         const slug = storeName
@@ -1251,9 +1257,9 @@ export default {
 
         await dbRun(
           env,
-          `INSERT INTO warehouses (id, uuid, code, name, address, store_id, created_at, updated_at, row_version)
-           VALUES (?, ?, 'GD-01', 'Gudang Utama', ?, ?, ?, ?, 1)`,
-          [`WH_${Date.now()}`, crypto.randomUUID(), address, newStoreId, now, now]
+          `INSERT OR IGNORE INTO warehouses (id, uuid, code, name, address, store_id, created_at, updated_at, row_version)
+           VALUES (?, ?, ?, 'Gudang Utama', ?, ?, ?, ?, 1)`,
+          [`WH_${Date.now()}`, crypto.randomUUID(), `GD-${newStoreId}`, address, newStoreId, now, now]
         );
 
         const userId = `usr_${Date.now()}`;
@@ -1340,20 +1346,25 @@ export default {
         if (!uname) return jsonRes({ success: false, message: 'Username wajib diisi!' }, 400);
         const existingUser = await dbFirst(
           env,
-          'SELECT id FROM users WHERE LOWER(username) = ? AND deleted_at IS NULL LIMIT 1',
+          'SELECT id, deleted_at FROM users WHERE LOWER(username) = ? LIMIT 1',
           [uname]
         );
-        if (existingUser) {
+        if (existingUser && !existingUser.deleted_at) {
           return jsonRes({ success: false, message: `Username "${uname}" sudah digunakan oleh pengguna lain.` }, 409);
         }
-        let targetStoreId = storeId;
+        if (existingUser && existingUser.deleted_at) {
+          await dbRun(env, 'DELETE FROM users WHERE id = ?', [existingUser.id]);
+        }
+        let targetStoreId = baseStoreId;
+        let targetStoreName = baseStoreId;
         const requestedCode = String(b.store_code || b.store_id || '').trim().toUpperCase();
         if (requestedCode) {
-          const foundStore = await dbFirst(env, 'SELECT id FROM stores WHERE UPPER(id) = ? LIMIT 1', [requestedCode]);
+          const foundStore = await dbFirst(env, 'SELECT id, name FROM stores WHERE UPPER(id) = ? LIMIT 1', [requestedCode]);
           if (!foundStore) {
             return jsonRes({ success: false, message: `Kode Toko "${requestedCode}" tidak ditemukan!` }, 404);
           }
           targetStoreId = foundStore.id;
+          targetStoreName = foundStore.name || foundStore.id;
         }
         const now = new Date().toISOString();
         const id = `usr_${Date.now()}`;
@@ -1363,7 +1374,7 @@ export default {
            VALUES (?,?,?,?,?,?,?,?,?,1) RETURNING id, username, full_name, role, store_id, created_at`,
           [id, crypto.randomUUID(), uname, b.password || b.pin || '', b.full_name || b.name || uname, b.role || 'kasir', targetStoreId, now, now]
         );
-        return jsonRes({ success: true, user }, 201);
+        return jsonRes({ success: true, user: { ...user, store_name: targetStoreName } }, 201);
       }
       const userPinMatch = p.match(/^\/api\/users\/([^/]+)\/pin$/);
       if (userPinMatch && request.method === 'PUT') {
