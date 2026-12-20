@@ -89,8 +89,15 @@ export function renderRadarPasarTab() {
           <div id="radar-rec-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
 
-        <!-- PANEL INTEGRASI DS & GEN AI: PREDIKSI RESTOCK 7 HARI + SENTIMEN & RIWAYAT AI -->
-        <div id="radar-ds-ai-insights" class="space-y-4"></div>
+        <!-- SUB-VIEW 3: PREDIKSI RESTOCK 7 HARI (DATA SCIENCE) -->
+        <div id="subview-radar-restock" class="hidden space-y-4">
+          <div id="radar-ds-restock-panel" class="space-y-4"></div>
+        </div>
+
+        <!-- SUB-VIEW 4: SENTIMEN PELANGGAN & RIWAYAT GEN AI -->
+        <div id="subview-radar-ai-logs" class="hidden space-y-4">
+          <div id="radar-ai-sentiment-panel" class="space-y-4"></div>
+        </div>
       </section>
   `;
 }

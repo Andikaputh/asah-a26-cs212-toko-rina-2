@@ -27,6 +27,8 @@ export function initLegacyLogic() {
         <span class="text-slate-400 font-bold mr-2">SUB-MENU:</span>
         <button onclick="switchRadarSubView('news')" id="sbtn-radar-news" class="px-2.5 py-1 rounded sub-btn-active">📰 Berita Harga Item Toko</button>
         <button onclick="switchRadarSubView('rec')" id="sbtn-radar-rec" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:text-white font-medium">💡 Rekomendasi Item Baru</button>
+        <button onclick="switchRadarSubView('restock')" id="sbtn-radar-restock" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:text-white font-medium">📦 Prediksi Restock 7 Hari (DS)</button>
+        <button onclick="switchRadarSubView('ai-logs')" id="sbtn-radar-ai-logs" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:text-white font-medium">💬 Sentimen &amp; Riwayat Gen AI</button>
       `,
       master: `
         <span class="text-slate-400 font-bold mr-2">SUB-MENU:</span>

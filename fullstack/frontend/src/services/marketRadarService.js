@@ -74,16 +74,22 @@ window.syncRadarTabVisibility = function syncRadarTabVisibility(mode, role) {
 };
 
 window.switchRadarSubView = function switchRadarSubView(view) {
-  const v = view === 'rec' ? 'rec' : 'news';
-  const newsEl = document.getElementById('subview-radar-news');
-  const recEl = document.getElementById('subview-radar-rec');
-  if (newsEl) newsEl.classList.toggle('hidden', v !== 'news');
-  if (recEl) recEl.classList.toggle('hidden', v !== 'rec');
-
-  const btnNews = document.getElementById('sbtn-radar-news');
-  const btnRec = document.getElementById('sbtn-radar-rec');
-  if (btnNews) btnNews.className = v === 'news' ? 'px-2.5 py-1 rounded sub-btn-active' : 'px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:text-white font-medium';
-  if (btnRec) btnRec.className = v === 'rec' ? 'px-2.5 py-1 rounded sub-btn-active' : 'px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:text-white font-medium';
+  const allowed = ['news', 'rec', 'restock', 'ai-logs'];
+  const v = allowed.includes(view) ? view : 'news';
+  const viewMap = {
+    news: { el: 'subview-radar-news', btn: 'sbtn-radar-news' },
+    rec: { el: 'subview-radar-rec', btn: 'sbtn-radar-rec' },
+    restock: { el: 'subview-radar-restock', btn: 'sbtn-radar-restock' },
+    'ai-logs': { el: 'subview-radar-ai-logs', btn: 'sbtn-radar-ai-logs' },
+  };
+  allowed.forEach((key) => {
+    const el = document.getElementById(viewMap[key].el);
+    if (el) el.classList.toggle('hidden', v !== key);
+    const btn = document.getElementById(viewMap[key].btn);
+    if (btn) btn.className = v === key
+      ? 'px-2.5 py-1 rounded sub-btn-active'
+      : 'px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:text-white font-medium';
+  });
 };
 
 function renderKpis(summary = {}) {
@@ -406,17 +412,18 @@ async function buildAndroidLocalRadarFallback() {
 }
 
 async function loadDsAiInsightsPanel() {
-  const container = document.getElementById('radar-ds-ai-insights');
-  if (!container) return;
+  const restockContainer = document.getElementById('radar-ds-restock-panel');
+  const aiLogsContainer = document.getElementById('radar-ai-sentiment-panel');
+  if (!restockContainer && !aiLogsContainer) return;
   try {
     const resp = await apiClient.get(`/api/v1/analytics/ai-overview?_t=${Date.now()}`);
     const payload = resp?.data;
     if (!payload || !payload.success) return;
 
-    const forecasts = (payload.restock_forecasts || []).slice(0, 6);
+    const forecasts = (payload.restock_forecasts || []).slice(0, 15);
     const aiStats = payload.ai_stats || {};
     const sent = aiStats.sentiment_distribution || {};
-    const logs = (payload.recent_ai_logs || []).slice(0, 5);
+    const logs = (payload.recent_ai_logs || []).slice(0, 15);
 
     const forecastRowsHtml = forecasts.length
       ? forecasts.map((f) => {
@@ -452,8 +459,8 @@ async function loadDsAiInsightsPanel() {
         }).join('')
       : '<div class="text-xs text-slate-400 py-3">Belum ada riwayat interaksi AI tercatat di database.</div>';
 
-    container.innerHTML = `
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    if (restockContainer) {
+      restockContainer.innerHTML = `
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -479,7 +486,11 @@ async function loadDsAiInsightsPanel() {
             </table>
           </div>
         </div>
+      `;
+    }
 
+    if (aiLogsContainer) {
+      aiLogsContainer.innerHTML = `
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -494,8 +505,8 @@ async function loadDsAiInsightsPanel() {
           </div>
           <div class="space-y-2">${logsHtml}</div>
         </div>
-      </div>
-    `;
+      `;
+    }
   } catch (_) {}
 }
 
