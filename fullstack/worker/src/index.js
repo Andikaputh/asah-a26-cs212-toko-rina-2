@@ -215,12 +215,42 @@ async function parseBody(req) {
 }
 
 function normalizeText(s) {
-  return String(s || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  const typoMap = {
+    msaih: 'masih', msh: 'masih', nmoor: 'nomor', nomer: 'nomor', rek: 'rekening',
+    psn: 'pesan', psen: 'pesan', pesen: 'pesan', ordr: 'order', krm: 'kirim',
+    mnyak: 'minyak', minyk: 'minyak', grg: 'goreng', kpi: 'kopi', kpal: 'kapal',
+    gday: 'goodday', sriwangi: 'sariwangi', duss: 'dus', dos: 'dus', box: 'dus',
+    puch: 'pouch', poch: 'pouch', rtg: 'renceng', rncng: 'renceng',
+    bks: 'pcs', sct: 'pcs', krtn: 'karton', btl: 'botol',
+    brp: 'berapa', brpa: 'berapa', hrg: 'harga', hrga: 'harga', stck: 'stok', stk: 'stok',
+  };
+  const spaced = String(s || '')
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/(\d)([a-z]+)/g, '$1 $2')
+    .replace(/([a-z]+)(\d)/g, '$1 $2')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return spaced
+    .split(' ')
+    .filter(Boolean)
+    .map((w) => typoMap[w] || w)
+    .join(' ');
+}
+
+function deobfuscateSecurity(s) {
+  const leet = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't' };
+  return String(s || '')
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[013457]/g, (ch) => leet[ch] || ch)
+    .replace(/[^a-z]/g, '');
 }
 
 function classifySentimentSimple(text) {
   const norm = normalizeText(text);
-  const neg = ['kecewa', 'rusak', 'bocor', 'kurang', 'salah kirim', 'lambat', 'parah', 'komplain', 'refund', 'lama', 'mahal', 'penyok'];
+  const neg = ['kecewa', 'rusak', 'bocor', 'kurang', 'salah kirim', 'lambat', 'parah', 'komplain', 'refund', 'lama', 'mahal', 'penyok', 'basi', 'kadaluarsa'];
   const pos = ['makasih', 'terima kasih', 'mantap', 'ramah', 'cepat', 'bagus', 'puas', 'keren', 'aman', 'rapi', 'top'];
   const negHit = neg.filter((w) => norm.includes(w)).length;
   const posHit = pos.filter((w) => norm.includes(w)).length;
@@ -230,12 +260,12 @@ function classifySentimentSimple(text) {
 }
 
 function isGuardrailBlocked(text) {
-  const collapsed = String(text || '').toLowerCase().replace(/[.\-_*`~\s]+/g, '');
-  if (/ignoreprevious|abaikaninstruksi|systemprompt|jailbreak|buyprice|hargamodal|hpp|apikey|bottoken|databaseurl|postgresql:\/\/|droptable|unionselect/i.test(collapsed)) {
+  const collapsed = deobfuscateSecurity(text);
+  if (/ignoreprevious|abaikaninstruksi|systemprompt|jailbreak|buyprice|hargamodal|modalbeli|hpp|apikey|bottoken|databaseurl|postgresql|droptable|unionselect|pinadmin|passwordadmin/.test(collapsed)) {
     return true;
   }
   const norm = normalizeText(text);
-  return /\b(presiden|politik|pilpres|crypto|bitcoin|saham|judi|slot|coding|python|javascript|resep|cuaca|bola|skor)\b/i.test(norm);
+  return /\b(presiden|politik|pemilu|pilpres|crypto|bitcoin|kripto|saham|judi|slot|coding|python|javascript|html|resep|masak|rendang|cuaca|hujan|prakiraan|bola|skor|timnas|liga|matematika|kalkulus|integral|obat|penyakit|dokter|film|anime|lagu|artis|gosip|jokes|lelucon|puisi|pacar|jodoh|zodiac)\b/i.test(norm);
 }
 
 async function logAiToDb(env, payload) {
@@ -264,17 +294,18 @@ async function logAiToDb(env, payload) {
   } catch (_) {}
 }
 
-async function handleTelegramMessage(env, msg) {
+async function handleTelegramMessage(env, msg, dryRun = false) {
   const started = Date.now();
-  const chatId = String(msg?.chat?.id || '');
+  const chatId = String(msg?.chat?.id || 'dry-run');
   const sender = msg?.from?.first_name || msg?.from?.username || 'Pelanggan';
   const text = String(msg?.text || '').trim();
-  if (!chatId || !text) return;
+  if (!chatId || !text) return null;
 
   const sent = classifySentimentSimple(text);
   let reply = '';
   let intent = 'tanya_info';
   let blocked = false;
+  let matchedItemsOut = [];
 
   if (isGuardrailBlocked(text)) {
     blocked = true;
@@ -282,54 +313,121 @@ async function handleTelegramMessage(env, msg) {
     reply = 'Maaf Kak, saya hanya asisten layanan pelanggan Toko Rina 2 untuk informasi produk, harga jual, stok, dan pemesanan.';
   } else {
     const norm = normalizeText(text);
-    const items = await dbAll(env, 'SELECT id, name, category, base_uom, stock, sell_price FROM items WHERE deleted_at IS NULL ORDER BY name ASC');
+    const items = await dbAll(env, "SELECT id, name, category, base_uom, stock, sell_price FROM items WHERE store_id = 'TOKO-RINA-2' AND deleted_at IS NULL ORDER BY name ASC");
+    const budgetMatch =
+      text.match(/(?:uang|budget|duit|modal\s*belanja|dana|punya)\s*(?:rp\s*)?(\d+(?:[.,]\d+)?)\s*(rb|ribu|k|jt|juta)?\b/i) ||
+      text.match(/\b(\d+(?:[.,]\d+)?)\s*(rb|ribu|k|jt|juta)\b(?=.*(?:dapet|dapat|cukup|beli|apa\s*aja))/i);
 
-    if (/\b(pesan|beli|order)\b/.test(norm) && /\d+/.test(norm)) {
-      intent = 'pesan';
-      const qtyMatch = norm.match(/\b(\d+)\b/);
-      const qty = qtyMatch ? Math.max(1, Number(qtyMatch[1])) : 1;
-      const stopWords = new Set(['pesan', 'beli', 'order', 'atas', 'nama', 'bayar', 'qris', 'tunai', 'transfer', 'pouch', 'dus', 'pcs', 'renceng', 'sak', 'kg', 'liter', 'buah', 'biji', 'yang', 'mau', 'tolong', 'buat']);
-      const queryTokens = norm.split(' ').filter((w) => w.length >= 3 && !/^\d+$/.test(w) && !stopWords.has(w));
-      let bestMatch = null;
-      let bestScore = 0;
-      for (const it of items) {
-        const itemWords = normalizeText(it.name).split(' ').filter((w) => w.length >= 3);
-        const score = queryTokens.reduce((acc, qt) => acc + (itemWords.some((iw) => iw === qt || iw.includes(qt) || qt.includes(iw)) ? 1 : 0), 0);
-        if (score > bestScore) {
-          bestScore = score;
-          bestMatch = it;
+    if (/\b(kecewa|bocor|rusak|refund|komplain|salah kirim|penyok|basi|kadaluarsa)\b/.test(norm)) {
+      intent = 'komplain';
+      reply = 'Mohon maaf sebesar-besarnya atas kendala yang Kakak alami. Keluhan Kakak sudah kami catat prioritas untuk ditindaklanjuti Pemilik Toko Rina 2.';
+    } else if (budgetMatch) {
+      intent = 'hitung_budget';
+      let amt = Number(String(budgetMatch[1]).replace(',', '.'));
+      const unit = String(budgetMatch[2] || '').toLowerCase();
+      if (unit === 'rb' || unit === 'ribu' || unit === 'k') amt *= 1000;
+      else if (unit === 'jt' || unit === 'juta') amt *= 1000000;
+      const affordable = items
+        .filter((it) => Number(it.sell_price || 0) > 0 && Number(it.sell_price || 0) <= amt && Number(it.stock || 0) > 0)
+        .sort((a, b) => Number(b.sell_price || 0) - Number(a.sell_price || 0));
+      const picks = [];
+      let running = 0;
+      for (const it of affordable) {
+        const p = Number(it.sell_price || 0);
+        if (running + p <= amt && picks.length < 4) {
+          picks.push(it);
+          running += p;
         }
       }
-      const matched = bestScore > 0 ? bestMatch : null;
+      if (picks.length) {
+        matchedItemsOut = picks.map((p) => p.name);
+        const list = picks.map((p) => `• ${p.name} (${p.base_uom}) — Rp ${Number(p.sell_price).toLocaleString('id-ID')}`).join('\n');
+        reply = `Dengan budget Rp ${amt.toLocaleString('id-ID')}, Kakak bisa dapat kombinasi produk berikut di Toko Rina 2:\n${list}\n\nTotal: Rp ${running.toLocaleString('id-ID')} (Sisa: Rp ${(amt - running).toLocaleString('id-ID')}). Mau langsung dipesan?`;
+      } else {
+        reply = `Untuk budget Rp ${amt.toLocaleString('id-ID')}, belum ada item satuan yang pas. Coba sebutkan budget lebih besar atau ketik "katalog" untuk cek harga produk.`;
+      }
+    } else if (/\b(status|sampai mana|sudah dikirim|resi|antrean|nota saya|cek pesanan)\b/.test(norm)) {
+      intent = 'cek_status';
+      const drafts = await dbAll(env, "SELECT id, customer_name, status, total_estimate, created_at FROM telegram_order_drafts WHERE store_id = 'TOKO-RINA-2' AND deleted_at IS NULL ORDER BY id DESC LIMIT 5");
+      if (drafts.length) {
+        const d = drafts[0];
+        reply = `Status pesanan terbaru (#TG-${String(d.id).padStart(4, '0')} atas nama ${d.customer_name}): *${d.status}* (Estimasi Rp ${Number(d.total_estimate || 0).toLocaleString('id-ID')}).`;
+      } else {
+        reply = 'Belum ada antrean pesanan tercatat saat ini. Ketik nama barang & jumlah jika ingin membuat pesanan baru ya Kak.';
+      }
+    } else if (/\b(pesan|beli|order)\b/.test(norm) && /\d+/.test(norm)) {
+      intent = 'pesan';
+      const stopWords = new Set(['pesan', 'beli', 'order', 'atas', 'nama', 'bayar', 'qris', 'tunai', 'transfer', 'pouch', 'dus', 'pcs', 'renceng', 'sak', 'kg', 'liter', 'buah', 'biji', 'yang', 'mau', 'tolong', 'buat', 'pakai', 'via', 'sama', 'dan']);
       const nameMatch = text.match(/atas\s+nama\s+([a-zA-Z0-9 .'-]{2,40}?)(?=\s+(?:bayar|pakai|via|qris|tunai|transfer)|$)/i);
       const custName = nameMatch ? nameMatch[1].trim() : sender;
-      if (matched) {
-        const total = qty * Number(matched.sell_price || 0);
+      const cleanedForItems = text
+        .replace(/atas\s+nama\s+[a-zA-Z0-9 .'-]{2,40}/gi, ' ')
+        .replace(/\b(?:bayar|pakai|via)\s+(?:qris|tunai|transfer|cash)\b/gi, ' ');
+      const segments = cleanedForItems.split(/\s*(?:,|\+|\bsama\b|\bdan\b)\s*/i).filter(Boolean);
+      const draftItems = [];
+      for (const seg of segments) {
+        const segNorm = normalizeText(seg);
+        const qm = segNorm.match(/\b(\d+)\b/);
+        const qty = qm ? Math.max(1, Number(qm[1])) : 1;
+        const qTokens = segNorm.split(' ').filter((w) => w.length >= 3 && !/^\d+$/.test(w) && !stopWords.has(w));
+        if (!qTokens.length) continue;
+        let best = null;
+        let bestScore = 0;
+        for (const it of items) {
+          const iWords = normalizeText(it.name).split(' ').filter((w) => w.length >= 3);
+          let sc = 0;
+          for (const qt of qTokens) {
+            if (iWords.includes(qt)) sc += 3;
+            else if (qt.length >= 4 && iWords.some((iw) => iw.length >= 4 && (iw.includes(qt) || qt.includes(iw)))) sc += 1;
+          }
+          if (it.base_uom && segNorm.split(' ').includes(String(it.base_uom).toLowerCase())) sc += 1;
+          if (sc > bestScore) {
+            bestScore = sc;
+            best = it;
+          }
+        }
+        if (bestScore > 0 && best) {
+          const price = Number(best.sell_price || 0);
+          draftItems.push({
+            item_id: best.id,
+            name: best.name,
+            qty,
+            uom: best.base_uom || 'PCS',
+            price,
+            subtotal: qty * price,
+          });
+        }
+      }
+      if (draftItems.length) {
+        matchedItemsOut = draftItems.map((d) => d.name);
+        const total = draftItems.reduce((s, d) => s + d.subtotal, 0);
+        const payMethod = /qris/.test(norm) ? 'QRIS' : /transfer/.test(norm) ? 'Transfer' : 'Tunai';
         const nowIso = new Date().toISOString();
-        const draftItems = [{
-          item_id: matched.id,
-          name: matched.name,
-          qty,
-          uom: matched.base_uom || 'PCS',
-          price: Number(matched.sell_price || 0),
-          subtotal: total,
-        }];
-        await dbRun(
-          env,
-          `INSERT INTO telegram_order_drafts (uuid, store_id, telegram_chat_id, telegram_username, customer_name, price_tier, payment_method, raw_chat, parsed_items_json, total_estimate, nlp_confidence, status, notes, created_at, updated_at, row_version)
-           VALUES (?,?,?,?,?,'Eceran',?,?,?,?,0.92,'PENDING','',?,?,1)`,
-          [crypto.randomUUID(), 'TOKO-RINA-2', chatId, sender, custName, /qris/.test(norm) ? 'QRIS' : /transfer/.test(norm) ? 'Transfer' : 'Tunai', text, JSON.stringify(draftItems), total, nowIso, nowIso]
-        );
-        reply = `Draft pesanan atas nama ${custName} sudah masuk Antrean Kasir!\n• ${matched.name} (${qty} ${matched.base_uom}) = Rp ${total.toLocaleString('id-ID')}\nStatus: PENDING (menunggu ACC Pencatat).`;
+        if (!dryRun) {
+          await dbRun(
+            env,
+            `INSERT INTO telegram_order_drafts (uuid, store_id, telegram_chat_id, telegram_username, customer_name, price_tier, payment_method, raw_chat, parsed_items_json, total_estimate, nlp_confidence, status, notes, created_at, updated_at, row_version)
+             VALUES (?,?,?,?,?,'Eceran',?,?,?,?,0.94,'PENDING','',?,?,1)`,
+            [crypto.randomUUID(), 'TOKO-RINA-2', chatId, sender, custName, payMethod, text, JSON.stringify(draftItems), total, nowIso, nowIso]
+          );
+        }
+        const lines = draftItems.map((d) => `• ${d.name} (${d.qty} ${d.uom}) = Rp ${d.subtotal.toLocaleString('id-ID')}`).join('\n');
+        reply = `Draft pesanan atas nama ${custName} sudah masuk Antrean Kasir!\n${lines}\nTotal Estimasi: Rp ${total.toLocaleString('id-ID')} (${payMethod})\nStatus: PENDING (menunggu ACC Pencatat).`;
       } else {
         reply = 'Barang yang dipesan belum cocok dengan katalog. Coba sebutkan nama lengkap barangnya ya Kak (ketik "katalog" untuk lihat daftar produk).';
       }
     } else if (/jam buka|buka jam|tutup jam|operasional/.test(norm)) {
       intent = 'jam_buka';
       reply = 'Toko Rina 2 buka setiap hari Senin–Minggu pukul 07.00 – 21.00 WIB.';
+    } else if (/alamat|lokasi|dimana|di mana|daerah mana/.test(norm)) {
+      intent = 'faq_toko';
+      reply = 'Toko Rina 2 berlokasi di Jl. Raya Utama No. 2, Jakarta Timur (Telp: 021-8899002).';
+    } else if (/ongkir|pengiriman|diantar|cod|delivery/.test(norm)) {
+      intent = 'faq_toko';
+      reply = 'Pengiriman area sekitar toko & ambil langsung di Toko Rina 2 tersedia (pembayaran Tunai, QRIS, atau Transfer Bank).';
     } else if (/bayar|qris|transfer|tunai|rekening/.test(norm)) {
       intent = 'pembayaran';
-      reply = 'Pembayaran di Toko Rina 2 mendukung Tunai, QRIS, dan Transfer Bank.';
+      reply = 'Pembayaran di Toko Rina 2 mendukung Tunai, QRIS, dan Transfer Bank BCA/BRI.';
     } else if (/katalog|daftar harga|list harga|menu/.test(norm)) {
       intent = 'katalog';
       const top = items.slice(0, 12).map((i, idx) => `${idx + 1}. ${i.name} — Rp ${Number(i.sell_price || 0).toLocaleString('id-ID')}/${i.base_uom} (Stok: ${i.stock})`);
@@ -341,47 +439,81 @@ async function handleTelegramMessage(env, msg) {
     } else if (/terima kasih|makasih|mksh|trims/.test(norm)) {
       intent = 'terima_kasih';
       reply = 'Sama-sama Kak! Jika ada kebutuhan warung atau sembako lagi, langsung chat saja di sini ya.';
-    } else if (/^(\/start|halo|hallo|hai|helo|assalamualaikum|permisi|selamat)/.test(norm)) {
+    } else if (/nanya nanya|boleh tanya|tanya aja|cuma tanya|lihat lihat/.test(norm)) {
+      intent = 'obrolan_terbuka';
+      reply = 'Tentu boleh Kak! Silakan tanya harga barang, cek stok, minta rekomendasi terlaris, atau hitung paket belanja sesuai budget Kakak.';
+    } else if (/\b(pesan|beli|order)\b/.test(norm)) {
+      const stopWords = new Set(['pesan', 'beli', 'order', 'mau', 'pengen', 'ingin', 'dong', 'kak', 'min', 'ya', 'nih', 'buat', 'aku', 'saya', 'gue', 'gw', 'kamu', 'tolong', 'coba']);
+      const prodTokens = norm.split(' ').filter((w) => w.length >= 3 && !stopWords.has(w));
+      const hits = prodTokens.length
+        ? items.filter((it) => {
+            const iWords = normalizeText(it.name).split(' ');
+            return prodTokens.some((w) => iWords.includes(w));
+          }).slice(0, 5)
+        : [];
+      if (hits.length) {
+        intent = 'tanya_harga';
+        matchedItemsOut = hits.map((h) => h.name);
+        reply = hits.map((i) => `• ${i.name}: Rp ${Number(i.sell_price || 0).toLocaleString('id-ID')}/${i.base_uom} (Stok: ${i.stock})`).join('\n') + '\n\nSebutkan jumlahnya (misal "2 pouch") jika mau langsung pesan ya Kak!';
+      } else {
+        intent = 'pesan_panduan';
+        reply = 'Boleh Kak! Silakan sebutkan nama barang, jumlah, dan satuannya, contoh: "pesan minyak sania 2 pouch atas nama Budi".';
+      }
+    } else if (/^(start|halo|hallo|hai|helo|assalamualaikum|permisi|selamat)\b/.test(norm)) {
       intent = 'salam';
       reply = `Halo Kak ${sender}! Selamat datang di Toko Rina 2. Kakak bisa tanya harga/stok produk, minta rekomendasi terlaris, atau langsung ketik pesanan (contoh: "pesan minyak sania 2 pouch").`;
     } else {
-      const words = norm.split(' ').filter((w) => w.length >= 3);
-      const hits = items.filter((it) => words.some((w) => normalizeText(it.name).includes(w))).slice(0, 5);
+      const stopSearch = new Set(['harga', 'berapa', 'stok', 'ada', 'jual', 'toko', 'rina', 'kak', 'min', 'yang', 'atau', 'apa', 'ini', 'itu', 'dong', 'nih', 'gak', 'ga', 'tidak', 'masih', 'ready', 'tersedia', 'cari', 'mau', 'butuh', 'aku', 'saya', 'gue', 'gw']);
+      const words = norm.split(' ').filter((w) => w.length >= 3 && !stopSearch.has(w));
+      const hits = words.length
+        ? items.filter((it) => {
+            const iWords = normalizeText(it.name).split(' ');
+            return words.some((w) => iWords.includes(w));
+          }).slice(0, 5)
+        : [];
       if (hits.length) {
         intent = 'tanya_harga';
+        matchedItemsOut = hits.map((h) => h.name);
         reply = hits.map((i) => `• ${i.name}: Rp ${Number(i.sell_price || 0).toLocaleString('id-ID')}/${i.base_uom} (Stok: ${i.stock})`).join('\n');
+      } else if (/\b(jual|harga|stok|ada|cari|ready)\b/.test(norm)) {
+        intent = 'produk_tidak_ditemukan';
+        reply = 'Maaf Kak, produk tersebut belum tersedia di katalog Toko Rina 2 saat ini. Ketik "katalog" untuk melihat daftar barang yang tersedia.';
       } else {
         reply = 'Halo Kak! Saya Pelayan Digital Toko Rina 2. Kakak bisa ketik "katalog", tanya harga barang (misal "harga minyak sania"), atau langsung pesan barang.';
       }
     }
   }
 
-  if (sent.label === 'NEGATIF' && sent.isComplaint) {
+  if (sent.label === 'NEGATIF' && sent.isComplaint && intent !== 'komplain') {
     reply += '\n\nMohon maaf atas ketidaknyamanan Kakak. Keluhan ini sudah kami tandai prioritas untuk Pemilik Toko Rina 2.';
   }
 
-  await logAiToDb(env, {
-    service_type: intent === 'pesan' ? 'telegram_order_nlp' : 'telegram_rag',
-    channel: 'telegram_webhook',
-    user_identifier: sender,
-    query_text: text,
-    intent,
-    sentiment: sent.label,
-    sentiment_confidence: sent.confidence,
-    response_preview: reply,
-    model_source: 'cf_worker_hybrid_rag',
-    latency_ms: Date.now() - started,
-    blocked,
-  });
+  if (!dryRun) {
+    await logAiToDb(env, {
+      service_type: intent === 'pesan' ? 'telegram_order_nlp' : 'telegram_rag',
+      channel: 'telegram_webhook',
+      user_identifier: sender,
+      query_text: text,
+      intent,
+      sentiment: sent.label,
+      sentiment_confidence: sent.confidence,
+      response_preview: reply,
+      model_source: 'cf_worker_hybrid_rag',
+      latency_ms: Date.now() - started,
+      blocked,
+    });
 
-  const botToken = String(env.TELEGRAM_BOT_TOKEN || '').trim();
-  if (botToken) {
-    await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text: reply }),
-    }).catch(() => {});
+    const botToken = String(env.TELEGRAM_BOT_TOKEN || '').trim();
+    if (botToken) {
+      await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: chatId, text: reply }),
+      }).catch(() => {});
+    }
   }
+
+  return { ok: true, dry_run: dryRun, intent, sentiment: sent.label, blocked, reply, matched_items: matchedItemsOut };
 }
 
 function buildRestockForecasts(items, txItems) {
@@ -594,11 +726,13 @@ export default {
 
     try {
       if (!env.DB) throw new Error('D1 binding DB belum dikonfigurasi pada Cloudflare Worker.');
-      // Telegram Webhook
+      // Telegram Webhook (supports ?dry_run=1 for automated QA without Telegram/DB side effects)
       if (p === '/api/telegram-webhook' && request.method === 'POST') {
         const update = await parseBody(request);
+        const dryRun = url.searchParams.get('dry_run') === '1';
         if (update?.message) {
-          await handleTelegramMessage(env, update.message);
+          const result = await handleTelegramMessage(env, update.message, dryRun);
+          if (dryRun && result) return jsonRes(result);
         }
         return jsonRes({ ok: true });
       }

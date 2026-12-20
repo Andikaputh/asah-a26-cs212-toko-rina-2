@@ -266,14 +266,14 @@
       "test_accuracy": 0.9563,
       "macro_f1": 0.955,
       "unseen_stress_accuracy": 0.9583,
-      "avg_latency_ms": 0.1056
+      "avg_latency_ms": 0.1122
     },
     "softmax_logistic_regression": {
       "model": "Softmax Logistic Regression (L2=1e-4)",
       "test_accuracy": 1.0,
       "macro_f1": 1.0,
       "unseen_stress_accuracy": 0.9167,
-      "avg_latency_ms": 0.1962
+      "avg_latency_ms": 0.1957
     },
     "selected_model": "Softmax Logistic Regression (L2=1e-4)"
   }
