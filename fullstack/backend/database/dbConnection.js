@@ -1,3 +1,4 @@
+if(process.env.RINA_UNIFIED_DEVELOPMENT==='true'){module.exports=require('../integrations/rinainsight/developmentDatabase.cjs').open();}else{
 /**
  * dbConnection.js
  * Inisialisasi koneksi SQLite3 lokal offline Toko Rina 2.
@@ -418,3 +419,5 @@ const dbFacade = new Proxy(sqliteDb, {
 });
 
 module.exports = dbFacade;
+
+}

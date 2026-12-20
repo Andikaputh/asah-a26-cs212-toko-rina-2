@@ -1,0 +1,2773 @@
+{
+  "status": "NO-GO",
+  "main": "5945cb6cc92ebd211f7f34e25901f6512092f9ed",
+  "source_head": "8ef43be4dc66f7502dde189b0a52be268f896c3e",
+  "merge_base": "06a2f2bacb8075ea6d9e56763bb355c3972ae8a9",
+  "files": [
+    {
+      "path": "ai-engineering/.gitignore",
+      "status": "applied-nonoverlap",
+      "source_sha256": "e2e86ba2a76e5d8a8203844fe5a177b3acf13843a814884a4020e4e2d239a945",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/README.md",
+      "status": "overlap-owner-review",
+      "source_sha256": "4729011f7602165e485c7a462091d4a52c3b8265f687ed11be45ba50064d2f05",
+      "main_sha256": "6e3d4ca9c8423e5d78b8bad4f180b946a0e0c0fc7fb9c488bb49b9ebdb4c6826"
+    },
+    {
+      "path": "ai-engineering/pyproject.toml",
+      "status": "applied-nonoverlap",
+      "source_sha256": "bd84032ad57c7724a7b2cdbd31cc7cc3b0dc48735a05ec23fd67aec6331f42cc",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/requirements-lock.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "472655715db1c5536e6aa2091055b21c0723bda983eaa33a48ded92377b43eb5",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/requirements.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "549727e746a9f9c595cbc054787efd5092926359bc546ca32e6a5bd6194de5ba",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/scripts/prepare-unified-development.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "a6fe7d5a837947846f498aa69510f482c0cd4786d51ef72deda007dda197e9aa",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/scripts/rinainsight-development.ps1",
+      "status": "applied-nonoverlap",
+      "source_sha256": "866ff4df0324711b35a1370a2ca34b27ff4bcdaa90c2d72b6220db05a0130b1d",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/scripts/team_setup.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "778ecf02b900372307348ba30a9f35b5a23a6d406078aea8c764bfd46122217b",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/__init__.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "5ce367a5aa3e0e45afbdd6eca80cb0dd9f7fcb95edae10e37236a5976eacc94c",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/agent.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "9ef0cefc78a4c3da34aaa431ea8f7672ba0448ae4cf0ba9ff3fac224c417f05f",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/api.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "41b5e8af7a03ebf6023bbc98d9d133a3df73cbc529710c98e57534d39b9b8933",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/catalog.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "5beb56d8b0712b8880dff514e3b6225af6babb9ab71b7c88c7b0660bb7b205d3",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/cli.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "93ea1cc056f6b8c2c2965f2af8f802809c0db0e5474fb8754a787d7e188f4c30",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/clients.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "9365de21f129f41d1b3eaf36a51f53cc5608d5b21e7e6337926f6f6b1c9c2d49",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/config.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "36ecc028e6c98ec54e139855fda2b861d8368961e0aec1a6838a42f5342f66cf",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/contracts_v2.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "922cd419171dfa8d5e44edaba4b89bc6fb0b20183a1e27c7f69eb523c9e6ec8a",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/controlled.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "071b62f8892d7aa80f5b5055c86490e2ebcb39291030635d0b18a94f1a30a799",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/dashboard.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "d5627e347c0017dd753d064e7e47a782ce0a8d3a120d4bac6ce5be0ad619aaf7",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/diagnostics.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "450dfbbcc8dd5f13521edd3ccc09c1c34a125a5e3ad708e8bb2d3743d191818a",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/evaluation.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "a9660ea974eb47f4739beb1e52ee2063da5345e9074fbca4f93e095ace5fe82d",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/evidence.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "f55ba2d968f43b24fd7d768b2ae87771f22030d509f77775b1fcdf76c285898c",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/fixtures.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "116b9b51a5fbdb88cfeaa2641c67ea906866570969c1def0d4609b4914205e58",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/fixtures/synthetic_catalog.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "42d2ed9c1a4c24218d87ee38d15ed0614067eb1670a04b2b9c99c33c64ed1e88",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/fs_development.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "a359f0392d6d4e5ae6e95c3a29ac4923bac540dd078fa95c8bc471a1688b33db",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/impact.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "31d7d1d6923b4d739a21b3e92d2ba961dd779f29bf927dda34d2c6e22df0d61a",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/model_profiles.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "0e17d6c0eed3b561680f34f038be564566d2e4aa71720c169ad103c3cdfbdbfd",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/models_v2.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "bfecbf147129f1709987b6e8d3f7e54bc2f6d367eda89a891de03fa226e01406",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/notification_policy.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "a0b6b8255a77dc7e64c6450f405e0b085249966f08ebf214bcde0aeb63f023dc",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/notifications.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "8298f8964db3f7c529be35991eb66d3e7221c2767c6551a6d5d0bdfd0cb339ac",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/phase4_development.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "9485697303fd87a77340c0395f1423e4a76302bd0c1960a4dbb1d4ca40d31ffd",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/phase5_development.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "c4f45fdbab80c749f522804b96f832642a791e9cd5dc5db0bdf664a366b2a264",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/pricing.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "ea63966ac073b640d6f544d4c1799fce90e032ecccadbb24e7d2daa1fa253989",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/pricing_v2.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "6ca235ab3fb626421f47f8147ccb86d778c5b1904a145787405f18e45674c6ea",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/privacy.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "b72b0c34a43b409da843333de70440b5280949e01fc1ca4cdfaccc0627b3df49",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/provider_preflight.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "ee43c1d6c6e7778b6681c8863453aaea85ef191212535955ba1bb104ebfa4763",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/provider_timeouts.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "755774aa50cefdc68afa5a837ef7fadf85ccc92b8d6878f74f8f4dcaa45459d2",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/quantitative.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "d7a490d12b9e3052c2438f702fef27756f3098a28f9a92ce742f926aa27a1a13",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/recovery.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "2b3e54d292d94c605d9afb9210f9b3adacd2e016a07d5c9fffb017485e2c6c9a",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/research.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "c2df282db4854e412baf9afd40fe82129a10a73e77ad850a2d5a7395fceb9fb4",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/research_gate.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "bfdcf30d74e01cb11751ace258c5331f5422eb1170f3dc5cda98657866e2d9ee",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/retry.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "560bfdd6e8d311b9faec43ad5ba9f820ba5137ec5fc825c0fd2d50b14a3327dd",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/scheduled_delivery.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "4a36fed8e6b43b73dfcc373c024aba0f377e72ac85c5cb6bc96af6e7216a358b",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/scheduled_profiles.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "0ace0d7296fddc5e18997a4c9e504042dc0a1422904af36c6d4c098b4b179233",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/scheduler.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "16dc66e2d7561fa7eecfef32d7b7d526e58163ff3ad137fbbf4c5f4e81d91bc9",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/schemas.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "eccf87bace0d6a7aa14ba23d9ed43ec63e64a685f305094dcf21e1b578af5917",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/snapshots.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "e7140f4920690a31cf33fb5c4cfeb5ae872b7814bd3cf437b9bfe93c5d9db673",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/storage.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "181cfa53b88addfe8a9b749a85e336deab5c73fac8032e1e8f63e9426b39943d",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/stored_notifications.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "c93b1c65c89fde35babbcb4faea80e108820b90d094c01e9a49ac585f8c25b3d",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/src/tokorina_ai/market_intelligence/validation.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "08540b2fbc385d9b99cb3238b221fe30978f4e062ccca985192b29b2e63a073e",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/tests/conftest.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "563b1ccf338e15eab7a6d822ab8fc25b177489547591d020b2b1c73149cff883",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/tests/test_agent_api_scheduler.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "ba3f29a72764cc66605ec003ca049ae1883e626f1f73eb00ae8cfe612ddeb08b",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/tests/test_blocker_resolution.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "b816f33b3d824bacaf49bb725a58b749647d07ed1fb772a2774debb0b256df87",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/tests/test_clients.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "ea48b07b8e13d9bae48e9a3766d0dfda644692da1bc0253e4dcf47a909706128",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/tests/test_evidence.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "4f3f7285d1d999beaf1e659b7b746a9bee0699a84e6b2f3b18fbc411c5215277",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/tests/test_hardening.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "dcafe8e8aebab2a1b308648a8fa440eb88cfb0f5fe14cb61b414205bd7c0b9a3",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/tests/test_model_handoff.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "859a83b7d77c57385ae28d72a562b5bd1763f2ae26f8411898a7fdf497c010fa",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/tests/test_notifications.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "551e3c06002cc963bd3af9a8d9da55a7911de22970d6df6ba140a4cf53423970",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/tests/test_phase11_stabilization.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "d535184d781cf4800378bbed73af1025a45dff3ce417304f29469162b0f6813b",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/tests/test_phase12_notifications.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "d0991fb7891c70393cac8206f785b9fb5515f31e29261150cfa0efe7822325f7",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/tests/test_phase21_recovery.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "2405854bc086cae9658dc5433862460182c56fcc5235b48fd3eb9b7b7e666b3d",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/tests/test_phase2_impact.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "7a218d064931291f679c3da5060e88fcba26958238b8b1f4dfddf725e9a4ffec",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/tests/test_phase2_integration.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "a74ddbede773dd66ce20f7ed4690cfa758011604405391891820d68359af5b82",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/tests/test_phase2_quantitative.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "4c4596f6796a1f648816aa55cddfc2662602c10a28a9bb1982721daddecdadba",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/tests/test_phase3a_snapshots.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "88ace9e8759a8c142c3585fb72daded6c5506286d232e5a8ba6021e313a06413",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/tests/test_phase3b_fs_integration.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "a8dfc4be0d9de5207fb0251c6c98b64915c0b3cb1f2bdece97f19fb8a70a4a4c",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/tests/test_phase4_dashboard.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "a436fb3654836bf2c3858af783bbedd6e9ae5bccf8622b29f1175ba4de82cc1c",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/tests/test_phase5_scheduler.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "9d24b5b7957db2714d7f053f3c487b082f0b916226b297355b58d5e25b5a96f9",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/tests/test_pricing.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "da1883336b50e4b71fdc3607d72b9b6be216d7a45a0962cad61526c539521422",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/tests/test_research_gate.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "6b188573538d5dc528dfcf12f2346187d906bd66665058e8fcded34d6456ea80",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/tests/test_scheduled_profiles.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "c9cc47c4cf7a9c5ecd095acf0a447625215189baed098db5e424b81bee2e224d",
+      "main_sha256": null
+    },
+    {
+      "path": "ai-engineering/tests/test_team_onboarding.py",
+      "status": "applied-nonoverlap",
+      "source_sha256": "2b69d8ccc50701c361a639d183e024f10d97e2c65da8f9502e1ddbf2a18403ae",
+      "main_sha256": null
+    },
+    {
+      "path": "data-science/notebooks/EDA_TokoRina.ipynb",
+      "status": "overlap-owner-review",
+      "source_sha256": "4e023e72291c3e1d7875afb57730614dfb6e453f810a22e9a03995f4dfadc7e8",
+      "main_sha256": null
+    },
+    {
+      "path": "design-lab/index.html",
+      "status": "overlap-owner-review",
+      "source_sha256": "dc7ab3737f7eff46d81e701062edea03eb4a8a40c9db7b7e827b7f9e02f28de2",
+      "main_sha256": null
+    },
+    {
+      "path": "design-lab/serve.mjs",
+      "status": "overlap-owner-review",
+      "source_sha256": "6d6328480d80f59fa2831ecf166a839c223dc46ba1d506c8d61fee6d6f0dbe88",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/README.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "ca8f9781233bc91a8cf088f7ab838a8d428bc5b724fbdf5dd6333029f5b50751",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/changed-files.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "4acf79eabe60a9901c391be4cc9a4318536e8d7ddd63cdc1fa4b87d92924cca5",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/browser/uom-result.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "cc71b61098d5cd5093f39cb37b12186a0a49250d86610ba5f984665b0416a526",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/commerce/critical-regression.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "41d6140480aae567bcc7b7f1c25924b51ffa7b01d05dc46bd29e459f0432f50e",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/dom.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "534d49dd195fc9cc79705bf63a61c5717e600215fbcb8451d311ce49fe46bb67",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/express-contracts.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "69fd2aece6c4a16301da59042050a52350f733a37a6be5d66329468ff4130cd2",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/frontend-all.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "96a968033c838b0e68b28ec2a0e0ec0c260036aeb2fe53dbbe4a902390666014",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/frontend.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "a2047235c0a2f5df21c58e92af236b3d15188a5bd7e1b65d5a575b14b81d3df2",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/host.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "1c7e71edb150ea2a7621e097c6f7f3804cf7618a8dc1a017415c96c010bc5d05",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/inventory.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "c12e07593f4c5dd4531b948081fbfc76fdf3a43997d871295f7bedc1d1e72145",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/isolated-build.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "f43a388e1d1a36d113a9bbe124d390561a3a3e3cffebe8e03065948367279337",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/nvidia-after-raw.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "222d2b6bfee4305b8fa2408784dc0b76f739d67e2fa02086a2efa38f4d05bcc0",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/nvidia-after.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "f62f3c5f9bc986c366b883149d4048b1022f025d776838f339457f4ec852a742",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/pip-check.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/production-build.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "5a79c5e57cec5715934ce34b4260b66fa274c0f091b040b55e9d3ac881c39062",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/provider-diagnostics.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "7c03ddeab7b621b44e7abfd1a27ede88ee64bb88d6ae1279322e548be9a346f3",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/python.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "b0cfa4fcafdd77e07d69e477a888d2099e2b14aa086ad40815965bf5710d369d",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/python.xml",
+      "status": "applied-nonoverlap",
+      "source_sha256": "9f0d24b8082de225e3a27eba7d0ef74a7e80f78b793fd5b9f6b25e3fed5f1f4f",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/scheduler-active.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "e86de37de4966211ab1538d915d4adf3a6d3221fdf24eefc9cf3b0622b035fce",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/scheduler-stopped.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "c519c1bf5db95d6fea2b1362402abee681d83c1ed7ab42969bb5f22ba10b24d5",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/unified-frontend.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "940bda8fa966da953e514f7d11062236be05596f6229bcb9d904652670cc9533",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/unified-host.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "39862d9fa60865b6f7660ee39f7822679e4e0d3e5091d34c93bbe72a45f8b530",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/uom-before.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "c8f9732e5385d00d9f573a0757d901e55805fa49e061a269c43c199df83fad8b",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/validation-frontend-all.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "cced4e5c95b4b2951b68fa52e27cfa5dba83fd7ab00b56a613efe7993bc2e4bc",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/validation-inventory-commerce.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "c1a5c18cfdbf8b61f0a57fef8040fef1c1e508ab4172ed13e3246821d867dcd8",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/validation-python-host-unified-host-frontend-unified-frontend-commerce-inventory-production-build-isolated-build-dom-wheel-pip-check.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "b78afc5733101e48f85e1b5e1499d792fc25d0c67d253a78d615d368e9a2b603",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/validation-python-inventory-commerce-host-unified-host-frontend-unified-frontend-production-build-isolated-build-dom-wheel-pip-check.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "0e853a830c7837ca37431155641569bb01400944f7b1c1911f4a49fa897752ad",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/validation-python-inventory-commerce-wheel-pip-check.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "4d2a7c7f19036ba0329c0d2b8d7f77c060c2da9fa2434e29ce7c43ca0456b092",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/wheel-content.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "f83c42d30146ba49c4b0333228260c7aa0f95d622174d03567862803c9d0d6a1",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/evidence/wheel.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "8c4efbde80f84c18d22032a6bc5f3c03029c5b539cfb805f9f270c59ce3e94f4",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/implementation-report.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "796daddd24c449159e0d758b34c10538082f06099fa24eb2b1b61195da536968",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/inventory-and-fs-review.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "ebb48dfacec1d1b8e477f92464af5e0fcfced7c7a2d68dc199f3c3dfd35e5e26",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/providers.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "0fa126e256e11c453149decc24bd51e04850fe9a63f2ec7c9498ddde63ea0e4e",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/regression-results.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "69b1ee162cc3ef34f2784e75dd87cfce5f533006a3ee1ef47d7d922a3af79f7c",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/repository-protection.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "f72d94c109d0be744c3f69398e5c85d41d259c2ddb20bf169e5303a7c962eaa9",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-blocker-resolution/startup.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "e6adbb32b05c3a011b4c176c0989794083e8035deec685f1e0a1bc939c6f704d",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/README.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "70ec2a2b85046123e71822c578ef11597ed9a990dbb1991a890d460f3ea96784",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/architecture.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "90f993969b325c42b15eeab99b731aa30b577a31cfc58f26ac21c99ef9206d08",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/capability-matrix.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "9139108cf3208bf93b1ffda32b4211ff9fa1c628d27b2daf4e8f75cbc377765d",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/dashboard-review.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "076e82db881d9d5ffcc3f84f2ac9ff462f7fabb2bbcab533436652f205e5c5d9",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/demo-guide.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "9ded46f916a4647d8d01409cb40777ebe51d492821996d7c231e29c160f04b5a",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/ds-handoff.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "79ddaf0df4841aadb58f267b4d8824aa53850cce4ddbd34082c3b8ccda8d9c25",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evaluation.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "b1eef617849dbf229ece77199d4f11d315c93f56996dbba573e33c1b7e66b928",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/bounded-worker.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "01061add3549da45dcfe7a1cce18df3fe3ac0faab4dc81de273b0622c60bbd6f",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/browser-review.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "db7ed36fd2dc26e9b7869b0679e74a80b8f07140b8597cb6933c0f0d8bb2bfc6",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/connected-verification.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "7ca77e14b41df862ede75dda91211de29ee41b3fafcb6863ef0d45f6ac48d21b",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/controlled-demo.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "1c78193dd9f5723d48a2acbafa2acbcbff9aaa6b01b6e2bf7e82054aa9aabf2c",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/dashboard-final.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "2646118d49778ffc0a0787e4faca05d2bee738bc8b45bd90383d1d9632f5929a",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/dom.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "534d49dd195fc9cc79705bf63a61c5717e600215fbcb8451d311ce49fe46bb67",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/express-original.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "9e22a2bf0560e3f1a3294810c19bc4620aa88bad7b2ad7c3bbe8bbdc0118296d",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/frontend.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "d9776509c24bf7022bd56fb3e94618f07c12652480a422683589eec24a7af239",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/git-status.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "423539b4725baa65bfd2344baad0f19d927cd90b412a781730ddf2181057b224",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/github-integration-review.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "2e7792a8425a67af0e40a41eb4a5e9c410085518d7f5bc2e0587b5148631e925",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/host.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "6e8fb533d9230664945510896899f2b544355f8ebc0244297a70c2ec4d91695f",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/isolated-build.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "cbb8e0ee289696e55b7a7bd2ea3a2d70be105d3f43265487171a1b25f2f9ad97",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/live-verification.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "cc801e4f89dc64822dba73e8c0882020f8706b024bf9f7c4f50eeaab48204422",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/phase5-checkpoint-review.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "d831b2b18ce2db6be0d0a136def9d95e0d97514d06e3044e3ebcc51efad9d10b",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/pip-check.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/portable-startup.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "0e4eeaff25fe3a0016acd2d58097e847f796783e9a857c23fe2f6b215052a056",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/previews-final.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "c036ced897bd9048399a0c870d062cd0c99455fe9f4c1c8c430c44a37d7f686f",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/production-build.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "a037b7b21a013564a94bab2cb72e59604c3c5fc23fdad1c13747364de07f102a",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/python.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "5ecd4f57daaaf4f2c696c49c3f9e43ce1ee74f27d07af45a07c77fbab38f64a4",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/python.xml",
+      "status": "applied-nonoverlap",
+      "source_sha256": "c19e8266bf04059260271e3376e1aebd69a7cb179492d43d17af8e5fc2311817",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/repository-protection.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "6fa4531048142288d1028718942f5b239fcf18a47d469fb01738c05de35e399b",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/validation-all.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "671aea7b1a4def28e71c533b23a4cd81335545fc8dd7dc925d085edb757ecc1b",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/validation-summary.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "321fa68c5559726d0d50fc47ee520ecc198de447dff957c78949cba5b6c9a05a",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/evidence/wheel.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "1177cda6ea1a532f449876de918af7e762ced63288ca4c1fef0a6a92829baf42",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/fs-handoff.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "a167affac9baf4624e32119350d183c292acbc9c2b0ba17f3a128ed78860c2f0",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/implementation-report.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "c2babc28af52435acbb49ba3a9c40177b70b1d219d7222e7573966fff3d33d3f",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/known-limitations.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "28c446caa07fb6c668d1bc287a485fe17a327cf7bc215830eaf14680558be42f",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/live-verification.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "b7c1c1cd7c5e428b54c6ba5dd09b0470a3b9dff0ce2a96600190ae22b04fe6f2",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/notification-verification.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "2344e7a14978505617ed9958cb8801140cdc1ee1466b47a8c1ad85ef227563cc",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/owner-approval.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "69ed3561ff6c2459b8f71db22dfa61b225be7d1410ae1d5b55a9ac34dff96d7c",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/portable-startup.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "9fb74fce7e284c7a0f7ec19e1b28abe1334a288da74bde4cc7ae3a658de54d89",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/production-readiness.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "7af537269ccc01251ec9cccb94463c1ff817acdb6d3c3875463cc101b9fce96b",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/pull-request-draft.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "bc159ea5ec2c402e7fb8823b76a359369112a4dd7fcea2aae3fa085a9f9b37f9",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-final/repository-status.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "9c29f0e4b455f4c6b5335b8ccf271b92e20975108e1cc0a7d0e42b5968eb4bdc",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase1/README.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "93d9bdbc6e4c20fd52a8825ec2ec65b7ea78f8b50c376cf059201ecb4b8fa617",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase1/architecture.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "350aad6808dbbd6aa706bedc930bd472ce750591dc08033f9bcfdf4706c1d8b2",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase1/evidence/cli-smoke.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "4932c46f69e07320b4812d235a197c18c3ee6223e5693c99e5ae02ca0455c5cb",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase1/evidence/repository-protection.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "d3f89fe05d13c0fc7ce5a1e601e7eb65850ba6702377325baf9ffeb15081aad0",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase1/evidence/tests.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "5f6ef8cb659f008502b254947388abfa5925a248bbbc8992501b51801e11a515",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase1/evidence/tests.xml",
+      "status": "applied-nonoverlap",
+      "source_sha256": "255fd68c13900cb55dcf672d46937a6fc3803dde3803da0d3f3aff421ca4fa65",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase1/handoff.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "4963fd3728259d844a2579e6094ef6d4f3b8ae52ed3c470e96ca08b34a5d3d5e",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase1/provider-reference.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "cd9bd59a72f74ef46e1262cc652172e66683114910cd6a74405f347da20e26bf",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase1/setup.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "9228664d801465a83ea89c88fb8b504abec7313230df9c7c0fe60cd2119add70",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase1/validation.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "a524e761ee0b498e22de36745c360da6f4c5d14745cb936125a8e45c8be83459",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase11/README.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "802180f737ba33882a38919a8aaf2a96b409d1c60a0a05722637b26a68cf6ad7",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase11/evidence/baseline-timeouts.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "4d06cc296e4e724718c164cf07c7c3d3f073dd53ea5b05c2f5c51f9bdbdbecf8",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase11/evidence/installed-smoke.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "e97d3732fbfb7c03c68092418cb50b9b0bd3ad7d17b1089d1efe25dba56868ad",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase11/evidence/live-capabilities.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "83e39e8b53c2f8ad200a2ae400059ded580ff9426232082cf8b18474888f9d0c",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase11/evidence/live-e2e-before-batch-fix.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "fc26b0811b2a72a41c6c6c05680e639f8dce02a4bc7dbabae8ac09e05719ae7f",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase11/evidence/live-e2e-before-compaction.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "2fc02b4799935b255f259e4f608523a4da2228fcaac0db241efbc755ea257047",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase11/evidence/live-e2e.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "e38052d4e1d05fb07fae0a5a6809826de3edf776f4f077ea6f1e2ac1df607557",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase11/evidence/live-multistep-correction.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "0d5d6c985df7db22126bcc1a87c7ec82a089c0280fce25e1b4933b9b50507552",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase11/evidence/live-tavily.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "88e64492cf2ecdf0b9c3f89b26a8eef38ffb61ab2aeceaee17e140d0b7dd1ce3",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase11/evidence/repository-protection.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "3cd987f8e21af18e628d50288dc63956815337a1cb997df01c1002f6ef967e12",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase11/evidence/tests.xml",
+      "status": "applied-nonoverlap",
+      "source_sha256": "1231e77d6cf87daeed7a6019898126dfd562150f78bc673031b24bc541dd298a",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase12/README.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "390831bd15433aaedac3c9dc3f4e0cb76f0cbbd01a97417000cc6219e26624bf",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase12/evidence/cli-smoke.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "f527cca6c10f455771ecad7d9cce58f4333e86a8b196f9edd202441e44f07666",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase12/evidence/connectivity.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "3cb7c8938db39e1de48661a8e86da1029bf19eb8a9110a1d935e414123d8c232",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase12/evidence/live-delivery.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "6b1d61578414ad28fb665e621acfb9646d760a61385a7e691e0fe94f519ed226",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase12/evidence/preflight.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "da099bdc5f2ce5dce692b2fd0325810b31c6fe6dc8475bc5cf0dbb229f54ab12",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase12/evidence/previews.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "ad141036d853b32faf92475246670f185c68ee3c501ebad270e192eaa4c61c60",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase12/evidence/repository-protection.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "a7e19e319a0fe207bfda59282dfaddf43a525c2c2cbb043549a900c08c2c63c1",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase12/evidence/tests.xml",
+      "status": "applied-nonoverlap",
+      "source_sha256": "74eb7db7947026cda94dfe7dd711f663f9c0fef8f24de29c7854c206fe6dede1",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase12/phase2-handoff.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "83366c302a1b058abdcbe056699e15be26ce08fde50112c30ca41160de4e3667",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase2/README.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "5473dec0fbaffa769754498f8e433791697abc448cf396f19f8f05e65d8b5a80",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase2/checkpoint-plan.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "94a213aa558fe0ff6355ab8781f6624f9e9020ab11ddad603e0f525086597ea1",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase2/contracts-and-handoff.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "f9f536fedd032a3e7b27719b5e9e8070c843a9414bc9f53c8968eeacf0897b94",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase2/contracts/catalogue-input-v2.schema.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "02135a9ae9f3151b632a21ea7d343089910bea394dd6896382f0e2f9f24423f8",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase2/contracts/historical-model-contract.schema.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "eaccd92db6e11a6268a1ded6b9d89bb5c87d2e768472363076824da9ccff7e84",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase2/contracts/numeric-evidence-v2.schema.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "ea505f828a7fecac4529341194049b2bf54f13305bc1f6243669f19b9c36f94b",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase2/contracts/recommendation-output-v2.schema.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "ee0d896b4ef52a12719e68b8f5fa47e097af0972967ccba689fccdec6ad95382",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase2/contracts/scenario-policy-v2.schema.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "45f30bbbdaa598ecd12192d7fe24af290d94895baa9eaf8dfe2f59488d0e4277",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase2/evidence/baseline-manifest.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "94ad639fcaa0b86cae943bbefebba534877b2885b0b3abe3495c3f9e37a467cb",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase2/evidence/baseline-tests.xml",
+      "status": "applied-nonoverlap",
+      "source_sha256": "07458dbbc363fcedd1f2a715ce6696c489635c667ed975a0a57675e8a06039b5",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase2/evidence/cli-smoke.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "a942022ef592633521a1d1f0542dc86a336fb725a1db56dd832f17ca7b8d7f7c",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase2/evidence/live-cache-audit.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "6ed2f8af35a41e3afb3a01cde5603098e2f384d510440e9e76c47bd4f80ac063",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase2/evidence/live-code-manifest.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "e929f175461b55cf32c76dcb2f95f5899c19cc722518e56d411238c5fd11e517",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase2/evidence/phase2-tests.xml",
+      "status": "applied-nonoverlap",
+      "source_sha256": "5b44bbbc15fc2300c6e63a3651eaf68322ac619ec53ee0e3e61ed23e747cb75c",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase2/evidence/repository-protection.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "2306b9c27411a41fb3bb17b7371d1f25b09e4b400baee376562382f1d4a81272",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase2/evidence/tests.xml",
+      "status": "applied-nonoverlap",
+      "source_sha256": "79780092cc2a6932f308ca746920f44b8e3bc24c6565a020869276ac211396ff",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase2/evidence/validation-summary.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "fef13bdb27e8cbc35b9df519ae8784d2ccef111d416458d35bddb26854931d4c",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase2/evidence/workflow-a-controlled.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "9c085d1d3a5d8ab2cecc7feaaef46ca0b19f928560de6993638b60bc2393ea7b",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase2/evidence/workflow-b-attempt1.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "34f667c444305063fda02dbb95408c41cd5a5e7850b1ac2d72ee7783de3f9b1e",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase2/evidence/workflow-b-live.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "72e4ad3af8d850e073f25a03de04322ba6d146b612883d519a49517d52c2b971",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase2/implementation-report.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "6e680f085505474854cec46b3c721f752b91d5d14d3487b69643484d4ecc4736",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase21/README.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "10a0f820e0f15ae54db5a126fcd267249d957a600bd0fbc45ef7ff1f4a0415ff",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase21/cli.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "f8f26915f008d5c4fb171fd876a0b4b68d449799b351b573f44f172be7add78a",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase21/evidence/baseline-tests.xml",
+      "status": "applied-nonoverlap",
+      "source_sha256": "67bd34cbd8ea468a6d54dd4fe9a1e181166779069afc1d40a04e7caa659663f1",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase21/evidence/cli-smoke.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "977ac63f74fcf59dd07bab0f1caba373c950ebe0d73c68c99a052e0655e799ce",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase21/evidence/legacy-cache-inspection.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "18ae83a0ab600e11ac616e3b983deae65a0da2c58f9b39e37f39b6234160c78e",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase21/evidence/live-verification.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "20c160cbb5903bf55934a52ce992463fa345280d33ead8f26c727db5de317817",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase21/evidence/local-checkpoint.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "a2bc54bd4f442cbbf384aaa3dd4ae03d3f9dc411e64fd0198dab00c523ac42b2",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase21/evidence/phase21-tests.xml",
+      "status": "applied-nonoverlap",
+      "source_sha256": "365f9c75bd5269cade06fbaed879e7b4830b7fb8a4362805c91ec4f47d7839b5",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase21/evidence/recovery-demonstration.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "12d7f2b3d1f4670263433edc415261ef2261ecee4110160dac9f1cdc87f69703",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase21/evidence/repository-protection.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "54aab64361b4db50be2f1aca5ffa03be26a001a282f566508afd48ac6fce4bf4",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase21/evidence/staged-review.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "c33ade79bdb757c08343d0acd91844859a32a2f7dc29c04fe080b1e26d540d0d",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase21/evidence/tests.xml",
+      "status": "applied-nonoverlap",
+      "source_sha256": "ec1b283fa3c5d6c7bf25e0bc79c670ceb62e57ee34374aa71ffef1b3477e4ccb",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase21/evidence/validation-summary.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "8a2581ea118d6dae05eb8e688ff62215359abc175d3b89400f08d6680916401d",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase21/implementation-report.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "a87b2d9bab3dd1ddfaffd9dc21314a54fbc17da6c2b08bd0b900b5dc570782f0",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase21/reliability.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "4a6dec9fc16f32ba151687570a600e840a2e1e96a37faa35195de7e78ad8d113",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3a/README.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "6b5bd91e5368289c11cd5152b07216ab0066f9b7703e36de19380228470d763b",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3a/bridge-and-handoff.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "55fa4e07baccdfb9a743dcde008f0132e6177631e77e91e01e0a4cb23ed1f01a",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3a/contracts/catalogue-input-v2.schema.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "f19a5600f2f24e47a62b82ae567ce4bb4e3972fdf9219bb3ae3acfc247555b9c",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3a/contracts/fs-private-export.schema.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "549be78acd14f883edbbc2deb4a511ad83067daa0fa383bd937ab7d6ec02cf55",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3a/contracts/pricing-policy.schema.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "7979145f0b96ed4d34caed34f0080ad76d0cda8c437f8e838951620ec579d99a",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3a/contracts/supplier-history-row.schema.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "60c875af1856002cbc603fbbd056749b46cfa2c5ca4233bd28dd63961cc9b61b",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3a/evidence/integration-summary.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "cf7967e074ef0b47d53e5809c0bd5783fd8a7da21d2e0f28112e15bb9731c920",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3a/evidence/phase3a-tests.xml",
+      "status": "applied-nonoverlap",
+      "source_sha256": "5f5c2ca35559694d11e627f4b9f012ed1db594e8299aafe695d23fa4e32cc610",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3a/field-mapping.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "dd9f852568b5712376b8075bdec495cf0b608227130f668057f57718a1e1cacf",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3b/README.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "5e77bd1aa228b08b64c00eea1bd5cc148698eef8657cba91070f7a2811b92b8b",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3b/development-export.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "88f517f8e3c44885181e88a4ce4e6d248137863742e553700e0b3ac2826d50f6",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3b/evidence/baseline-tests.xml",
+      "status": "applied-nonoverlap",
+      "source_sha256": "099d05e6b7be24a173e9fb08f26c48d0f2660f7a11c6b04d5f348c1197811ee8",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3b/evidence/checkpoint-path-review.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "b42fdb38239c04bc01204e65cdc11237bdbb05789d52a2db7570cc06e5af89f0",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3b/evidence/dashboard-response.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "7c12785b13df60b472fdce3ce7aeb6924c63ca5a31dca79eb334527cca1e7b1e",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3b/evidence/development-end-to-end.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "861612c615794ca7e695300119391d000f45d51ecab38d0f40dcac9a744d0c9e",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3b/evidence/existing-fs-regression.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "0d053b59fe73143574015bafe2af3b86c728540869cd790950933b79e931b38d",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3b/evidence/express-contract-tests.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "eae36b60c173ee3588e16d68dd1a3e7c4db9c3b988a8385241e50f8da1a706bb",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3b/evidence/focused-tests.xml",
+      "status": "applied-nonoverlap",
+      "source_sha256": "b435429b59dc9c32f945b7e95d2e1d939fadaaa654c0cbe11ad7d8414a2b92c4",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3b/evidence/local-checkpoint.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "78ad705534a6ca984882054597188a8e7246e46d2b0087fcf231cc5eb8470dab",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3b/evidence/repository-protection.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "718288c18f86d6f0d90198ce2eb6821db290672404d814fbdc27d0df18d54cc5",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3b/evidence/tests.xml",
+      "status": "applied-nonoverlap",
+      "source_sha256": "4a382b08e88768d2c2cfdb354e2ff7916e2839213d2d2346cfcbe0292e10f1de",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3b/evidence/validation-summary.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "39e2e38ac623732b77cb064d9a91e0fb1c29ae107b7401d5a0393185d0705a06",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3b/fs-maintainer-handoff.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "d78d8816da274702d5da9232f913d82f277d9af3a9d23761611e80bfda29f7e1",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3b/implementation-report.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "cacad5f7930a9a4e58246014bde98815939d8f29721c9d7a306686f578b5d9a9",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3b/private-api-contract.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "d189f5f225abe8fd0f743867a674ccdc7c989232cf236009e57168532dabdf4c",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase3b/source-mapping.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "6b1d1c8ee551a651303fbfa9c98bde9336e4d5abd78c3192aacd0e4649dec0bf",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase4/dashboard-architecture.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "59afdc3684b8e2b5e9f2c1f0a00eafe66ac3d2b4d35c57fc9ddd66fb4470253b",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase4/development-startup.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "4c75d04dfaf040bd7d45eecb3123b5d38bf79a8c0d1e0321bd10e1e90c3a28b9",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase4/evidence/connected-verification.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "e0f25d40b4dc711f418d38c23d916aa9c917b7548704d808070bd4eaf411b747",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase4/evidence/git-status.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "1b3d1f911a10fe94752f4101b0858b3df8fc90a93c37cc5c14083b244869cc45",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase4/evidence/public-dashboard-response.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "ff7085cc60de2a34c1c465c54b2cc748112ff5152fa90fa944c741c23c714bfa",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase4/evidence/repository-protection.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "84ad18cc456ca956634c0b38536dc9bb259b0574cf70f25637408c9b089252e3",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase4/evidence/validation-summary.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "11cf898d1e1a14039d3e03c4a2b060d31f6aa564585703c63349a7a077850b4c",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase4/implementation-report.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "f00b82b3a840e2f08e473b52892864f301b29d0b4303ef17157ae440b63a0048",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase4/responsive-verification.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "e8b24831d62011b55f778827aa25b6e66d75ad2cd5262554f46ff37f6d073d14",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/browser-verification.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "b5e9b5124bb513c964de5b2388f9b8953b79ae3f4ca74f91bd1451eaeb0d58ae",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/development-runbook.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "2e3d65f7957f4e9c79f5ad0b5ed7547bff2c70d728563f33edf5e3410e480a4a",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/evidence/bounded-worker.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "91440c1b6ebbc0060bf6e8c7b759b19a13f26b9265a7a82641f8e9db2cc4676f",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/evidence/browser-checks.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "0751e82705946f7777959821b86071a28329e0bc424201bc0150200f3a9c0122",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/evidence/checkpoint-frontend.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "097f69f7d5920526a3e1910288cc6079a8f1d47189861a7cae1578ec7a230299",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/evidence/checkpoint-host.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "f4eebba51413805636de703ca42465384d2171be4e786787ede1b5d6034c70e0",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/evidence/checkpoint-python.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "9a53c5a04023c6209e005814b7ab75dfc70be547c5ad14f42433ee4aba591f6b",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/evidence/controlled-demo.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "70e93dd0e92b519fe1073acc32a28cd64cb27708176b7ad8c2292583eb5a32ea",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/evidence/dom-contract.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "534d49dd195fc9cc79705bf63a61c5717e600215fbcb8451d311ce49fe46bb67",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/evidence/frontend-regression.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "7332cf878c08a5c7805c102d5c78c9492f96f15cf57892a589f2ab0d20c43d11",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/evidence/git-status.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "5e89a140921ad90808145f8e764a0b1df010a2f30154bea98d95b531fc0ffda1",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/evidence/host-contracts.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "a1ee6355bc6e8bfa5a55111a25060dd1f7765a705a69f615d25877366641e42c",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/evidence/isolated-build.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "eeaa7d4fb9c5991c0c65d035e8e24c0a5f40984bf989f9cf29c323299d5d6ddd",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/evidence/monitoring-response.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "847b98a8497e2e494c9ac0a4a3ca5704bfba8ba26f27e120b27246eff1c7c861",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/evidence/phase4-checkpoint-review.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "d8fe36228fcdcf46febf224e1978a35960a3c389e336a9904703717e0127a9df",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/evidence/pip-check.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/evidence/polling-worker.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "7c8fceba718e363b6ce25b343ca4c3ac854f196f36d88f6e1c5ccfd9a3f66a30",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/evidence/production-build.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "9de93cbd15d84cef99e1e56dcec567dea6b36cc70479908889198d142e145ca9",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/evidence/python-regression.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "ee3cb9d3dcbc812257c9e1f8ee6e63b1f156699285e7e8c8ecb1097c1455823a",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/evidence/python-regression.xml",
+      "status": "applied-nonoverlap",
+      "source_sha256": "9e7f426dc393431381e42e848aa30667e34b75da0468f49053a6cd33477b1dc9",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/evidence/repository-protection.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "258a20a28d0bc835c2fb86b45fe33d733193265dccbf7dcdd9daa6183e47a680",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/evidence/validation-summary.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "5cd55803e15fb2fde9b976a2cf66465abe301fd2987433cfe0d182f839e602ad",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/evidence/wheel-build.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "99fa9df5347293a20e7293fd7634b8fd52f162cc2b7aa2e13bfbf4bafcdcb522",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/future-live-verification.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "db074501442c49784d93e23e01a54c3be3af09d2dab5c7fe53df1b4995819297",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/implementation-report.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "6c621341587f053b0429c38b7405d6ee846e57db9ddf5d169c7bd311e6b43a78",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/mvp-demo-guide.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "435a907dc1a636710d5c94fcfd73556eec1cdde50071ec57851dc221414f49bc",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/notification-policy.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "84242d712410828e44e0abbc763850572a0e30559881f398f41ab4f7d6fe95c7",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/production-readiness.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "aa6e850c756b385cda57f1046d4c4508d943d5308b918132d783a76c564c6108",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-phase5/scheduler-architecture.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "c056bb052858054b519a99c442f01270a0577a469a2c4823f25cdd93e0e55a24",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-release/CLAUDE_HANDOFF.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "4f8d1e37c650330e0f46673cd78bde089f68e86f2726ab9110cff6f4153b78ed",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-release/PHASE7A_RESUME.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "866f06072a65d087af34d9736baa9db59b3cf6e91dbc2ff56d83a8c2629ba5c1",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-release/phase7a-evidence/cashier-final-check.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "11220e4119155a7230e8d6f19a7389cff0bae0790bc2de59bfd8fda3f1faf92d",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-release/phase7a-evidence/cashier-final-logs.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "dfba233f16e6b45564d29ffbedddb7afde963b206cf5b557ca059051b6b2d4e9",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-release/phase7a-evidence/cashier-warnings.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "dfba233f16e6b45564d29ffbedddb7afde963b206cf5b557ca059051b6b2d4e9",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-release/phase7a-evidence/header-geometry.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "99bf3b01a155868d89e548f98a2dd79c8b085078e09c0c0e23674c5b7fc373b8",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-release/phase7a-evidence/integration-audit.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "215bc61fbb1b0937aea142088941083ced2de155473bde81bab9e7907499fd4a",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/README.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "1cfec9fd44bf27d09122d0fe4d93ddb4b2b75c6c65a060e992745bd7c9ff447d",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/deployment-worker.example.ini",
+      "status": "applied-nonoverlap",
+      "source_sha256": "a7385fa76cb2de047e5a8a5fa4aa6b9f7c54bd96d4f0ffff7016094a5eba8be1",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/evidence/dom.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "534d49dd195fc9cc79705bf63a61c5717e600215fbcb8451d311ce49fe46bb67",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/evidence/frontend.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "93d03ba72140e87c22e34bd3f3a217928abfc472a32bf1bdd6fa37222d9fac5a",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/evidence/git-status.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "821dc6c726fc3cd7670a0d2aa6273b48b40fd55490642b55f62e98d353150ac9",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/evidence/host.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "d32dc0e0f93604b7ca39cf72c1f54b9cbfd5f10dce3662780edb03bf145913e4",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/evidence/isolated-build.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "5ab71106bfd032cd3042d904e5029f182256e694b2ea82e3b806b92defb307dc",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/evidence/live-preflight.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "4e59d284b5e5e970c48a222187fb8b573b13f0271aa95b147c9658ee87ead567",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/evidence/observation-active.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "621505be71896d9cab37415e31dae0ff549c1ccb6ae88155c38ee9d614713b87",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/evidence/observation-stopped.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "e3e55cf7dbe44f20e15b5a7deec2c789cfbe6cee3d51c316cf2bdcec43df88ee",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/evidence/pip-check.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/evidence/production-build.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "5c263a1de6e569ad821fdb1878c2590ccedef38f4d2788e7030e23436c8a36b8",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/evidence/python.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "f67b75defeb3cd913f4c48eb595979f5b72f9b748e7981e8942eb8b0f3fc96a4",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/evidence/python.xml",
+      "status": "applied-nonoverlap",
+      "source_sha256": "89bdb60c52a9e1a1ee9f28d2d52fb8c03395f805ec662401a44596e273517357",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/evidence/repository-protection.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "abe745f856497cac94c29a3acfdb3ab599f9dccad9a85af163f0cf45be042cf0",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/evidence/scheduled-frontend.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "adfdc1e599a51cf1d29f9c1d81f29ae6b1130745befcbceeeeaa52e38dae9988",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/evidence/summary.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "6326168dda2ee0f35b5a6cd140404f8b4df44657d7ce7071bcb7ca4323c74561",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/evidence/unified-frontend.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "cee25ca7476b99fe758525b9660cc860e50e0e01c3f97024aacc94ab25854dc9",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/evidence/unified-host.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "18090ef13ce9d4d58b43fba611f99194bd25074dbef772c60751d2859b648948",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/evidence/wheel.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "80d7ea13c872c42b5be0a6b003b51d1b5910c88e8196bb1bc031fd07ac8217d1",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/implementation.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "1e891b69bfda9aef454dee9a89fa161860c1d918a806dd9d4c7c96dc91e6bef3",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/startup.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "c512906fddebad3bc63decfc72011f3465c52a7febd1d112e12496896bc10c46",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-scheduled/validation.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "c638adeef39178f8975b81ea8a9404a1447f78cd3e6b943d6bca523bb5792e28",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-takeover/README.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "c1123388161e1699ac437a8fa5e6d031ec4c67f84474410bca9735ccc5bdbd49",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-takeover/evidence/changed-files.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "0b08894b1fdee5962cff335c7650425e2ab9bfbaf2a620f1b6ebc1e2629ff551",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-takeover/evidence/live-verification.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "632bcbb136232c95c6ab6d068ec180f192b3bede83dd96bb6026e3aeacb54b07",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-takeover/evidence/regression.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "81999cf32c5b5b5364dce6d89a015264e3419265d5997a0ca29120b291b4a759",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-takeover/fs-findings.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "616b7a68c812e40105a1b08ee5ea855275e5434201606129a1af6d9f71f32f3b",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-takeover/research-gate.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "312db70ffc8dbde987db3a7834ffbd8b75acc43e8d801b5de9ac555736584d91",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-takeover/startup-and-demo.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "b62a35887fcd82d58f4f623157900897c9a7abba984bf3cde701eb17b46a69d8",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/README.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "66877c2f5dada8ad44853979bad54ec121bf26dbe7ee3e30e9c4b479de9b45f9",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/authentication.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "6d9c543a24958a663f61f11766bfae2f9134ff0c5992af49912abe89bd617c10",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/evidence/browser-observations.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "e8b3a795de55dda287bf7ced1a537b6be7f7f6dceebc1fdad94225d3d1c9d551",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/evidence/commerce-regression.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "7eee74322f538c451b6b18b35c84886052aa9aaffd52c021db29530a4592804c",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/evidence/connected-verification.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "2d19091aa6ae569548bbea215f302ac2bdeb6f19eaf234b0fbc4509aeee29216",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/evidence/dom.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "534d49dd195fc9cc79705bf63a61c5717e600215fbcb8451d311ce49fe46bb67",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/evidence/feature-inventory.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "3f6a6d819d479d7c40f5a4b8f07795961b61f35046b8dafe654b877cc0666928",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/evidence/frontend.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "449be21339e5e33a5c80177aaf97d18bfe5d6aae804e3f401e11d61bb2f3ef2e",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/evidence/git-status.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "c0228901d447baecc093083eaf169a506307c6f6915e5172cdc629bdb069e037",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/evidence/host.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "829b789c116332ec44ab00b8f5e6efd0a2cc76d1cbfd730401ed50c7805a626d",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/evidence/isolated-build.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "583d34dfdee328f6dee4e45237b77743cb6ce032ab3bb5445826a4529fef5411",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/evidence/live-notification-preflight.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "99a7e5fcb0ae76fbe5c50d81ca32b3998e8dedbe449966158e9dc11dc7eb96fe",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/evidence/phase6-checkpoint-review.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "7bb4da23f786862d8fb4203da0a198a077f33b0787c4cb98e0555a8ea90ceb1d",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/evidence/pip-check.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/evidence/production-build.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "a2112dd7b802846586dac12089297a2a9b526f0d1249679514ff5c8e32507fa9",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/evidence/python.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "7a5863c21bc9d05ce50964cb99c622ffff83ffb43739de36d8c927fbab55c35b",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/evidence/python.xml",
+      "status": "applied-nonoverlap",
+      "source_sha256": "996aa94bef2e6bf5fada1b3c5510f19c2a338305e51e11f251f701f0e678dd1c",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/evidence/repository-protection.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "022fb847a7e21f0e2fcee54ed071342d66e3ad148a9ca3c83abef6e5658afabc",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/evidence/unified-frontend.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "264643799339d3cfaa77835c3d0ca9f9581b149504f3d5cecb8ad0fe896ea005",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/evidence/unified-host.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "8150f4cd8a4506faee8abaa14ae80c68af866599b41056caf918ca19b7ef0adf",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/evidence/unified-live-notification-delivery.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "d5902f9eb096bed5b2633ca0aa7525b7b06eafd2847ac96e48c1e0ab7ce230f2",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/evidence/validation-summary.json",
+      "status": "applied-nonoverlap",
+      "source_sha256": "c1c478887e7f51e059fda0e90fa08c6311ee00c0fb97c511ec19b9ea30dbf870",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/evidence/wheel.txt",
+      "status": "applied-nonoverlap",
+      "source_sha256": "6a5e3b99e6104860e83127d9cbc32ffd4aa99f416344cc9c23ae210d70bb576c",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/feature-preservation.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "bdf402fc9ff819c101f54f8b4ae43fcbeb73d10c3079d023e2eb79efa8115674",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/implementation-report.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "6fc3d3beec5dc14cc8d57a245c135f0074a08b0763c722d6131bbea86ec34f31",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/live-notification-test.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "8edf7f25f0250ab443a9ab1c61155c94fa37b2d4c78a003f8213f16b1a387ade",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/pull-request-draft.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "38907b6133c47dccecccda83b45c5eb0a9f6e5a3e43dbcbecfb1cd8f2439236a",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/remaining-approvals.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "5122fdb34bdaebaef7b0abeda5e86f1dc49aee8081082b34d19a8eb71117d267",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/repository-status.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "6023308ab2150a0c283e8c70e752f8348d2955c925aa0f81dfa8bf9d479a3c7b",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/startup.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "7e9ff4b76c2f0b05cbde7243a0c1d38aaf1248796802384fc1524e5874833650",
+      "main_sha256": null
+    },
+    {
+      "path": "docs/ae/rinainsight-unified-integration/validation.md",
+      "status": "applied-nonoverlap",
+      "source_sha256": "2b4aa64e91bba895682949d9dc224d1d167ad9ac93205f768ac25bf69f711730",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/.env.example",
+      "status": "overlap-owner-review",
+      "source_sha256": "66ab86a572736e5a486c8e20fd6fb6aeb5b80b2698bb66c6bfef55939af48d37",
+      "main_sha256": "23796cbb1664f7057fcbb11f27e7e37b722fd3eb21050a7ce04cff362613d2ed"
+    },
+    {
+      "path": "fullstack/backend/database/dbConnection.js",
+      "status": "overlap-owner-review",
+      "source_sha256": "5288ed2aa72772594e7203cfc16978197e6a00533e225259ee3a7399b4d75412",
+      "main_sha256": "79316139111d3b8c87d7b97cd754722c81b58202f9d3f2bdb902f480c38698eb"
+    },
+    {
+      "path": "fullstack/backend/database/migrations.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "147d059c3234d1750ca5838790508152d5a935b93a77805e73f1054694a9288b",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/integrations/rinainsight/developmentBridge.cjs",
+      "status": "applied-nonoverlap",
+      "source_sha256": "2faca9f487020451638442589b0e10171d4c30b9c4da1a1b3662f8ec8622f059",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/integrations/rinainsight/developmentBridge.test.cjs",
+      "status": "applied-nonoverlap",
+      "source_sha256": "e3e46091f2df60641a1e12907ab92d2a7afefe159c98cb6c09543ba9037fe896",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/integrations/rinainsight/developmentHost.cjs",
+      "status": "applied-nonoverlap",
+      "source_sha256": "0e100bde07a62680b60ffe5a408324b5f7ff09e0c43a0f49f7acb9eecc65a0bb",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/integrations/rinainsight/developmentHost.test.cjs",
+      "status": "applied-nonoverlap",
+      "source_sha256": "377873beb0fd20f2bb4589625f986b9d224dd39d4b154dc6dc7e6bd87213df9b",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/integrations/rinainsight/monitoring.test.cjs",
+      "status": "applied-nonoverlap",
+      "source_sha256": "5da255884eaec75dfcb6e564bbdd3aba16281740a721d17a0f6224bc9fe9c225",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/integrations/rinainsight/unifiedDevelopment.cjs",
+      "status": "applied-nonoverlap",
+      "source_sha256": "7a2312485cb290a26458f625506840c4a18d6629ff261b9b04c2241660a9e471",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/integrations/rinainsight/unifiedDevelopment.test.cjs",
+      "status": "applied-nonoverlap",
+      "source_sha256": "690edd79ddc5e61ddbccd425814f38886f1ac006f639a95cb1863a98b476ba8c",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/middleware/activityLogger.js",
+      "status": "quarantined-review-patch-main-restored",
+      "source_sha256": "24196722906651b80c2795adbd039c9d2fc61eabd5ba09d6038ab0c8756ec41d",
+      "main_sha256": "444e42ab70db2891c469a59eee1efcd795c69e93f6122282140641e5d891f4d0"
+    },
+    {
+      "path": "fullstack/backend/package-lock.json",
+      "status": "overlap-owner-review",
+      "source_sha256": "782244f77067fa6318082576bb897812e8fea5e8d1d872353e41b9463b251345",
+      "main_sha256": "b706af374e535725c06956bdcdf2d355c06b6b36621a4e5b1c6e6471a74a95a6"
+    },
+    {
+      "path": "fullstack/backend/package.json",
+      "status": "overlap-owner-review",
+      "source_sha256": "cf372590b47a1ab444204817831e4dbfda070a61e94561be07042d0aeb652c6f",
+      "main_sha256": "2b80cdad4b7261e964dcee55fe3c104cd4f7c4d1b13104696c4f5d5df7ad795d"
+    },
+    {
+      "path": "fullstack/backend/repositories/customerRepository.js",
+      "status": "quarantined-review-patch-main-restored",
+      "source_sha256": "608230658b4ef8d822f438babae1dd6f9df633c13e2b44585fec2e6c65e3b0c8",
+      "main_sha256": "8ba3e695831bfad9ea1b37d4ae6fb505337d6f29d38155e0170fbb6012747778"
+    },
+    {
+      "path": "fullstack/backend/repositories/debtReturnRepository.js",
+      "status": "overlap-owner-review",
+      "source_sha256": "4e24079fb6c268caba20285729e7b00504efc9ccd0b0c728b10624f98020ac10",
+      "main_sha256": "9db746e3bdc8ad102cafcb83865a629deb40b06cfd08d1a073c456e5a685aecf"
+    },
+    {
+      "path": "fullstack/backend/repositories/inventoryReturnRepository.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "02809be94dba43ee9b464709ebc191720c3e70d52486a495921f5c513cd274bc",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/repositories/itemRepository.js",
+      "status": "overlap-owner-review",
+      "source_sha256": "02df33e6e67c054386b0d006fe0b7bf6998a8553545ef0c9bdc3e34e21dbf73e",
+      "main_sha256": "1f443b300806e8cdbf1d51f9e0b751b85b5a9e24f3ffed02d108b8a9830aa0ae"
+    },
+    {
+      "path": "fullstack/backend/repositories/purchaseRepository.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "48e9af9601f64f5702b53587c38de5a0f954859a023a0061bdba171975f53f0e",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/repositories/reportRepository.js",
+      "status": "quarantined-review-patch-main-restored",
+      "source_sha256": "6ed33053b878fe149a3bd2d10d860b6a6daa4b0ea75d14085c71e195927e9914",
+      "main_sha256": "bf6f987b7c4c9c389813a996132d35355656e031fb00229196eceaf129578e69"
+    },
+    {
+      "path": "fullstack/backend/repositories/stockOperationRepository.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "dcc8fd11c65db2205b02a904ba3a0381f7003647bcae3b173aa49662b2a7d93d",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/repositories/supplierRepository.js",
+      "status": "overlap-owner-review",
+      "source_sha256": "5667d60c570f277e4720970ddd495bf40a8535f3fb26186cce37ae48bc9a128a",
+      "main_sha256": "132808763598398cafac7fcb05a82c45b311c09d31a3812234600d6c06660d4b"
+    },
+    {
+      "path": "fullstack/backend/repositories/transactionRepository.js",
+      "status": "overlap-owner-review",
+      "source_sha256": "d501ac55a99f44a6c63ca3a5ae06c7ecdffa19e9b8366e2b4b3f3786fb600eb9",
+      "main_sha256": "7ff7d42a57d97f468311c4796f2bb661f1ba60d9f35330287fe4f0fb1ebbf035"
+    },
+    {
+      "path": "fullstack/backend/repositories/userRepository.js",
+      "status": "quarantined-review-patch-main-restored",
+      "source_sha256": "83f324411299f5bef8fa58dc17807aadcbe535cdaea503a71aaff762597a8432",
+      "main_sha256": "113eb3e8363823aee6b6f62cbbf02bd5c378e0efb7dcabaf66634a3ddc31f0c3"
+    },
+    {
+      "path": "fullstack/backend/repositories/warehouseRepository.js",
+      "status": "overlap-owner-review",
+      "source_sha256": "449b6759bf12c1ceee7646d70eca0d4ff429c6797fdc7b0da460e90b20276718",
+      "main_sha256": "a0f6659c6b07dfcba6fdb3944b4e6a0e7c9fdc77c1d2306e6257ea74896a06be"
+    },
+    {
+      "path": "fullstack/backend/routes/customerRoutes.js",
+      "status": "quarantined-review-patch-main-restored",
+      "source_sha256": "c10100b9a9af0a5c29e419ea6f283f48796d41b674cf9b4b64d9f58f45c9eca7",
+      "main_sha256": "4d282c63f6a2f58d85bcdc07f468db5b617c4205dcfd47522c58cbd02b2c9b80"
+    },
+    {
+      "path": "fullstack/backend/routes/databaseRoutes.js",
+      "status": "overlap-owner-review",
+      "source_sha256": "d6e652e89c34ef6f249e1500f894d1de0a053bd18628cc3ef0aceb741b90a9eb",
+      "main_sha256": "9c54d30219502d9897cb230b649c2b1c326f15e1e64f2bb867c91daac988029b"
+    },
+    {
+      "path": "fullstack/backend/routes/itemRoutes.js",
+      "status": "overlap-owner-review",
+      "source_sha256": "f0059b8486cd5674bf77d7c8b73de360e03e37cc69a5ae749f2cbffd0f0eca03",
+      "main_sha256": "0eb6802d22a5d9edc120718293117f49f5288ee8efc6a1b366a8f0ad4c7c16b7"
+    },
+    {
+      "path": "fullstack/backend/routes/operationRoutes.js",
+      "status": "overlap-owner-review",
+      "source_sha256": "dd1f07012a0e471af8eb17f96e0a3cd0ea5c5aab712ec43275f4e7a8571ab242",
+      "main_sha256": "2821f11de2e55fff76b5df9eaafb20cd40aa220fbe89269ec919d9afc3181e82"
+    },
+    {
+      "path": "fullstack/backend/routes/reportRoutes.js",
+      "status": "quarantined-review-patch-main-restored",
+      "source_sha256": "7792ae4ce0467922edbf12800bca44a1dfc5620c67ebc9d949f35f5b1b7ca195",
+      "main_sha256": "f9be02dd87ad49f3cca5be3868f464ad68997a42d15f5a9b3e1434fe791a7f4b"
+    },
+    {
+      "path": "fullstack/backend/routes/routeHelpers.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "9743621bbbed58667617ef20dd33e651fdc4b63512b24b615c06a2026da3a404",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/routes/settingsRoutes.js",
+      "status": "quarantined-review-patch-main-restored",
+      "source_sha256": "c88f7455397dbd520614acc001b8eb9ea5e1f96436919147ce141d8383c2b581",
+      "main_sha256": "06a958656fc04d0d5162ce6fc38d618ab63dc30ebeacb9f6c23bd2364f76b0c0"
+    },
+    {
+      "path": "fullstack/backend/routes/shiftRoutes.js",
+      "status": "quarantined-review-patch-main-restored",
+      "source_sha256": "6ec33fe60cb2699c86e83f8f59b134660364de5b2b46822d9fee4120b8de9e5b",
+      "main_sha256": "d29d5af534a4ac1739eaeef3a54c292f5c62edfc71bf1879fd06e1d9ba3410ba"
+    },
+    {
+      "path": "fullstack/backend/routes/supplierRoutes.js",
+      "status": "overlap-owner-review",
+      "source_sha256": "d219a0074bc53ce27bc75608c593e8669fd59481ade3b0c8256c7965a587567c",
+      "main_sha256": "e71c9aeeb0d3264df734105160e4200dc3acdc644cfc710426691c99cf273f92"
+    },
+    {
+      "path": "fullstack/backend/routes/transactionRoutes.js",
+      "status": "quarantined-review-patch-main-restored",
+      "source_sha256": "515ec3de7610769005e7efc8b18a221144010f586da70e2f2ad98a941e0a0b7a",
+      "main_sha256": "2a26efe7d701755c9cd0f90b50e246ef4ea403af1b62219b318ba79855685856"
+    },
+    {
+      "path": "fullstack/backend/routes/userRoutes.js",
+      "status": "quarantined-review-patch-main-restored",
+      "source_sha256": "a8785d5da1d79571d65db065de20ce314d6c0109949d2831223883742b89ffe5",
+      "main_sha256": "17b1487be95ce58adf1ee22727bb4c47077b0884e0518b5b4911f57d47e01114"
+    },
+    {
+      "path": "fullstack/backend/routes/warehouseRoutes.js",
+      "status": "overlap-owner-review",
+      "source_sha256": "a6ac46784588fb141547e93baa716cf4dc8f1ba2fd08db9d0e9d9c2e49ce8b37",
+      "main_sha256": "513133a50ec1229d06882270db86304697fa27ba0c025d607a8468eeb39bfe78"
+    },
+    {
+      "path": "fullstack/backend/scripts/admin-setup.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "f93e24204a6c995adc50b24542e2f81cafae98c8b679a75190d081a5c3eab541",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/scripts/reconcile-hpp.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "e673aa0cc3e00cdc387b4389c3c3871c462a81d1da9de268c3525891a755270f",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/security/credentials.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "7b97ec9219987cd4d8562eff1f03782f8c6969abd2b7ea93eb4e2ab5667dcf70",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/security/policy.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "eb4933eca21f701f758b38c1c151161095e0f1c9fb88ec33af6f268080ac9678",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/security/sanitize.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "6c58ed43e3f5a51b3649680c39ddcc67b543a85f9be17d782985b5871b00ab36",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/security/security.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "a78c6c230019475ef9e3ddd5f0c04be00d3737de8a83ce6ffd479932a2674220",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/server.js",
+      "status": "overlap-owner-review",
+      "source_sha256": "2dd650ffc072f8cadd95eee1e3b71d506b16c440f8a68b0125e4d9e5f02f52bf",
+      "main_sha256": "ae08a9d3b7a3d6fef0c9c7500994ad2085c576e8a17855d4d5bdfd87558670cf"
+    },
+    {
+      "path": "fullstack/backend/services/accounting.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "1bfb1c1c3893746470747f18a70d46c907102dbd60dc66270087671b25122fb2",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/services/databaseMaintenance.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "66ec0f35b0ef571f282d33a0af7f127fe6c687566876af4a3e6315525314bcc5",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/services/inventoryMutation.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "1d4661dbafdae97c8e3fa26fa368312096d02ce8517a8530cf0cc9e7ad0d9eb4",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/services/localSocketSync.js",
+      "status": "quarantined-review-patch-main-restored",
+      "source_sha256": "ce102be638711f4f4780508cacba73adaa2e94b1ebd10782042e2f63b5527cfe",
+      "main_sha256": "428d27d130d0cf685af0366d463198568dbf13160a123b183fd3e9cb100537ea"
+    },
+    {
+      "path": "fullstack/backend/services/stockCalculationService.js",
+      "status": "overlap-owner-review",
+      "source_sha256": "9f0fb24aa720fd215086e11f9a9fbb9d935a40ee37c6fb302ed007abed7e417c",
+      "main_sha256": "0da0257dad3cb0b43044763d3acc6e3ce782f18c13398e8f8096672737b04a47"
+    },
+    {
+      "path": "fullstack/backend/src/repositories/userRepository.js",
+      "status": "quarantined-review-patch-main-restored",
+      "source_sha256": "6a30f53d60fe2e1325cd84544ec3ef23f14cb827d13044fc6255bf297e4aaca2",
+      "main_sha256": "92735a9aedb752705d187a8175e895109212ab893675a2a2e2f11a9f5643cf65"
+    },
+    {
+      "path": "fullstack/backend/tests/accounting.test.cjs",
+      "status": "applied-nonoverlap",
+      "source_sha256": "a6911667b2188566cf3d145e8dd5ab8dfb34e74f14d3e69ff7d064b974088ecc",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/tests/helpers/app.cjs",
+      "status": "applied-nonoverlap",
+      "source_sha256": "35f8651efd95d6b728a22c9fab4167aff9b144655a5a517b12cdcf69b14baefd",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/tests/inventory-uom.test.cjs",
+      "status": "applied-nonoverlap",
+      "source_sha256": "dd7aa950b9d02f7eb761762adaa3faede835143d2599c018ef82d5a6b13407c8",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/tests/migrations.test.cjs",
+      "status": "applied-nonoverlap",
+      "source_sha256": "5e0ceee5e8920b3b1622f3088c032bb81365b4ed8e341776c871626a15bfc6aa",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/backend/tests/route-access.test.cjs",
+      "status": "applied-nonoverlap",
+      "source_sha256": "a6676c1306b4f9c38bfe362e0382939ff961a0e1e9385b8f70ed7b9ccce0eaa6",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/android/app/build.gradle",
+      "status": "overlap-owner-review",
+      "source_sha256": "cac5ceae670c7dbe31377a54bbf5cce9994a8f99253d97f4cc11594fe3c22287",
+      "main_sha256": "8d022bf77ee521ae01381ff4ef26682110e4d3082afe581f0f31d524d0b7fb7e"
+    },
+    {
+      "path": "fullstack/frontend/android/app/proguard-rules.pro",
+      "status": "overlap-owner-review",
+      "source_sha256": "a62624d7b48278452544f45d30648f7cc0dafc24561bd2e95074d4f5dab4313a",
+      "main_sha256": "53d702655b5aa61474d79113092793cfdbb19506d289e059610bf11b21aa2684"
+    },
+    {
+      "path": "fullstack/frontend/android/app/src/main/java/com/tokorina/pos/MainActivity.java",
+      "status": "overlap-owner-review",
+      "source_sha256": "fc986460f6944454813ccd0549fa79e980772a8f026db283abc9f8855399b2aa",
+      "main_sha256": "e78cd2b0bd6b50d755a3f0cff8baee832ed09e4dd0d529d5eab2422d0bc4cb94"
+    },
+    {
+      "path": "fullstack/frontend/android/app/src/main/java/com/tokorina/pos/PosDatabaseHelper.java",
+      "status": "overlap-owner-review",
+      "source_sha256": "c812f65cd1adb162da73ebcc1653e4ef0f4c1db7ff9125fbff292e3fb39fe563",
+      "main_sha256": "ad54af49cb780f1add38dd1879b65ae52176ce5d31898ebb939ee60d4dd0f569"
+    },
+    {
+      "path": "fullstack/frontend/android/app/src/main/java/com/tokorina/pos/PosLocalServer.java",
+      "status": "overlap-owner-review",
+      "source_sha256": "f7551e35aa29d4012462539b4d8db46f5cdfef4d3933a3dc7cb2a87b687ffb09",
+      "main_sha256": "c8dec0d63eace4d4ab826ce2d809d148e1715c348260d58bc1a1c4557dd3cb20"
+    },
+    {
+      "path": "fullstack/frontend/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+      "status": "overlap-owner-review",
+      "source_sha256": "6be9be8d39cb250f663814bc3ac3ba570d9629be22fbebcc95d0c058e2249717",
+      "main_sha256": "ba8ae42b8785abec6f29d71ae51afb4d33863157d3b7ffb3ba1d7cadaed79d07"
+    },
+    {
+      "path": "fullstack/frontend/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+      "status": "overlap-owner-review",
+      "source_sha256": "6be9be8d39cb250f663814bc3ac3ba570d9629be22fbebcc95d0c058e2249717",
+      "main_sha256": "ba8ae42b8785abec6f29d71ae51afb4d33863157d3b7ffb3ba1d7cadaed79d07"
+    },
+    {
+      "path": "fullstack/frontend/android/app/src/main/res/values/ic_launcher_background.xml",
+      "status": "overlap-owner-review",
+      "source_sha256": "075d536c28944adb5f538c9eeddf6a9bfc6a1eb6688c4d0cf79895aca887bab2",
+      "main_sha256": "a6f2707c625da9b19522f7a91afd989aafcdd40e1979bcdd81f69deb98f4c4d6"
+    },
+    {
+      "path": "fullstack/frontend/android/app/src/main/res/values/strings.xml",
+      "status": "overlap-owner-review",
+      "source_sha256": "205e9c70fd357f2c8273e681870b4f7e3fffb41b844a4992e71121bb835351be",
+      "main_sha256": "389a9bd9a847cd1e10791cb2194d473df52d77868879cb2e422124ac83d5ed0e"
+    },
+    {
+      "path": "fullstack/frontend/index.html",
+      "status": "overlap-owner-review",
+      "source_sha256": "17df1aeadec3f07900f701734660948db7eff0b64fdda39969cbe27af63f7e99",
+      "main_sha256": "6ddd1db3a3fe5d36187fecf8c88f8815ffc73510f2f0f454df0ed818b31d4ddb"
+    },
+    {
+      "path": "fullstack/frontend/rinainsight-dev.html",
+      "status": "applied-nonoverlap",
+      "source_sha256": "b9cf14fc5eb108a34d3d0956697a7c1c06d2573117233ebdc0accedf87e1f8cc",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/scripts/audit-review-log-redaction.mjs",
+      "status": "overlap-owner-review",
+      "source_sha256": "75a121f4ef71c69426852eea427c2f28f8e317d416e98ed24bc9a84421a5d226",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/scripts/dom-contract-check.mjs",
+      "status": "overlap-owner-review",
+      "source_sha256": "ec0bb19668802647c4106363eadf8f8c6a020811a910760ee24f880b6e8886c6",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/scripts/integration-regression.mjs",
+      "status": "overlap-owner-review",
+      "source_sha256": "806225408395eb2e1e688eef74e6dffe7a62dcf150142002448ee4b6f381ef77",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/scripts/review-server.mjs",
+      "status": "overlap-owner-review",
+      "source_sha256": "b53fcee9e9f5929a204f7ceb3896cfc740297473e0fbcce43f4e31638f2ae6db",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/scripts/rinainsight-model.test.mjs",
+      "status": "applied-nonoverlap",
+      "source_sha256": "fb574ec10fc5ce00a7309458bef46db5e73878a052313af3a55a19debd0ffeac",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/scripts/rinainsight-monitoring.test.mjs",
+      "status": "applied-nonoverlap",
+      "source_sha256": "9d06e10f0eb86cb9e43fdb720d1f6f5b2cc3fa25572ee95a993a31511241c2cc",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/scripts/rinainsight-provenance.test.mjs",
+      "status": "applied-nonoverlap",
+      "source_sha256": "b8159ab763e08e51c2027719a8f803b99caf0ba206ed87f2887f72a58edc33b3",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/scripts/rinainsight-scheduled.test.mjs",
+      "status": "applied-nonoverlap",
+      "source_sha256": "710b27bf1ed14f93598880c4fe8deeaecd822720ef2fcbbad4a8df67faa7e2a9",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/scripts/rinainsight-unified.test.mjs",
+      "status": "applied-nonoverlap",
+      "source_sha256": "2974f1564423657231154fda5175504627ca9cd14eebb77a9e24cce1c52992a5",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/scripts/route-policy.test.mjs",
+      "status": "overlap-owner-review",
+      "source_sha256": "3e5a7ee5592e1152f223b8def0028a720e81e762146d0fca2a0c1d87319c1914",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/scripts/session.test.mjs",
+      "status": "applied-nonoverlap",
+      "source_sha256": "4053feb7ccdd9c68bd7da7e7d1d7c11bfe256c57eff06bd490ab3f9bcc40ac16",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/scripts/user-presentation.test.mjs",
+      "status": "overlap-owner-review",
+      "source_sha256": "f3fe1d04548f721e505a0b8f87beacc788b10d480917b38f6e7ec8ec9f2ec321",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/scripts/warmup-policy.test.mjs",
+      "status": "applied-nonoverlap",
+      "source_sha256": "4f577fd5df16a2f8e4a9b7ff6bd27e0d658fc538820f65cd8c2a0243ca843fd9",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/src/app.js",
+      "status": "overlap-owner-review",
+      "source_sha256": "22f1417cb8bbce98a6044c9bc70e4970025675438e1949c14d2c132c631658fc",
+      "main_sha256": "281bef29ef57888b6c59c6e58ab02621eb3120f513c7b4ca1b70bf8206c867de"
+    },
+    {
+      "path": "fullstack/frontend/src/config/appConstants.js",
+      "status": "overlap-owner-review",
+      "source_sha256": "b136c6436e8c47a1e7a2b20474fef3f7e1075cc15d2f4ed611496cd89af90c5b",
+      "main_sha256": "9bdac6059ea28f5bbaeb7865471b75039076270a67b21fee9b654ed6ca4d4e69"
+    },
+    {
+      "path": "fullstack/frontend/src/contexts/AuthContext.jsx",
+      "status": "quarantined-review-patch-main-restored",
+      "source_sha256": "1f0d6f2f703c3b0df24c0ed01caefbf6124abdf245c333dac3f8fa3864d8a0de",
+      "main_sha256": "731be852e8b2fff12fd5958c778dd5c4c4547a73a140cf3a9cacfa766811b119"
+    },
+    {
+      "path": "fullstack/frontend/src/rinainsight/integration.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "24215531a73580eef6493fc21d90d75dbf39ea87186beb3431a1d6bfc0f953b3",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/src/rinainsight/main.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "96275e192a6e680044c43a98ed32aa86c887da13024b645580f8219fa0bdf764",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/src/rinainsight/model.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "9e5ee039cc22fe423eebf83203b2552584ad6b28982cf82d162ce89f7004413c",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/src/rinainsight/unifiedPolicy.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "11e67c7c5a1aa54fd2e0cbdc2f9b6b996bda035dd4a7c0aa06ee37b390d1e023",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/src/rinainsight/workspace.css",
+      "status": "applied-nonoverlap",
+      "source_sha256": "cfae95878250b10e664001b7831899ec7c913dbd29f3aeae8b0c01418ac6c0e0",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/src/rinainsight/workspace.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "53743c6cbd859462a3296fd8ae7cdb61f4d524773e59ef5602bd5c11b7ecf96d",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/src/services/legacyLogic.js",
+      "status": "overlap-owner-review",
+      "source_sha256": "3b93964aeb2c458703d43b30096a6b1433c9b82b53f80befc8d985ec4d81fc09",
+      "main_sha256": "b9cf27e1946fe47c277c46c4d6659f5677ec0f7a77b67832d2ac4e171f1314aa"
+    },
+    {
+      "path": "fullstack/frontend/src/services/reportExporter.js",
+      "status": "overlap-owner-review",
+      "source_sha256": "b99c48f2c59a49be68db2bcadf66572683adeb2676de25c8f01dd2e1781ad444",
+      "main_sha256": "c6f83c8c864b8c93f98eb26866189487307fb560dfcbad45e51926c758992f04"
+    },
+    {
+      "path": "fullstack/frontend/src/services/session.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "472db72ea5023a031160880fae2cab65789679a248af09b6557499e2087321dd",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/src/services/warmupPolicy.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "fdcc31dd7a5e0960a4096e4354eaf783ff37ca5cdcfa632437123341ed3431c5",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/src/styles/concept-a.css",
+      "status": "overlap-owner-review",
+      "source_sha256": "1f2a29a1dc4a3af58b7f727b9ee7625b6365b01f8a9288cf4bd39e126604cf53",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/src/ui/conceptA.js",
+      "status": "overlap-owner-review",
+      "source_sha256": "de44401a1ca13636e4965adccb079324d3276af01dfb62eecc667b2dc25d636e",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/src/views/auth/LoginView.jsx",
+      "status": "quarantined-review-patch-main-restored",
+      "source_sha256": "45ffb581e98c472e649be4080b4cc882193dd8266e5912047ce818deab18dfdd",
+      "main_sha256": "413328762786a8b1d946996d8bc65cbbfbaa29907ed4d84bc806b3a267b9ab34"
+    },
+    {
+      "path": "fullstack/frontend/src/views/tabs/LoginModalView.js",
+      "status": "overlap-owner-review",
+      "source_sha256": "5d74c334e6b236c16a94ee4816e37c64c062bb033ff43f09f0140e6be5350e23",
+      "main_sha256": "40b9d6804402fdd68d75e503c454dbf5d35dd63857135add072278a6971a0740"
+    },
+    {
+      "path": "fullstack/frontend/vite.rinainsight.config.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "ed142b83cdfb52d6fe6e7e8335b74b790ab4a7a991594f7bc3d01cd788c536a2",
+      "main_sha256": null
+    },
+    {
+      "path": "fullstack/frontend/vite.unified.config.js",
+      "status": "applied-nonoverlap",
+      "source_sha256": "6923f837d269bce1e21e0ca58c43c9ade073c013d69781c52a6b8929d735197a",
+      "main_sha256": null
+    }
+  ],
+  "activation": "Supporting modules are additive and unmounted; modified tracked FS files remain main baseline. Do not apply review patch blindly.",
+  "review_patch": "docs/ae/rinainsight-release/integration-proposals.patch",
+  "quarantined_tracked_files": [
+    "fullstack/backend/middleware/activityLogger.js",
+    "fullstack/backend/repositories/customerRepository.js",
+    "fullstack/backend/repositories/reportRepository.js",
+    "fullstack/backend/repositories/userRepository.js",
+    "fullstack/backend/routes/customerRoutes.js",
+    "fullstack/backend/routes/reportRoutes.js",
+    "fullstack/backend/routes/settingsRoutes.js",
+    "fullstack/backend/routes/shiftRoutes.js",
+    "fullstack/backend/routes/transactionRoutes.js",
+    "fullstack/backend/routes/userRoutes.js",
+    "fullstack/backend/services/localSocketSync.js",
+    "fullstack/backend/src/repositories/userRepository.js",
+    "fullstack/frontend/src/contexts/AuthContext.jsx",
+    "fullstack/frontend/src/views/auth/LoginView.jsx"
+  ],
+  "patch_paths": [
+    "fullstack/.env.example",
+    "fullstack/backend/database/dbConnection.js",
+    "fullstack/backend/middleware/activityLogger.js",
+    "fullstack/backend/package-lock.json",
+    "fullstack/backend/package.json",
+    "fullstack/backend/repositories/customerRepository.js",
+    "fullstack/backend/repositories/debtReturnRepository.js",
+    "fullstack/backend/repositories/itemRepository.js",
+    "fullstack/backend/repositories/reportRepository.js",
+    "fullstack/backend/repositories/supplierRepository.js",
+    "fullstack/backend/repositories/transactionRepository.js",
+    "fullstack/backend/repositories/userRepository.js",
+    "fullstack/backend/repositories/warehouseRepository.js",
+    "fullstack/backend/routes/customerRoutes.js",
+    "fullstack/backend/routes/databaseRoutes.js",
+    "fullstack/backend/routes/itemRoutes.js",
+    "fullstack/backend/routes/operationRoutes.js",
+    "fullstack/backend/routes/reportRoutes.js",
+    "fullstack/backend/routes/settingsRoutes.js",
+    "fullstack/backend/routes/shiftRoutes.js",
+    "fullstack/backend/routes/supplierRoutes.js",
+    "fullstack/backend/routes/transactionRoutes.js",
+    "fullstack/backend/routes/userRoutes.js",
+    "fullstack/backend/routes/warehouseRoutes.js",
+    "fullstack/backend/server.js",
+    "fullstack/backend/services/localSocketSync.js",
+    "fullstack/backend/services/stockCalculationService.js",
+    "fullstack/backend/src/repositories/userRepository.js",
+    "fullstack/frontend/android/app/build.gradle",
+    "fullstack/frontend/android/app/proguard-rules.pro",
+    "fullstack/frontend/android/app/src/main/java/com/tokorina/pos/MainActivity.java",
+    "fullstack/frontend/android/app/src/main/java/com/tokorina/pos/PosDatabaseHelper.java",
+    "fullstack/frontend/android/app/src/main/java/com/tokorina/pos/PosLocalServer.java",
+    "fullstack/frontend/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+    "fullstack/frontend/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+    "fullstack/frontend/android/app/src/main/res/values/ic_launcher_background.xml",
+    "fullstack/frontend/android/app/src/main/res/values/strings.xml",
+    "fullstack/frontend/index.html",
+    "fullstack/frontend/src/app.js",
+    "fullstack/frontend/src/config/appConstants.js",
+    "fullstack/frontend/src/contexts/AuthContext.jsx",
+    "fullstack/frontend/src/services/legacyLogic.js",
+    "fullstack/frontend/src/services/reportExporter.js",
+    "fullstack/frontend/src/views/auth/LoginView.jsx",
+    "fullstack/frontend/src/views/tabs/LoginModalView.js"
+  ],
+  "verification_additions": [
+    "fullstack/frontend/scripts/dom-contract-check.mjs",
+    "docs/ui-redesign/phase-2a/dom-contract-baseline.json",
+    "fullstack/frontend/src/ui/routePolicy.js"
+  ],
+  "previous_candidate_base": "18ce12066cca2402dd3a32547c41087c277636b6",
+  "updated_main_features": "New DS trained JSON model, RAG/Telegram pipeline, rendering/deployment updates preserved verbatim from 346166a",
+  "copied_additions": 411,
+  "latest_main_retained_existing_paths": [],
+  "review_patch_base": "346166afe72c2d10c0268e106183c1ebf3f61029",
+  "patch_warning": "Review only. Applying this patch wholesale would remove main features; reconcile individual changes with FS/DS/AE.",
+  "model_sha256": "e4c59db7cf43ed068ddf9b26c389f83dfe7618b0c255062a0b692e8f0f76b4a6",
+  "remaining_activation_blockers": [
+    "frontend bootstrap and DOM contracts",
+    "25 inventory/migration compatibility failures",
+    "production auth and PostgreSQL transaction reconciliation",
+    "Android secure host and APK runtime",
+    "stateful integrated browser workflows and deployment approvals"
+  ],
+  "ae_profile_status": "GO",
+  "ae_scope": "Owner-authorized isolated development readiness only; production NO-GO; device license preserved; FS unsafe paths blocked",
+  "owner_ae_activation_confirmation": "Explicit confirmation in current session, 20 December 2026",
+  "previous_base": "346166afe72c2d10c0268e106183c1ebf3f61029",
+  "latest_main_updates_preserved": "DS sentiment/restock, Axios, v1 aliases, vector service, Docker, Cloudflare D1; unchanged production code paths"
+}

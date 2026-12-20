@@ -49,6 +49,7 @@ app.use(cors({
 }));
 app.options('*', cors());
 app.use(express.json({ limit: '50mb' }));
+if(process.env.RINA_UNIFIED_DEVELOPMENT==='true')require('./integrations/rinainsight/mainApplication.cjs').mount(app,db);
 
 // Anti-Cache Middleware agar browser TIDAK PERNAH meng-cache respons API
 app.use((req, res, next) => {
@@ -89,7 +90,7 @@ app.use('/ai', async (req, res) => {
 });
 
 // Inisialisasi WebSocket Sync Server (Port 8080 bersamaan dengan HTTP)
-initWebSocket(server);
+if(process.env.RINA_UNIFIED_DEVELOPMENT!=='true')initWebSocket(server);
 
 // Health Check & Info Sistem (tersedia di /api/health & /api/v1/health)
 const healthHandler = (req, res) => {
@@ -236,7 +237,7 @@ for (const [subPath, router] of routeMounts) {
 }
 
 // Start Server
-server.listen(PORT, '0.0.0.0', () => {
+server.listen(PORT, process.env.RINA_UNIFIED_DEVELOPMENT==='true'?'127.0.0.1':'0.0.0.0', () => {
   console.log(`======================================================`);
   console.log(`🚀 Toko Rina 2 POS Server berjalan aktif!`);
   console.log(`📍 HTTP REST API : http://localhost:${PORT}`);
@@ -263,5 +264,5 @@ server.listen(PORT, '0.0.0.0', () => {
       console.warn(`⚠️ [Telegram Bot] Error auto-start: ${err.message}`);
     }
   };
-  setTimeout(() => tryStartTelegramBot(1), 3500);
+  if(process.env.RINA_UNIFIED_DEVELOPMENT!=='true')setTimeout(() => tryStartTelegramBot(1), 3500);
 });

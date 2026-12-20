@@ -1,3 +1,14 @@
+> **AE HANDOFF: GO untuk development terisolasi. PRODUKSI: NO-GO.** UI main memerlukan aktivasi perangkat resmi; browser verification blocked by device activation. [Setup/PDF](docs/setup/PANDUAN_SETUP_TOKO_RINA_2.md) · [AE report](docs/ae/rinainsight-release/FINAL_RELEASE_REPORT.md) · [FS handoff](docs/ae/rinainsight-release/FS_HANDOFF.md).
+
+```powershell
+.\setup.ps1
+.\doctor.ps1
+.\start.ps1 -Mode recording
+# Setelah mengisi private keys untuk riset nyata:
+.\start.ps1 -Mode live
+.\stop.ps1
+```
+
 # Toko Rina POS (iPOS 5 Standard Android)
 
 Aplikasi kasir dan manajemen toko **100% Offline** berbasis Android (Capacitor + WebView + SQLite & Server Lokal HTTP/WebSocket port `5001`), dirancang untuk operasional toko sembako/grosir & eceran tanpa ketergantungan internet.

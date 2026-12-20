@@ -40,3 +40,13 @@ backups/
 .vscode/
 .DS_Store
 Thumbs.db
+
+.rinainsight/
+
+ai-engineering/.rinainsight/
+
+**/application-credentials.json
+
+**/private-*.json
+
+**/worker-stop.request

@@ -1,0 +1,29 @@
+{
+  "checked_at": "2026-12-19T23:30:25.728535+00:00",
+  "source_branch": "feat/ae-rinainsight-agent",
+  "source_head": "8ef43be4dc66f7502dde189b0a52be268f896c3e",
+  "head_unchanged": true,
+  "source_index_sha256": "f31f28e7565bdd92bfd9866db5956361296eacca6863420ced9a3f7efbc6f3c1",
+  "index_unchanged": true,
+  "stashes_unchanged": true,
+  "existing_env_files_unchanged": true,
+  "source_index_empty": true,
+  "baseline_pending_files_missing": [],
+  "baseline_pending_files_changed": [
+    "ai-engineering/src/tokorina_ai/market_intelligence/scheduled_profiles.py"
+  ],
+  "unexpected_baseline_file_changes": [],
+  "candidate_base": "5945cb6cc92ebd211f7f34e25901f6512092f9ed",
+  "candidate_index_empty": true,
+  "candidate_tracked_diff": [
+    ".gitignore",
+    "README.md",
+    "fullstack/backend/database/dbConnection.js",
+    "fullstack/backend/server.js",
+    "fullstack/frontend/src/app.js",
+    "fullstack/frontend/src/services/legacyLogic.js",
+    "fullstack/frontend/src/views/tabs/LoginModalView.js"
+  ],
+  "data_scope": "Only disposable development/test databases used. No real store database was opened by test commands. Existing takeover-live runtime retained; authorized browser login/navigation may add normal auth/shift/audit records. No byte-identical claim for that disposable runtime.",
+  "limitations": "Baseline hashes cover the pre-existing pending files enumerated at sprint start and existing .env. This is not a retrospective hash audit of every ignored database or untracked directory."
+}

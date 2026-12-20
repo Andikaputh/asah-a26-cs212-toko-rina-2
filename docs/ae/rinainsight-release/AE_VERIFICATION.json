@@ -1,0 +1,12 @@
+{
+  "base": "5945cb6cc92ebd211f7f34e25901f6512092f9ed",
+  "ae_profile": "GO: isolated development with official device activation",
+  "production": "NO-GO",
+  "python_core_identical_to_425_passed_snapshot": true,
+  "python_core_files": 41,
+  "primary_DS_and_deployment_tracked_changes": [],
+  "browser_verification": "blocked by device activation; owner instructed preserve gate",
+  "external_provider_requests_after_resume": 0,
+  "real_notifications_sent": 0,
+  "current_worker": "inactive after bounded checks"
+}

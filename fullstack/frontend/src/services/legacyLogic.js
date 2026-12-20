@@ -1850,6 +1850,7 @@ export function initLegacyLogic() {
     // MASTER DATA SELECTION & ACTION CONTROLLER (F.OS 26 STYLE)
     // ========================================================
     function getApiBase() {
+      if(import.meta.env.DEV && import.meta.env.VITE_RINA_UNIFIED_DEVELOPMENT)return '';
       const pairedIp = localStorage.getItem('tokorina_server_ip');
       const pairedPort = localStorage.getItem('tokorina_server_port') || '5002';
       const proto = window.location.protocol;
@@ -14022,6 +14023,7 @@ export function initLegacyLogic() {
     // LOGIKA ROLE SWITCHER & LOGIN
     // ========================================================
     function setMainRole(role) {
+      if(role==='login' && import.meta.env.DEV && import.meta.env.VITE_RINA_UNIFIED_DEVELOPMENT)window.dispatchEvent(new Event('rina-session-ended'));
       appState.role = role;
       document.body.classList.toggle('role-kasir-mode', role === 'kasir');
       // Bersihkan sisa histori tab dari sesi user sebelumnya agar tab Admin tidak bocor ke Kasir
@@ -14569,6 +14571,7 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
     window.recordUserShiftLogin = recordUserShiftLogin;
 
     async function authSubmitLogin() {
+      if(import.meta.env.DEV && import.meta.env.VITE_RINA_UNIFIED_DEVELOPMENT && window.authSubmitLogin !== authSubmitLogin)return window.authSubmitLogin();
       if (window._authLoginInFlight) return;
       window._authLoginInFlight = true;
       try {
@@ -22804,4 +22807,10 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
   try { window.subtoolbarData = subtoolbarData; } catch (_) {}
   try { window.appState = appState; } catch (_) {}
 
+
+// Presentation-only handoff to the verified server login in the isolated AE profile.
+if(import.meta.env.DEV && import.meta.env.VITE_RINA_UNIFIED_DEVELOPMENT){
+ window.toCurrentUser=u=>({...u,nama:u.name,roleDisplay:u.role==='admin'?'Administrator':u.role==='kasir'?'Kasir':'Pencatat',kelompok:u.role,username:u.username});
+ window.startUserSession=async user=>{appState.currentUser=user;setMainRole(user.role);return true;};
+}
 }
