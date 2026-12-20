@@ -460,7 +460,7 @@ export default {
              sell_price = COALESCE(?, sell_price),
              warehouse_id = COALESCE(?, warehouse_id),
              updated_at = ?
-           WHERE id = ? AND deleted_at IS NULL RETURNING *`,
+           WHERE (id = ? OR barcode = ?) AND deleted_at IS NULL RETURNING *`,
           [
             b.name ?? null,
             b.barcode ?? null,
@@ -473,6 +473,7 @@ export default {
             b.warehouse_id ?? null,
             now,
             id,
+            id,
           ]
         );
         if (!item) return jsonRes({ success: false, message: 'Item tidak ditemukan' }, 404);
@@ -481,7 +482,7 @@ export default {
       if (itemIdMatch && request.method === 'DELETE') {
         const id = decodeURIComponent(itemIdMatch[1]);
         const now = new Date().toISOString();
-        await dbRun(env, 'UPDATE items SET deleted_at = ?, updated_at = ? WHERE id = ?', [now, now, id]);
+        await dbRun(env, 'UPDATE items SET deleted_at = ?, updated_at = ? WHERE id = ? OR barcode = ?', [now, now, id, id]);
         return jsonRes({ success: true, deleted: true, id });
       }
 
@@ -747,6 +748,9 @@ export default {
       if (p === '/api/operations/stock-adjustments' && request.method === 'GET') {
         return jsonRes([]);
       }
+      if (p === '/api/purchases' && request.method === 'GET') {
+        return jsonRes([]);
+      }
       if (p === '/api/operations/purchases' && request.method === 'GET') {
         return jsonRes([]);
       }
@@ -766,32 +770,53 @@ export default {
       // Transactions
       if (p === '/api/transactions' && request.method === 'GET') {
         const rows = await dbAll(env, 'SELECT * FROM transactions WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 100');
-        return jsonRes(rows);
+        return jsonRes(rows.map((row) => ({
+          ...row,
+          grand_total: Number(row.total_amount || 0),
+          subtotal: Number(row.total_amount || 0),
+          customer_id: row.customer_name || 'Umum',
+        })));
       }
       if (p === '/api/transactions' && request.method === 'POST') {
         const b = await parseBody(request);
         const now = new Date().toISOString();
         const inv = b.invoice_no || `INV-${Date.now()}`;
+        const totalAmt = Number(b.grand_total ?? b.total_amount ?? b.total ?? b.subtotal ?? 0);
+        const paidAmt = Number(b.paid_amount ?? b.cash_given ?? totalAmt);
+        const custName = b.customer_name || b.customer_id || 'Umum';
         const tx = await dbFirst(
           env,
           `INSERT INTO transactions (uuid, invoice_no, customer_name, payment_method, total_amount, paid_amount, cashier_name, created_at, updated_at, row_version)
            VALUES (?,?,?,?,?,?,?,?,?,1) RETURNING *`,
-          [crypto.randomUUID(), inv, b.customer_name || 'Umum', b.payment_method || 'Tunai', Number(b.total_amount || 0), Number(b.paid_amount || b.total_amount || 0), b.cashier_name || 'Kasir Cloud', now, now]
+          [crypto.randomUUID(), inv, custName, b.payment_method || 'Tunai', totalAmt, paidAmt, b.cashier_name || 'Kasir Cloud', now, now]
         );
         const txId = tx.id;
         for (const it of b.items || []) {
+          const itemRef = it.item_id || it.barcode || it.id || '';
           await dbRun(
             env,
             `INSERT INTO transaction_items (uuid, transaction_id, item_id, uom_code, qty, price, subtotal, created_at, updated_at, row_version)
              VALUES (?,?,?,?,?,?,?,?,?,1)`,
-            [crypto.randomUUID(), txId, it.item_id, it.uom || 'PCS', Number(it.qty || 1), Number(it.price || 0), Number(it.subtotal || 0), now, now]
+            [crypto.randomUUID(), txId, itemRef, it.uom || 'PCS', Number(it.qty || 1), Number(it.price || 0), Number(it.subtotal || 0), now, now]
           );
-          await dbRun(env, 'UPDATE items SET stock = MAX(0, stock - ?), updated_at = ? WHERE id = ?', [Number(it.qty || 1), now, it.item_id]);
+          if (itemRef) {
+            await dbRun(env, 'UPDATE items SET stock = MAX(0, stock - ?), updated_at = ? WHERE id = ? OR barcode = ?', [Number(it.qty || 1), now, itemRef, itemRef]);
+          }
         }
-        return jsonRes({ success: true, transaction: tx }, 201);
+        return jsonRes({
+          success: true,
+          transaction: { ...tx, grand_total: Number(tx.total_amount || 0), subtotal: Number(tx.total_amount || 0) },
+        }, 201);
       }
 
       const txDelMatch = p.match(/^\/api\/transactions\/([^/]+)$/);
+      if (txDelMatch && request.method === 'GET') {
+        const inv = decodeURIComponent(txDelMatch[1]);
+        const tx = await dbFirst(env, 'SELECT * FROM transactions WHERE (invoice_no = ? OR CAST(id AS TEXT) = ?) AND deleted_at IS NULL', [inv, inv]);
+        if (!tx) return jsonRes({ error: 'Transaksi tidak ditemukan' }, 404);
+        const items = await dbAll(env, 'SELECT * FROM transaction_items WHERE transaction_id = ? AND deleted_at IS NULL', [tx.id]);
+        return jsonRes({ ...tx, grand_total: Number(tx.total_amount || 0), subtotal: Number(tx.total_amount || 0), items });
+      }
       if (txDelMatch && request.method === 'DELETE') {
         const inv = decodeURIComponent(txDelMatch[1]);
         const now = new Date().toISOString();
