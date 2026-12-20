@@ -16,6 +16,51 @@ const STORAGE_LIC_KEY = 'fpos26_license_key_v1';
 const STORAGE_DEV_FALLBACK = 'fpos26_device_seed_v1';
 const STORAGE_LAST_DATE = 'fpos26_license_last_date_v1';
 const STORAGE_LAST_EPOCH = 'fpos26_license_last_epoch_v1';
+const STORAGE_TRIAL_USED = 'fpos26_trial_used_v1';
+const TRIAL_DURATION_HOURS = 6;
+
+function hasUsedTrialLocally(deviceId) {
+  try {
+    const raw = localStorage.getItem(STORAGE_TRIAL_USED) || '';
+    if (!raw) return false;
+    const list = JSON.parse(raw);
+    return Array.isArray(list) && list.includes(String(deviceId || '').toUpperCase().trim());
+  } catch (_) {
+    return false;
+  }
+}
+
+function markTrialUsedLocally(deviceId) {
+  const norm = String(deviceId || '').toUpperCase().trim();
+  if (!norm) return;
+  try {
+    const raw = localStorage.getItem(STORAGE_TRIAL_USED) || '[]';
+    const parsed = JSON.parse(raw);
+    const list = Array.isArray(parsed) ? parsed : [];
+    if (!list.includes(norm)) {
+      list.push(norm);
+      localStorage.setItem(STORAGE_TRIAL_USED, JSON.stringify(list));
+    }
+  } catch (_) {
+    try {
+      localStorage.setItem(STORAGE_TRIAL_USED, JSON.stringify([norm]));
+    } catch (__) {}
+  }
+}
+
+function formatRemainingHms(ms) {
+  const totalSec = Math.max(0, Math.floor(Number(ms || 0) / 1000));
+  const hh = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+  const mm = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+  const ss = String(totalSec % 60).padStart(2, '0');
+  return `${hh}:${mm}:${ss}`;
+}
+
+function generateOfflineTrialKey(deviceId) {
+  const expSec = String(Math.floor(Date.now() / 1000) + TRIAL_DURATION_HOURS * 3600);
+  const sig = computeSignature(deviceId, `TRIAL-${expSec}`);
+  return `FP26-TRIAL-${expSec}-${sig.slice(0, 4)}-${sig.slice(4, 8)}`;
+}
 
 // Pure-JS SHA-256 (sinkron, 100% offline, tidak bergantung crypto.subtle)
 function sha256Hex(ascii) {
@@ -191,13 +236,27 @@ async function syncLicenseFromServer(deviceId) {
     });
     if (!resp.ok) return { valid: false, deviceId, reason: '' };
     const data = await resp.json();
+    if (data && data.trial_used) {
+      markTrialUsedLocally(deviceId);
+    }
     if (!data || !data.activated || !data.license_key) {
-      return { valid: false, deviceId, reason: '' };
+      return { valid: false, deviceId, trialUsed: Boolean(data && data.trial_used), reason: '' };
     }
     const serverKey = String(data.license_key || '').toUpperCase().replace(/\s+/g, '').trim();
     const check = validateLicenseKey(serverKey, deviceId);
-    if (!check.valid) return { ...check, deviceId };
+    if (!check.valid) {
+      if (check.trialExpired) {
+        markTrialUsedLocally(deviceId);
+        try {
+          localStorage.setItem(STORAGE_LIC_KEY, serverKey);
+        } catch (_) {}
+      }
+      return { ...check, deviceId };
+    }
 
+    if (check.mode === 'TRIAL') {
+      markTrialUsedLocally(deviceId);
+    }
     try {
       localStorage.setItem(STORAGE_LIC_KEY, serverKey);
       localStorage.setItem(STORAGE_LAST_DATE, String(getNowYmdHmNum()));
@@ -301,6 +360,58 @@ export function validateLicenseKey(rawKey, deviceId = getDeviceId()) {
     };
   }
 
+  // Format 3: TRIAL 6 Jam -> FP26-TRIAL-{expSec}-XXXX-XXXX
+  const trialMatch = cleaned.match(/^FP26-TRIAL-(\d{10})-([A-F0-9]{4})-([A-F0-9]{4})$/);
+  if (trialMatch) {
+    const expSec = trialMatch[1];
+    const providedSig = trialMatch[2] + trialMatch[3];
+    const expectedSig = computeSignature(deviceId, `TRIAL-${expSec}`);
+    if (providedSig !== expectedSig) {
+      return { valid: false, reason: 'Kode uji coba tidak valid atau bukan untuk perangkat ini.' };
+    }
+    let lastEpoch = 0;
+    let clockTampered = false;
+    try {
+      lastEpoch = parseInt(localStorage.getItem(STORAGE_LAST_EPOCH) || '0', 10) || 0;
+      if (lastEpoch > 0 && Date.now() + 10 * 60 * 1000 < lastEpoch) {
+        clockTampered = true;
+      }
+    } catch (_) {}
+    if (clockTampered) {
+      return {
+        valid: false,
+        tampered: true,
+        mode: 'TRIAL',
+        expiry: expSec,
+        reason:
+          '⚠️ Terdeteksi manipulasi tanggal/jam perangkat! Kembalikan tanggal & jam perangkat ke waktu sebenarnya untuk melanjutkan uji coba.',
+      };
+    }
+    const effectiveNowMs = Math.max(Date.now(), lastEpoch);
+    const expMs = Number(expSec) * 1000;
+    if (effectiveNowMs > expMs) {
+      markTrialUsedLocally(deviceId);
+      return {
+        valid: false,
+        expired: true,
+        mode: 'TRIAL',
+        trialExpired: true,
+        expiry: expSec,
+        reason:
+          'Masa uji coba 6 jam pada perangkat ini telah berakhir. Data toko Anda tetap aman — masukkan Kode Aktivasi resmi untuk melanjutkan.',
+      };
+    }
+    const remainingMs = Math.max(0, expMs - effectiveNowMs);
+    return {
+      valid: true,
+      mode: 'TRIAL',
+      expiry: expSec,
+      expiresAtMs: expMs,
+      remainingMs,
+      label: `Uji Coba (${formatRemainingHms(remainingMs)})`,
+    };
+  }
+
   return { valid: false, reason: 'Format kode tidak dikenali (contoh: FP26-LIFE-XXXX-XXXX atau FP26-20261231-XXXX-XXXX).' };
 }
 
@@ -335,6 +446,52 @@ export function getActiveLicenseStatus() {
   return { ...res, deviceId, key: savedKey };
 }
 
+function syncTrialFloatingBanner(status) {
+  let banner = document.getElementById('fpos26-trial-banner');
+  if (!status || !status.valid || status.mode !== 'TRIAL') {
+    if (banner) banner.remove();
+    if (window._fposTrialTicker) {
+      clearInterval(window._fposTrialTicker);
+      window._fposTrialTicker = null;
+    }
+    return;
+  }
+
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'fpos26-trial-banner';
+    banner.style.cssText =
+      'position:fixed;right:14px;bottom:14px;z-index:9990;display:flex;align-items:center;gap:8px;background:rgba(15,23,42,0.94);color:#f8fafc;border:1px solid rgba(56,189,248,0.45);border-radius:999px;padding:6px 10px 6px 12px;box-shadow:0 10px 25px rgba(0,0,0,0.35);font-family:Inter,system-ui,sans-serif;font-size:11.5px;backdrop-filter:blur(6px);';
+    banner.innerHTML = `
+      <span id="fpos26-trial-countdown" style="font-weight:700;color:#38bdf8;font-variant-numeric:tabular-nums;"></span>
+      <button type="button" id="fpos26-trial-upgrade-btn" style="background:linear-gradient(90deg,#0284c7,#059669);color:#ffffff;border:none;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">Aktivasi</button>
+    `;
+    document.body.appendChild(banner);
+    banner.querySelector('#fpos26-trial-upgrade-btn').addEventListener('click', () => {
+      if (typeof window.bukaModalAktivasiLisensi === 'function') {
+        window.bukaModalAktivasiLisensi();
+      }
+    });
+  }
+
+  const labelEl = banner.querySelector('#fpos26-trial-countdown');
+  if (labelEl) {
+    labelEl.textContent = `🧪 Uji Coba · ${formatRemainingHms(status.remainingMs)}`;
+  }
+
+  if (!window._fposTrialTicker) {
+    window._fposTrialTicker = setInterval(() => {
+      const cur = getActiveLicenseStatus();
+      updateLicenseBadges(cur);
+      if (!cur.valid) {
+        if (!document.getElementById('fpos26-license-gate')) {
+          ensureLicenseModalDom(cur.deviceId, cur.reason || '');
+        }
+      }
+    }, 1000);
+  }
+}
+
 function updateLicenseBadges(status) {
   const badgeText = status.valid
     ? (status.mode === 'LIFETIME' ? `${APP_VERSION} · Lifetime` : `${APP_VERSION} · ${status.label}`)
@@ -342,10 +499,13 @@ function updateLicenseBadges(status) {
   document.querySelectorAll('.fpos-version-license-badge').forEach((el) => {
     el.textContent = badgeText;
   });
+  syncTrialFloatingBanner(status);
 }
 
-function ensureLicenseModalDom(deviceId, initialError = '') {
+function ensureLicenseModalDom(deviceId, initialError = '', options = {}) {
   let overlay = document.getElementById('fpos26-license-gate');
+  const allowClose = Boolean(options && options.allowClose);
+  const trialUsed = hasUsedTrialLocally(deviceId);
   if (!overlay) {
     overlay = document.createElement('div');
     overlay.id = 'fpos26-license-gate';
@@ -361,7 +521,10 @@ function ensureLicenseModalDom(deviceId, initialError = '') {
               <div style="font-size:11px;color:#94a3b8;">Lisensi Offline · ${APP_VERSION}</div>
             </div>
           </div>
-          <span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(245,158,11,0.18);color:#fbbf24;border:1px solid rgba(245,158,11,0.4);">🔒 Terkunci</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(245,158,11,0.18);color:#fbbf24;border:1px solid rgba(245,158,11,0.4);">🔒 Terkunci</span>
+            <button type="button" id="fpos-lic-close-btn" style="display:none;background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:999px;width:28px;height:28px;font-size:13px;font-weight:800;cursor:pointer;line-height:1;">✕</button>
+          </div>
         </div>
 
         <p style="font-size:12px;color:#cbd5e1;line-height:1.55;margin-bottom:14px;">
@@ -390,7 +553,20 @@ function ensureLicenseModalDom(deviceId, initialError = '') {
           🔓 Aktifkan RinaFlow Sekarang
         </button>
 
-        <div style="margin-top:12px;text-align:center;font-size:10.5px;color:#64748b;">
+        <div style="display:flex;align-items:center;gap:10px;margin:12px 0 10px;">
+          <div style="flex:1;height:1px;background:#1e293b;"></div>
+          <span style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#64748b;">atau</span>
+          <div style="flex:1;height:1px;background:#1e293b;"></div>
+        </div>
+
+        <button type="button" id="fpos-lic-trial-btn" style="width:100%;background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:800;cursor:pointer;">
+          🧪 Mulai Uji Coba Gratis (6 Jam)
+        </button>
+        <div style="margin-top:6px;text-align:center;font-size:10.5px;color:#94a3b8;">
+          Akses penuh semua fitur (Online &amp; Offline) selama 6 jam · Berlaku 1x per perangkat
+        </div>
+
+        <div style="margin-top:10px;text-align:center;font-size:10.5px;color:#64748b;">
           100% Offline · Data &amp; database SQLite toko Anda tetap aman.
         </div>
       </div>
@@ -407,9 +583,13 @@ function ensureLicenseModalDom(deviceId, initialError = '') {
       setTimeout(() => { copyBtn.textContent = '📋 Salin ID'; }, 1800);
     });
 
+    const closeBtn = overlay.querySelector('#fpos-lic-close-btn');
+    closeBtn.addEventListener('click', () => overlay.remove());
+
     const inputEl = overlay.querySelector('#fpos-lic-key-input');
     const errEl = overlay.querySelector('#fpos-lic-error');
     const activateBtn = overlay.querySelector('#fpos-lic-activate-btn');
+    const trialBtn = overlay.querySelector('#fpos-lic-trial-btn');
 
     const tryActivate = () => {
       const val = String(inputEl.value || '').trim().toUpperCase();
@@ -431,7 +611,77 @@ function ensureLicenseModalDom(deviceId, initialError = '') {
       alert(`✅ Aktivasi Berhasil!\n\nF.OS 26 ${APP_VERSION} kini aktif.\nStatus: ${check.label}\nID Perangkat: ${deviceId}`);
     };
 
+    const tryStartTrial = async () => {
+      if (hasUsedTrialLocally(deviceId)) {
+        errEl.textContent = '⚠️ Masa uji coba 6 jam pada perangkat ini sudah pernah digunakan (maksimal 1x per perangkat). Silakan masukkan Kode Aktivasi resmi.';
+        errEl.style.display = 'block';
+        return;
+      }
+      trialBtn.disabled = true;
+      trialBtn.textContent = '⏳ Mengaktifkan Uji Coba...';
+      errEl.style.display = 'none';
+
+      let trialKey = '';
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null;
+      try {
+        const resp = await fetch(getLicenseApiUrl('/api/license/trial'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ device_id: deviceId }),
+          signal: ctrl ? ctrl.signal : undefined,
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (resp.status === 409 && data && data.trial_used) {
+          markTrialUsedLocally(deviceId);
+          trialBtn.disabled = true;
+          trialBtn.style.opacity = '0.55';
+          trialBtn.style.cursor = 'not-allowed';
+          trialBtn.textContent = '⏳ Uji Coba 6 Jam Sudah Digunakan';
+          errEl.textContent = '⚠️ ' + (data.error || 'Masa uji coba 6 jam pada perangkat ini sudah pernah digunakan.');
+          errEl.style.display = 'block';
+          return;
+        }
+        if (resp.ok && data && data.license_key) {
+          trialKey = String(data.license_key).toUpperCase().trim();
+        }
+      } catch (_) {
+        // Offline fallback below
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+
+      if (!trialKey) {
+        if (hasUsedTrialLocally(deviceId)) {
+          trialBtn.disabled = true;
+          trialBtn.textContent = '⏳ Uji Coba 6 Jam Sudah Digunakan';
+          return;
+        }
+        trialKey = generateOfflineTrialKey(deviceId);
+      }
+
+      const check = validateLicenseKey(trialKey, deviceId);
+      if (!check.valid) {
+        trialBtn.disabled = false;
+        trialBtn.textContent = '🧪 Mulai Uji Coba Gratis (6 Jam)';
+        errEl.textContent = '❌ ' + (check.reason || 'Gagal mengaktifkan mode uji coba.');
+        errEl.style.display = 'block';
+        return;
+      }
+
+      markTrialUsedLocally(deviceId);
+      try {
+        localStorage.setItem(STORAGE_LIC_KEY, trialKey);
+        localStorage.setItem(STORAGE_LAST_DATE, String(getNowYmdHmNum()));
+        localStorage.setItem(STORAGE_LAST_EPOCH, String(Date.now()));
+      } catch (_) {}
+      overlay.remove();
+      updateLicenseBadges({ ...check, deviceId, key: trialKey });
+      alert(`✅ Mode Uji Coba 6 Jam Aktif!\n\nSemua fitur RinaFlow (Online & Offline) kini terbuka penuh selama 6 jam.\nID Perangkat: ${deviceId}`);
+    };
+
     activateBtn.addEventListener('click', tryActivate);
+    trialBtn.addEventListener('click', tryStartTrial);
     inputEl.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
@@ -441,6 +691,24 @@ function ensureLicenseModalDom(deviceId, initialError = '') {
   }
 
   overlay.querySelector('#fpos-lic-device-id').textContent = deviceId;
+  const closeBtn = overlay.querySelector('#fpos-lic-close-btn');
+  if (closeBtn) closeBtn.style.display = allowClose ? 'inline-flex' : 'none';
+
+  const trialBtn = overlay.querySelector('#fpos-lic-trial-btn');
+  if (trialBtn) {
+    if (trialUsed) {
+      trialBtn.disabled = true;
+      trialBtn.style.opacity = '0.55';
+      trialBtn.style.cursor = 'not-allowed';
+      trialBtn.textContent = '⏳ Uji Coba 6 Jam Sudah Digunakan';
+    } else {
+      trialBtn.disabled = false;
+      trialBtn.style.opacity = '1';
+      trialBtn.style.cursor = 'pointer';
+      trialBtn.textContent = '🧪 Mulai Uji Coba Gratis (6 Jam)';
+    }
+  }
+
   const errEl = overlay.querySelector('#fpos-lic-error');
   if (initialError) {
     errEl.textContent = '⚠️ ' + initialError;
@@ -459,7 +727,7 @@ export function initLicenseGate() {
   window.getFposDeviceId = getDeviceId;
   window.bukaModalAktivasiLisensi = () => {
     const cur = getActiveLicenseStatus();
-    ensureLicenseModalDom(cur.deviceId, cur.valid ? '' : cur.reason);
+    ensureLicenseModalDom(cur.deviceId, cur.valid ? '' : cur.reason, { allowClose: cur.valid });
   };
 
   if (status.valid) {

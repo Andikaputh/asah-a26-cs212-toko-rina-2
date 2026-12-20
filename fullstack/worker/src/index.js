@@ -41,6 +41,17 @@ async function verifyLicenseKeyServer(rawKey, deviceId) {
     return { valid: false, reason: 'Kode aktivasi tidak valid atau bukan untuk perangkat ini.' };
   }
 
+  const trialMatch = cleaned.match(/^FP26-TRIAL-(\d{10})-([A-F0-9]{4})-([A-F0-9]{4})$/);
+  if (trialMatch) {
+    const expSec = trialMatch[1];
+    const providedSig = trialMatch[2] + trialMatch[3];
+    const expectedSig = await computeLicenseSigServer(deviceId, `TRIAL-${expSec}`);
+    if (providedSig === expectedSig) {
+      return { valid: true, mode: 'TRIAL', expiry: expSec };
+    }
+    return { valid: false, reason: 'Kode uji coba tidak valid atau bukan untuk perangkat ini.' };
+  }
+
   return { valid: false, reason: 'Format kode aktivasi tidak dikenali.' };
 }
 
@@ -2566,7 +2577,7 @@ export default {
           [deviceId]
         );
         if (!row) {
-          return jsonRes({ activated: false, device_id: deviceId });
+          return jsonRes({ activated: false, device_id: deviceId, trial_used: false });
         }
         return jsonRes({
           activated: true,
@@ -2574,6 +2585,7 @@ export default {
           license_key: row.license_key,
           mode: row.mode || 'LIFETIME',
           expiry: row.expiry || null,
+          trial_used: String(row.mode || '').toUpperCase() === 'TRIAL',
           activated_at: row.activated_at,
           updated_at: row.updated_at,
         });
@@ -2608,6 +2620,63 @@ export default {
           device_id: deviceId,
           mode: check.mode,
           expiry: check.expiry || null,
+        });
+      }
+
+      if (p === '/api/license/trial' && request.method === 'POST') {
+        const b = await parseBody(request);
+        const deviceId = String(b.device_id || '').toUpperCase().trim();
+        if (!/^FP26-[A-F0-9]{4}-[A-F0-9]{4}$/.test(deviceId)) {
+          return jsonRes({ success: false, error: 'ID Perangkat tidak valid.' }, 400);
+        }
+        const existing = await dbFirst(
+          env,
+          'SELECT device_id, license_key, mode, expiry, activated_at FROM device_licenses WHERE device_id = ?',
+          [deviceId]
+        );
+        if (existing) {
+          const existingMode = String(existing.mode || '').toUpperCase();
+          if (existingMode === 'TRIAL') {
+            return jsonRes(
+              {
+                success: false,
+                trial_used: true,
+                expiry: existing.expiry || null,
+                license_key: existing.license_key,
+                error:
+                  'Masa uji coba 6 jam untuk perangkat ini sudah pernah digunakan (maksimal 1x per perangkat). Silakan masukkan Kode Aktivasi resmi.',
+              },
+              409
+            );
+          }
+          return jsonRes(
+            {
+              success: false,
+              already_activated: true,
+              error: 'Perangkat ini sudah memiliki lisensi aktif.',
+            },
+            409
+          );
+        }
+        const expSec = String(Math.floor(Date.now() / 1000) + 6 * 3600);
+        const sig = await computeLicenseSigServer(deviceId, `TRIAL-${expSec}`);
+        const licenseKey = `FP26-TRIAL-${expSec}-${sig.slice(0, 4)}-${sig.slice(4, 8)}`;
+        const now = new Date().toISOString();
+        await dbRun(
+          env,
+          `INSERT INTO device_licenses (device_id, license_key, mode, expiry, activated_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+          [deviceId, licenseKey, 'TRIAL', expSec, now, now]
+        );
+        return jsonRes({
+          success: true,
+          activated: true,
+          device_id: deviceId,
+          license_key: licenseKey,
+          mode: 'TRIAL',
+          expiry: expSec,
+          expires_at_ms: Number(expSec) * 1000,
+          duration_hours: 6,
         });
       }
 
