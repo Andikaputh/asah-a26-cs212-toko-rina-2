@@ -1043,34 +1043,56 @@ export default {
         const srcRate = Math.max(1, Number(b.sourceUomRate ?? b.source_uom_rate ?? 1));
         const mode = String(b.mode || 'pecah').toLowerCase();
         if (mode === 'gabung') {
-          if (pieceItemId) {
-            await dbRun(
-              env,
-              'UPDATE items SET stock = MAX(0, stock - ?), updated_at = ? WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL',
-              [boxQty * ratio, now, pieceItemId, pieceItemId, storeId]
-            );
-          }
-          if (boxItemId) {
-            await dbRun(
-              env,
-              'UPDATE items SET stock = stock + ?, updated_at = ? WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL',
-              [boxQty, now, boxItemId, boxItemId, storeId]
-            );
+          if (boxItemId && pieceItemId && boxItemId === pieceItemId) {
+            const netDelta = boxQty - boxQty * ratio;
+            if (netDelta !== 0) {
+              await dbRun(
+                env,
+                'UPDATE items SET stock = MAX(0, stock + ?), updated_at = ? WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL',
+                [netDelta, now, boxItemId, boxItemId, storeId]
+              );
+            }
+          } else {
+            if (pieceItemId) {
+              await dbRun(
+                env,
+                'UPDATE items SET stock = MAX(0, stock - ?), updated_at = ? WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL',
+                [boxQty * ratio, now, pieceItemId, pieceItemId, storeId]
+              );
+            }
+            if (boxItemId) {
+              await dbRun(
+                env,
+                'UPDATE items SET stock = stock + ?, updated_at = ? WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL',
+                [boxQty, now, boxItemId, boxItemId, storeId]
+              );
+            }
           }
         } else {
-          if (boxItemId) {
-            await dbRun(
-              env,
-              'UPDATE items SET stock = MAX(0, stock - ?), updated_at = ? WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL',
-              [boxQty * srcRate, now, boxItemId, boxItemId, storeId]
-            );
-          }
-          if (pieceItemId) {
-            await dbRun(
-              env,
-              'UPDATE items SET stock = stock + ?, updated_at = ? WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL',
-              [boxQty * ratio, now, pieceItemId, pieceItemId, storeId]
-            );
+          if (boxItemId && pieceItemId && boxItemId === pieceItemId) {
+            const netDelta = boxQty * ratio - boxQty * srcRate;
+            if (netDelta !== 0) {
+              await dbRun(
+                env,
+                'UPDATE items SET stock = MAX(0, stock + ?), updated_at = ? WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL',
+                [netDelta, now, boxItemId, boxItemId, storeId]
+              );
+            }
+          } else {
+            if (boxItemId) {
+              await dbRun(
+                env,
+                'UPDATE items SET stock = MAX(0, stock - ?), updated_at = ? WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL',
+                [boxQty * srcRate, now, boxItemId, boxItemId, storeId]
+              );
+            }
+            if (pieceItemId) {
+              await dbRun(
+                env,
+                'UPDATE items SET stock = stock + ?, updated_at = ? WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL',
+                [boxQty * ratio, now, pieceItemId, pieceItemId, storeId]
+              );
+            }
           }
         }
         const rec = {
@@ -1089,7 +1111,20 @@ export default {
         const list = await getMetaJson(env, 'conversions_json', [], storeId);
         const next = [rec, ...(Array.isArray(list) ? list : [])].slice(0, 200);
         await setMetaValue(env, 'conversions_json', next, storeId);
-        return jsonRes({ success: true, conversion: rec }, 201);
+        const dstItemRow = pieceItemId
+          ? await dbFirst(env, 'SELECT buy_price FROM items WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL LIMIT 1', [pieceItemId, pieceItemId, storeId])
+          : null;
+        const srcItemRow = boxItemId
+          ? await dbFirst(env, 'SELECT buy_price FROM items WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL LIMIT 1', [boxItemId, boxItemId, storeId])
+          : null;
+        const totalModalTransfer = boxItemId === pieceItemId ? 0 : Number(srcItemRow?.buy_price || 0) * boxQty * srcRate;
+        return jsonRes({
+          success: true,
+          conversion: rec,
+          conversionNo: rec.id,
+          totalModalTransfer,
+          newTargetBuyPrice: Number(dstItemRow?.buy_price || 0),
+        }, 201);
       }
       const syncItemUoms = async (itemId, uomsArr, baseUom, buyPrice, sellPrice, barcode) => {
         if (!Array.isArray(uomsArr) || uomsArr.length === 0) {
@@ -1636,6 +1671,11 @@ export default {
 
       if (p === '/api/shifts' && request.method === 'GET') {
         const rows = await dbAll(env, 'SELECT * FROM work_shifts WHERE store_id = ? ORDER BY id DESC LIMIT 30', [storeId]);
+        const txRows = await dbAll(
+          env,
+          'SELECT total_amount, cashier_name, created_at FROM transactions WHERE store_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT 200',
+          [storeId]
+        );
         const fmtWibTime = (iso) => {
           if (!iso) return '-';
           const d = new Date(iso);
@@ -1652,15 +1692,26 @@ export default {
             ? 'Pencatat Sales'
             : 'Administrator';
           const iso = String(r.start_time || r.created_at || '');
+          const shiftDate = iso ? iso.slice(0, 10) : '';
           const isOpen = String(r.status || 'OPEN').toUpperCase() === 'OPEN';
+          const matchedTxs = txRows.filter((tx) => {
+            const txDate = String(tx.created_at || '').slice(0, 10);
+            if (shiftDate && txDate !== shiftDate) return false;
+            const txCashier = String(tx.cashier_name || '').toLowerCase();
+            return !txCashier || txCashier === low || txCashier.includes(low) || low.includes(txCashier);
+          });
+          const txCount = matchedTxs.length;
+          const totalSales = matchedTxs.reduce((acc, tx) => acc + Number(tx.total_amount || 0), 0);
           return {
             ...r,
-            date: iso ? iso.slice(0, 10) : '-',
+            date: shiftDate || '-',
             user_name: uname,
             role,
             login_time: fmtWibTime(iso),
             logout_time: r.end_time ? fmtWibTime(r.end_time) : (isOpen ? 'Aktif' : '-'),
             status: isOpen ? 'Aktif Bertugas' : 'Selesai Bertugas',
+            tx_count: txCount,
+            total_sales: totalSales,
           };
         });
         return jsonRes(mapped);
@@ -1683,6 +1734,22 @@ export default {
         const now = new Date().toISOString();
         if (b.id) {
           await dbRun(env, "UPDATE work_shifts SET end_time = ?, status = 'CLOSED' WHERE id = ? AND store_id = ?", [now, Number(b.id), storeId]);
+        } else {
+          const uname = String(b.user_name || b.cashier_name || b.username || '').trim();
+          const openRow = uname
+            ? await dbFirst(
+                env,
+                "SELECT id FROM work_shifts WHERE store_id = ? AND status = 'OPEN' AND LOWER(cashier_name) = LOWER(?) ORDER BY id DESC LIMIT 1",
+                [storeId, uname]
+              )
+            : await dbFirst(
+                env,
+                "SELECT id FROM work_shifts WHERE store_id = ? AND status = 'OPEN' ORDER BY id DESC LIMIT 1",
+                [storeId]
+              );
+          if (openRow && openRow.id) {
+            await dbRun(env, "UPDATE work_shifts SET end_time = ?, status = 'CLOSED' WHERE id = ?", [now, openRow.id]);
+          }
         }
         return jsonRes({ success: true });
       }
@@ -1878,6 +1945,26 @@ export default {
             }
           }
         }
+        const retAmt = Number(b.total_amount || 0);
+        if (type === 'RETUR_BELI' && b.invoice_no && retAmt > 0) {
+          const refInv = String(b.invoice_no).trim();
+          const pList = await getMetaJson(env, 'purchases_json', [], storeId);
+          const nextPurchases = (Array.isArray(pList) ? pList : []).map((pur) => {
+            if (String(pur.invoice_no) === refInv || String(pur.id) === refInv) {
+              const prevDebt = Number(pur.debt_amount ?? (Number(pur.total_amount || 0) - Number(pur.paid_amount || 0)));
+              const newDebt = Math.max(0, prevDebt - retAmt);
+              const newReturned = Number(pur.returned_amount || 0) + retAmt;
+              return {
+                ...pur,
+                debt_amount: newDebt,
+                returned_amount: newReturned,
+                payment_status: newDebt <= 0 ? 'LUNAS' : 'TEMPO',
+              };
+            }
+            return pur;
+          });
+          await setMetaValue(env, 'purchases_json', nextPurchases, storeId);
+        }
         const rec = {
           id: String(b.id || retNo),
           return_no: retNo,
@@ -1885,7 +1972,7 @@ export default {
           return_date: b.return_date || now.slice(0, 10),
           invoice_no: b.invoice_no || '',
           contact_name: b.contact_name || '',
-          total_amount: Number(b.total_amount || 0),
+          total_amount: retAmt,
           reason: b.reason || '',
           items: retItems,
           created_at: now,

@@ -772,7 +772,7 @@ export function getDynamicReport(repKey, filterOpts = {}) {
         const dpTunai = Math.max(0, gTotal - sisaKredit);
         byCust[cName].tunai += dpTunai;
         byCust[cName].kredit += sisaKredit;
-      } else if (pm === 'DEBIT' || pm === 'BCA' || pm === 'TRANSFER') {
+      } else if (pm === 'DEBIT' || pm === 'BCA' || pm === 'TRANSFER' || pm.includes('QRIS') || pm.includes('EWALLET')) {
         byCust[cName].debit += gTotal;
       } else {
         byCust[cName].tunai += gTotal;
@@ -858,6 +858,7 @@ export function getDynamicReport(repKey, filterOpts = {}) {
       }
     };
 
+    const tempoInvoiceSet = new Set();
     txAllMatched.forEach(tx => {
       const pm = String(tx.payment_method || 'CASH').toUpperCase();
       const gTotal = parseInt(tx.grand_total, 10) || 0;
@@ -868,9 +869,17 @@ export function getDynamicReport(repKey, filterOpts = {}) {
       const retInv = returJualAllRaw
         .filter(r => String(r.invoice_no || '') === String(inv))
         .reduce((s, r) => s + (parseInt(r.total_amount, 10) || 0), 0);
-      const sisaDb = parseInt(tx.sisa_piutang ?? tx.remaining_debt, 10) || 0;
+      const rawPaid = parseInt(tx.paid_amount, 10) || 0;
+      const isTempoMethod = pm === 'TEMPO' || pm === 'BON' || tx.status === 'PENDING_TEMPO';
+      const rawSisaField = parseInt(tx.sisa_piutang ?? tx.remaining_debt, 10) || 0;
+      const sisaDb = (rawSisaField > 0)
+        ? rawSisaField
+        : isTempoMethod
+        ? Math.max(0, gTotal - Math.max(rawPaid, cicilanInv) - retInv)
+        : Math.max(0, gTotal - rawPaid);
       const isTempo = pm === 'TEMPO' || pm === 'BON' || tx.status === 'PENDING_TEMPO' || sisaDb > 0 || cicilanInv > 0;
       if (!isTempo || gTotal <= 0) return;
+      tempoInvoiceSet.add(String(inv));
 
       const tglYmd = toLocalYmd(tx.created_at || tx.invoice_date) || todayStr;
       const jtDisp = tx.due_date && tx.due_date !== '-' ? formatDate(tx.due_date) : '-';
@@ -889,7 +898,7 @@ export function getDynamicReport(repKey, filterOpts = {}) {
 
     returJualAllRaw.forEach(r => {
       const amt = parseInt(r.total_amount, 10) || 0;
-      if (amt <= 0) return;
+      if (amt <= 0 || !tempoInvoiceSet.has(String(r.invoice_no || ''))) return;
       const tglYmd = toLocalYmd(r.date || r.created_at) || todayStr;
       addEventOrOpening(r.contact_name, tglYmd, {
         sortKey: `${tglYmd}_3_${r.return_no || r.id}`,

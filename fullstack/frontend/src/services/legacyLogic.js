@@ -129,6 +129,11 @@ export function initLegacyLogic() {
       if (typeof applyMatrixRibbonVisibility === 'function') applyMatrixRibbonVisibility(appState.role);
       document.getElementById('subtoolbar-container').innerHTML = subtoolbarData[tabKey];
       if (typeof applyMatrixSubToolbarVisibility === 'function') applyMatrixSubToolbarVisibility(appState.role);
+      const botBtnSub = document.getElementById('sbtn-a-bot');
+      if (botBtnSub && String(window.__fposDbMode || 'OFFLINE').toUpperCase() !== 'ONLINE') {
+        botBtnSub.classList.add('hidden');
+        botBtnSub.style.display = 'none';
+      }
       const isAdminRole = String(appState.role || 'admin').toLowerCase() === 'admin';
       const canAdj = isAdminRole || (typeof getActiveMatrixPerms === 'function' && getActiveMatrixPerms(appState.role).includes('mat-s-keluar-masuk'));
       const canLapAdj = isAdminRole || (typeof getActiveMatrixPerms === 'function' && getActiveMatrixPerms(appState.role).includes('mat-l-keluar-masuk'));
@@ -6123,7 +6128,9 @@ export function initLegacyLogic() {
           }, 120);
         }
       } else {
-        alert(`✅ Faktur Pembelian ${no} BERHASIL DISIMPAN KE SQLITE!\n\n${stockSectionLabel}\n${detailStr}\n\nTotal: Rp ${grandTotal.toLocaleString('id-ID')}\nStatus: ${sisaHutang > 0 ? 'Hutang Rp ' + sisaHutang.toLocaleString('id-ID') : 'LUNAS'}\n\n${stockFooterNote}`);
+        const isOnlineMode = String(window.__fposDbMode || 'ONLINE').toUpperCase() === 'ONLINE';
+        const dbLabel = isOnlineMode ? 'CLOUD DATABASE (ONLINE)' : 'SQLITE LOKAL (OFFLINE)';
+        alert(`✅ Faktur Pembelian ${no} BERHASIL DISIMPAN KE ${dbLabel}!\n\n${stockSectionLabel}\n${detailStr}\n\nTotal: Rp ${grandTotal.toLocaleString('id-ID')}\nStatus: ${sisaHutang > 0 ? 'Hutang Rp ' + sisaHutang.toLocaleString('id-ID') : 'LUNAS'}\n\n${stockFooterNote}`);
       }
 
       // Reset form faktur beli untuk transaksi berikutnya
@@ -9029,7 +9036,9 @@ export function initLegacyLogic() {
           }, 120);
         }
       } else {
-        alert(`✅ Transaksi ${no} (Rp ${grandTotal.toLocaleString('id-ID')}) BERHASIL DISIMPAN KE SQLITE!\n\n${saleStockLabel}\n${detailStr}\n\n${saleFooterNote}`);
+        const isOnlineMode = String(window.__fposDbMode || 'ONLINE').toUpperCase() === 'ONLINE';
+        const dbLabel = isOnlineMode ? 'CLOUD DATABASE (ONLINE)' : 'SQLITE LOKAL (OFFLINE)';
+        alert(`✅ Transaksi ${no} (Rp ${grandTotal.toLocaleString('id-ID')}) BERHASIL DISIMPAN KE ${dbLabel}!\n\n${saleStockLabel}\n${detailStr}\n\n${saleFooterNote}`);
       }
 
       // Reset transaksi berikutnya
@@ -11443,13 +11452,13 @@ export function initLegacyLogic() {
         alert('⚠️ Pilih Item Sumber dan Item Tujuan terlebih dahulu!');
         return;
       }
-      if (srcId === dstId) {
-        alert('⚠️ Item Sumber dan Item Tujuan harus berbeda! Untuk memecah satuan dalam 1 item yang sama, gunakan Mode 1.');
-        return;
-      }
       const uomRaw = document.getElementById('repack-src-uom')?.value || 'PCS|1';
       const [srcUom, srcRateStr] = uomRaw.split('|');
       const srcRate = Math.max(1, parseInt(srcRateStr, 10) || 1);
+      if (srcId === dstId && srcRate <= 1) {
+        alert('⚠️ Untuk memecah satuan dalam 1 item yang sama, pilih Satuan Asal yang lebih besar dari satuan dasar (misal DUS).');
+        return;
+      }
       const qtySrc = Math.max(1, parseInt(document.getElementById('repack-src-qty')?.value, 10) || 1);
       const ratio = Math.max(1, parseInt(document.getElementById('repack-ratio')?.value, 10) || 1);
       const dstUom = document.getElementById('repack-dst-uom')?.value || 'GRAM';
@@ -16048,29 +16057,42 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
         window.AndroidPrint.printHtml(html, `Struk_${invoiceNo}`);
         return;
       }
-      let printIframe = document.getElementById('ipos-receipt-print-frame');
-      if (!printIframe) {
-        printIframe = document.createElement('iframe');
-        printIframe.id = 'ipos-receipt-print-frame';
-        printIframe.style.position = 'fixed';
-        printIframe.style.right = '0';
-        printIframe.style.bottom = '0';
-        printIframe.style.width = '0';
-        printIframe.style.height = '0';
-        printIframe.style.border = '0';
-        printIframe.style.visibility = 'hidden';
-        document.body.appendChild(printIframe);
+      let modal = document.getElementById('rina-receipt-preview-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'rina-receipt-preview-modal';
+        modal.className = 'fixed inset-0 z-[9999] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4';
+        modal.innerHTML = `
+          <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-4 py-3 bg-slate-800 border-b border-slate-700 flex items-center justify-between">
+              <div class="text-sm font-bold text-white">🖨️ Pratinjau Struk Thermal</div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="rina-receipt-print-btn" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">🖨️ Cetak Printer</button>
+                <button type="button" id="rina-receipt-close-btn" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold cursor-pointer">✖ Tutup</button>
+              </div>
+            </div>
+            <div class="p-3 bg-white overflow-auto flex-1 flex justify-center">
+              <iframe id="ipos-receipt-print-frame" class="w-full min-h-[380px] border-0 bg-white"></iframe>
+            </div>
+          </div>`;
+        document.body.appendChild(modal);
+        document.getElementById('rina-receipt-close-btn')?.addEventListener('click', () => {
+          modal.classList.add('hidden');
+        });
+        document.getElementById('rina-receipt-print-btn')?.addEventListener('click', () => {
+          const fr = document.getElementById('ipos-receipt-print-frame');
+          try {
+            fr?.contentWindow?.focus();
+            fr?.contentWindow?.print();
+          } catch (_) {}
+        });
       }
+      modal.classList.remove('hidden');
+      const printIframe = document.getElementById('ipos-receipt-print-frame');
       const doc = printIframe.contentWindow.document;
       doc.open();
       doc.write(html);
       doc.close();
-      setTimeout(() => {
-        try {
-          printIframe.contentWindow.focus();
-          printIframe.contentWindow.print();
-        } catch (_) {}
-      }, 60);
     }
 
     function tesCetakNotaStruk() {
@@ -18232,9 +18254,41 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
       alert("🗄️ Perintah Printer Thermal F12 Terkirim! Laci Kasir (Cash Drawer) Terbuka.");
     }
 
-    function tutupShiftKasirModal() {
-      const kasirShiftNm = (appState.currentUser && appState.currentUser.nama) ? appState.currentUser.nama : (appState.currentUser?.username || 'Kasir');
-      alert(`📊 Rekap Tutup Shift Kasir (${kasirShiftNm}):\n- Modal Awal: Rp 1.500.000\n- Penjualan Tunai: Rp 669.000\n- Penjualan QRIS: Rp 630.000\n- Total Fisik Uang di Laci: Rp 2.169.000\n\nLaporan Shift Kasir Berhasil Dicetak!`);
+    async function tutupShiftKasirModal() {
+      const kasirShiftNm = (appState.currentUser && (appState.currentUser.nama || appState.currentUser.username)) || 'Kasir';
+      const todayYmd = (typeof getTodayYmdLocal === 'function') ? getTodayYmdLocal() : new Date().toISOString().slice(0, 10);
+      const txs = (window.cachedTransactions || []).filter(tx => {
+        const d = String(tx.created_at || tx.invoice_date || '').slice(0, 10);
+        return !d || d === todayYmd;
+      });
+      let tunai = 0, qris = 0, tempo = 0;
+      txs.forEach(tx => {
+        const gt = Number(tx.grand_total ?? tx.total_amount ?? 0);
+        const pm = String(tx.payment_method || 'TUNAI').toUpperCase();
+        if (pm.includes('QRIS') || pm.includes('TRANSFER') || pm.includes('DEBIT')) qris += gt;
+        else if (pm.includes('TEMPO') || pm.includes('PIUTANG')) tempo += gt;
+        else tunai += gt;
+      });
+      const ok = confirm(
+        `📊 Rekap Tutup Shift Kasir (${kasirShiftNm})\n` +
+        `• Tanggal: ${todayYmd}\n` +
+        `• Total Nota Hari Ini: ${txs.length} Transaksi\n` +
+        `• Penjualan Tunai: Rp ${tunai.toLocaleString('id-ID')}\n` +
+        `• Penjualan QRIS / Digital: Rp ${qris.toLocaleString('id-ID')}\n` +
+        `• Penjualan Tempo / Piutang: Rp ${tempo.toLocaleString('id-ID')}\n\n` +
+        `Klik OK untuk menutup shift sekarang dan mencatat ke Log Jam Kerja.`
+      );
+      if (!ok) return;
+      try {
+        await apiFetch('/api/shifts/end', {
+          method: 'POST',
+          body: JSON.stringify({ user_name: kasirShiftNm, cashier_name: kasirShiftNm })
+        });
+        if (typeof loadWorkShifts === 'function') await loadWorkShifts().catch(() => {});
+        alert(`✅ Shift ${kasirShiftNm} berhasil ditutup & tercatat di Log Histori Jam Kerja!`);
+      } catch (e) {
+        alert(`⚠️ Gagal menutup shift ke server: ${e.message}`);
+      }
     }
 
     function setKasirMetode(metode) {

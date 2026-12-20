@@ -56,6 +56,15 @@ window.syncRadarTabVisibility = function syncRadarTabVisibility(mode, role) {
   if (!showRadar && content) {
     content.classList.add('hidden');
   }
+  const botBtn = document.getElementById('sbtn-a-bot');
+  const botView = document.getElementById('subview-admin-bot');
+  if (botBtn) {
+    botBtn.classList.toggle('hidden', normalizedMode !== 'ONLINE');
+    botBtn.style.display = normalizedMode === 'ONLINE' ? '' : 'none';
+  }
+  if (normalizedMode !== 'ONLINE' && botView) {
+    botView.classList.add('hidden');
+  }
   if (typeof window.renumberVisibleRibbonTabs === 'function') {
     window.renumberVisibleRibbonTabs();
   }
