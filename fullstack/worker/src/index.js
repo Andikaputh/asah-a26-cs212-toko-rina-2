@@ -1,3 +1,49 @@
+const LIC_SECRET = 'FPOS26#FAJRAL!RINA2@OFFLINE_LIC_2026';
+
+async function sha256HexServer(ascii) {
+  const buf = new TextEncoder().encode(String(ascii || ''));
+  const digest = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase();
+}
+
+async function computeLicenseSigServer(deviceId, scope) {
+  const hex = await sha256HexServer(
+    `${String(deviceId).toUpperCase().trim()}|${String(scope).toUpperCase().trim()}|${LIC_SECRET}`
+  );
+  return hex.slice(0, 8);
+}
+
+async function verifyLicenseKeyServer(rawKey, deviceId) {
+  const cleaned = String(rawKey || '').toUpperCase().replace(/\s+/g, '').trim();
+  if (!cleaned) return { valid: false, reason: 'Kode aktivasi belum diisi.' };
+
+  const lifeMatch = cleaned.match(/^FP26-LIFE-([A-F0-9]{4})-([A-F0-9]{4})$/);
+  if (lifeMatch) {
+    const providedSig = lifeMatch[1] + lifeMatch[2];
+    const expectedSig = await computeLicenseSigServer(deviceId, 'LIFETIME');
+    if (providedSig === expectedSig) {
+      return { valid: true, mode: 'LIFETIME', expiry: null };
+    }
+    return { valid: false, reason: 'Kode aktivasi tidak cocok dengan ID Perangkat ini.' };
+  }
+
+  const expMatch = cleaned.match(/^FP26-(\d{8}|\d{12})-([A-F0-9]{4})-([A-F0-9]{4})$/);
+  if (expMatch) {
+    const expToken = expMatch[1];
+    const providedSig = expMatch[2] + expMatch[3];
+    const expectedSig = await computeLicenseSigServer(deviceId, expToken);
+    if (providedSig === expectedSig) {
+      return { valid: true, mode: 'TIMED', expiry: expToken };
+    }
+    return { valid: false, reason: 'Kode aktivasi tidak valid atau bukan untuk perangkat ini.' };
+  }
+
+  return { valid: false, reason: 'Format kode aktivasi tidak dikenali.' };
+}
+
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
@@ -1088,6 +1134,63 @@ export default {
           },
           news,
           opportunities,
+        });
+      }
+
+      // Global per-device license registry (cross-browser, independent of store/account)
+      if (p === '/api/license/status' && request.method === 'GET') {
+        const deviceId = String(url.searchParams.get('device_id') || '').toUpperCase().trim();
+        if (!/^FP26-[A-F0-9]{4}-[A-F0-9]{4}$/.test(deviceId)) {
+          return jsonRes({ activated: false, device_id: '' });
+        }
+        const row = await dbFirst(
+          env,
+          'SELECT device_id, license_key, mode, expiry, activated_at, updated_at FROM device_licenses WHERE device_id = ?',
+          [deviceId]
+        );
+        if (!row) {
+          return jsonRes({ activated: false, device_id: deviceId });
+        }
+        return jsonRes({
+          activated: true,
+          device_id: row.device_id,
+          license_key: row.license_key,
+          mode: row.mode || 'LIFETIME',
+          expiry: row.expiry || null,
+          activated_at: row.activated_at,
+          updated_at: row.updated_at,
+        });
+      }
+
+      if (p === '/api/license/activate' && request.method === 'POST') {
+        const b = await parseBody(request);
+        const deviceId = String(b.device_id || '').toUpperCase().trim();
+        const licenseKey = String(b.license_key || '').toUpperCase().replace(/\s+/g, '').trim();
+        if (!/^FP26-[A-F0-9]{4}-[A-F0-9]{4}$/.test(deviceId)) {
+          return jsonRes({ success: false, error: 'ID Perangkat tidak valid.' }, 400);
+        }
+        const check = await verifyLicenseKeyServer(licenseKey, deviceId);
+        if (!check.valid) {
+          return jsonRes({ success: false, error: check.reason }, 400);
+        }
+        const now = new Date().toISOString();
+        await dbRun(
+          env,
+          `INSERT INTO device_licenses (device_id, license_key, mode, expiry, activated_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?)
+           ON CONFLICT(device_id) DO UPDATE SET
+             license_key = excluded.license_key,
+             mode = excluded.mode,
+             expiry = excluded.expiry,
+             updated_at = excluded.updated_at`,
+          [deviceId, licenseKey, check.mode, check.expiry || null, now, now]
+        );
+        return jsonRes({
+          success: true,
+          activated: true,
+          device_id: deviceId,
+          mode: check.mode,
+          expiry: check.expiry || null,
         });
       }
 

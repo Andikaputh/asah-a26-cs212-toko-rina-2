@@ -1,11 +1,13 @@
 /**
  * licenseGateService.js
- * Sistem Aktivasi Lisensi 100% Offline F.OS 26 (v1.1.5)
- * - Terkunci per ID Perangkat (ANDROID_ID di Android / persistent ID di Web)
- * - Mendukung Lifetime & Berjangka (Trial / Bulanan / Tahunan / Custom)
- * - Menggunakan pure-JS SHA-256 (berjalan 100% offline tanpa HTTPS/internet)
+ * Sistem Aktivasi Lisensi F.OS 26 (v1.1.5)
+ * - Terkunci per ID Perangkat fisik (ANDROID_ID di Android / deterministic cross-browser hardware seed di Web)
+ * - Sinkronisasi otomatis antar browser pada perangkat fisik yang sama via server registry (/api/license/*)
+ * - Tetap berjalan 100% offline dengan pure-JS SHA-256
  * - TIDAK mengubah skema database SQLite (pos_tokorina2.sqlite 100% utuh)
  */
+
+import { resolveFrontendApiBase } from './apiClient.js';
 
 export const APP_VERSION = 'v1.1.5';
 
@@ -117,6 +119,45 @@ function formatYmdToDmy(ymdStr) {
   return `${s.slice(6, 8)}/${s.slice(4, 6)}/${s.slice(0, 4)}`;
 }
 
+function formatDeviceIdFromSeed(rawSeed) {
+  const h = sha256Hex(`${rawSeed}|DEV|FPOS26`).slice(0, 8);
+  return `FP26-${h.slice(0, 4)}-${h.slice(4, 8)}`;
+}
+
+function computeWebHardwareSeed() {
+  try {
+    const platRaw = String(
+      (navigator.userAgentData && navigator.userAgentData.platform) ||
+      navigator.platform ||
+      navigator.userAgent ||
+      ''
+    ).toLowerCase();
+    let osFamily = 'OTHER';
+    if (platRaw.includes('win')) osFamily = 'WIN';
+    else if (platRaw.includes('android')) osFamily = 'ANDROID';
+    else if (platRaw.includes('iphone') || platRaw.includes('ipad') || platRaw.includes('ios')) osFamily = 'IOS';
+    else if (platRaw.includes('mac')) osFamily = 'MAC';
+    else if (platRaw.includes('linux')) osFamily = 'LINUX';
+
+    const sw = Number(typeof screen !== 'undefined' ? screen.width : 0) || 0;
+    const sh = Number(typeof screen !== 'undefined' ? screen.height : 0) || 0;
+    const screenMax = Math.max(sw, sh);
+    const screenMin = Math.min(sw, sh);
+    const colorDepth = Number(typeof screen !== 'undefined' ? screen.colorDepth : 24) || 24;
+    const cpuCores = Number(navigator.hardwareConcurrency) || 0;
+    let tz = '';
+    try {
+      tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    } catch (_) {}
+    if (!tz) tz = String(new Date().getTimezoneOffset());
+    const touchClass = (Number(navigator.maxTouchPoints) || 0) > 0 ? 'TOUCH' : 'DESKTOP';
+
+    return `WEBHW|${osFamily}|${screenMax}x${screenMin}|${colorDepth}|${cpuCores}|${tz}|${touchClass}`;
+  } catch (_) {
+    return 'WEBHW|LOCAL-DEFAULT';
+  }
+}
+
 export function getDeviceId() {
   let rawId = '';
   try {
@@ -126,20 +167,66 @@ export function getDeviceId() {
   } catch (_) {}
 
   if (!rawId) {
-    try {
-      rawId = localStorage.getItem(STORAGE_DEV_FALLBACK) || '';
-      if (!rawId) {
-        const rand = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-        rawId = `WEB-${rand}`.toUpperCase();
-        localStorage.setItem(STORAGE_DEV_FALLBACK, rawId);
-      }
-    } catch (_) {
-      rawId = 'WEB-LOCAL-DEFAULT';
-    }
+    rawId = computeWebHardwareSeed();
   }
 
-  const h = sha256Hex(`${rawId}|DEV|FPOS26`).slice(0, 8);
-  return `FP26-${h.slice(0, 4)}-${h.slice(4, 8)}`;
+  return formatDeviceIdFromSeed(rawId);
+}
+
+function getLicenseApiUrl(path) {
+  const base = String(resolveFrontendApiBase() || '').replace(/\/+$/, '');
+  return base ? `${base}${path}` : path;
+}
+
+async function syncLicenseFromServer(deviceId) {
+  if (!deviceId) return { valid: false, deviceId, reason: '' };
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null;
+  try {
+    const url = getLicenseApiUrl(`/api/license/status?device_id=${encodeURIComponent(deviceId)}&_t=${Date.now()}`);
+    const resp = await fetch(url, {
+      method: 'GET',
+      headers: { 'Cache-Control': 'no-store' },
+      signal: ctrl ? ctrl.signal : undefined,
+    });
+    if (!resp.ok) return { valid: false, deviceId, reason: '' };
+    const data = await resp.json();
+    if (!data || !data.activated || !data.license_key) {
+      return { valid: false, deviceId, reason: '' };
+    }
+    const serverKey = String(data.license_key || '').toUpperCase().replace(/\s+/g, '').trim();
+    const check = validateLicenseKey(serverKey, deviceId);
+    if (!check.valid) return { ...check, deviceId };
+
+    try {
+      localStorage.setItem(STORAGE_LIC_KEY, serverKey);
+      localStorage.setItem(STORAGE_LAST_DATE, String(getNowYmdHmNum()));
+      localStorage.setItem(STORAGE_LAST_EPOCH, String(Date.now()));
+    } catch (_) {}
+
+    const overlay = document.getElementById('fpos26-license-gate');
+    if (overlay) overlay.remove();
+
+    const fullStatus = { ...check, deviceId, key: serverKey, syncedFromServer: true };
+    updateLicenseBadges(fullStatus);
+    return fullStatus;
+  } catch (_) {
+    return { valid: false, deviceId, reason: '' };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+function registerLicenseToServer(deviceId, licenseKey) {
+  if (!deviceId || !licenseKey) return;
+  try {
+    const url = getLicenseApiUrl('/api/license/activate');
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ device_id: deviceId, license_key: licenseKey }),
+    }).catch(() => {});
+  } catch (_) {}
 }
 
 function computeSignature(deviceId, scope) {
@@ -232,6 +319,19 @@ export function getActiveLicenseStatus() {
 
   if (!savedKey) return { valid: false, deviceId, reason: '' };
   const res = validateLicenseKey(savedKey, deviceId);
+  if (res.valid) {
+    return { ...res, deviceId, key: savedKey };
+  }
+  try {
+    const legacySeed = localStorage.getItem(STORAGE_DEV_FALLBACK) || '';
+    if (legacySeed) {
+      const legacyDeviceId = formatDeviceIdFromSeed(legacySeed);
+      const legacyRes = validateLicenseKey(savedKey, legacyDeviceId);
+      if (legacyRes.valid) {
+        return { ...legacyRes, deviceId: legacyDeviceId, key: savedKey };
+      }
+    }
+  } catch (_) {}
   return { ...res, deviceId, key: savedKey };
 }
 
@@ -265,7 +365,7 @@ function ensureLicenseModalDom(deviceId, initialError = '') {
         </div>
 
         <p style="font-size:12px;color:#cbd5e1;line-height:1.55;margin-bottom:14px;">
-          Aplikasi ini dilindungi lisensi offline per perangkat. Kirimkan <strong>ID Perangkat</strong> di bawah ini ke penyedia aplikasi (via WhatsApp) untuk mendapatkan <strong>Kode Aktivasi</strong>.
+          Aplikasi ini dilindungi lisensi <strong>per perangkat fisik</strong> (otomatis terdeteksi lintas browser di perangkat yang sama &amp; tetap berjalan offline). Kirimkan <strong>ID Perangkat</strong> di bawah ini ke penyedia aplikasi untuk mendapatkan <strong>Kode Aktivasi</strong>.
         </p>
 
         <div style="background:#0b1220;border:1px solid #1e293b;border-radius:12px;padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
@@ -323,7 +423,9 @@ function ensureLicenseModalDom(deviceId, initialError = '') {
       try {
         localStorage.setItem(STORAGE_LIC_KEY, val);
         localStorage.setItem(STORAGE_LAST_DATE, String(getNowYmdHmNum()));
+        localStorage.setItem(STORAGE_LAST_EPOCH, String(Date.now()));
       } catch (_) {}
+      registerLicenseToServer(deviceId, val);
       overlay.remove();
       updateLicenseBadges({ ...check, deviceId, key: val });
       alert(`✅ Aktivasi Berhasil!\n\nF.OS 26 ${APP_VERSION} kini aktif.\nStatus: ${check.label}\nID Perangkat: ${deviceId}`);
@@ -360,8 +462,16 @@ export function initLicenseGate() {
     ensureLicenseModalDom(cur.deviceId, cur.valid ? '' : cur.reason);
   };
 
-  if (!status.valid) {
-    ensureLicenseModalDom(status.deviceId, status.reason || '');
+  if (status.valid) {
+    if (status.deviceId === getDeviceId()) {
+      registerLicenseToServer(status.deviceId, status.key);
+    }
+  } else {
+    syncLicenseFromServer(status.deviceId).then((serverStatus) => {
+      if (!serverStatus.valid && !document.getElementById('fpos26-license-gate')) {
+        ensureLicenseModalDom(status.deviceId, serverStatus.reason || status.reason || '');
+      }
+    });
   }
 
   // Pantau berkala setiap 15 detik: jika lisensi berjangka (menit/jam/hari) habis saat app terbuka, langsung kunci otomatis
