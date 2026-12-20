@@ -14572,11 +14572,42 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
     }
     window.recordUserShiftLogin = recordUserShiftLogin;
 
+    const STORE_DEMO_HINTS = {
+      'TOKO-RINA-2': 'Demo: admin/admin • budi/1234 • doni/1234',
+      'TOKO-RINA-1': 'Demo: admin1/admin • sari/1234 • agus/1234',
+      'TOKO-RINA-3': 'Demo: admin3/admin • rina_kasir/1234 • fajar/1234',
+    };
+    window.onSelectLoginStore = async function onSelectLoginStore(storeId) {
+      const sid = String(storeId || 'TOKO-RINA-2').trim().toUpperCase() || 'TOKO-RINA-2';
+      try {
+        localStorage.setItem('tokorina_active_store_id', sid);
+        localStorage.removeItem('pos_cached_master_items');
+        localStorage.removeItem('pos_cached_transactions');
+        localStorage.removeItem('pos_user_list');
+        localStorage.removeItem('pos_work_shifts');
+      } catch (_) {}
+      const hintEl = document.getElementById('auth-store-demo-hint');
+      if (hintEl) hintEl.textContent = STORE_DEMO_HINTS[sid] || STORE_DEMO_HINTS['TOKO-RINA-2'];
+      if (typeof syncUsersFromBackend === 'function') await syncUsersFromBackend();
+      if (typeof loadStoreAndPosSettings === 'function') await loadStoreAndPosSettings();
+    };
+    try {
+      const savedSid = localStorage.getItem('tokorina_active_store_id') || 'TOKO-RINA-2';
+      const selEl = document.getElementById('auth-login-store-id');
+      if (selEl) selEl.value = savedSid;
+      const hintEl = document.getElementById('auth-store-demo-hint');
+      if (hintEl) hintEl.textContent = STORE_DEMO_HINTS[savedSid] || STORE_DEMO_HINTS['TOKO-RINA-2'];
+    } catch (_) {}
+
     async function authSubmitLogin() {
       if(import.meta.env.DEV && import.meta.env.VITE_RINA_UNIFIED_DEVELOPMENT && window.authSubmitLogin !== authSubmitLogin)return window.authSubmitLogin();
       if (window._authLoginInFlight) return;
       window._authLoginInFlight = true;
       try {
+        const storeSel = document.getElementById('auth-login-store-id');
+        if (storeSel && storeSel.value) {
+          try { localStorage.setItem('tokorina_active_store_id', storeSel.value); } catch (_) {}
+        }
         const uInp = document.getElementById('auth-login-username');
         const pInp = document.getElementById('auth-login-password');
         const username = (uInp?.value || '').trim().toLowerCase();
@@ -14646,6 +14677,16 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
         alert(`✅ LOGIN BERHASIL!\n\nSelamat bertugas, ${user.nama}!\nPeran Anda: ${user.roleDisplay}`);
 
         setMainRole(user.role);
+        try {
+          if (typeof loadMasterItems === 'function') loadMasterItems();
+          if (typeof loadMasterPelanggan === 'function') loadMasterPelanggan();
+          if (typeof loadMasterSupplier === 'function') loadMasterSupplier();
+          if (typeof loadDaftarFakturPenjualan === 'function') loadDaftarFakturPenjualan();
+          if (typeof loadStoreAndPosSettings === 'function') loadStoreAndPosSettings();
+          if (typeof window.loadMarketRadarData === 'function' && window.__fposDbMode === 'ONLINE' && user.role === 'admin') {
+            window.loadMarketRadarData(true);
+          }
+        } catch (_) {}
       } finally {
         window._authLoginInFlight = false;
       }

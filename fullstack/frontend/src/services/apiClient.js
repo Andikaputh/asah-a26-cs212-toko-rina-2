@@ -31,6 +31,9 @@ export const apiClient = axios.create({
 
 apiClient.interceptors.request.use((config) => {
   config.baseURL = resolveFrontendApiBase();
+  const activeStore = (typeof localStorage !== 'undefined' && localStorage.getItem('tokorina_active_store_id')) || 'TOKO-RINA-2';
+  config.headers = config.headers || {};
+  config.headers['X-Store-Id'] = activeStore;
   return config;
 });
 

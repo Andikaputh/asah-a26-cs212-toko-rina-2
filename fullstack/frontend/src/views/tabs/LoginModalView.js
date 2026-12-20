@@ -32,6 +32,16 @@ export function renderLoginModal() {
       <!-- TAB 1: FORM LOGIN -->
       <div id="auth-panel-login" class="space-y-3.5 text-xs">
         <div class="space-y-1">
+          <label class="text-[11px] font-bold text-slate-300 block">Cabang / Tenant Toko (Multi-Tenant SaaS):</label>
+          <select id="auth-login-store-id" onchange="window.onSelectLoginStore && window.onSelectLoginStore(this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sky-300 text-xs font-bold focus:border-sky-500 focus:outline-none cursor-pointer">
+            <option value="TOKO-RINA-2">TOKO RINA 2 — Cabang Utama</option>
+            <option value="TOKO-RINA-1">TOKO RINA 1 — Cabang Pasar Baru</option>
+            <option value="TOKO-RINA-3">TOKO RINA 3 — Cabang Bekasi Timur</option>
+          </select>
+          <div id="auth-store-demo-hint" class="text-[10px] text-slate-400 font-mono">Demo: admin/admin • budi/1234 • doni/1234</div>
+        </div>
+
+        <div class="space-y-1">
           <label class="text-[11px] font-bold text-slate-300 block">Username / ID Karyawan:</label>
           <div class="relative">
             <input type="text" id="auth-login-username" value="" placeholder="Ketik username (admin, budi, andi, rian)..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-bold focus:border-sky-500 focus:outline-none" onkeydown="if(event.key==='Enter') authSubmitLogin()">
