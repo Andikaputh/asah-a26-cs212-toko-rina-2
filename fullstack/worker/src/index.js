@@ -1846,9 +1846,9 @@ export default {
         const cfg = { bot_token: newTok, bot_username: botUsername, updated_at: new Date().toISOString() };
         await dbRun(
           env,
-          `INSERT INTO app_metadata (key, value, updated_at) VALUES (?, ?, ?)
-           ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
-          [metaKey, JSON.stringify(cfg), cfg.updated_at]
+          `INSERT INTO app_metadata (key, value) VALUES (?, ?)
+           ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+          [metaKey, JSON.stringify(cfg)]
         );
         const masked = newTok.length > 12 ? `${newTok.slice(0, 6)}...${newTok.slice(-4)}` : '****';
         return jsonRes({
@@ -1910,9 +1910,9 @@ export default {
         };
         await dbRun(
           env,
-          `INSERT INTO app_metadata (key, value, updated_at) VALUES (?, ?, ?)
-           ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
-          [metaKey, JSON.stringify(cfg), cfg.updated_at]
+          `INSERT INTO app_metadata (key, value) VALUES (?, ?)
+           ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+          [metaKey, JSON.stringify(cfg)]
         );
         const masked = botToken.length > 12 ? `${botToken.slice(0, 6)}...${botToken.slice(-4)}` : (botToken ? '****' : '');
         return jsonRes({
@@ -1943,7 +1943,7 @@ export default {
             chatId = String(lastMsg.message.chat.id);
             cfg.chat_id = chatId;
             cfg.updated_at = new Date().toISOString();
-            await dbRun(env, 'UPDATE app_metadata SET value = ?, updated_at = ? WHERE key = ?', [JSON.stringify(cfg), cfg.updated_at, metaKey]);
+            await dbRun(env, 'UPDATE app_metadata SET value = ? WHERE key = ?', [JSON.stringify(cfg), metaKey]);
           }
         }
         if (!chatId) {
