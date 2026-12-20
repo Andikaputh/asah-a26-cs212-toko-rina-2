@@ -1,0 +1,5 @@
+[
+  {"id":"SYN-CEMENT-01","name":"Semen Contoh 40 kg — SINTETIS","category":"Bahan bangunan","unit":"SAK","materials":["semen","energi"],"current_acquisition_cost":"65000","retail_price":"78000","wholesale_price":"75000"},
+  {"id":"SYN-STEEL-01","name":"Besi Contoh — SINTETIS","category":"Baja","unit":"BATANG","materials":["baja","bijih besi"],"current_acquisition_cost":"80000","retail_price":"96000"},
+  {"id":"SYN-PVC-01","name":"Pipa Contoh — SINTETIS","category":"Pipa","unit":"BATANG","materials":["pvc","resin"],"current_acquisition_cost":"20000","retail_price":"26000"}
+]

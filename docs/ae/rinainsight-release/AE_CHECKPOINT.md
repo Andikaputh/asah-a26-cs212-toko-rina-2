@@ -1,0 +1,5 @@
+# Persistent AE checkpoint
+
+Scope dikurangi owner ke AE. Kandidat main 5945cb6 memakai adapter development pada entry main, server sessions dan disposable DB. HTTP empat role/FS blocks pass;35AEfrontend/8bootstrap/build pass. Root live15second explicitly confirmed and passed with process-only NVIDIA/Tavily keys; no messages. Root recording on final5945cb6 passed30second bounded verification; default remains unbounded until stop. Browser blocked by device activation; owner explicitly instructed preserve license and continue backend/PDF. Manifest ae_profile_status GO is isolated development readiness only;production NO-GO. FS_HANDOFF documents deferred unsafe paths. No automatic Git integration. Resumed06:14WIB20December after usage pause, original deadline already elapsed. Finalize docs/PDF and protection checks; no new provider experiment.
+
+Final candidate moved to E:\Capstone\Toko Rina AE Handoff at5945cb6. Fresh setup/build35tests/actualmain4role+v1+DSanalytics passed. Primary models and Cloudflare sources preserved. Root recording30second test passed. No new provider calls after resume.

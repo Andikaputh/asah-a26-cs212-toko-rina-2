@@ -34,14 +34,14 @@ export function renderLoginModal() {
         <div class="space-y-1">
           <label class="text-[11px] font-bold text-slate-300 block">Username / ID Karyawan:</label>
           <div class="relative">
-            <input type="text" id="auth-login-username" value="admin" placeholder="Ketik username (admin, budi, andi, rian)..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-bold focus:border-sky-500 focus:outline-none" onkeydown="if(event.key==='Enter') authSubmitLogin()">
+            <input type="text" id="auth-login-username" value="" placeholder="Ketik username (admin, budi, andi, rian)..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-bold focus:border-sky-500 focus:outline-none" onkeydown="if(event.key==='Enter') authSubmitLogin()">
           </div>
         </div>
 
         <div class="space-y-1">
           <label class="text-[11px] font-bold text-slate-300 block">Password / PIN:</label>
           <div class="relative">
-            <input type="password" id="auth-login-password" value="admin" placeholder="Masukkan password / PIN..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-bold focus:border-sky-500 focus:outline-none pr-8" onkeydown="if(event.key==='Enter') authSubmitLogin()">
+            <input type="password" id="auth-login-password" value="" placeholder="Masukkan password / PIN..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-bold focus:border-sky-500 focus:outline-none pr-8" onkeydown="if(event.key==='Enter') authSubmitLogin()">
             <button type="button" onclick="togglePasswordVisibility('auth-login-password', this)" class="absolute right-2.5 top-2 text-slate-400 hover:text-white text-xs cursor-pointer">👁️</button>
           </div>
         </div>

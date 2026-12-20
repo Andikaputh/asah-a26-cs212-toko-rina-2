@@ -1,0 +1,3 @@
+.rinainsight/
+*.egg-info/
+# Authorized catalogue exports and runtime outputs belong in .rinainsight/.

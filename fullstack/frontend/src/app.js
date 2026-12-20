@@ -32,7 +32,7 @@ import './services/i18nPrintLocalizationService.js';
 import './services/telegramOrderQueueService.js';
 import { AppRouter } from './router.js';
 
-function bootstrapApp() {
+async function bootstrapApp() {
   console.log('🚀 Memulai inisialisasi Toko Rina 2 POS (Clean Architecture)...');
 
   // 1. Mount Header Bar
@@ -94,7 +94,9 @@ function bootstrapApp() {
   } catch (_) {}
 
   // 7. Jalankan Logika Bisnis & Controller
+  if(import.meta.env.DEV && import.meta.env.VITE_RINA_UNIFIED_DEVELOPMENT){const {prepareMainCompatibility}=await import('./rinainsight/mainCompatibility.js');prepareMainCompatibility();}
   initLegacyLogic();
+  if(import.meta.env.DEV && import.meta.env.VITE_RINA_UNIFIED_DEVELOPMENT){const {installUnifiedIntegration}=await import('./rinainsight/integration.js');installUnifiedIntegration();}
 
   // 7a. Inisialisasi Mode Clean / Advance (UI-only, zero DB impact)
   initCleanModeService();
