@@ -25,26 +25,16 @@ export function renderLoginModal() {
           <span>🔑</span> Masuk (Login)
         </button>
         <button type="button" onclick="switchAuthTab('register')" id="auth-tab-btn-register" class="py-2 rounded-lg text-slate-400 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5">
-          <span>📝</span> Daftar Karyawan Baru
+          <span>🏪</span> Daftar Toko / Akun
         </button>
       </div>
 
       <!-- TAB 1: FORM LOGIN -->
       <div id="auth-panel-login" class="space-y-3.5 text-xs">
         <div class="space-y-1">
-          <label class="text-[11px] font-bold text-slate-300 block">Cabang / Tenant Toko (Multi-Tenant SaaS):</label>
-          <select id="auth-login-store-id" onchange="window.onSelectLoginStore && window.onSelectLoginStore(this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sky-300 text-xs font-bold focus:border-sky-500 focus:outline-none cursor-pointer">
-            <option value="TOKO-RINA-2">TOKO RINA 2 — Cabang Utama</option>
-            <option value="TOKO-RINA-1">TOKO RINA 1 — Cabang Pasar Baru</option>
-            <option value="TOKO-RINA-3">TOKO RINA 3 — Cabang Bekasi Timur</option>
-          </select>
-          <div id="auth-store-demo-hint" class="text-[10px] text-slate-400 font-mono">Demo: admin/admin • budi/1234 • doni/1234</div>
-        </div>
-
-        <div class="space-y-1">
-          <label class="text-[11px] font-bold text-slate-300 block">Username / ID Karyawan:</label>
+          <label class="text-[11px] font-bold text-slate-300 block">Username / ID Pengguna:</label>
           <div class="relative">
-            <input type="text" id="auth-login-username" value="" placeholder="Ketik username (admin, budi, andi, rian)..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-bold focus:border-sky-500 focus:outline-none" onkeydown="if(event.key==='Enter') authSubmitLogin()">
+            <input type="text" id="auth-login-username" value="" placeholder="Masukkan username toko Anda..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-bold focus:border-sky-500 focus:outline-none" onkeydown="if(event.key==='Enter') authSubmitLogin()">
           </div>
         </div>
 
@@ -78,28 +68,46 @@ export function renderLoginModal() {
         </div>
       </div>
 
-      <!-- TAB 2: FORM REGISTRASI KARYAWAN BARU -->
+      <!-- TAB 2: FORM REGISTRASI TOKO BARU / KARYAWAN -->
       <div id="auth-panel-register" class="hidden space-y-3 text-xs">
-        <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-2.5 text-[11px] text-amber-200">
-          <p class="font-bold flex items-center gap-1.5">
-            <span>ℹ️</span> Wajib Disetujui Admin:
-          </p>
-          <p class="text-slate-400 text-[10px] mt-0.5">Setelah mendaftar, akun Anda berstatus <b>Pending</b> dan tidak bisa login sampai Admin menetapkan peran (Kasir atau Pencatat) serta menyetujuinya di Tab Pengaturan.</p>
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold text-slate-300 block">Jenis Pendaftaran:</label>
+          <select id="auth-reg-mode" onchange="window.onChangeAuthRegMode && window.onChangeAuthRegMode(this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sky-300 text-xs font-bold focus:border-sky-500 focus:outline-none cursor-pointer">
+            <option value="store">🏪 Daftar Toko Baru (Pemilik / Admin)</option>
+            <option value="staff">👤 Daftar Karyawan (Gabung Toko Existing)</option>
+          </select>
+        </div>
+
+        <div id="auth-reg-info-store" class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-2.5 text-[11px] text-emerald-200">
+          <p class="font-bold flex items-center gap-1.5"><span>🏪</span> Buat Ruang Toko Mandiri:</p>
+          <p class="text-slate-400 text-[10px] mt-0.5">Toko Anda mendapat database &amp; Kode Toko terisolasi sendiri. Anda otomatis menjadi Admin pemilik toko.</p>
+        </div>
+
+        <div id="auth-reg-info-staff" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-xl p-2.5 text-[11px] text-amber-200">
+          <p class="font-bold flex items-center gap-1.5"><span>ℹ️</span> Wajib Disetujui Admin:</p>
+          <p class="text-slate-400 text-[10px] mt-0.5">Masukkan Kode Toko dari pemilik toko Anda. Akun berstatus <b>Pending</b> sampai disetujui Admin toko.</p>
+        </div>
+
+        <div id="auth-reg-staff-code-wrap" class="hidden space-y-1">
+          <label class="text-[11px] font-bold text-slate-300 block">Kode Toko Tujuan:</label>
+          <input type="text" id="auth-reg-store-code" placeholder="Contoh: TOKO-RINA-2" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-mono uppercase focus:border-sky-500 focus:outline-none">
         </div>
 
         <div class="space-y-1">
-          <label class="text-[11px] font-bold text-slate-300 block">Nama Lengkap Karyawan:</label>
+          <label id="auth-reg-nama-label" class="text-[11px] font-bold text-slate-300 block">Nama Lengkap Pemilik:</label>
           <input type="text" id="auth-reg-nama" placeholder="Contoh: Dewi Lestari" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs focus:border-sky-500 focus:outline-none">
         </div>
 
-        <div class="space-y-1">
-          <label class="text-[11px] font-bold text-slate-300 block">Nama Toko / Usaha (Untuk Header Nota &amp; Laporan):</label>
-          <input type="text" id="auth-reg-toko" placeholder="Contoh: Toko Sumber Rejeki" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs focus:border-sky-500 focus:outline-none">
-        </div>
+        <div id="auth-reg-store-fields" class="space-y-3">
+          <div class="space-y-1">
+            <label class="text-[11px] font-bold text-slate-300 block">Nama Toko / Usaha:</label>
+            <input type="text" id="auth-reg-toko" placeholder="Contoh: Toko Sumber Rejeki" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs focus:border-sky-500 focus:outline-none">
+          </div>
 
-        <div class="space-y-1">
-          <label class="text-[11px] font-bold text-slate-300 block">Alamat Toko (Opsional, Tampil di Laporan &amp; Struk):</label>
-          <input type="text" id="auth-reg-toko-alamat" placeholder="Contoh: Jl. Merdeka No. 12, Pasar Baru" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs focus:border-sky-500 focus:outline-none">
+          <div class="space-y-1">
+            <label class="text-[11px] font-bold text-slate-300 block">Alamat Toko (Opsional):</label>
+            <input type="text" id="auth-reg-toko-alamat" placeholder="Contoh: Jl. Merdeka No. 12, Pasar Baru" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs focus:border-sky-500 focus:outline-none">
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2">
@@ -118,7 +126,7 @@ export function renderLoginModal() {
           <input type="text" id="auth-reg-nohp" placeholder="Contoh: 0812-3456-7890" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs focus:border-sky-500 focus:outline-none">
         </div>
 
-        <div class="space-y-1">
+        <div id="auth-reg-role-wrap" class="hidden space-y-1">
           <label class="text-[11px] font-bold text-slate-300 block">Permohonan Posisi / Tugas (Admin hanya 1 akun utama):</label>
           <select id="auth-reg-role" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-bold focus:border-sky-500">
             <option value="kasir">💳 Kasir POS (Layar Transaksi Meja Kasir Toko)</option>
@@ -126,8 +134,8 @@ export function renderLoginModal() {
           </select>
         </div>
 
-        <button type="button" onclick="authSubmitRegister()" class="w-full py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-black rounded-xl text-xs shadow-lg transition flex items-center justify-center gap-2 cursor-pointer mt-1">
-          <span>📝</span> Kirim Pendaftaran Karyawan
+        <button type="button" onclick="authSubmitRegister()" id="auth-reg-submit-btn" class="w-full py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-black rounded-xl text-xs shadow-lg transition flex items-center justify-center gap-2 cursor-pointer mt-1">
+          <span>🏪</span> Daftarkan Toko Baru
         </button>
       </div>
 

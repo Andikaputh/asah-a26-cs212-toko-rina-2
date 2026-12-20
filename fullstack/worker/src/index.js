@@ -670,14 +670,113 @@ export default {
         }));
         return jsonRes(mapped);
       }
+      if (p === '/api/stores/register' && request.method === 'POST') {
+        const b = await parseBody(request);
+        const storeName = String(b.store_name || b.nama_toko || '').trim();
+        const address = String(b.address || b.alamat || '').trim();
+        const phone = String(b.phone || b.no_hp || '-').trim() || '-';
+        const ownerName = String(b.owner_name || b.nama || '').trim();
+        const username = String(b.username || '').trim().toLowerCase();
+        const password = String(b.password || b.pin || '').trim();
+
+        if (!storeName || !ownerName || !username || !password) {
+          return jsonRes({ success: false, message: 'Nama Toko, Nama Pemilik, Username, dan Password wajib diisi!' }, 400);
+        }
+
+        const existingUser = await dbFirst(
+          env,
+          'SELECT id FROM users WHERE LOWER(username) = ? AND deleted_at IS NULL LIMIT 1',
+          [username]
+        );
+        if (existingUser) {
+          return jsonRes({ success: false, message: `Username "${username}" sudah digunakan oleh pengguna lain.` }, 409);
+        }
+
+        const slug = storeName
+          .toUpperCase()
+          .replace(/[^A-Z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 14) || 'TOKO';
+        const suffix = String(Math.floor(1000 + Math.random() * 9000));
+        const newStoreId = `${slug}-${suffix}`;
+        const now = new Date().toISOString();
+
+        await dbRun(
+          env,
+          `INSERT INTO stores (id, name, branch_label, address, phone, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
+          [newStoreId, storeName, 'Toko Mandiri', address, phone, now]
+        );
+
+        await dbRun(
+          env,
+          `INSERT INTO warehouses (id, uuid, code, name, address, store_id, created_at, updated_at, row_version)
+           VALUES (?, ?, 'GD-01', 'Gudang Utama', ?, ?, ?, ?, 1)`,
+          [`WH_${Date.now()}`, crypto.randomUUID(), address, newStoreId, now, now]
+        );
+
+        const userId = `usr_${Date.now()}`;
+        const createdUser = await dbFirst(
+          env,
+          `INSERT INTO users (id, uuid, username, password, full_name, role, store_id, created_at, updated_at, row_version)
+           VALUES (?, ?, ?, ?, ?, 'admin', ?, ?, ?, 1) RETURNING id, username, full_name, role, store_id, created_at`,
+          [userId, crypto.randomUUID(), username, password, ownerName, newStoreId, now, now]
+        );
+
+        await setMetaValue(
+          env,
+          'store_profile_json',
+          { ...DEFAULT_STORE_PROFILE, nama: storeName, bidang: 'Grosir & Eceran UMKM', alamat: address, telp: phone },
+          newStoreId
+        );
+        await setMetaValue(
+          env,
+          'admin_security_json',
+          { username, password, pin: password },
+          newStoreId
+        );
+
+        return jsonRes(
+          {
+            success: true,
+            store: { id: newStoreId, name: storeName, address, phone },
+            user: {
+              id: createdUser.id,
+              name: createdUser.full_name || createdUser.username,
+              username: createdUser.username,
+              role: 'admin',
+              store_id: newStoreId,
+              store_name: storeName,
+            },
+          },
+          201
+        );
+      }
+
       if (p === '/api/users/login' && request.method === 'POST') {
         const b = await parseBody(request);
         const uname = String(b.username || '').trim().toLowerCase();
         const pin = String(b.pin || b.password || '').trim();
-        const u = await dbFirst(env, 'SELECT id, username, full_name, role, password, store_id, created_at FROM users WHERE LOWER(username) = ? AND store_id = ? AND deleted_at IS NULL', [uname, storeId]);
-        if (!u) return jsonRes({ success: false, message: `User tidak ditemukan pada toko ${storeId}` }, 401);
+        const u = await dbFirst(
+          env,
+          `SELECT u.id, u.username, u.full_name, u.role, u.password, u.store_id, u.created_at, s.name AS store_name
+           FROM users u
+           LEFT JOIN stores s ON s.id = u.store_id
+           WHERE LOWER(u.username) = ? AND u.deleted_at IS NULL
+           LIMIT 1`,
+          [uname]
+        );
+        if (!u) return jsonRes({ success: false, message: `Username "${uname}" tidak ditemukan!` }, 401);
+        const userStoreId = u.store_id || storeId;
         const expected = String(u.password || (u.role === 'admin' ? 'admin' : '1234'));
-        const ok = pin === expected || (u.role === 'admin' && (pin === 'admin' || pin === '8888'));
+        let ok = pin === expected;
+        if (!ok && u.role === 'admin') {
+          const adminSec = await getMetaJson(env, 'admin_security_json', DEFAULT_ADMIN_SECURITY, userStoreId);
+          ok =
+            pin === String(adminSec.password || '') ||
+            pin === String(adminSec.pin || '') ||
+            pin === 'admin' ||
+            pin === '8888';
+        }
         if (!ok) return jsonRes({ success: false, message: 'Username atau PIN salah!' }, 401);
         return jsonRes({
           success: true,
@@ -686,7 +785,8 @@ export default {
             name: u.full_name || u.username,
             username: u.username,
             role: u.role,
-            store_id: u.store_id || storeId,
+            store_id: userStoreId,
+            store_name: u.store_name || userStoreId,
             pin: expected,
             status: 'active',
           },
@@ -694,13 +794,32 @@ export default {
       }
       if (p === '/api/users/register' && request.method === 'POST') {
         const b = await parseBody(request);
+        const uname = String(b.username || '').trim().toLowerCase();
+        if (!uname) return jsonRes({ success: false, message: 'Username wajib diisi!' }, 400);
+        const existingUser = await dbFirst(
+          env,
+          'SELECT id FROM users WHERE LOWER(username) = ? AND deleted_at IS NULL LIMIT 1',
+          [uname]
+        );
+        if (existingUser) {
+          return jsonRes({ success: false, message: `Username "${uname}" sudah digunakan oleh pengguna lain.` }, 409);
+        }
+        let targetStoreId = storeId;
+        const requestedCode = String(b.store_code || b.store_id || '').trim().toUpperCase();
+        if (requestedCode) {
+          const foundStore = await dbFirst(env, 'SELECT id FROM stores WHERE UPPER(id) = ? LIMIT 1', [requestedCode]);
+          if (!foundStore) {
+            return jsonRes({ success: false, message: `Kode Toko "${requestedCode}" tidak ditemukan!` }, 404);
+          }
+          targetStoreId = foundStore.id;
+        }
         const now = new Date().toISOString();
         const id = `usr_${Date.now()}`;
         const user = await dbFirst(
           env,
           `INSERT INTO users (id, uuid, username, password, full_name, role, store_id, created_at, updated_at, row_version)
            VALUES (?,?,?,?,?,?,?,?,?,1) RETURNING id, username, full_name, role, store_id, created_at`,
-          [id, crypto.randomUUID(), b.username, b.password || '', b.full_name || b.username, b.role || 'kasir', storeId, now, now]
+          [id, crypto.randomUUID(), uname, b.password || b.pin || '', b.full_name || b.name || uname, b.role || 'kasir', targetStoreId, now, now]
         );
         return jsonRes({ success: true, user }, 201);
       }

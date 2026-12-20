@@ -14575,42 +14575,29 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
     }
     window.recordUserShiftLogin = recordUserShiftLogin;
 
-    const STORE_DEMO_HINTS = {
-      'TOKO-RINA-2': 'Demo: admin/admin • budi/1234 • doni/1234',
-      'TOKO-RINA-1': 'Demo: admin1/admin • sari/1234 • agus/1234',
-      'TOKO-RINA-3': 'Demo: admin3/admin • rina_kasir/1234 • fajar/1234',
+    window.onChangeAuthRegMode = function onChangeAuthRegMode(mode) {
+      const isStore = String(mode || 'store') === 'store';
+      const infoStore = document.getElementById('auth-reg-info-store');
+      const infoStaff = document.getElementById('auth-reg-info-staff');
+      const codeWrap = document.getElementById('auth-reg-staff-code-wrap');
+      const storeFields = document.getElementById('auth-reg-store-fields');
+      const roleWrap = document.getElementById('auth-reg-role-wrap');
+      const namaLabel = document.getElementById('auth-reg-nama-label');
+      const submitBtn = document.getElementById('auth-reg-submit-btn');
+      if (infoStore) infoStore.classList.toggle('hidden', !isStore);
+      if (infoStaff) infoStaff.classList.toggle('hidden', isStore);
+      if (codeWrap) codeWrap.classList.toggle('hidden', isStore);
+      if (storeFields) storeFields.classList.toggle('hidden', !isStore);
+      if (roleWrap) roleWrap.classList.toggle('hidden', isStore);
+      if (namaLabel) namaLabel.textContent = isStore ? 'Nama Lengkap Pemilik:' : 'Nama Lengkap Karyawan:';
+      if (submitBtn) submitBtn.innerHTML = isStore ? '<span>🏪</span> Daftarkan Toko Baru' : '<span>📝</span> Kirim Pendaftaran Karyawan';
     };
-    window.onSelectLoginStore = async function onSelectLoginStore(storeId) {
-      const sid = String(storeId || 'TOKO-RINA-2').trim().toUpperCase() || 'TOKO-RINA-2';
-      try {
-        localStorage.setItem('tokorina_active_store_id', sid);
-        localStorage.removeItem('pos_cached_master_items');
-        localStorage.removeItem('pos_cached_transactions');
-        localStorage.removeItem('pos_user_list');
-        localStorage.removeItem('pos_work_shifts');
-      } catch (_) {}
-      const hintEl = document.getElementById('auth-store-demo-hint');
-      if (hintEl) hintEl.textContent = STORE_DEMO_HINTS[sid] || STORE_DEMO_HINTS['TOKO-RINA-2'];
-      if (typeof syncUsersFromBackend === 'function') await syncUsersFromBackend();
-      if (typeof loadStoreAndPosSettings === 'function') await loadStoreAndPosSettings();
-    };
-    try {
-      const savedSid = localStorage.getItem('tokorina_active_store_id') || 'TOKO-RINA-2';
-      const selEl = document.getElementById('auth-login-store-id');
-      if (selEl) selEl.value = savedSid;
-      const hintEl = document.getElementById('auth-store-demo-hint');
-      if (hintEl) hintEl.textContent = STORE_DEMO_HINTS[savedSid] || STORE_DEMO_HINTS['TOKO-RINA-2'];
-    } catch (_) {}
 
     async function authSubmitLogin() {
       if(import.meta.env.DEV && import.meta.env.VITE_RINA_UNIFIED_DEVELOPMENT && window.authSubmitLogin !== authSubmitLogin)return window.authSubmitLogin();
       if (window._authLoginInFlight) return;
       window._authLoginInFlight = true;
       try {
-        const storeSel = document.getElementById('auth-login-store-id');
-        if (storeSel && storeSel.value) {
-          try { localStorage.setItem('tokorina_active_store_id', storeSel.value); } catch (_) {}
-        }
         const uInp = document.getElementById('auth-login-username');
         const pInp = document.getElementById('auth-login-password');
         const username = (uInp?.value || '').trim().toLowerCase();
@@ -14621,48 +14608,78 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
           return;
         }
 
-        if (typeof syncUsersFromBackend === 'function') {
-          await syncUsersFromBackend();
-        }
-
-        const user = appState.userList.find(u => u.username.toLowerCase() === username);
-        if (!user) {
-          alert(`❌ Username "${username}" tidak terdaftar di sistem toko!\nSilakan periksa kembali atau daftar akun baru pada tab 'Daftar Karyawan Baru'.`);
-          return;
-        }
-
-        if (user.role === 'admin') {
-          let adminVerified = false;
-          try {
-            const vRes = await apiFetch('/api/settings/verify-admin', {
-              method: 'POST',
-              body: JSON.stringify({ secret: password })
-            });
-            if (vRes && vRes.success) adminVerified = true;
-            else if (vRes === null && password === user.password) adminVerified = true;
-          } catch (_) {
-            adminVerified = false;
-          }
-          if (!adminVerified) {
-            alert(`❌ Password / PIN untuk user "${username}" salah!`);
+        let onlineUser = null;
+        let onlineAttempted = false;
+        try {
+          const uRes = await apiFetch('/api/users/login', {
+            method: 'POST',
+            body: JSON.stringify({ username, pin: password })
+          });
+          if (uRes && uRes.success && uRes.user) {
+            onlineAttempted = true;
+            onlineUser = uRes.user;
+          } else if (uRes && uRes.success === false) {
+            alert(`❌ ${uRes.message || 'Username atau Password / PIN salah!'}`);
             return;
           }
-        } else {
-          let roleVerified = (user.password === password);
-          try {
-            const uRes = await apiFetch('/api/users/login', {
-              method: 'POST',
-              body: JSON.stringify({ username, pin: password })
-            });
-            if (uRes && uRes.success) {
-              roleVerified = true;
-            } else if (uRes && uRes.success === false) {
-              roleVerified = false;
-            }
-          } catch (err) {
-            if (err && err.isHttpError) roleVerified = false;
+        } catch (err) {
+          if (err && err.isHttpError) {
+            alert(`❌ ${err.message || `Username atau Password / PIN untuk "${username}" salah!`}`);
+            return;
           }
-          if (!roleVerified) {
+        }
+
+        let user = null;
+        if (onlineAttempted && onlineUser) {
+          const resolvedStoreId = String(onlineUser.store_id || 'TOKO-RINA-2').trim().toUpperCase() || 'TOKO-RINA-2';
+          try {
+            const prevStoreId = localStorage.getItem('tokorina_active_store_id') || '';
+            localStorage.setItem('tokorina_active_store_id', resolvedStoreId);
+            if (prevStoreId !== resolvedStoreId) {
+              localStorage.removeItem('pos_cached_master_items');
+              localStorage.removeItem('pos_cached_transactions');
+              localStorage.removeItem('pos_master_items');
+              localStorage.removeItem('pos_user_list');
+              localStorage.removeItem('pos_profil_toko');
+              localStorage.removeItem('pos_work_shifts');
+            }
+          } catch (_) {}
+
+          if (typeof syncUsersFromBackend === 'function') {
+            await syncUsersFromBackend();
+          }
+
+          user = appState.userList.find(u => u.username.toLowerCase() === username);
+          if (!user) {
+            const r = String(onlineUser.role || 'kasir').toLowerCase();
+            user = {
+              id: onlineUser.id,
+              kode: String(onlineUser.id || username).toUpperCase(),
+              nama: onlineUser.name || onlineUser.username,
+              username: onlineUser.username,
+              password: password,
+              pin: password,
+              role: r,
+              roleDisplay: r === 'admin' ? 'Administrator / Pemilik' : (r === 'pencatat' ? 'Pencatat (Sales HP)' : 'Kasir POS'),
+              store_id: resolvedStoreId,
+              store_name: onlineUser.store_name || resolvedStoreId,
+              status: onlineUser.status || 'active',
+            };
+          } else {
+            user.store_id = resolvedStoreId;
+            user.store_name = onlineUser.store_name || resolvedStoreId;
+          }
+        } else {
+          // Fallback mode offline (APK/lokal tanpa koneksi server)
+          if (typeof syncUsersFromBackend === 'function') {
+            await syncUsersFromBackend();
+          }
+          user = appState.userList.find(u => u.username.toLowerCase() === username);
+          if (!user) {
+            alert(`❌ Username "${username}" tidak terdaftar di sistem toko!\nSilakan periksa kembali atau daftar akun baru pada tab 'Daftar Toko / Akun'.`);
+            return;
+          }
+          if (user.password !== password) {
             alert(`❌ Password / PIN untuk user "${username}" salah!`);
             return;
           }
@@ -14677,7 +14694,7 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
         // LOGIN BERHASIL!
         appState.currentUser = user;
         await recordUserShiftLogin(user);
-        alert(`✅ LOGIN BERHASIL!\n\nSelamat bertugas, ${user.nama}!\nPeran Anda: ${user.roleDisplay}`);
+        alert(`✅ LOGIN BERHASIL!\n\nSelamat bertugas, ${user.nama}!\nToko: ${user.store_name || user.store_id || 'Toko'}\nPeran Anda: ${user.roleDisplay}`);
 
         setMainRole(user.role);
         try {
@@ -14696,34 +14713,55 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
     }
 
     async function authSubmitRegister() {
+      const regMode = document.getElementById('auth-reg-mode')?.value || 'store';
       const nama = (document.getElementById('auth-reg-nama')?.value || '').trim();
       const namaToko = (document.getElementById('auth-reg-toko')?.value || '').trim();
       const alamatToko = (document.getElementById('auth-reg-toko-alamat')?.value || '').trim();
+      const storeCode = (document.getElementById('auth-reg-store-code')?.value || '').trim().toUpperCase();
       const username = (document.getElementById('auth-reg-username')?.value || '').trim().toLowerCase();
       const password = (document.getElementById('auth-reg-password')?.value || '').trim();
       const noHp = (document.getElementById('auth-reg-nohp')?.value || '').trim();
       const roleReq = document.getElementById('auth-reg-role')?.value || 'kasir';
 
-      if (!nama || !username || !password) {
-        alert('⚠️ Harap lengkapi Nama Lengkap, Username, dan Password!');
-        return;
+      if (regMode === 'store') {
+        if (!nama || !namaToko || !username || !password) {
+          alert('⚠️ Harap lengkapi Nama Pemilik, Nama Toko, Username, dan Password / PIN!');
+          return;
+        }
+        try {
+          const sRes = await apiFetch('/api/stores/register', {
+            method: 'POST',
+            body: JSON.stringify({
+              store_name: namaToko,
+              address: alamatToko,
+              phone: noHp || '-',
+              owner_name: nama,
+              username,
+              password,
+            })
+          });
+          if (sRes && sRes.success && sRes.store) {
+            alert(`✅ TOKO BARU BERHASIL DIDAFTARKAN!\n\nNama Toko: ${sRes.store.name}\nKode Toko Anda: ${sRes.store.id}\nUsername Admin: ${username}\n\nSimpan Kode Toko di atas untuk karyawan yang ingin bergabung. Silakan langsung masuk menggunakan username & password Anda.`);
+            document.getElementById('auth-reg-nama').value = '';
+            document.getElementById('auth-reg-toko').value = '';
+            document.getElementById('auth-reg-toko-alamat').value = '';
+            document.getElementById('auth-reg-username').value = '';
+            document.getElementById('auth-reg-password').value = '';
+            if (document.getElementById('auth-reg-nohp')) document.getElementById('auth-reg-nohp').value = '';
+            if (typeof switchAuthTab === 'function') switchAuthTab('login');
+            const loginUserEl = document.getElementById('auth-login-username');
+            if (loginUserEl) loginUserEl.value = username;
+            return;
+          }
+        } catch (err) {
+          alert(`❌ Gagal mendaftarkan toko baru: ${err?.message || 'Terjadi kesalahan server'}`);
+          return;
+        }
       }
 
-      if (namaToko || alamatToko) {
-        const curProf = typeof getActiveStoreProfile === 'function' ? getActiveStoreProfile() : {};
-        const updatedProf = {
-          ...curProf,
-          ...(namaToko ? { nama: namaToko } : {}),
-          ...(alamatToko ? { alamat: alamatToko } : {})
-        };
-        appState.storeProfile = updatedProf;
-        try { localStorage.setItem('pos_profil_toko', JSON.stringify(updatedProf)); } catch (_) {}
-        apiFetch('/api/settings/profile', {
-          method: 'POST',
-          body: JSON.stringify(updatedProf)
-        }).catch(() => {});
-        if (typeof populateSettingsFormFields === 'function') populateSettingsFormFields();
-        if (typeof bukaLaporanFormal === 'function') bukaLaporanFormal(appState.currentReportType || 'jual-kasir');
+      if (!storeCode || !nama || !username || !password) {
+        alert('⚠️ Harap lengkapi Kode Toko Tujuan, Nama Lengkap, Username, dan Password!');
+        return;
       }
 
       const exists = appState.userList.some(u => u.username.toLowerCase() === username);
@@ -14753,7 +14791,7 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
       try {
         const regRes = await apiFetch('/api/users/register', {
           method: 'POST',
-          body: JSON.stringify({ name: nama, username, pin: password, role: roleReq })
+          body: JSON.stringify({ name: nama, username, pin: password, role: roleReq, store_code: storeCode })
         });
         if (regRes && regRes.user && regRes.user.id) newUser.id = regRes.user.id;
       } catch (err) {
@@ -14766,10 +14804,11 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
       try { localStorage.setItem('pos_user_list', JSON.stringify(appState.userList)); } catch (_) {}
       renderUserTables();
 
-      alert(`✅ PENDAFTARAN BERHASIL DIKIRIM!\n\nNama: ${nama}\nUsername: ${username}\nPengajuan Posisi: ${roleText}\n\n⚠️ PERHATIAN: Akun Anda berstatus MENUNGGU PERSETUJUAN ADMIN.\nAnda belum dapat login sampai Administrator Toko menyetujui pendaftaran Anda di Tab Pengaturan.`);
+      alert(`✅ PENDAFTARAN BERHASIL DIKIRIM!\n\nKode Toko: ${storeCode}\nNama: ${nama}\nUsername: ${username}\nPengajuan Posisi: ${roleText}\n\n⚠️ PERHATIAN: Akun Anda berstatus MENUNGGU PERSETUJUAN ADMIN.\nAnda belum dapat login sampai Administrator Toko menyetujui pendaftaran Anda di Tab Pengaturan.`);
 
       // Kosongkan form dan beralih ke login
       document.getElementById('auth-reg-nama').value = '';
+      if (document.getElementById('auth-reg-store-code')) document.getElementById('auth-reg-store-code').value = '';
       if (document.getElementById('auth-reg-toko')) document.getElementById('auth-reg-toko').value = '';
       if (document.getElementById('auth-reg-toko-alamat')) document.getElementById('auth-reg-toko-alamat').value = '';
       document.getElementById('auth-reg-username').value = '';
