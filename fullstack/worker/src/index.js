@@ -603,7 +603,10 @@ async function getMetaJson(env, key, fallback, storeId = 'TOKO-RINA-2') {
     if ((!row || !row.value) && storeId === 'TOKO-RINA-2') {
       row = await dbFirst(env, 'SELECT value FROM app_metadata WHERE key = ?', [key]);
     }
-    if (row && row.value) return { ...fallback, ...JSON.parse(row.value) };
+    if (row && row.value) {
+      const parsed = JSON.parse(row.value);
+      return Array.isArray(fallback) ? (Array.isArray(parsed) ? parsed : []) : { ...fallback, ...parsed };
+    }
   } catch (_) {}
   return Array.isArray(fallback) ? [] : { ...fallback };
 }
