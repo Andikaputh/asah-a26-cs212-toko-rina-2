@@ -212,19 +212,29 @@ function renderOnlineSection() {
 
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-900/50 border border-slate-800 rounded-xl p-3.5">
         <div class="text-[11px] text-slate-400">
-          <strong class="text-slate-200">Backup &amp; Ekspor Data Online:</strong>
-          <span>Gunakan <code>.json</code> untuk 1-klik restore / migrasi Offline ↔ Online, dan <code>.sql</code> untuk PostgreSQL Dump standar.</span>
+          <strong class="text-slate-200">Pengelola DB Online &amp; Sinkronisasi:</strong>
+          <span>Ekspor/Restore/Hapus khusus <b>DB Online</b>, serta sinkronisasi 1-klik antara DB Online ↔ DB Offline.</span>
+          <div id="db-mode-split-counts" class="mt-1 font-mono text-[10px] text-sky-300"></div>
         </div>
         <div class="flex items-center gap-2 flex-wrap shrink-0">
           <button type="button" id="db-mode-btn-export-json" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 font-bold text-xs cursor-pointer transition">
-            📦 Ekspor JSON (.json)
+            📦 Ekspor JSON Online
           </button>
           <button type="button" id="db-mode-btn-import-json" class="px-3 py-1.5 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/40 font-bold text-xs cursor-pointer transition">
-            📥 Restore / Migrasi JSON
+            📥 Restore JSON Online
           </button>
           <input type="file" id="db-mode-inp-import-json" accept=".json,application/json" class="hidden" />
           <button type="button" id="db-mode-btn-export-sql" class="px-3 py-1.5 rounded-xl bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/40 font-bold text-xs cursor-pointer transition">
             🗄️ Ekspor SQL (.sql)
+          </button>
+          <button type="button" id="db-mode-btn-sync-on-to-off" class="px-3 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 font-bold text-xs cursor-pointer transition" title="Salin data DB Online ke DB Offline">
+            🔄 Sync Online → Offline
+          </button>
+          <button type="button" id="db-mode-btn-sync-off-to-on" class="px-3 py-1.5 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 border border-cyan-500/40 font-bold text-xs cursor-pointer transition" title="Salin data DB Offline ke DB Online">
+            🔄 Sync Offline → Online
+          </button>
+          <button type="button" id="db-mode-btn-wipe-online" class="px-3 py-1.5 rounded-xl bg-rose-700/80 hover:bg-rose-600 text-white border border-rose-500/50 font-bold text-xs cursor-pointer transition" title="Kosongkan khusus DB Online tanpa menyentuh DB Offline">
+            🗑️ Hapus / Reset DB Online
           </button>
         </div>
       </div>
@@ -324,16 +334,16 @@ function renderDbModePanel() {
 
   document.getElementById('db-mode-btn-test')?.addEventListener('click', handleTestPostgres);
   document.getElementById('db-mode-btn-apply')?.addEventListener('click', handleSwitchMode);
-  document.getElementById('db-mode-btn-export-json')?.addEventListener('click', () => {
-    window.open(`${resolveApiBase()}/api/mode/export-json`, '_blank');
-  });
-  document.getElementById('db-mode-btn-export-sql')?.addEventListener('click', () => {
-    window.open(`${resolveApiBase()}/api/mode/export-sql`, '_blank');
-  });
+  document.getElementById('db-mode-btn-export-json')?.addEventListener('click', () => downloadTargetFile('/api/mode/export-json?target=ONLINE', 'rinaflow_online_backup.json'));
+  document.getElementById('db-mode-btn-export-sql')?.addEventListener('click', () => downloadTargetFile('/api/mode/export-sql?target=ONLINE', 'rinaflow_online_dump.sql'));
   document.getElementById('db-mode-btn-import-json')?.addEventListener('click', () => {
     document.getElementById('db-mode-inp-import-json')?.click();
   });
   document.getElementById('db-mode-inp-import-json')?.addEventListener('change', handleImportJson);
+  document.getElementById('db-mode-btn-sync-on-to-off')?.addEventListener('click', () => handleSyncDatabases('ONLINE_TO_OFFLINE'));
+  document.getElementById('db-mode-btn-sync-off-to-on')?.addEventListener('click', () => handleSyncDatabases('OFFLINE_TO_ONLINE'));
+  document.getElementById('db-mode-btn-wipe-online')?.addEventListener('click', handleWipeOnlineDb);
+  refreshSplitDbCounts();
 }
 
 async function fetchDbModeStatus() {
@@ -425,25 +435,140 @@ async function handleImportJson(event) {
     return;
   }
 
-  setStatusMsg('Mengimpor data JSON Snapshot...', 'info');
+  setStatusMsg('Mengimpor data JSON Snapshot ke DB Online...', 'info');
   try {
+    const activeStore = localStorage.getItem('tokorina_active_store_id') || 'TOKO-RINA-2';
     const text = await file.text();
     const parsed = JSON.parse(text);
-    const res = await fetch(`${resolveApiBase()}/api/mode/import-json`, {
+    const res = await fetch(`${resolveApiBase()}/api/mode/import-json?target=ONLINE`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Store-Id': activeStore,
+      },
       body: JSON.stringify(parsed),
     });
     const data = await res.json();
     if (!res.ok || !data.success) {
-      setStatusMsg(`❌ Gagal impor JSON: ${data.message || 'Format tidak valid.'}`, 'error');
+      setStatusMsg(`❌ Gagal impor JSON: ${data.message || data.error || 'Format tidak valid.'}`, 'error');
       return;
     }
-    const totalRows = Object.values(data.restoredCounts || {}).reduce((sum, n) => sum + Number(n || 0), 0);
-    setStatusMsg(`✅ Berhasil memulihkan ${totalRows} baris data ke ${data.engine}. Memuat ulang...`, 'success');
+    try {
+      [
+        'pos_cached_master_items', 'pos_cached_transactions', 'pos_cached_purchases',
+        'pos_cached_suppliers', 'pos_cached_customers', 'pos_cached_debt_payments',
+        'pos_cached_piutang_payments', 'pos_cached_returns', 'pos_cached_cash_transfers',
+        'pos_cached_stock_opnames', 'pos_cached_transfers', 'pos_cached_conversions',
+        'pos_recent_sales_orders',
+      ].forEach((k) => localStorage.removeItem(k));
+    } catch (_) {}
+    const srcCounts = data.restoredCounts || data.counts || {};
+    const totalRows = Object.values(srcCounts).reduce((sum, n) => sum + Number(n || 0), 0);
+    setStatusMsg(`✅ Berhasil memulihkan ${totalRows} baris data ke DB Online. Memuat ulang...`, 'success');
     setTimeout(() => window.location.reload(), 900);
   } catch (err) {
     setStatusMsg(`❌ Gagal membaca/impor file JSON: ${err.message}`, 'error');
+  }
+}
+
+async function downloadTargetFile(endpointPath, fallbackName) {
+  try {
+    const activeStore = localStorage.getItem('tokorina_active_store_id') || 'TOKO-RINA-2';
+    const res = await fetch(`${resolveApiBase()}${endpointPath}`, {
+      cache: 'no-store',
+      headers: { 'X-Store-Id': activeStore },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const disp = res.headers.get('Content-Disposition') || '';
+    const fnMatch = disp.match(/filename="?([^";]+)"?/i);
+    const filename = (fnMatch && fnMatch[1]) ? fnMatch[1] : fallbackName;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    setStatusMsg(`✅ Berkas "${filename}" berhasil diunduh.`, 'success');
+  } catch (err) {
+    setStatusMsg(`❌ Gagal mengunduh berkas: ${err.message}`, 'error');
+  }
+}
+
+async function refreshSplitDbCounts() {
+  const el = document.getElementById('db-mode-split-counts');
+  if (!el) return;
+  try {
+    const activeStore = localStorage.getItem('tokorina_active_store_id') || 'TOKO-RINA-2';
+    const res = await fetch(`${resolveApiBase()}/api/database/info`, {
+      cache: 'no-store',
+      headers: { 'X-Store-Id': activeStore },
+    });
+    const info = await res.json();
+    if (info && info.onlineStats && info.offlineStats) {
+      el.textContent = `Status Terpisah → DB Online: ${info.onlineStats.items} item, ${info.onlineStats.transactions} transaksi | DB Offline: ${info.offlineStats.items} item, ${info.offlineStats.transactions} transaksi`;
+    }
+  } catch (_) {}
+}
+
+async function handleSyncDatabases(direction) {
+  const label = direction === 'OFFLINE_TO_ONLINE' ? 'DB Offline → DB Online' : 'DB Online → DB Offline';
+  if (!confirm(`Sinkronkan seluruh data dari ${label}?\nData tujuan akan diperbarui mengikuti sumber.`)) return;
+  setStatusMsg(`Menyinkronkan ${label}...`, 'info');
+  try {
+    const activeStore = localStorage.getItem('tokorina_active_store_id') || 'TOKO-RINA-2';
+    const res = await fetch(`${resolveApiBase()}/api/mode/sync`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Store-Id': activeStore },
+      body: JSON.stringify({ direction }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      setStatusMsg(`❌ Gagal sinkronisasi: ${data?.message || data?.error || 'Server error'}`, 'error');
+      return;
+    }
+    setStatusMsg(`✅ ${data.message}`, 'success');
+    await refreshSplitDbCounts();
+    setTimeout(() => window.location.reload(), 900);
+  } catch (err) {
+    setStatusMsg(`❌ Error sinkronisasi: ${err.message}`, 'error');
+  }
+}
+
+async function handleWipeOnlineDb() {
+  const txt = prompt('⚠️ HAPUS KHUSUS DB ONLINE:\nData DB Offline tidak akan terpengaruh.\nKetik "HAPUS ONLINE" untuk mengosongkan DB Online:');
+  if (txt !== 'HAPUS ONLINE') {
+    if (txt !== null) alert('❌ Konfirmasi dibatalkan.');
+    return;
+  }
+  setStatusMsg('Mengosongkan DB Online...', 'info');
+  try {
+    const activeStore = localStorage.getItem('tokorina_active_store_id') || 'TOKO-RINA-2';
+    const res = await fetch(`${resolveApiBase()}/api/database/wipe?target=ONLINE`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Store-Id': activeStore },
+      body: JSON.stringify({ target: 'ONLINE' }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      setStatusMsg(`❌ Gagal menghapus DB Online: ${data?.error || data?.message}`, 'error');
+      return;
+    }
+    try {
+      [
+        'pos_cached_master_items', 'pos_cached_transactions', 'pos_cached_purchases',
+        'pos_cached_suppliers', 'pos_cached_customers', 'pos_cached_debt_payments',
+        'pos_cached_piutang_payments', 'pos_cached_returns', 'pos_cached_cash_transfers',
+        'pos_cached_stock_opnames', 'pos_cached_transfers', 'pos_cached_conversions',
+        'pos_recent_sales_orders',
+      ].forEach((k) => localStorage.removeItem(k));
+    } catch (_) {}
+    setStatusMsg(`✅ ${data.message}`, 'success');
+    setTimeout(() => window.location.reload(), 900);
+  } catch (err) {
+    setStatusMsg(`❌ Error hapus DB Online: ${err.message}`, 'error');
   }
 }
 

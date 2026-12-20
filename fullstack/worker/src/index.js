@@ -714,18 +714,240 @@ export default {
         connected: Boolean(env.DB),
       });
     }
-    if (p === '/api/mode/export-json' && request.method === 'GET') {
-      const items = await dbAll(env, 'SELECT * FROM items WHERE store_id = ? AND deleted_at IS NULL', [storeId]);
-      const uoms = await dbAll(env, 'SELECT * FROM item_uoms WHERE deleted_at IS NULL');
-      const customers = await dbAll(env, 'SELECT * FROM customers WHERE store_id = ? AND deleted_at IS NULL', [storeId]);
-      const suppliers = await dbAll(env, 'SELECT * FROM suppliers WHERE store_id = ? AND deleted_at IS NULL', [storeId]);
-      const warehouses = await dbAll(env, 'SELECT * FROM warehouses WHERE store_id = ? AND deleted_at IS NULL', [storeId]);
-      const transactions = await dbAll(env, 'SELECT * FROM transactions WHERE store_id = ? AND deleted_at IS NULL', [storeId]);
-      return jsonRes({
+    const resolveTargetStore = (reqUrl, bodyObj) => {
+      const explicit = String(
+        (reqUrl && reqUrl.searchParams ? reqUrl.searchParams.get('target') : '') ||
+          (bodyObj && bodyObj.target ? bodyObj.target : '')
+      )
+        .trim()
+        .toUpperCase();
+      if (explicit === 'ONLINE') return baseStoreId;
+      if (explicit === 'OFFLINE') return `${baseStoreId}__OFFLINE`;
+      return storeId;
+    };
+
+    const sqlVal = (v) => {
+      if (v === null || v === undefined) return 'NULL';
+      if (typeof v === 'number') return Number.isFinite(v) ? String(v) : 'NULL';
+      if (typeof v === 'boolean') return v ? '1' : '0';
+      return `'${String(v).replace(/'/g, "''")}'`;
+    };
+
+    const buildExportPayload = async (targetStoreId) => {
+      const items = await dbAll(env, 'SELECT * FROM items WHERE store_id = ? AND deleted_at IS NULL', [targetStoreId]);
+      const uoms = await dbAll(
+        env,
+        'SELECT * FROM item_uoms WHERE item_id IN (SELECT id FROM items WHERE store_id = ? AND deleted_at IS NULL) AND deleted_at IS NULL',
+        [targetStoreId]
+      );
+      const customers = await dbAll(env, 'SELECT * FROM customers WHERE store_id = ? AND deleted_at IS NULL', [targetStoreId]);
+      const suppliers = await dbAll(env, 'SELECT * FROM suppliers WHERE store_id = ? AND deleted_at IS NULL', [targetStoreId]);
+      const transactions = await dbAll(env, 'SELECT * FROM transactions WHERE store_id = ? AND deleted_at IS NULL', [targetStoreId]);
+      const transactionItems = await dbAll(
+        env,
+        'SELECT * FROM transaction_items WHERE transaction_id IN (SELECT id FROM transactions WHERE store_id = ? AND deleted_at IS NULL)',
+        [targetStoreId]
+      );
+      const warehouses = await dbAll(env, 'SELECT * FROM warehouses WHERE store_id = ? AND deleted_at IS NULL', [targetStoreId]);
+      const targetMode = targetStoreId.endsWith('__OFFLINE') ? 'OFFLINE' : 'ONLINE';
+      return {
+        success: true,
+        engine: targetMode === 'OFFLINE' ? 'sqlite' : 'd1',
+        mode: targetMode,
+        storeId: baseStoreId,
+        targetStoreId,
         exported_at: new Date().toISOString(),
-        store_id: storeId,
-        engine: 'd1',
-        data: { items, item_uoms: uoms, customers, suppliers, warehouses, transactions },
+        counts: {
+          items: items.length,
+          item_uoms: uoms.length,
+          customers: customers.length,
+          suppliers: suppliers.length,
+          transactions: transactions.length,
+          transaction_items: transactionItems.length,
+          warehouses: warehouses.length,
+        },
+        data: { items, item_uoms: uoms, customers, suppliers, transactions, transaction_items: transactionItems, warehouses },
+      };
+    };
+
+    const wipeStoreData = async (targetStoreId) => {
+      const stmts = [
+        ['DELETE FROM transaction_items WHERE transaction_id IN (SELECT id FROM transactions WHERE store_id = ?)', [targetStoreId]],
+        ['DELETE FROM item_uoms WHERE item_id IN (SELECT id FROM items WHERE store_id = ?)', [targetStoreId]],
+        ['DELETE FROM transactions WHERE store_id = ?', [targetStoreId]],
+        ['DELETE FROM items WHERE store_id = ?', [targetStoreId]],
+        ['DELETE FROM customers WHERE store_id = ?', [targetStoreId]],
+        ['DELETE FROM suppliers WHERE store_id = ?', [targetStoreId]],
+        ['DELETE FROM telegram_order_drafts WHERE store_id = ?', [targetStoreId]],
+        ['DELETE FROM work_shifts WHERE store_id = ?', [targetStoreId]],
+        ['DELETE FROM ai_interaction_logs WHERE store_id = ?', [targetStoreId]],
+      ];
+      for (const [sql, params] of stmts) {
+        try {
+          await dbRun(env, sql, params);
+        } catch (_) {}
+      }
+    };
+
+    const restoreSnapshotToStore = async (targetStoreId, dataObj) => {
+      await wipeStoreData(targetStoreId);
+      const isOfflineNs = targetStoreId.endsWith('__OFFLINE');
+      const idMap = { items: new Map(), transactions: new Map() };
+      const remapPk = (rawId, prefix) => {
+        const s = String(rawId || '').trim();
+        if (!s) return `${prefix}${crypto.randomUUID().slice(0, 8)}`;
+        if (isOfflineNs) return s.startsWith('OFF_') ? s : `OFF_${s}`;
+        return s.startsWith('OFF_') ? s.slice(4) : s;
+      };
+
+      const restoreWithMap = async (tableName, rows, opts = {}) => {
+        if (!Array.isArray(rows) || rows.length === 0) return 0;
+        const info = await dbAll(env, `PRAGMA table_info(${tableName})`);
+        const validCols = new Set(info.map((c) => c.name));
+        if (validCols.size === 0) return 0;
+        let inserted = 0;
+        const batchStmts = [];
+        for (const rawRow of rows) {
+          if (!rawRow || typeof rawRow !== 'object') continue;
+          const row = { ...rawRow };
+          if (opts.forceStoreId && validCols.has('store_id')) row.store_id = targetStoreId;
+          if (opts.remapIdPrefix && row.id !== undefined) {
+            const oldId = String(row.id);
+            const newId = remapPk(oldId, opts.remapIdPrefix);
+            if (opts.idMapTarget) idMap[opts.idMapTarget].set(oldId, newId);
+            row.id = newId;
+          }
+          if (opts.omitId) delete row.id;
+          if (opts.remapItemId && row.item_id !== undefined) {
+            const mapped = idMap.items.get(String(row.item_id));
+            row.item_id = mapped || (isOfflineNs ? remapPk(row.item_id, 'itm_') : String(row.item_id).replace(/^OFF_/, ''));
+          }
+          if (opts.remapTxId && row.transaction_id !== undefined) {
+            const mappedTx = idMap.transactions.get(String(row.transaction_id));
+            if (mappedTx !== undefined) row.transaction_id = mappedTx;
+          }
+          if (opts.remapInvoice && row.invoice_no) {
+            const inv = String(row.invoice_no);
+            row.invoice_no = isOfflineNs ? (inv.startsWith('OFF-') ? inv : `OFF-${inv}`) : inv.replace(/^OFF-/, '');
+          }
+          if (opts.uuidRefresh && validCols.has('uuid') && isOfflineNs) {
+            row.uuid = crypto.randomUUID();
+          }
+          const cols = Object.keys(row).filter((k) => validCols.has(k) && row[k] !== undefined);
+          if (cols.length === 0) continue;
+          const placeholders = cols.map(() => '?').join(', ');
+          const vals = cols.map((k) => (row[k] === undefined ? null : row[k]));
+          if (opts.captureAutoId) {
+            const ins = await dbFirst(env, `INSERT INTO ${tableName} (${cols.join(', ')}) VALUES (${placeholders}) RETURNING id`, vals);
+            if (ins && ins.id !== undefined && rawRow.id !== undefined) {
+              idMap.transactions.set(String(rawRow.id), ins.id);
+            }
+          } else {
+            batchStmts.push(env.DB.prepare(`INSERT OR REPLACE INTO ${tableName} (${cols.join(', ')}) VALUES (${placeholders})`).bind(...vals));
+          }
+          inserted += 1;
+        }
+        for (let i = 0; i < batchStmts.length; i += 50) {
+          await env.DB.batch(batchStmts.slice(i, i + 50));
+        }
+        return inserted;
+      };
+
+      return {
+        customers: await restoreWithMap('customers', dataObj.customers, { forceStoreId: true, remapIdPrefix: 'cust_', uuidRefresh: true }),
+        suppliers: await restoreWithMap('suppliers', dataObj.suppliers, { forceStoreId: true, remapIdPrefix: 'sup_', uuidRefresh: true }),
+        items: await restoreWithMap('items', dataObj.items, { forceStoreId: true, remapIdPrefix: 'itm_', idMapTarget: 'items', uuidRefresh: true }),
+        item_uoms: await restoreWithMap('item_uoms', dataObj.item_uoms, { omitId: true, remapItemId: true, uuidRefresh: true }),
+        transactions: await restoreWithMap('transactions', dataObj.transactions, { forceStoreId: true, omitId: true, remapInvoice: true, captureAutoId: true, uuidRefresh: true }),
+        transaction_items: await restoreWithMap('transaction_items', dataObj.transaction_items, { omitId: true, remapTxId: true, remapItemId: true, uuidRefresh: true }),
+      };
+    };
+
+    if (p === '/api/mode/export-json' && request.method === 'GET') {
+      const targetStoreId = url.searchParams.get('target') ? resolveTargetStore(url, null) : baseStoreId;
+      const payload = await buildExportPayload(targetStoreId);
+      const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const tag = targetStoreId.endsWith('__OFFLINE') ? 'OFFLINE' : 'ONLINE';
+      const safeStore = String(baseStoreId || 'TOKO-RINA-2').replace(/[^a-zA-Z0-9_-]/g, '_');
+      return new Response(JSON.stringify(payload, null, 2), {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Content-Disposition': `attachment; filename="rinaflow_${tag.toLowerCase()}_${safeStore}_${ymd}.json"`,
+          'Access-Control-Expose-Headers': 'Content-Disposition',
+          'Cache-Control': 'no-store',
+          ...CORS_HEADERS,
+        },
+      });
+    }
+    if (p === '/api/mode/export-sql' && request.method === 'GET') {
+      const targetStoreId = url.searchParams.get('target') ? resolveTargetStore(url, null) : baseStoreId;
+      const payload = await buildExportPayload(targetStoreId);
+      const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const safeStore = String(baseStoreId || 'TOKO-RINA-2').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const lines = [`-- RinaFlow SQL Dump (${payload.mode}) | Store: ${targetStoreId} | ${payload.exported_at}`];
+      const emitInserts = (tbl, rows) => {
+        for (const r of rows || []) {
+          const cols = Object.keys(r);
+          if (!cols.length) continue;
+          lines.push(`INSERT INTO ${tbl} (${cols.join(', ')}) VALUES (${cols.map((c) => sqlVal(r[c])).join(', ')});`);
+        }
+      };
+      emitInserts('warehouses', payload.data.warehouses);
+      emitInserts('customers', payload.data.customers);
+      emitInserts('suppliers', payload.data.suppliers);
+      emitInserts('items', payload.data.items);
+      emitInserts('item_uoms', payload.data.item_uoms);
+      emitInserts('transactions', payload.data.transactions);
+      emitInserts('transaction_items', payload.data.transaction_items);
+      return new Response(lines.join('\n') + '\n', {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/sql; charset=utf-8',
+          'Content-Disposition': `attachment; filename="rinaflow_dump_${safeStore}_${ymd}.sql"`,
+          'Access-Control-Expose-Headers': 'Content-Disposition',
+          'Cache-Control': 'no-store',
+          ...CORS_HEADERS,
+        },
+      });
+    }
+    if (p === '/api/mode/import-json' && request.method === 'POST') {
+      const rawText = await request.text();
+      let parsed = null;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch (_) {
+        return jsonRes({ success: false, message: 'Format file JSON tidak valid.' }, 400);
+      }
+      const dataObj = parsed && typeof parsed === 'object' ? (parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed) : null;
+      if (!dataObj || (!Array.isArray(dataObj.items) && !Array.isArray(dataObj.customers) && !Array.isArray(dataObj.suppliers) && !Array.isArray(dataObj.transactions))) {
+        return jsonRes({ success: false, message: 'File JSON tidak memuat data toko yang valid.' }, 400);
+      }
+      const targetStoreId = (url.searchParams.get('target') || parsed?.target) ? resolveTargetStore(url, parsed) : baseStoreId;
+      const counts = await restoreSnapshotToStore(targetStoreId, dataObj);
+      const targetMode = targetStoreId.endsWith('__OFFLINE') ? 'OFFLINE' : 'ONLINE';
+      return jsonRes({
+        success: true,
+        target: targetMode,
+        storeId: targetStoreId,
+        engine: targetMode === 'OFFLINE' ? 'sqlite' : 'd1',
+        counts,
+        restoredCounts: counts,
+        message: `Berhasil memulihkan ke DB ${targetMode} (${counts.items} item, ${counts.customers} pelanggan, ${counts.suppliers} supplier, ${counts.transactions} transaksi).`,
+      });
+    }
+    if (p === '/api/mode/sync' && request.method === 'POST') {
+      const b = await parseBody(request);
+      const dir = String(b.direction || 'ONLINE_TO_OFFLINE').toUpperCase();
+      const srcStore = dir === 'OFFLINE_TO_ONLINE' ? `${baseStoreId}__OFFLINE` : baseStoreId;
+      const dstStore = dir === 'OFFLINE_TO_ONLINE' ? baseStoreId : `${baseStoreId}__OFFLINE`;
+      const snap = await buildExportPayload(srcStore);
+      const counts = await restoreSnapshotToStore(dstStore, snap.data);
+      return jsonRes({
+        success: true,
+        direction: dir,
+        counts,
+        message: `Sinkronisasi ${dir === 'OFFLINE_TO_ONLINE' ? 'Offline → Online' : 'Online → Offline'} berhasil (${counts.items} item, ${counts.transactions} transaksi).`,
       });
     }
     if (p === '/api/activity-log') {
@@ -1383,18 +1605,27 @@ export default {
         });
       }
       if (p === '/api/database/info' && request.method === 'GET') {
-        const it = (await dbFirst(env, 'SELECT COUNT(*) AS cnt FROM items WHERE store_id = ? AND deleted_at IS NULL', [storeId])) || { cnt: 0 };
-        const cu = (await dbFirst(env, 'SELECT COUNT(*) AS cnt FROM customers WHERE store_id = ? AND deleted_at IS NULL', [storeId])) || { cnt: 0 };
-        const su = (await dbFirst(env, 'SELECT COUNT(*) AS cnt FROM suppliers WHERE store_id = ? AND deleted_at IS NULL', [storeId])) || { cnt: 0 };
-        const wh = (await dbFirst(env, 'SELECT COUNT(*) AS cnt FROM warehouses WHERE store_id = ? AND deleted_at IS NULL', [storeId])) || { cnt: 0 };
-        const tx = (await dbFirst(env, 'SELECT COUNT(*) AS cnt FROM transactions WHERE store_id = ? AND deleted_at IS NULL', [storeId])) || { cnt: 0 };
+        const offStore = `${baseStoreId}__OFFLINE`;
+        const [it, cu, su, wh, tx, onIt, onTx, offIt, offTx] = await Promise.all([
+          dbFirst(env, 'SELECT COUNT(*) AS cnt FROM items WHERE store_id = ? AND deleted_at IS NULL', [storeId]),
+          dbFirst(env, 'SELECT COUNT(*) AS cnt FROM customers WHERE store_id = ? AND deleted_at IS NULL', [storeId]),
+          dbFirst(env, 'SELECT COUNT(*) AS cnt FROM suppliers WHERE store_id = ? AND deleted_at IS NULL', [storeId]),
+          dbFirst(env, 'SELECT COUNT(*) AS cnt FROM warehouses WHERE store_id = ? AND deleted_at IS NULL', [storeId]),
+          dbFirst(env, 'SELECT COUNT(*) AS cnt FROM transactions WHERE store_id = ? AND deleted_at IS NULL', [storeId]),
+          dbFirst(env, 'SELECT COUNT(*) AS cnt FROM items WHERE store_id = ? AND deleted_at IS NULL', [baseStoreId]),
+          dbFirst(env, 'SELECT COUNT(*) AS cnt FROM transactions WHERE store_id = ? AND deleted_at IS NULL', [baseStoreId]),
+          dbFirst(env, 'SELECT COUNT(*) AS cnt FROM items WHERE store_id = ? AND deleted_at IS NULL', [offStore]),
+          dbFirst(env, 'SELECT COUNT(*) AS cnt FROM transactions WHERE store_id = ? AND deleted_at IS NULL', [offStore]),
+        ]);
         const stats = {
-          items: Number(it.cnt || 0),
-          customers: Number(cu.cnt || 0),
-          suppliers: Number(su.cnt || 0),
-          warehouses: Number(wh.cnt || 0),
-          transactions: Number(tx.cnt || 0),
+          items: Number(it?.cnt || 0),
+          customers: Number(cu?.cnt || 0),
+          suppliers: Number(su?.cnt || 0),
+          warehouses: Number(wh?.cnt || 0),
+          transactions: Number(tx?.cnt || 0),
         };
+        const onlineStats = { items: Number(onIt?.cnt || 0), transactions: Number(onTx?.cnt || 0) };
+        const offlineStats = { items: Number(offIt?.cnt || 0), transactions: Number(offTx?.cnt || 0) };
         return jsonRes({
           success: true,
           engine: activeDbMode === 'OFFLINE' ? 'sqlite' : 'd1',
@@ -1404,6 +1635,8 @@ export default {
           fileSizeFormatted: activeDbMode === 'OFFLINE' ? 'SQLite Offline (Terpisah)' : 'Cloud D1 Edge',
           sizeLabel: activeDbMode === 'OFFLINE' ? 'SQLite Offline (Terpisah)' : 'Cloud D1 Edge',
           stats,
+          onlineStats,
+          offlineStats,
           itemsCount: stats.items,
           transactionsCount: stats.transactions,
         });
@@ -1415,95 +1648,17 @@ export default {
         return jsonRes({ success: true, deleted: 0, message: 'Riwayat cadangan cloud bersih.' });
       }
 
-      const wipeStoreData = async (targetStoreId) => {
-        const stmts = [
-          ['DELETE FROM transaction_items WHERE transaction_id IN (SELECT id FROM transactions WHERE store_id = ?)', [targetStoreId]],
-          ['DELETE FROM item_uoms WHERE item_id IN (SELECT id FROM items WHERE store_id = ?)', [targetStoreId]],
-          ['DELETE FROM transactions WHERE store_id = ?', [targetStoreId]],
-          ['DELETE FROM items WHERE store_id = ?', [targetStoreId]],
-          ['DELETE FROM customers WHERE store_id = ?', [targetStoreId]],
-          ['DELETE FROM suppliers WHERE store_id = ?', [targetStoreId]],
-          ['DELETE FROM telegram_order_drafts WHERE store_id = ?', [targetStoreId]],
-          ['DELETE FROM work_shifts WHERE store_id = ?', [targetStoreId]],
-          ['DELETE FROM ai_interaction_logs WHERE store_id = ?', [targetStoreId]],
-        ];
-        for (const [sql, params] of stmts) {
-          try {
-            await dbRun(env, sql, params);
-          } catch (_) {}
-        }
-      };
-
-      const restoreTableRows = async (tableName, rows, forceStoreId) => {
-        if (!Array.isArray(rows) || rows.length === 0) return 0;
-        const info = await dbAll(env, `PRAGMA table_info(${tableName})`);
-        const validCols = new Set(info.map((c) => c.name));
-        if (validCols.size === 0) return 0;
-        let inserted = 0;
-        for (const rawRow of rows) {
-          if (!rawRow || typeof rawRow !== 'object') continue;
-          const row = { ...rawRow };
-          if (forceStoreId && validCols.has('store_id')) {
-            row.store_id = storeId;
-          }
-          const cols = Object.keys(row).filter((k) => validCols.has(k) && row[k] !== undefined);
-          if (cols.length === 0) continue;
-          const placeholders = cols.map(() => '?').join(', ');
-          const sql = `INSERT OR REPLACE INTO ${tableName} (${cols.join(', ')}) VALUES (${placeholders})`;
-          const vals = cols.map((k) => (row[k] === undefined ? null : row[k]));
-          await dbRun(env, sql, vals);
-          inserted += 1;
-        }
-        return inserted;
-      };
-
       if (p === '/api/database/export' && request.method === 'GET') {
-        const items = await dbAll(env, 'SELECT * FROM items WHERE store_id = ? AND deleted_at IS NULL', [storeId]);
-        const uoms = await dbAll(
-          env,
-          'SELECT * FROM item_uoms WHERE item_id IN (SELECT id FROM items WHERE store_id = ? AND deleted_at IS NULL) AND deleted_at IS NULL',
-          [storeId]
-        );
-        const customers = await dbAll(env, 'SELECT * FROM customers WHERE store_id = ? AND deleted_at IS NULL', [storeId]);
-        const suppliers = await dbAll(env, 'SELECT * FROM suppliers WHERE store_id = ? AND deleted_at IS NULL', [storeId]);
-        const transactions = await dbAll(env, 'SELECT * FROM transactions WHERE store_id = ? AND deleted_at IS NULL', [storeId]);
-        const transactionItems = await dbAll(
-          env,
-          'SELECT * FROM transaction_items WHERE transaction_id IN (SELECT id FROM transactions WHERE store_id = ? AND deleted_at IS NULL)',
-          [storeId]
-        );
-        const warehouses = await dbAll(env, 'SELECT * FROM warehouses WHERE store_id = ? AND deleted_at IS NULL', [storeId]);
+        const targetStoreId = resolveTargetStore(url, null);
+        const payload = await buildExportPayload(targetStoreId);
         const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-        const safeStore = String(storeId || 'TOKO-RINA-2').replace(/[^a-zA-Z0-9_-]/g, '_');
-        const payload = {
-          success: true,
-          engine: 'd1',
-          storeId,
-          exported_at: new Date().toISOString(),
-          counts: {
-            items: items.length,
-            item_uoms: uoms.length,
-            customers: customers.length,
-            suppliers: suppliers.length,
-            transactions: transactions.length,
-            transaction_items: transactionItems.length,
-            warehouses: warehouses.length,
-          },
-          data: {
-            items,
-            item_uoms: uoms,
-            customers,
-            suppliers,
-            transactions,
-            transaction_items: transactionItems,
-            warehouses,
-          },
-        };
+        const safeStore = String(baseStoreId || 'TOKO-RINA-2').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const tag = targetStoreId.endsWith('__OFFLINE') ? 'offline' : 'online';
         return new Response(JSON.stringify(payload, null, 2), {
           status: 200,
           headers: {
             'Content-Type': 'application/json; charset=utf-8',
-            'Content-Disposition': `attachment; filename="rinaflow_backup_${safeStore}_${ymd}.json"`,
+            'Content-Disposition': `attachment; filename="rinaflow_backup_${tag}_${safeStore}_${ymd}.json"`,
             'Access-Control-Expose-Headers': 'Content-Disposition',
             'Cache-Control': 'no-store',
             ...CORS_HEADERS,
@@ -1512,29 +1667,34 @@ export default {
       }
 
       if (p === '/api/database/wipe' && request.method === 'POST') {
-        await wipeStoreData(env, storeId);
+        const b = await parseBody(request);
+        const targetStoreId = resolveTargetStore(url, b);
+        const targetMode = targetStoreId.endsWith('__OFFLINE') ? 'OFFLINE' : 'ONLINE';
+        await wipeStoreData(targetStoreId);
         return jsonRes({
           success: true,
-          storeId,
-          message: 'Seluruh isi data barang, pelanggan, supplier, dan transaksi telah berhasil dikosongkan (Database Dihapus)! Silakan uji coba memulihkan data dengan fitur Restore.',
+          target: targetMode,
+          storeId: targetStoreId,
+          message: `Seluruh isi data DB ${targetMode} (barang, pelanggan, supplier, dan transaksi) telah berhasil dikosongkan!`,
         });
       }
 
       if (p === '/api/database/create-new' && request.method === 'POST') {
         const b = await parseBody(request);
-        await wipeStoreData(env, storeId);
+        const targetStoreId = resolveTargetStore(url, b);
+        await wipeStoreData(targetStoreId);
         if (b && b.storeName && String(b.storeName).trim()) {
           try {
             await dbRun(env, 'UPDATE stores SET name = ?, updated_at = ? WHERE id = ?', [
               String(b.storeName).trim(),
               new Date().toISOString(),
-              storeId,
+              baseStoreId,
             ]);
           } catch (_) {}
         }
         return jsonRes({
           success: true,
-          storeId,
+          storeId: targetStoreId,
           message: 'Database baru berhasil disiapkan bersih untuk pembukuan toko!',
         });
       }
@@ -1569,79 +1729,16 @@ export default {
             400
           );
         }
-
-        await wipeStoreData(env, storeId);
-        const isOfflineNs = storeId.endsWith('__OFFLINE');
-        const idMap = { items: new Map(), transactions: new Map() };
-        const remapPk = (rawId, prefix) => {
-          const s = String(rawId || '').trim();
-          if (!s) return `${prefix}${crypto.randomUUID().slice(0, 8)}`;
-          if (isOfflineNs) return s.startsWith('OFF_') ? s : `OFF_${s}`;
-          return s.startsWith('OFF_') ? s.slice(4) : s;
-        };
-
-        const restoreWithMap = async (tableName, rows, opts = {}) => {
-          if (!Array.isArray(rows) || rows.length === 0) return 0;
-          const info = await dbAll(env, `PRAGMA table_info(${tableName})`);
-          const validCols = new Set(info.map((c) => c.name));
-          if (validCols.size === 0) return 0;
-          let inserted = 0;
-          for (const rawRow of rows) {
-            if (!rawRow || typeof rawRow !== 'object') continue;
-            const row = { ...rawRow };
-            if (opts.forceStoreId && validCols.has('store_id')) row.store_id = storeId;
-            if (opts.remapIdPrefix && row.id !== undefined) {
-              const oldId = String(row.id);
-              const newId = remapPk(oldId, opts.remapIdPrefix);
-              if (opts.idMapTarget) idMap[opts.idMapTarget].set(oldId, newId);
-              row.id = newId;
-            }
-            if (opts.omitId) delete row.id;
-            if (opts.remapItemId && row.item_id !== undefined) {
-              const mapped = idMap.items.get(String(row.item_id));
-              row.item_id = mapped || (isOfflineNs ? remapPk(row.item_id, 'itm_') : String(row.item_id).replace(/^OFF_/, ''));
-            }
-            if (opts.remapTxId && row.transaction_id !== undefined) {
-              const mappedTx = idMap.transactions.get(String(row.transaction_id));
-              if (mappedTx !== undefined) row.transaction_id = mappedTx;
-            }
-            if (opts.remapInvoice && row.invoice_no) {
-              const inv = String(row.invoice_no);
-              row.invoice_no = isOfflineNs ? (inv.startsWith('OFF-') ? inv : `OFF-${inv}`) : inv.replace(/^OFF-/, '');
-            }
-            if (opts.uuidRefresh && validCols.has('uuid') && isOfflineNs) {
-              row.uuid = crypto.randomUUID();
-            }
-            const cols = Object.keys(row).filter((k) => validCols.has(k) && row[k] !== undefined);
-            if (cols.length === 0) continue;
-            const placeholders = cols.map(() => '?').join(', ');
-            const vals = cols.map((k) => (row[k] === undefined ? null : row[k]));
-            if (opts.captureAutoId) {
-              const ins = await dbFirst(env, `INSERT INTO ${tableName} (${cols.join(', ')}) VALUES (${placeholders}) RETURNING id`, vals);
-              if (ins && ins.id !== undefined && rawRow.id !== undefined) {
-                idMap.transactions.set(String(rawRow.id), ins.id);
-              }
-            } else {
-              await dbRun(env, `INSERT OR REPLACE INTO ${tableName} (${cols.join(', ')}) VALUES (${placeholders})`, vals);
-            }
-            inserted += 1;
-          }
-          return inserted;
-        };
-
-        const counts = {
-          customers: await restoreWithMap('customers', dataObj.customers, { forceStoreId: true, remapIdPrefix: 'cust_', uuidRefresh: true }),
-          suppliers: await restoreWithMap('suppliers', dataObj.suppliers, { forceStoreId: true, remapIdPrefix: 'sup_', uuidRefresh: true }),
-          items: await restoreWithMap('items', dataObj.items, { forceStoreId: true, remapIdPrefix: 'itm_', idMapTarget: 'items', uuidRefresh: true }),
-          item_uoms: await restoreWithMap('item_uoms', dataObj.item_uoms, { omitId: true, remapItemId: true, uuidRefresh: true }),
-          transactions: await restoreWithMap('transactions', dataObj.transactions, { forceStoreId: true, omitId: true, remapInvoice: true, captureAutoId: true, uuidRefresh: true }),
-          transaction_items: await restoreWithMap('transaction_items', dataObj.transaction_items, { omitId: true, remapTxId: true, remapItemId: true, uuidRefresh: true }),
-        };
+        const targetStoreId = resolveTargetStore(url, parsed);
+        const targetMode = targetStoreId.endsWith('__OFFLINE') ? 'OFFLINE' : 'ONLINE';
+        const counts = await restoreSnapshotToStore(targetStoreId, dataObj);
         return jsonRes({
           success: true,
-          storeId,
+          target: targetMode,
+          storeId: targetStoreId,
           counts,
-          message: `Database berhasil dipulihkan (${counts.items} item, ${counts.customers} pelanggan, ${counts.suppliers} supplier, ${counts.transactions} transaksi).`,
+          restoredCounts: counts,
+          message: `Database ${targetMode} berhasil dipulihkan (${counts.items} item, ${counts.customers} pelanggan, ${counts.suppliers} supplier, ${counts.transactions} transaksi).`,
         });
       }
 
@@ -1761,8 +1858,8 @@ export default {
 
       // Market Radar (RinaInsight AI Market Intelligence + Rekomendasi Item Baru)
       if (p === '/api/market-radar' && request.method === 'GET') {
-        const items = await dbAll(env, 'SELECT id, name, category, base_uom, stock, min_stock, buy_price, sell_price FROM items WHERE store_id = ? AND deleted_at IS NULL ORDER BY name ASC', [storeId]);
-        const findMatch = (kw) => items.find((it) => String(it.name || '').toLowerCase().includes(kw)) || items[0] || {};
+        const items = await dbAll(env, 'SELECT id, name, category, base_uom, stock, min_stock, buy_price, sell_price FROM items WHERE store_id = ? AND deleted_at IS NULL ORDER BY name ASC', [baseStoreId]);
+        const findMatch = (kw) => items.find((it) => String(it.name || '').toLowerCase().includes(kw)) || null;
         const formatMatched = (it) => ({
           id: it.id,
           name: it.name,
@@ -1785,21 +1882,27 @@ export default {
           { id: 'RI-NEWS-08', kw: 'aqua', trend: 'STABIL', badge: '🔵 INFO PASAR (STABIL)', source: 'RinaInsight AI • NVIDIA Nemotron + Tavily', time: 'Kemarin, 06:00 WIB', title: 'Permintaan Air Minum Kemasan Stabil Tinggi di Segmen Kantin & Warkop', advice: 'Perputaran cepat (fast-moving) — pastikan stok minimal 100 botol tetap terjaga di rak depan.', link: 'https://www.kemendag.go.id/' },
         ];
 
-        const news = newsTemplates.map((t) => {
-          const matched = formatMatched(findMatch(t.kw));
-          return {
-            id: t.id,
-            trend: t.trend,
-            badge: t.badge,
-            source: t.source,
-            time: t.time,
-            title: t.title,
-            commodityLabel: matched.name,
-            advice: t.advice,
-            link: t.link,
-            matchedItem: matched,
-          };
-        });
+        const news = items.length === 0
+          ? []
+          : newsTemplates
+              .map((t) => {
+                const rawMatch = findMatch(t.kw);
+                if (!rawMatch) return null;
+                const matched = formatMatched(rawMatch);
+                return {
+                  id: t.id,
+                  trend: t.trend,
+                  badge: t.badge,
+                  source: t.source,
+                  time: t.time,
+                  title: t.title,
+                  commodityLabel: matched.name,
+                  advice: t.advice,
+                  link: t.link,
+                  matchedItem: matched,
+                };
+              })
+              .filter(Boolean);
 
         const existingNames = items.map((i) => String(i.name || '').toLowerCase());
         const recCatalog = [

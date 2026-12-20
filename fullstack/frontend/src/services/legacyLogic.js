@@ -20820,12 +20820,13 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
       }
     };
 
-    async function eksporDatabaseSQLite() {
+    async function eksporDatabaseSQLite(targetMode) {
       if (typeof logUserActivity === 'function') {
-        logUserActivity('Ekspor Database', 'Menyimpan cadangan berkas SQLite ke lokasi pilihan pengguna');
+        logUserActivity('Ekspor Database', 'Menyimpan cadangan berkas database ke lokasi pilihan pengguna');
       }
       const dStr = getTodayYmdLocal().replace(/-/g, '');
       const dlName = `pos_toko_backup_${dStr}.sqlite`;
+      const targetQuery = (targetMode === 'ONLINE' || targetMode === 'OFFLINE') ? `?target=${targetMode}` : '';
 
       if (window.AndroidPrint && typeof window.AndroidPrint.saveDatabaseWithPicker === 'function') {
         window._pendingDbExportBackup = true;
@@ -20835,7 +20836,7 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
 
       try {
         const activeStore = localStorage.getItem('tokorina_active_store_id') || 'TOKO-RINA-2';
-        const res = await fetch(`${getApiBase()}/api/database/export`, {
+        const res = await fetch(`${getApiBase()}/api/database/export${targetQuery}`, {
           cache: 'no-store',
           headers: { 'X-Store-Id': activeStore },
         });
@@ -20893,11 +20894,14 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
       if (typeof loadLogHistoriJamKerja === 'function') loadLogHistoriJamKerja();
     }
 
-    async function prosesRestoreDatabaseFile(inputEl) {
+    async function prosesRestoreDatabaseFile(inputEl, explicitTarget) {
       const file = inputEl.files[0];
       if (!file) return;
+      const targetMode = explicitTarget || window._pendingRestoreTarget || '';
+      window._pendingRestoreTarget = '';
+      const targetQuery = (targetMode === 'ONLINE' || targetMode === 'OFFLINE') ? `?target=${targetMode}` : '';
 
-      const confirmMsg = '⚠️ PERINGATAN RESTORE DATABASE:\n\nApakah Anda yakin ingin memulihkan database dari berkas "' + file.name + '"?\n\nSeluruh data barang, transaksi, dan pelanggan saat ini akan diperbarui sesuai isi berkas cadangan ini.';
+      const confirmMsg = '⚠️ PERINGATAN RESTORE DATABASE' + (targetMode ? ` (${targetMode})` : '') + ':\n\nApakah Anda yakin ingin memulihkan database dari berkas "' + file.name + '"?\n\nSeluruh data barang, transaksi, dan pelanggan pada target tersebut akan diperbarui sesuai isi berkas cadangan ini.';
       if (!confirm(confirmMsg)) {
         inputEl.value = '';
         return;
@@ -20916,7 +20920,7 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
         const arrayBuffer = await file.arrayBuffer();
 
         const activeStore = localStorage.getItem('tokorina_active_store_id') || 'TOKO-RINA-2';
-        const res = await fetch(`${getApiBase()}/api/database/restore`, {
+        const res = await fetch(`${getApiBase()}/api/database/restore${targetQuery}`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/octet-stream',
@@ -20927,6 +20931,15 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
 
         const json = await res.json();
         if (json.success) {
+          try {
+            [
+              'pos_cached_master_items', 'pos_cached_transactions', 'pos_cached_purchases',
+              'pos_cached_suppliers', 'pos_cached_customers', 'pos_cached_debt_payments',
+              'pos_cached_piutang_payments', 'pos_cached_returns', 'pos_cached_cash_transfers',
+              'pos_cached_stock_opnames', 'pos_cached_transfers', 'pos_cached_conversions',
+              'pos_recent_sales_orders',
+            ].forEach((k) => localStorage.removeItem(k));
+          } catch (_) {}
           // Tutup modal pengelola database
           if (typeof tutupModalPengelolaDatabase === 'function') {
             tutupModalPengelolaDatabase();
@@ -21151,13 +21164,14 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
     window.tutupModalPengelolaDatabase = tutupModalPengelolaDatabase;
     window.eksporDatabaseSQLite = eksporDatabaseSQLite;
     window.prosesRestoreDatabaseFile = prosesRestoreDatabaseFile;
-        async function hapusKosongkanDatabaseAction() {
+        async function hapusKosongkanDatabaseAction(targetMode) {
       if (typeof hasMatrixPerm === 'function' && !hasMatrixPerm('mat-a-wipe')) {
         alert('⛔ Akses Ditolak! Role Anda tidak memiliki izin Hapus / Reset Database di Matriks Hak Akses.');
         return;
       }
+      const targetLabel = (targetMode === 'ONLINE' || targetMode === 'OFFLINE') ? ` (${targetMode})` : '';
       const confirmText = prompt(
-        '⚠️ PERINGATAN HAPUS SELURUH DATABASE TOKO:\n\n' +
+        `⚠️ PERINGATAN HAPUS DATABASE TOKO${targetLabel}:\n\n` +
         'Tindakan ini akan MENGOSONGKAN SELURUH DATA:\n' +
         '• Seluruh Item Produk & Stok Fisik Toko\n' +
         '• Seluruh Data Pelanggan & Catatan Piutang\n' +
@@ -21178,8 +21192,11 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
       }
 
       try {
-        const res = await apiFetch('/api/database/wipe', {
-          method: 'POST'
+        const wipeBody = (targetMode === 'ONLINE' || targetMode === 'OFFLINE') ? JSON.stringify({ target: targetMode }) : undefined;
+        const wipeQuery = (targetMode === 'ONLINE' || targetMode === 'OFFLINE') ? `?target=${targetMode}` : '';
+        const res = await apiFetch(`/api/database/wipe${wipeQuery}`, {
+          method: 'POST',
+          body: wipeBody,
         });
 
         if (res && res.success) {
@@ -21398,15 +21415,16 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
 
           syncDbDisplayNameFromStoreProfile();
 
-          // Ukuran Database SQLite & Jumlah Transaksi
+          // Ukuran Database SQLite & Jumlah Transaksi (tampilkan stat DB Offline khusus panel Offline)
           const sizeCard = document.getElementById('db-stat-size-card');
           const txCount = document.getElementById('db-stat-tx-count');
+          const offStats = infoRes.offlineStats || infoRes.stats || {};
+          const onStats = infoRes.onlineStats || infoRes.stats || {};
           if (sizeCard) {
-            sizeCard.innerText = `${infoRes.fileSizeFormatted} (${getStoreDbDisplayName()})`;
+            sizeCard.innerText = `SQLite Offline (${getStoreDbDisplayName()}) — ${offStats.items ?? 0} Item`;
           }
           if (txCount) {
-            const count = infoRes.stats?.transactions || 0;
-            txCount.innerText = `Total ${count.toLocaleString('id-ID')} transaksi tersimpan`;
+            txCount.innerText = `Offline: ${offStats.transactions ?? 0} tx · Online: ${onStats.items ?? 0} item / ${onStats.transactions ?? 0} tx`;
           }
 
           // Backup Terakhir

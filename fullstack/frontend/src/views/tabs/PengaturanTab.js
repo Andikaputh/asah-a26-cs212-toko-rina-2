@@ -1077,19 +1077,19 @@ Terima kasih atas kunjungan Anda!</textarea>
             </div>
             <!-- TOOLBAR PENGELOLA DATABASE & TESTING RESTORE (EKSPOR, RESTORE, HAPUS DB) -->
             <div class="flex items-center gap-2 flex-wrap">
-              <!-- 1. Ekspor / Download Database -->
-              <button type="button" onclick="eksporDatabaseSQLite()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-lg flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Ekspor dan unduh berkas database SQLite ke Flashdisk/Laptop">
-                <span>📥</span> Ekspor Database (.sqlite)
+              <!-- 1. Ekspor / Download Database Offline -->
+              <button type="button" onclick="eksporDatabaseSQLite('OFFLINE')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-lg flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Ekspor dan unduh cadangan DB Offline">
+                <span>📥</span> Ekspor DB Offline
               </button>
 
-              <!-- 2. Pulihkan / Restore Database -->
-              <button type="button" onclick="document.getElementById('inp-restore-sqlite').click()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-lg flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Pulihkan / Restore database dari berkas backup yang ada">
-                <span>📤</span> Pulihkan (Restore)
+              <!-- 2. Pulihkan / Restore Database Offline -->
+              <button type="button" onclick="window._pendingRestoreTarget='OFFLINE'; document.getElementById('inp-restore-sqlite').click()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-lg flex items-center gap-1.5 cursor-pointer transition transform active:scale-95" title="Pulihkan / Restore DB Offline dari berkas cadangan">
+                <span>📤</span> Pulihkan DB Offline
               </button>
 
-              <!-- 3. Hapus / Reset Database (Untuk Uji Coba Ekspor & Restore) -->
-              <button type="button" onclick="hapusKosongkanDatabaseAction()" id="btn-hapus-db" class="bg-rose-700 hover:bg-rose-600 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-lg flex items-center gap-1.5 cursor-pointer transition transform active:scale-95 border border-rose-500/50" title="Hapus / Kosongkan seluruh data toko untuk menguji coba pemulihan dari berkas ekspor">
-                <span>🗑️</span> Hapus / Reset DB
+              <!-- 3. Hapus / Reset Database Offline -->
+              <button type="button" onclick="hapusKosongkanDatabaseAction('OFFLINE')" id="btn-hapus-db" class="bg-rose-700 hover:bg-rose-600 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-lg flex items-center gap-1.5 cursor-pointer transition transform active:scale-95 border border-rose-500/50" title="Kosongkan khusus DB Offline tanpa menyentuh DB Online">
+                <span>🗑️</span> Hapus / Reset DB Offline
               </button>
 
               <!-- 4. Dialog Lengkap Pengelola Database -->
