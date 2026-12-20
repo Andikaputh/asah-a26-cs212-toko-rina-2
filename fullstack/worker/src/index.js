@@ -807,6 +807,21 @@ export default {
           return jsonRes({ success: false, message: 'Nama Toko, Nama Pemilik, Username, dan Password wajib diisi!' }, 400);
         }
 
+        const existingStore = await dbFirst(
+          env,
+          'SELECT id, name FROM stores WHERE LOWER(TRIM(name)) = LOWER(?) LIMIT 1',
+          [storeName]
+        );
+        if (existingStore) {
+          return jsonRes(
+            {
+              success: false,
+              message: `Nama toko "${storeName}" sudah terdaftar di database. Gunakan nama toko lain atau gabung sebagai karyawan dengan Kode Toko.`,
+            },
+            409
+          );
+        }
+
         const existingUser = await dbFirst(
           env,
           'SELECT id FROM users WHERE LOWER(username) = ? AND deleted_at IS NULL LIMIT 1',
