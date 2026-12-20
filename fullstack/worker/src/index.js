@@ -1722,9 +1722,9 @@ export default {
               env,
               `SELECT ti.*, i.name AS item_name, i.buy_price
                FROM transaction_items ti
-               LEFT JOIN items i ON i.id = ti.item_id
+               LEFT JOIN items i ON (i.id = ti.item_id OR i.barcode = ti.item_id) AND i.store_id = ? AND i.deleted_at IS NULL
                WHERE ti.transaction_id IN (SELECT id FROM transactions WHERE store_id = ? AND deleted_at IS NULL)`,
-              [storeId]
+              [storeId, storeId]
             )
           : [];
         const tiMap = new Map();
