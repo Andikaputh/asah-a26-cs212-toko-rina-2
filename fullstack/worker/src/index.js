@@ -1012,7 +1012,7 @@ export default {
       if (p === '/api/items' && request.method === 'POST') {
         const b = await parseBody(request);
         const now = new Date().toISOString();
-        const id = `ITM_${Date.now()}`;
+        const id = `${storeId.endsWith('__OFFLINE') ? 'OFF_' : ''}ITM_${Date.now()}`;
         const item = await dbFirst(
           env,
           `INSERT INTO items (id, uuid, barcode, name, category, base_uom, stock, min_stock, buy_price, sell_price, warehouse_id, store_id, created_at, updated_at, row_version)
@@ -1081,7 +1081,7 @@ export default {
       if (p === '/api/customers' && request.method === 'POST') {
         const b = await parseBody(request);
         const now = new Date().toISOString();
-        const id = `CUST-${Date.now()}`;
+        const id = `${storeId.endsWith('__OFFLINE') ? 'OFF_' : ''}CUST-${Date.now()}`;
         const customer = await dbFirst(
           env,
           `INSERT INTO customers (id, uuid, name, phone, address, tier, points, store_id, created_at, updated_at, row_version)
@@ -1116,7 +1116,7 @@ export default {
       if (p === '/api/suppliers' && request.method === 'POST') {
         const b = await parseBody(request);
         const now = new Date().toISOString();
-        const id = `SUP-${Date.now()}`;
+        const id = `${storeId.endsWith('__OFFLINE') ? 'OFF_' : ''}SUP-${Date.now()}`;
         const supplier = await dbFirst(
           env,
           `INSERT INTO suppliers (id, uuid, name, phone, address, store_id, created_at, updated_at, row_version)
