@@ -212,9 +212,8 @@ function renderOnlineSection() {
 
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-900/50 border border-slate-800 rounded-xl p-3.5">
         <div class="text-[11px] text-slate-400">
-          <strong class="text-slate-200">Pengelola DB Online &amp; Sinkronisasi:</strong>
-          <span>Ekspor/Restore/Hapus khusus <b>DB Online</b>, serta sinkronisasi 1-klik antara DB Online ↔ DB Offline.</span>
-          <div id="db-mode-split-counts" class="mt-1 font-mono text-[10px] text-sky-300"></div>
+          <strong class="text-slate-200">Pengelola DB Online:</strong>
+          <span>Ekspor, Restore, dan Reset khusus untuk <b>Database Online</b>.</span>
         </div>
         <div class="flex items-center gap-2 flex-wrap shrink-0">
           <button type="button" id="db-mode-btn-export-json" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 font-bold text-xs cursor-pointer transition">
@@ -227,13 +226,7 @@ function renderOnlineSection() {
           <button type="button" id="db-mode-btn-export-sql" class="px-3 py-1.5 rounded-xl bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/40 font-bold text-xs cursor-pointer transition">
             🗄️ Ekspor SQL (.sql)
           </button>
-          <button type="button" id="db-mode-btn-sync-on-to-off" class="px-3 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 font-bold text-xs cursor-pointer transition" title="Salin data DB Online ke DB Offline">
-            🔄 Sync Online → Offline
-          </button>
-          <button type="button" id="db-mode-btn-sync-off-to-on" class="px-3 py-1.5 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 border border-cyan-500/40 font-bold text-xs cursor-pointer transition" title="Salin data DB Offline ke DB Online">
-            🔄 Sync Offline → Online
-          </button>
-          <button type="button" id="db-mode-btn-wipe-online" class="px-3 py-1.5 rounded-xl bg-rose-700/80 hover:bg-rose-600 text-white border border-rose-500/50 font-bold text-xs cursor-pointer transition" title="Kosongkan khusus DB Online tanpa menyentuh DB Offline">
+          <button type="button" id="db-mode-btn-wipe-online" class="px-3 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-600 text-white border border-rose-500/50 font-bold text-xs cursor-pointer transition" title="Kosongkan khusus DB Online tanpa menyentuh DB Offline">
             🗑️ Hapus / Reset DB Online
           </button>
         </div>
@@ -272,6 +265,28 @@ function renderOfflineActionBar() {
       <button type="button" id="db-mode-btn-apply" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold cursor-pointer transition whitespace-nowrap shadow shrink-0">
         💾 Aktifkan Mode Offline
       </button>
+    </div>
+  `;
+}
+
+function renderSyncBridgeCard() {
+  return `
+    <div id="db-sync-bridge-card" class="bg-slate-900/70 border border-slate-800 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="space-y-1 text-xs">
+        <div class="font-bold text-white flex items-center gap-1.5">
+          <span>🔄</span> Sinkronisasi Antar Database (Online ↔ Offline)
+        </div>
+        <p class="text-[11px] text-slate-400">DB Online dan DB Offline terpisah. Gunakan tombol di samping untuk menyalin data antar keduanya kapan saja.</p>
+        <div id="db-mode-split-counts" class="font-mono text-[11px] text-sky-400"></div>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap shrink-0">
+        <button type="button" id="db-mode-btn-sync-on-to-off" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs cursor-pointer transition shadow" title="Salin data DB Online ke DB Offline">
+          🔄 Sync Online → Offline
+        </button>
+        <button type="button" id="db-mode-btn-sync-off-to-on" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs cursor-pointer transition shadow" title="Salin data DB Offline ke DB Online">
+          🔄 Sync Offline → Online
+        </button>
+      </div>
     </div>
   `;
 }
@@ -320,6 +335,8 @@ function renderDbModePanel() {
 
       ${selectedDraftMode === 'ONLINE' ? renderOnlineSection() : renderOfflineActionBar()}
 
+      ${renderSyncBridgeCard()}
+
       ${currentModeState.lastError ? `<p class="text-[11px] text-amber-300">⚠️ Catatan startup terakhir: ${currentModeState.lastError}</p>` : ''}
       <div id="db-mode-feedback" class="hidden text-xs px-3 py-2 rounded-xl border font-medium"></div>
     </div>
@@ -343,6 +360,10 @@ function renderDbModePanel() {
   document.getElementById('db-mode-btn-sync-on-to-off')?.addEventListener('click', () => handleSyncDatabases('ONLINE_TO_OFFLINE'));
   document.getElementById('db-mode-btn-sync-off-to-on')?.addEventListener('click', () => handleSyncDatabases('OFFLINE_TO_ONLINE'));
   document.getElementById('db-mode-btn-wipe-online')?.addEventListener('click', handleWipeOnlineDb);
+  const offlineSection = document.getElementById('offline-db-backup-section');
+  if (offlineSection) {
+    offlineSection.classList.toggle('hidden', selectedDraftMode !== 'OFFLINE');
+  }
   refreshSplitDbCounts();
 }
 
@@ -512,6 +533,8 @@ async function refreshSplitDbCounts() {
     }
   } catch (_) {}
 }
+
+window.refreshSplitDbCounts = refreshSplitDbCounts;
 
 async function handleSyncDatabases(direction) {
   const label = direction === 'OFFLINE_TO_ONLINE' ? 'DB Offline → DB Online' : 'DB Online → DB Offline';

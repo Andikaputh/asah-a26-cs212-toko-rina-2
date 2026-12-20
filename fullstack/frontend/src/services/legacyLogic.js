@@ -21426,6 +21426,10 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
           if (txCount) {
             txCount.innerText = `Offline: ${offStats.transactions ?? 0} tx · Online: ${onStats.items ?? 0} item / ${onStats.transactions ?? 0} tx`;
           }
+          const splitEl = document.getElementById('db-mode-split-counts');
+          if (splitEl && infoRes.onlineStats && infoRes.offlineStats) {
+            splitEl.textContent = `Status Terpisah → DB Online: ${onStats.items} item, ${onStats.transactions} transaksi | DB Offline: ${offStats.items} item, ${offStats.transactions} transaksi`;
+          }
 
           // Backup Terakhir
           const lastBkpTxt = document.getElementById('db-last-backup-txt');

@@ -1068,6 +1068,7 @@ Terima kasih atas kunjungan Anda!</textarea>
         <!-- ======================================================== -->
         <div id="subview-sys-backup" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow space-y-4">
           <div id="db-mode-hybrid-panel"></div>
+          <div id="offline-db-backup-section" class="space-y-4 hidden">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3">
             <div>
               <h3 class="text-base font-bold text-white flex items-center gap-2">
@@ -1168,6 +1169,7 @@ Terima kasih atas kunjungan Anda!</textarea>
                 </tbody>
               </table>
             </div>
+          </div>
           </div>
         </div>
 
