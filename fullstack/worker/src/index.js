@@ -863,8 +863,11 @@ export default {
           }
           if (opts.omitId) delete row.id;
           if (opts.remapItemId && row.item_id !== undefined) {
-            const mapped = idMap.items.get(String(row.item_id));
-            row.item_id = mapped || (isOfflineNs ? remapPk(row.item_id, 'itm_') : String(row.item_id).replace(/^OFF_/, ''));
+            const rawItemId = String(row.item_id);
+            const mapped = idMap.items.get(rawItemId);
+            const bareItemId = rawItemId.replace(/^OFF_/, '');
+            const looksLikeItemPk = /^itm_/i.test(bareItemId);
+            row.item_id = mapped || (isOfflineNs ? (looksLikeItemPk ? remapPk(bareItemId, 'itm_') : bareItemId) : bareItemId);
             if (isMerge && tableName === 'item_uoms' && !clearedUomItems.has(row.item_id)) {
               clearedUomItems.add(row.item_id);
               try {
@@ -2220,20 +2223,48 @@ export default {
         const txItems = rows.length
           ? await dbAll(
               env,
-              `SELECT ti.*, i.name AS item_name, i.buy_price
+              `SELECT ti.*, i.name AS item_name, i.buy_price, i.id AS matched_item_id, i.base_uom AS item_base_uom, i.sell_price AS item_sell_price
                FROM transaction_items ti
-               LEFT JOIN items i ON (i.id = ti.item_id OR i.barcode = ti.item_id) AND i.store_id = ? AND i.deleted_at IS NULL
+               LEFT JOIN items i ON (i.id = ti.item_id OR i.barcode = ti.item_id OR i.barcode = REPLACE(ti.item_id, 'OFF_', '') OR i.id = REPLACE(ti.item_id, 'OFF_', '')) AND i.store_id = ? AND i.deleted_at IS NULL
                WHERE ti.transaction_id IN (SELECT id FROM transactions WHERE store_id = ? AND deleted_at IS NULL)`,
               [storeId, storeId]
             )
           : [];
+        const storeUoms = rows.length
+          ? await dbAll(
+              env,
+              `SELECT item_id, uom_code, conversion_rate, buy_price FROM item_uoms
+               WHERE deleted_at IS NULL AND item_id IN (SELECT id FROM items WHERE store_id = ? AND deleted_at IS NULL)`,
+              [storeId]
+            )
+          : [];
+        const uomByItem = new Map();
+        for (const u of storeUoms) {
+          if (!uomByItem.has(u.item_id)) uomByItem.set(u.item_id, []);
+          uomByItem.get(u.item_id).push(u);
+        }
         const tiMap = new Map();
         for (const ti of txItems) {
+          const itemUoms = ti.matched_item_id ? (uomByItem.get(ti.matched_item_id) || []) : [];
+          const uCode = String(ti.uom_code || ti.item_base_uom || 'PCS').trim().toUpperCase();
+          const uRow = itemUoms.find((u) => String(u.uom_code || '').trim().toUpperCase() === uCode);
+          const maxConv = itemUoms.reduce((mx, u) => Math.max(mx, Number(u.conversion_rate || 1)), 1);
+          const rowConv = Math.max(1, Number(uRow?.conversion_rate || 1));
+          const rawBuy = Number(ti.buy_price || 0);
+          const rawSell = Number(ti.item_sell_price || 0);
+          let unitBuy = rawBuy;
+          if (uRow && Number(uRow.buy_price) > 0) {
+            unitBuy = Number(uRow.buy_price);
+          } else if (maxConv > 1 && rawBuy > rawSell && rawSell > 0) {
+            unitBuy = Math.round((rawBuy / maxConv) * rowConv);
+          } else if (rowConv > 1) {
+            unitBuy = Math.round(rawBuy * rowConv);
+          }
           if (!tiMap.has(ti.transaction_id)) tiMap.set(ti.transaction_id, []);
           tiMap.get(ti.transaction_id).push({
             ...ti,
-            buy_price: Number(ti.buy_price || 0),
-            buy_price_at_sale: Number(ti.buy_price || 0),
+            buy_price: unitBuy,
+            buy_price_at_sale: unitBuy,
           });
         }
         return jsonRes(rows.map((row) => ({

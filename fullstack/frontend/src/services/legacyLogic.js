@@ -8808,7 +8808,20 @@ export function initLegacyLogic() {
         if (qty > 0) {
           const itemMatchForSale = findMasterItemMatch(barcode, nama, sat);
           const convForHpp = itemMatchForSale ? getItemUomConversionRate(itemMatchForSale, sat) : 1;
-          const itemHppAtSale = itemMatchForSale ? Math.round((parseFloat(itemMatchForSale.buy_price) || 0) * convForHpp) : 0;
+          let itemHppAtSale = 0;
+          if (itemMatchForSale) {
+            const uArr = Array.isArray(itemMatchForSale.uomList) ? itemMatchForSale.uomList : (Array.isArray(itemMatchForSale.uoms) ? itemMatchForSale.uoms : []);
+            const uObj = uArr.find(u => String(u.code || u.uom_code || u.unit_name || u.uom || '').trim().toUpperCase() === sat);
+            const maxC = uArr.reduce((mx, u) => Math.max(mx, parseFloat(u.conversion ?? u.conversion_rate ?? 1) || 1), 1);
+            const rawBuy = parseFloat(itemMatchForSale.buy_price) || 0;
+            if (uObj && Number(uObj.buy_price) > 0) {
+              itemHppAtSale = Math.round(Number(uObj.buy_price));
+            } else if (convForHpp === 1 && maxC > 1 && rawBuy > unitPrice && unitPrice > 0) {
+              itemHppAtSale = Math.round(rawBuy / maxC);
+            } else {
+              itemHppAtSale = Math.round(rawBuy * convForHpp);
+            }
+          }
           soldItems.push({
             barcode: barcode,
             id: barcode,
@@ -12997,7 +13010,7 @@ export function initLegacyLogic() {
               const mItem = (window.cachedMasterItems || []).find(m =>
                 String(m.id || '') === refRaw ||
                 String(m.id || '').replace(/^OFF_/, '') === refBare ||
-                (m.barcode && String(m.barcode) === refRaw) ||
+                (m.barcode && (String(m.barcode) === refRaw || String(m.barcode) === refBare)) ||
                 (itm.name && m.name && String(m.name).toLowerCase() === String(itm.name).toLowerCase())
               );
               if (mItem) {
