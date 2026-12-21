@@ -2219,6 +2219,11 @@ export function initLegacyLogic() {
         if (lg && lg.conversion > 1 && exactHpp > 0) {
           return Math.round((stk / lg.conversion) * exactHpp);
         }
+        const rawBuy = parseInt(item.buy_price, 10) || 0;
+        const baseSell = parseInt(item.sell_price, 10) || 0;
+        if (lg && lg.conversion > 1 && rawBuy > 0 && baseSell > 0 && rawBuy > baseSell) {
+          return Math.round((stk / lg.conversion) * rawBuy);
+        }
       }
       return Math.round(stk * (parseInt(item.buy_price, 10) || 0));
     }
@@ -6960,7 +6965,7 @@ export function initLegacyLogic() {
       currentReturJualItems = items.map(it => {
         const idStr = String(it.barcode || it.item_id || it.id || '').trim();
         const nmStr = String(it.name || it.item_name || 'Produk').trim();
-        const uomStr = String(it.uom || it.unit_name || 'PCS').trim().toUpperCase();
+        const uomStr = String(it.uom || it.uom_code || it.unit_name || 'PCS').trim().toUpperCase();
         const origQ = parseInt(it.qty) || 1;
         const prevRet = retMap[`id:${idStr.toLowerCase()}|${uomStr}`] || retMap[`nm:${nmStr.toLowerCase()}|${uomStr}`] || 0;
         const sisaQ = Math.max(0, origQ - prevRet);
@@ -12554,14 +12559,19 @@ export function initLegacyLogic() {
     // ========================================================
     // LOGIKA BIAYA OPERASIONAL HARIAN (ZERO-SCHEMA VIA POS OPTIONS)
     // ========================================================
+    function getOpExpStorageKey() {
+      const sid = (typeof localStorage !== 'undefined' && localStorage.getItem('tokorina_active_store_id')) || 'TOKO-RINA-2';
+      return `fpos_operational_expenses_${sid}`;
+    }
+
     function getOperationalExpenses() {
       let list = [];
       if (appState.posOptions && Array.isArray(appState.posOptions.operationalExpenses)) {
         list = appState.posOptions.operationalExpenses;
       } else {
         try {
-          const fromDedicated = JSON.parse(localStorage.getItem('fpos_operational_expenses') || 'null');
-          if (Array.isArray(fromDedicated)) list = fromDedicated;
+          const fromStore = JSON.parse(localStorage.getItem(getOpExpStorageKey()) || 'null');
+          if (Array.isArray(fromStore)) list = fromStore;
           else {
             const fromOpt = JSON.parse(localStorage.getItem('pos_opsi_transaksi') || '{}');
             if (Array.isArray(fromOpt.operationalExpenses)) list = fromOpt.operationalExpenses;
@@ -12590,7 +12600,7 @@ export function initLegacyLogic() {
       }
       appState.posOptions.operationalExpenses = cleanList;
       try {
-        localStorage.setItem('fpos_operational_expenses', JSON.stringify(cleanList));
+        localStorage.setItem(getOpExpStorageKey(), JSON.stringify(cleanList));
         localStorage.setItem('pos_opsi_transaksi', JSON.stringify(appState.posOptions));
       } catch (_) {}
       try {
@@ -12979,8 +12989,34 @@ export function initLegacyLogic() {
         omzet += total;
         if (tx.items && Array.isArray(tx.items)) {
           tx.items.forEach(itm => {
-            const buy = parseInt(itm.buy_price_at_sale || itm.buy_price) || 0;
+            let buy = parseInt(itm.buy_price_at_sale || itm.buy_price) || 0;
             const qty = parseInt(itm.qty) || 1;
+            if (buy <= 0) {
+              const refRaw = String(itm.item_id || itm.barcode || itm.id || '').trim();
+              const refBare = refRaw.replace(/^OFF_/, '');
+              const mItem = (window.cachedMasterItems || []).find(m =>
+                String(m.id || '') === refRaw ||
+                String(m.id || '').replace(/^OFF_/, '') === refBare ||
+                (m.barcode && String(m.barcode) === refRaw) ||
+                (itm.name && m.name && String(m.name).toLowerCase() === String(itm.name).toLowerCase())
+              );
+              if (mItem) {
+                const uomC = String(itm.uom_code || itm.uom || mItem.base_uom || 'PCS').trim().toUpperCase();
+                const uArr = Array.isArray(mItem.uomList) ? mItem.uomList : (Array.isArray(mItem.uoms) ? mItem.uoms : []);
+                const uObj = uArr.find(u => String(u.code || u.uom_code || u.unit_name || '').trim().toUpperCase() === uomC);
+                const maxC = uArr.reduce((mx, u) => Math.max(mx, parseFloat(u.conversion ?? u.conversion_rate ?? 1) || 1), 1);
+                const rowC = typeof getItemUomConversionRate === 'function' ? (getItemUomConversionRate(mItem, uomC) || 1) : 1;
+                const rawBuy = parseInt(mItem.buy_price, 10) || 0;
+                const baseSell = parseInt(mItem.sell_price, 10) || 0;
+                if (uObj && Number(uObj.buy_price) > 0) {
+                  buy = Number(uObj.buy_price);
+                } else if (rowC === 1 && maxC > 1 && baseSell > 0 && rawBuy > baseSell) {
+                  buy = Math.round(rawBuy / maxC);
+                } else {
+                  buy = Math.round(rawBuy * rowC);
+                }
+              }
+            }
             hpp += buy * qty;
           });
         } else {
@@ -21317,8 +21353,14 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
               'pos_cached_transfers',
               'pos_cached_conversions',
               'pos_recent_sales_orders',
+              'fpos_operational_expenses',
+              getOpExpStorageKey(),
             ];
             dataCacheKeys.forEach((k) => localStorage.removeItem(k));
+            if (typeof appState !== 'undefined' && appState.posOptions) {
+              appState.posOptions.operationalExpenses = [];
+              try { localStorage.setItem('pos_opsi_transaksi', JSON.stringify(appState.posOptions)); } catch (__) {}
+            }
             sessionStorage.clear();
           } catch (_) {}
 

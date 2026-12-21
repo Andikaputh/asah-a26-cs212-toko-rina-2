@@ -816,6 +816,16 @@ export default {
           await dbRun(env, 'DELETE FROM app_metadata WHERE key = ?', [`${targetStoreId}:${metaKey}`]);
         } catch (_) {}
       }
+      try {
+        const posOptRow = await dbFirst(env, 'SELECT value FROM app_metadata WHERE key = ?', [`${targetStoreId}:pos_options_json`]);
+        if (posOptRow && posOptRow.value) {
+          const parsedOpt = JSON.parse(posOptRow.value);
+          if (parsedOpt && typeof parsedOpt === 'object' && Array.isArray(parsedOpt.operationalExpenses)) {
+            parsedOpt.operationalExpenses = [];
+            await dbRun(env, 'INSERT OR REPLACE INTO app_metadata (key, value) VALUES (?, ?)', [`${targetStoreId}:pos_options_json`, JSON.stringify(parsedOpt)]);
+          }
+        }
+      } catch (_) {}
     };
 
     const restoreSnapshotToStore = async (targetStoreId, dataObj, modeOpts = {}) => {
@@ -872,12 +882,13 @@ export default {
           if (opts.remapInvoice && row.invoice_no) {
             const inv = String(row.invoice_no);
             const bareInv = inv.replace(/^OFF-/, '');
+            const rootInv = bareInv.replace(/-[A-Z0-9]{2,6}-\d{3}$/i, '');
             let nextInv = isOfflineNs ? (inv.startsWith('OFF-') ? inv : `OFF-${inv}`) : bareInv;
             if (isMerge) {
               const dupInTarget = await dbFirst(
                 env,
-                'SELECT id FROM transactions WHERE store_id = ? AND (invoice_no = ? OR invoice_no = ? OR invoice_no = ?) LIMIT 1',
-                [targetStoreId, nextInv, bareInv, `OFF-${bareInv}`]
+                'SELECT id FROM transactions WHERE store_id = ? AND (invoice_no = ? OR invoice_no = ? OR invoice_no = ? OR invoice_no = ? OR invoice_no = ? OR invoice_no LIKE ? OR invoice_no LIKE ?) LIMIT 1',
+                [targetStoreId, nextInv, bareInv, `OFF-${bareInv}`, rootInv, `OFF-${rootInv}`, `${rootInv}-%`, `OFF-${rootInv}-%`]
               );
               if (dupInTarget) {
                 if (rawRow.id !== undefined) skippedTxIds.add(String(rawRow.id));
@@ -2052,7 +2063,17 @@ export default {
         const retItems = Array.isArray(b.items) ? b.items : [];
         for (const it of retItems) {
           const ref = String(it.item_id || it.id || it.barcode || '').trim();
-          const delta = Number(it.qty || 0) * Math.max(1, Number(it.conversion || it.conversion_rate || 1));
+          let conv = Math.max(1, Number(it.conversion || it.conversion_rate || 1));
+          const uomCode = String(it.uom || it.uom_code || it.unit || '').trim().toUpperCase();
+          if (ref && conv <= 1 && uomCode) {
+            const uRow = await dbFirst(
+              env,
+              'SELECT conversion_rate FROM item_uoms WHERE item_id IN (SELECT id FROM items WHERE (id = ? OR barcode = ?) AND store_id = ?) AND UPPER(uom_code) = UPPER(?) AND deleted_at IS NULL LIMIT 1',
+              [ref, ref, storeId, uomCode]
+            );
+            if (uRow && Number(uRow.conversion_rate) > 1) conv = Number(uRow.conversion_rate);
+          }
+          const delta = Number(it.qty || 0) * conv;
           if (ref && delta > 0) {
             if (type === 'RETUR_BELI') {
               await dbRun(

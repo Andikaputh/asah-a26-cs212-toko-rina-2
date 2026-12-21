@@ -727,7 +727,7 @@ export function renderPersediaanTab() {
             <div>
               <div class="flex items-center gap-2">
                 <span class="text-xl">📊</span>
-                <h3 class="text-base font-bold text-white">Laporan Nilai & Mutasi Persediaan Item (Valuasi Toko Rina 2)</h3>
+                <h3 class="text-base font-bold text-white">Laporan Nilai & Mutasi Persediaan Item (Valuasi Aset Toko)</h3>
                 <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">MONITORING KESEHATAN BISNIS</span>
               </div>
               <p class="text-xs text-slate-400 mt-0.5">Menjabarkan posisi saldo awal, penambahan dari faktur pembelian supplier, pengurangan dari penjualan kasir, saldo fisik akhir, serta total valuasi nilai aset barang.</p>
