@@ -602,18 +602,10 @@ function renderTelegramPanel() {
     ? `<a href="https://t.me/${escapeHtml(state.botStatus.username)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] text-emerald-300 hover:text-emerald-200 underline font-semibold">🔗 Buka t.me/${escapeHtml(state.botStatus.username)}</a>`
     : '';
 
-  container.innerHTML = `
-    <div class="space-y-3.5">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
-        <div>
-          <h4 class="text-sm font-bold text-white flex items-center gap-1.5">
-            <span>🤖</span> Antrean Pesanan Telegram Live (NLP)
-          </h4>
-          <p class="text-[10px] text-slate-400">Hanya aktif di Mode Online. Chat dari Telegram dikonversi NLP otomatis setelah semua variabel lengkap.</p>
-        </div>
-        ${botBadge}
-      </div>
-
+  const curRole = String(window.appState?.currentUser?.role || '').toLowerCase();
+  const isAdminRole = curRole === 'admin' || curRole === 'owner' || curRole === 'superadmin';
+  const botSettingsHtml = isAdminRole
+    ? `
       <details ${state.botStatus.running ? '' : 'open'} class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs">
         <summary class="cursor-pointer font-bold text-sky-300 select-none">⚙️ Koneksi Bot Telegram Live (@BotFather)</summary>
         <div class="mt-2.5 space-y-2">
@@ -626,6 +618,22 @@ function renderTelegramPanel() {
           ${state.botStatus.lastError ? `<div class="text-[10px] text-rose-400">${escapeHtml(state.botStatus.lastError)}</div>` : ''}
         </div>
       </details>
+    `
+    : '';
+
+  container.innerHTML = `
+    <div class="space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+        <div>
+          <h4 class="text-sm font-bold text-white flex items-center gap-1.5">
+            <span>🤖</span> Antrean Pesanan Telegram Live (NLP)
+          </h4>
+          <p class="text-[10px] text-slate-400">Hanya aktif di Mode Online. Chat dari Telegram dikonversi NLP otomatis setelah semua variabel lengkap.</p>
+        </div>
+        ${botBadge}
+      </div>
+
+      ${botSettingsHtml}
 
       <div class="space-y-2">
         <div class="flex items-center justify-between">

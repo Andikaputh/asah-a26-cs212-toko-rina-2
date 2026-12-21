@@ -2987,7 +2987,7 @@ export function initLegacyLogic() {
       const uomRank = { GRAM: 1, GR: 1, ONS: 2, '250 GRAM': 2, '250GR': 2, '500 GRAM': 3, '500GR': 3, PCS: 1, BUNGKUS: 1, BTL: 1, BOTOL: 1, POUCH: 2, RENCENG: 3, PACK: 3, IKT: 4, IKAT: 4, KG: 4, SLOP: 4, BAL: 5, DUS: 6, KARTON: 6, SAK: 6, KARUNG: 6 };
       tbody.innerHTML = rows.slice(0, 50).map(cv => {
         const rawBoxQty = parseInt(cv.box_qty, 10) || 0;
-        const rawPieceAdded = parseInt(cv.piece_added, 10) || 0;
+        const rawPieceAdded = parseInt(cv.piece_added ?? cv.piece_qty_added, 10) || 0;
         const ratio = parseInt(cv.conversion_ratio, 10) || 1;
         const rFrom = uomRank[String(cv.box_uom || '').toUpperCase()] || 0;
         const rTo = uomRank[String(cv.piece_uom || '').toUpperCase()] || 0;
@@ -5949,6 +5949,12 @@ export function initLegacyLogic() {
             const oldStock = parseInt(match.stock) || 0;
             const conv = getItemUomConversionRate(match, pSat);
             const effectiveQty = p.qty * conv;
+            p.item_id = match.id;
+            p.conversion = conv;
+            p.conversion_rate = conv;
+            if (p.price > 0) {
+              p.buy_price = conv > 1 ? Math.round(p.price / conv) : p.price;
+            }
             match.stock = oldStock + effectiveQty;
             if (p.price > 0) {
               match.buy_price = conv > 1 ? Math.round(p.price / conv) : p.price;
@@ -16360,7 +16366,7 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
             </p>
             <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
               <button type="button" onclick="if(typeof enforceStrictOfflineGuard==='function') enforceStrictOfflineGuard();" style="background:#0284c7;color:#fff;border:none;padding:9px 14px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;">🔄 Cek Ulang Koneksi</button>
-              <button type="button" onclick="if(typeof logoutAplikasi==='function'){logoutAplikasi();}else if(typeof bukaModalGantiAkun==='function'){bukaModalGantiAkun();}" style="background:#334155;color:#fff;border:none;padding:9px 14px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;">🔑 Login Admin</button>
+              <button type="button" onclick="const ov=document.getElementById('strict-offline-lock-overlay');if(ov)ov.remove();if(typeof window.logoutUser==='function'){window.logoutUser();}else{location.reload();}" style="background:#334155;color:#fff;border:none;padding:9px 14px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;">🔑 Login Admin</button>
             </div>
           </div>
         `;

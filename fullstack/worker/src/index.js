@@ -818,10 +818,15 @@ export default {
       }
     };
 
-    const restoreSnapshotToStore = async (targetStoreId, dataObj) => {
-      await wipeStoreData(targetStoreId);
+    const restoreSnapshotToStore = async (targetStoreId, dataObj, modeOpts = {}) => {
+      const isMerge = Boolean(modeOpts && modeOpts.merge);
+      if (!isMerge) {
+        await wipeStoreData(targetStoreId);
+      }
       const isOfflineNs = targetStoreId.endsWith('__OFFLINE');
       const idMap = { items: new Map(), transactions: new Map() };
+      const skippedTxIds = new Set();
+      const clearedUomItems = new Set();
       const remapPk = (rawId, prefix) => {
         const s = String(rawId || '').trim();
         if (!s) return `${prefix}${crypto.randomUUID().slice(0, 8)}`;
@@ -850,14 +855,35 @@ export default {
           if (opts.remapItemId && row.item_id !== undefined) {
             const mapped = idMap.items.get(String(row.item_id));
             row.item_id = mapped || (isOfflineNs ? remapPk(row.item_id, 'itm_') : String(row.item_id).replace(/^OFF_/, ''));
+            if (isMerge && tableName === 'item_uoms' && !clearedUomItems.has(row.item_id)) {
+              clearedUomItems.add(row.item_id);
+              try {
+                await dbRun(env, 'DELETE FROM item_uoms WHERE item_id = ?', [row.item_id]);
+              } catch (_) {}
+            }
           }
           if (opts.remapTxId && row.transaction_id !== undefined) {
+            if (isMerge && skippedTxIds.has(String(row.transaction_id))) {
+              continue;
+            }
             const mappedTx = idMap.transactions.get(String(row.transaction_id));
             if (mappedTx !== undefined) row.transaction_id = mappedTx;
           }
           if (opts.remapInvoice && row.invoice_no) {
             const inv = String(row.invoice_no);
-            let nextInv = isOfflineNs ? (inv.startsWith('OFF-') ? inv : `OFF-${inv}`) : inv.replace(/^OFF-/, '');
+            const bareInv = inv.replace(/^OFF-/, '');
+            let nextInv = isOfflineNs ? (inv.startsWith('OFF-') ? inv : `OFF-${inv}`) : bareInv;
+            if (isMerge) {
+              const dupInTarget = await dbFirst(
+                env,
+                'SELECT id FROM transactions WHERE store_id = ? AND (invoice_no = ? OR invoice_no = ? OR invoice_no = ?) LIMIT 1',
+                [targetStoreId, nextInv, bareInv, `OFF-${bareInv}`]
+              );
+              if (dupInTarget) {
+                if (rawRow.id !== undefined) skippedTxIds.add(String(rawRow.id));
+                continue;
+              }
+            }
             const existingInv = await dbFirst(env, 'SELECT id FROM transactions WHERE invoice_no = ? LIMIT 1', [nextInv]);
             if (existingInv) {
               const tag = targetStoreId.replace(/[^A-Z0-9]/gi, '').slice(-4) || 'ST';
@@ -977,7 +1003,7 @@ export default {
       const srcStore = dir === 'OFFLINE_TO_ONLINE' ? `${baseStoreId}__OFFLINE` : baseStoreId;
       const dstStore = dir === 'OFFLINE_TO_ONLINE' ? baseStoreId : `${baseStoreId}__OFFLINE`;
       const snap = await buildExportPayload(srcStore);
-      const counts = await restoreSnapshotToStore(dstStore, snap.data);
+      const counts = await restoreSnapshotToStore(dstStore, snap.data, { merge: true });
       return jsonRes({
         success: true,
         direction: dir,
@@ -1129,6 +1155,7 @@ export default {
           box_uom: b.sourceUom || (srcRate > 1 ? 'DUS' : (srcItemRow?.base_uom || 'PCS')),
           piece_qty_added: boxQty * ratio,
           piece_uom: b.targetUom || dstItemRow?.base_uom || 'PCS',
+          piece_added: boxQty * ratio,
           conversionRatio: ratio,
           conversion_ratio: ratio,
           sourceUom: b.sourceUom || '',
@@ -1721,10 +1748,17 @@ export default {
             ? 'Pencatat Sales'
             : 'Administrator';
           const iso = String(r.start_time || r.created_at || '');
-          const shiftDate = iso ? iso.slice(0, 10) : '';
+          const fmtWibDate = (val) => {
+            if (!val) return '';
+            const d = new Date(val);
+            if (isNaN(d.getTime())) return String(val).slice(0, 10);
+            const w = new Date(d.getTime() + 7 * 3600 * 1000);
+            return w.toISOString().slice(0, 10);
+          };
+          const shiftDate = fmtWibDate(iso);
           const isOpen = String(r.status || 'OPEN').toUpperCase() === 'OPEN';
           const matchedTxs = txRows.filter((tx) => {
-            const txDate = String(tx.created_at || '').slice(0, 10);
+            const txDate = fmtWibDate(tx.created_at);
             if (shiftDate && txDate !== shiftDate) return false;
             const tc = String(tx.cashier_name || '').toLowerCase();
             const firstWord = low.split(/[\s_]+/)[0] || low;
@@ -1855,12 +1889,27 @@ export default {
         const itemsList = Array.isArray(b.items) ? b.items : [];
         for (const it of itemsList) {
           const ref = String(it.item_id || it.id || it.barcode || '').trim();
-          const qty = Number(it.qty || 0) * Math.max(1, Number(it.conversion || it.conversion_rate || 1));
+          let conv = Math.max(1, Number(it.conversion || it.conversion_rate || 1));
+          const uomCode = String(it.uom || it.unit || it.uom_code || '').trim().toUpperCase();
+          if (ref && conv <= 1 && uomCode) {
+            const uRow = await dbFirst(
+              env,
+              'SELECT conversion_rate FROM item_uoms WHERE item_id IN (SELECT id FROM items WHERE (id = ? OR barcode = ?) AND store_id = ?) AND UPPER(uom_code) = UPPER(?) AND deleted_at IS NULL LIMIT 1',
+              [ref, ref, storeId, uomCode]
+            );
+            if (uRow && Number(uRow.conversion_rate) > 1) conv = Number(uRow.conversion_rate);
+          }
+          const qty = Number(it.qty || 0) * conv;
+          const baseBuyPrice = it.buy_price !== undefined
+            ? Number(it.buy_price)
+            : (it.price !== undefined && Number(it.price) > 0
+              ? (conv > 1 ? Math.round(Number(it.price) / conv) : Number(it.price))
+              : null);
           if (ref && qty > 0) {
             await dbRun(
               env,
               'UPDATE items SET stock = stock + ?, buy_price = COALESCE(?, buy_price), updated_at = ? WHERE (id = ? OR barcode = ?) AND store_id = ? AND deleted_at IS NULL',
-              [qty, it.buy_price !== undefined ? Number(it.buy_price) : null, now, ref, ref, storeId]
+              [qty, baseBuyPrice, now, ref, ref, storeId]
             );
           }
         }
@@ -1879,7 +1928,17 @@ export default {
         if (target && Array.isArray(target.items)) {
           for (const it of target.items) {
             const ref = String(it.item_id || it.id || it.barcode || '').trim();
-            const qty = Number(it.qty || 0) * Math.max(1, Number(it.conversion || it.conversion_rate || 1));
+            let conv = Math.max(1, Number(it.conversion || it.conversion_rate || 1));
+            const uomCode = String(it.uom || it.unit || it.uom_code || '').trim().toUpperCase();
+            if (ref && conv <= 1 && uomCode) {
+              const uRow = await dbFirst(
+                env,
+                'SELECT conversion_rate FROM item_uoms WHERE item_id IN (SELECT id FROM items WHERE (id = ? OR barcode = ?) AND store_id = ?) AND UPPER(uom_code) = UPPER(?) AND deleted_at IS NULL LIMIT 1',
+                [ref, ref, storeId, uomCode]
+              );
+              if (uRow && Number(uRow.conversion_rate) > 1) conv = Number(uRow.conversion_rate);
+            }
+            const qty = Number(it.qty || 0) * conv;
             if (ref && qty > 0) {
               await dbRun(
                 env,
