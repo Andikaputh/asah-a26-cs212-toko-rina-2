@@ -1662,7 +1662,7 @@ export function initLegacyLogic() {
         try {
           await apiFetch(`/api/suppliers/${encodeURIComponent(kode)}`, {
             method: 'PUT',
-            body: JSON.stringify({ name: nama, contact_person: sales, phone: telp, address: alamat, term_days: tempo })
+            body: JSON.stringify({ name: nama, contact_person: sales, phone: telp, address: alamat, term_days: tempo, bank_account: rek, category: kategori })
           });
           saveSupplierAddress(kode, alamat);
           if (kodeEl) delete kodeEl.dataset.isEditing;
@@ -1720,7 +1720,7 @@ export function initLegacyLogic() {
           saveSupplierAddress(kode, alamat);
           apiFetch('/api/suppliers', {
             method: 'POST',
-            body: JSON.stringify({ id: kode, name: nama, contact_person: sales, phone: telp, address: alamat, term_days: tempo, current_debt: 0 })
+            body: JSON.stringify({ id: kode, name: nama, contact_person: sales, phone: telp, address: alamat, term_days: tempo, bank_account: rek, category: kategori, current_debt: 0 })
           });
           selectSupplierRow(kode, tr);
 
@@ -8753,8 +8753,18 @@ export function initLegacyLogic() {
               }
             }
           }
-          const hpp = (parseFloat(match.buy_price) || 0) * getItemUomConversionRate(match, rowSat);
+          const rowConv = getItemUomConversionRate(match, rowSat);
+          const uomArr = Array.isArray(match.uomList) ? match.uomList : (Array.isArray(match.uoms) ? match.uoms : []);
+          const matchedUomObj = uomArr.find(u => String(u.code || u.uom_code || u.unit_name || u.uom || '').trim().toUpperCase() === rowSat);
+          const maxUomConv = uomArr.reduce((mx, u) => Math.max(mx, parseFloat(u.conversion ?? u.conversion_rate ?? 1) || 1), 1);
+          const rawBaseBuy = parseFloat(match.buy_price) || 0;
           const unitNet = qty > 0 ? (net / qty) : 0;
+          let hpp = rawBaseBuy * rowConv;
+          if (matchedUomObj && Number(matchedUomObj.buy_price) > 0) {
+            hpp = Number(matchedUomObj.buy_price);
+          } else if (rowConv === 1 && maxUomConv > 1 && rawBaseBuy > unitNet && unitNet > 0) {
+            hpp = Math.round(rawBaseBuy / maxUomConv);
+          }
           if (posOpts.minHpp && hpp > 0 && unitNet < hpp) {
             const isAdminRole = (appState.role === 'admin');
             if (!isAdminRole) {
@@ -8802,6 +8812,8 @@ export function initLegacyLogic() {
             name: nama,
             item_name: nama,
             uom: sat,
+            conversion: convForHpp,
+            conversion_rate: convForHpp,
             qty: qty,
             price: unitPrice,
             subtotal: subtotal,
@@ -10404,11 +10416,12 @@ export function initLegacyLogic() {
     // PERSEDIAAN: LOKASI ITEM & SEBARAN STOK PER GUDANG
     // ========================================================
     function resolveWarehouseMeta(key, whList) {
-      const list = (Array.isArray(whList) && whList.length > 0) ? whList : defaultMasterWarehousesList;
+      const cached = (Array.isArray(window.cachedWarehouses) && window.cachedWarehouses.length > 0) ? window.cachedWarehouses : [];
+      const list = (Array.isArray(whList) && whList.length > 0) ? whList : (cached.length > 0 ? cached : defaultMasterWarehousesList);
+      const defWh = list.find(w => w.is_default === 1) || list[0];
       const raw = String(key || '').trim();
-      if (!raw) {
-        const defWh = list.find(w => w.is_default === 1) || list[0];
-        return { id: defWh?.id || 'WH_01', name: defWh?.name || 'Gudang Utama Toko' };
+      if (!raw || raw === 'WH_01' || raw.startsWith('WH_OFF_') || raw.startsWith('GD-OFF-')) {
+        return { id: defWh?.id || 'WH_01', name: defWh?.name || 'Gudang Utama' };
       }
       const found = list.find(w =>
         w.id === raw ||
@@ -10416,6 +10429,9 @@ export function initLegacyLogic() {
         (w.name && w.name.toLowerCase() === raw.toLowerCase())
       );
       if (found) return { id: found.id, name: found.name };
+      if (raw.startsWith('WH_') && defWh) {
+        return { id: raw, name: defWh.name || 'Gudang Utama' };
+      }
       return { id: raw, name: raw };
     }
 
@@ -12524,6 +12540,7 @@ export function initLegacyLogic() {
           typeof loadTransfersHistory === 'function' ? loadTransfersHistory() : Promise.resolve(),
           typeof loadConversionsHistory === 'function' ? loadConversionsHistory() : Promise.resolve(),
           typeof loadCachedPurchasesAndTransactions === 'function' ? loadCachedPurchasesAndTransactions() : Promise.resolve(),
+          apiFetch('/api/suppliers').then(s => { if (Array.isArray(s)) window.cachedSuppliers = s; }).catch(() => {}),
           apiFetch('/api/operations/debt-payments').then(p => { if (Array.isArray(p)) window.cachedDebtPayments = p; }).catch(() => {})
         ]).then(() => {
           if (appState.currentReportType === repKey && appState.activeRibbon === 'laporan') {
@@ -20916,8 +20933,11 @@ Sekarang karyawan ini sudah DAPAT login ke aplikasi dengan username dan password
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
         const isJsonSnap = resolvedName.endsWith('.json') || ct.includes('application/json');
+        const isOfflineSnap = resolvedName.toLowerCase().includes('offline');
         alert(isJsonSnap
-          ? '📥 Snapshot JSON Database Online berhasil dicadangkan & diunduh (' + resolvedName + ')!'
+          ? (isOfflineSnap
+            ? '📥 Snapshot JSON Database Offline berhasil dicadangkan & diunduh (' + resolvedName + ')!'
+            : '📥 Snapshot JSON Database Online berhasil dicadangkan & diunduh (' + resolvedName + ')!')
           : '📥 Berkas database SQLite berhasil dicadangkan ke folder backups/ & diunduh!');
       } catch (err) {
         alert('❌ Gagal mengekspor database: ' + (err && err.message ? err.message : 'Koneksi server gagal'));

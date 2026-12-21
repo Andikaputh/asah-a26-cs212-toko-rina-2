@@ -1335,9 +1335,22 @@ export default {
         const id = `${storeId.endsWith('__OFFLINE') ? 'OFF_' : ''}SUP-${Date.now()}`;
         const supplier = await dbFirst(
           env,
-          `INSERT INTO suppliers (id, uuid, name, phone, address, store_id, created_at, updated_at, row_version)
-           VALUES (?,?,?,?,?,?,?,?,1) RETURNING *`,
-          [id, crypto.randomUUID(), b.name || 'Supplier Baru', b.phone || '-', b.address || '', storeId, now, now]
+          `INSERT INTO suppliers (id, uuid, name, phone, address, contact_person, term_days, bank_account, category, store_id, created_at, updated_at, row_version)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1) RETURNING *`,
+          [
+            id,
+            crypto.randomUUID(),
+            b.name || 'Supplier Baru',
+            b.phone || '-',
+            b.address || '',
+            b.contact_person ?? '-',
+            b.term_days !== undefined ? Number(b.term_days) : 14,
+            b.bank_account ?? '-',
+            b.category ?? 'Distributor Rekanan',
+            storeId,
+            now,
+            now,
+          ]
         );
         return jsonRes({ success: true, supplier }, 201);
       }
@@ -1348,8 +1361,28 @@ export default {
         const now = new Date().toISOString();
         const supplier = await dbFirst(
           env,
-          `UPDATE suppliers SET name = COALESCE(?, name), phone = COALESCE(?, phone), address = COALESCE(?, address), updated_at = ? WHERE id = ? AND store_id = ? AND deleted_at IS NULL RETURNING *`,
-          [b.name ?? null, b.phone ?? null, b.address ?? null, now, id, storeId]
+          `UPDATE suppliers SET
+             name = COALESCE(?, name),
+             phone = COALESCE(?, phone),
+             address = COALESCE(?, address),
+             contact_person = COALESCE(?, contact_person),
+             term_days = COALESCE(?, term_days),
+             bank_account = COALESCE(?, bank_account),
+             category = COALESCE(?, category),
+             updated_at = ?
+           WHERE id = ? AND store_id = ? AND deleted_at IS NULL RETURNING *`,
+          [
+            b.name ?? null,
+            b.phone ?? null,
+            b.address ?? null,
+            b.contact_person ?? null,
+            b.term_days !== undefined && b.term_days !== null ? Number(b.term_days) : null,
+            b.bank_account ?? null,
+            b.category ?? null,
+            now,
+            id,
+            storeId,
+          ]
         );
         return jsonRes({ success: true, supplier });
       }
@@ -2216,14 +2249,26 @@ export default {
         const txId = tx.id;
         for (const it of b.items || []) {
           const itemRef = it.item_id || it.barcode || it.id || '';
+          const uomCode = String(it.uom || it.uom_code || 'PCS').trim().toUpperCase();
+          let conv = Math.max(1, Number(it.conversion_rate || it.conversion || 1));
+          if (itemRef && conv <= 1 && uomCode) {
+            const uRow = await dbFirst(
+              env,
+              'SELECT conversion_rate FROM item_uoms WHERE item_id IN (SELECT id FROM items WHERE (id = ? OR barcode = ?) AND store_id = ?) AND UPPER(uom_code) = UPPER(?) AND deleted_at IS NULL LIMIT 1',
+              [itemRef, itemRef, storeId, uomCode]
+            );
+            if (uRow && Number(uRow.conversion_rate) > 1) conv = Number(uRow.conversion_rate);
+          }
+          const rawQty = Number(it.qty || 1);
+          const stockDeduct = rawQty * conv;
           await dbRun(
             env,
             `INSERT INTO transaction_items (uuid, transaction_id, item_id, uom_code, qty, price, subtotal, created_at, updated_at, row_version)
              VALUES (?,?,?,?,?,?,?,?,?,1)`,
-            [crypto.randomUUID(), txId, itemRef, it.uom || 'PCS', Number(it.qty || 1), Number(it.price || 0), Number(it.subtotal || 0), now, now]
+            [crypto.randomUUID(), txId, itemRef, uomCode, rawQty, Number(it.price || 0), Number(it.subtotal || 0), now, now]
           );
           if (itemRef) {
-            await dbRun(env, 'UPDATE items SET stock = MAX(0, stock - ?), updated_at = ? WHERE (id = ? OR barcode = ?) AND store_id = ?', [Number(it.qty || 1), now, itemRef, itemRef, storeId]);
+            await dbRun(env, 'UPDATE items SET stock = MAX(0, stock - ?), updated_at = ? WHERE (id = ? OR barcode = ?) AND store_id = ?', [stockDeduct, now, itemRef, itemRef, storeId]);
           }
         }
         return jsonRes({
@@ -2251,11 +2296,21 @@ export default {
         if (tx) {
           const txItems = await dbAll(
             env,
-            'SELECT item_id, qty FROM transaction_items WHERE transaction_id = ? AND deleted_at IS NULL',
+            'SELECT item_id, uom_code, qty FROM transaction_items WHERE transaction_id = ? AND deleted_at IS NULL',
             [tx.id]
           );
           for (const ti of txItems) {
-            const qty = Number(ti.qty || 0);
+            let conv = 1;
+            const uCode = String(ti.uom_code || '').trim().toUpperCase();
+            if (ti.item_id && uCode) {
+              const uRow = await dbFirst(
+                env,
+                'SELECT conversion_rate FROM item_uoms WHERE item_id IN (SELECT id FROM items WHERE (id = ? OR barcode = ?) AND store_id = ?) AND UPPER(uom_code) = UPPER(?) AND deleted_at IS NULL LIMIT 1',
+                [ti.item_id, ti.item_id, storeId, uCode]
+              );
+              if (uRow && Number(uRow.conversion_rate) > 1) conv = Number(uRow.conversion_rate);
+            }
+            const qty = Number(ti.qty || 0) * conv;
             if (ti.item_id && qty > 0) {
               await dbRun(
                 env,
